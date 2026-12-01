@@ -1,0 +1,11 @@
+# Local cross-agent junctions (created by scripts/setup-links.ps1)
+.claude/
+.cursor/
+
+# Generated web bundle & temp artifacts
+dist/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db

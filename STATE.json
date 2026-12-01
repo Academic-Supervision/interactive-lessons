@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "project": "interactive-lessons",
+  "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
+  "scope": "interactive-lessons-only (excludes exams and academic reports)",
+  "version": "1.0.0",
+  "last_updated": "2026-12-01",
+  "last_updated_by": "Gemini (Antigravity)",
+  "skills_count": 28,
+  "skills": [
+    "lab-module-skill",
+    "ui-ux-pro-max",
+    "emil-design-eng",
+    "choreograph",
+    "gsap-core",
+    "gsap-frameworks",
+    "gsap-performance",
+    "gsap-plugins",
+    "gsap-react",
+    "gsap-scrolltrigger",
+    "gsap-timeline",
+    "gsap-utils",
+    "threejs-animation",
+    "threejs-asset-pipeline",
+    "threejs-fundamentals",
+    "threejs-geometry",
+    "threejs-interaction",
+    "threejs-lighting",
+    "threejs-loaders",
+    "threejs-materials",
+    "threejs-performance",
+    "threejs-postprocessing",
+    "threejs-react-three-fiber",
+    "threejs-shaders",
+    "threejs-textures",
+    "game-development",
+    "web-games",
+    "2d-games"
+  ],
+  "rules_count": 7,
+  "rules": [
+    "00-shared-evolution-protocol.md",
+    "school-identity.md",
+    "arabic-rtl-direction.md",
+    "interactive-teacher-guidance.md",
+    "audio-tts-workflow.md",
+    "media-generation-workflow.md",
+    "custom-browser-portals.md"
+  ],
+  "mcp_servers": [
+    "custom-browser",
+    "canva",
+    "elevenlabs"
+  ],
+  "plugins": [
+    "canva",
+    "figma",
+    "gsheets"
+  ],
+  "cli_tools": [
+    "python",
+    "git",
+    "node",
+    "npx",
+    "ffmpeg"
+  ]
+}
