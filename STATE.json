@@ -3,14 +3,15 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "last_updated": "2026-12-01",
   "last_updated_by": "Gemini (Antigravity)",
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
     "title": "EW5 Unit 3 Grammar — Present Simple Passive",
     "gsap_version": "3.15.1",
-    "verified_screens": 27
+    "verified_screens": 29,
+    "verified_paths": ["mastered_first_try (29 screens, challenge_o3 unlocked)", "remedial_to_not_mastered (31 screens, explicit report flag)"]
   },
   "skills_count": 28,
   "skills": [

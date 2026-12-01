@@ -13,12 +13,13 @@
   const telemetry = new global.AjyalTelemetry(DATA.meta, DATA.objectives);
 
   const STATE = {
-    queue: DATA.screens.map((s) => s.id),
+    queue: DATA.screens.filter((s) => !s.dynamicOnly).map((s) => s.id),
     cursor: 0,
     soundEnabled: true,
     introDone: !document.getElementById('introF'),
     audioUnlocked: false,
     sitAutoPlayed: false,
+    sitActiveSpeaker: null,
     guidedScreens: {},
     signHeard: false,
     v3Heard: false,
@@ -27,16 +28,28 @@
     heroPin: null,
     mcq: {},
     machine: {},     // id -> { step: 0..4, running: bool, hideAgent: bool, slowMode: bool }
-    videoMode: global.location && global.location.protocol === 'file:' ? 'documentary' : 'youtube',
+    ruleFormula: {
+      slots: [null, null, null, null],
+      poolOrder: [2, 0, 3, 1],
+      attempts: 0,
+      solved: false,
+      demoing: false,
+      activeSlotIdx: -1,
+      msg: null,
+      kind: null
+    },
+    videoMode: 'documentary',
     ytSpot: { solved: false, wrongTexts: [], fb: null, kind: null },
     video: { sceneIdx: 0, playing: false, pausedAtCp: false, progress: 0, solvedCps: {}, cpMsg: null, cpKind: null, sceneStartMs: 0 },
     sorter: {},
     v3match: {},
+    challenge: {},
     tunnel: { selectedLeft: null, matched: {}, msg: null, kind: null, pulseStage: null, pulseUntil: 0 },
     tiles: {},
     qa: {},
-    create: { selectedId: 'cr_bag', solvedMap: {}, msg: null, kind: null },
+    create: { missionIdx: 0, solvedMissions: {}, stepData: {}, msg: null, kind: null },
     value: { choiceId: null },
+    mastery: { checked: false, initialScore: 0, passedInitial: false, remedialReviewed: false, recheckAttempted: false, recheckPassed: null, finalStatus: null, feedback: null },
     boostersInjected: new Set()
   };
 
@@ -359,7 +372,7 @@
     }
     if (ANIM_IMG.exArm && ANIM_IMG.exArm.ready) {
       ctx.save();
-      const vibY = digActive ? Math.sin(tSec * 28) * 1.1 : 0;
+      const vibY = digActive ? Math.sin(tSec * 12) * 0.45 : 0;
       ctx.translate(258, 286 + vibY);
       ctx.rotate(armAngle);
       ctx.drawImage(ANIM_IMG.exArm, -14, -16);
@@ -440,11 +453,12 @@
     const dozActive = (playing && activeScene === 2) || opts.pulseStage === 4;
     if (dozActive) {
       const dp = playing ? p : (opts.pulseRatio || 0);
-      // Forward push cycle (push left toward open trench seam -> back slightly -> push deeper)
-      const thrust = Math.sin(dp * Math.PI * 3.1);
-      dozDx = 34 * (1 - dp) - 22 * dp + Math.sin(dp * Math.PI * 2.5) * 14;
-      dozDy = -3 * (1 - dp) + Math.sin(tSec * 32) * 1.1 + thrust * 1.2;
-      earthCover = Math.min(1, dp * 1.15);
+      const easeDp = dp * dp * (3 - 2 * dp);
+      // Smooth forward grade-push glide instead of harsh rapid jitter
+      const thrust = Math.sin(easeDp * Math.PI * 2.0);
+      dozDx = 30 * (1 - easeDp) - 20 * easeDp + thrust * 8;
+      dozDy = -2 * (1 - easeDp) + Math.sin(tSec * 11) * 0.4;
+      earthCover = Math.min(1, easeDp * 1.12);
 
       if (nowMs - ANIM_PT.lastSpawn > 65) {
         ANIM_PT.lastSpawn = nowMs;
@@ -612,7 +626,21 @@
         const totalMs = (sc.durationSec || 7) * 1000;
         vs.progress = Math.min(1, Math.max(0, (now - vs.sceneStartMs) / totalMs));
       }
-      drawTunnelConstructionStage(ctx, now, { sceneIdx: vs.sceneIdx, progress: vs.progress, playing: vs.playing, zoomEnabled: true });
+      if (sc.animType === 'video') {
+        const vidEl = document.getElementById('vtClipVideo');
+        if (vidEl && vidEl.readyState >= 2) {
+          ctx.clearRect(0, 0, 1280, 714);
+          ctx.drawImage(vidEl, 0, 0, 1280, 714);
+        } else {
+          const fallbackImg = ensureStageImage(sc.image);
+          drawAmbientSceneStage(ctx, now, fallbackImg, 'stone_bridge', scr, { playing: vs.playing, progress: vs.progress });
+        }
+      } else if (sc.animType === 'bridge_train') {
+        drawBridgeTrainStage(ctx, now, { progress: vs.progress, playing: vs.playing, zoomEnabled: true });
+      } else {
+        const img = ensureStageImage(sc.image);
+        drawAmbientSceneStage(ctx, now, img, sc.animType || 'stone_bridge', scr, { playing: vs.playing, progress: vs.progress });
+      }
       animRafId = requestAnimationFrame(loop);
     };
     animRafId = requestAnimationFrame(loop);
@@ -875,9 +903,16 @@
 
     ctx.clearRect(0, 0, W, H);
     ctx.save();
-    const zoom = 1.025 + 0.02 * Math.sin(tSec * 0.55);
-    const fx = W * 0.5 + Math.sin(tSec * 0.38) * 18;
-    const fy = H * 0.5 + Math.cos(tSec * 0.42) * 10;
+    let zoom = 1.025 + 0.02 * Math.sin(tSec * 0.55);
+    let fx = W * 0.5 + Math.sin(tSec * 0.38) * 18;
+    let fy = H * 0.5 + Math.cos(tSec * 0.42) * 10;
+    if (st && st.playing && typeof st.progress === 'number') {
+      const sp = Math.max(0, Math.min(1, st.progress));
+      const easeSp = sp * sp * (3 - 2 * sp);
+      zoom = 1.04 + 0.16 * easeSp;
+      fx = W * (0.44 + 0.12 * easeSp);
+      fy = H * (0.52 - 0.05 * easeSp);
+    }
     applyStageCamera(ctx, W, H, zoom, fx, fy);
 
     if (preset === 'museum_frame') {
@@ -1085,12 +1120,16 @@
   }
 
   function modernPointerHtml(id, dir = 'right', cls = 'guide-hand', styleAttr = '') {
-    const rot = dir === 'down' ? 90 : dir === 'left' ? 180 : dir === 'up' ? -90 : 0;
+    const tf =
+      dir === 'left' ? 'scaleX(-1)' : dir === 'down' ? 'rotate(90deg)' : dir === 'up' ? 'rotate(-90deg)' : 'none';
     const styleStr = styleAttr ? ` style="${esc(styleAttr)}"` : '';
-    return `<span class="${esc(cls)}" id="${esc(id)}"${styleStr} aria-hidden="true"><svg class="ptr-svg" style="transform:rotate(${rot}deg)" viewBox="0 0 32 32" fill="none"><rect x="2" y="10.5" width="4.5" height="12" rx="2" fill="#f2dc00" stroke="#0f1848" stroke-width="1.6"/><path d="M6.5 11.5h5.2l3.4-4.2a1.9 1.9 0 0 1 3.1 2.2l-1.5 2h10.2a2.1 2.1 0 1 1 0 4.2h-8.1v1.4h1.4a1.9 1.9 0 1 1 0 3.8h-2.1v1.1a1.9 1.9 0 1 1-3.8 0v.6a1.9 1.9 0 0 1-1.9 1.9H10a3.5 3.5 0 0 1-3.5-3.5v-9.5Z" fill="#0f1848" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round"/></svg></span>`;
+    return `<span class="${esc(cls)}" id="${esc(id)}"${styleStr} aria-hidden="true"><img class="ptr-img" style="transform:${tf}" src="assets/pointing_hand.png" alt="" /></span>`;
   }
 
   const STUDIO_AUDIO_IDS = new Set([
+    'bridge_b1_line', 'bridge_b2_line', 'bridge_b3_line', 'bridge_b4_line',
+    'formula_arrange_instr', 'formula_arrange_demo', 'hots_create_instr',
+    'challenge_unlock_praise', 'mast_gate_prompt', 'mast_pass_praise',
     'ccq_1', 'ccq_2', 'ccq_3', 'hots_eval', 'hots_fixed',
     'lab_act_1', 'lab_act_2', 'lab_act_3', 'lab_pas_1', 'lab_pas_2', 'lab_pas_3',
     'mast_1', 'mast_3', 'mast_5', 'off_bridge_designed',
@@ -1197,6 +1236,16 @@
     setTimeout(() => toast.remove(), 1450);
   }
 
+  function getPerformanceTier() {
+    if (STATE.boostersInjected.has('boost_o1') || STATE.boostersInjected.has('boost_o2')) return 'support';
+    const practiceIds = ['scr_p1', 'scr_p2', 'scr_p3', 'scr_p4'];
+    const solvedPractice = practiceIds.filter((id) => STATE.mcq[id] && STATE.mcq[id].solved);
+    const failedPractice = practiceIds.filter((id) => STATE.mcq[id] && STATE.mcq[id].attempts > 1);
+    if (failedPractice.length >= 2) return 'support';
+    if (solvedPractice.length === practiceIds.length && failedPractice.length === 0) return 'challenge';
+    return 'standard';
+  }
+
   function maybeInjectAdaptiveBooster(screenObj) {
     if (!screenObj || !screenObj.adaptiveGroup) return false;
     const boosterId = 'boost_' + screenObj.adaptiveGroup;
@@ -1209,7 +1258,24 @@
       activity_id: screenObj.id,
       objective_id: screenObj.objective_id,
       action_type: 'adaptive_scaffold_triggered',
-      response_payload: { inserted_booster: boosterId, after_screen: screenObj.id }
+      response_payload: { inserted_booster: boosterId, after_screen: screenObj.id, path_color: 'remedial_amber' }
+    });
+    return true;
+  }
+
+  function maybeInjectChallengePath(screenObj) {
+    if (!screenObj || screenObj.id !== 'scr_p4') return false;
+    if (getPerformanceTier() !== 'challenge') return false;
+    if (!DATA.adaptiveBoosters.challenge_o3 || STATE.boostersInjected.has('challenge_o3')) return false;
+
+    STATE.boostersInjected.add('challenge_o3');
+    STATE.queue.splice(STATE.cursor + 1, 0, 'challenge_o3');
+    telemetry.track({
+      stage_id: screenObj.stage_id,
+      activity_id: screenObj.id,
+      objective_id: screenObj.objective_id,
+      action_type: 'adaptive_challenge_unlocked',
+      response_payload: { inserted_challenge: 'challenge_o3', after_screen: screenObj.id, path_color: 'challenge_purple' }
     });
     return true;
   }
@@ -1235,8 +1301,8 @@
       .replace(/"/g, '&quot;');
   }
 
-  // --- Flying Capsule Helper (GPU-Composited GSAP Coordinate Flight) ---
-  function flyCapsule(fromEl, toEl, cls, initialHtml, midFlightHtml, onDone, durationSec = 0.56) {
+  // --- Flying Capsule Helper (GPU-Composited GSAP Curved Arc Coordinate Flight) ---
+  function flyCapsule(fromEl, toEl, cls, initialHtml, midFlightHtml, onDone, durationSec = 0.68) {
     if (!fromEl || !toEl) {
       if (onDone) onDone();
       return null;
@@ -1245,6 +1311,7 @@
     const r2 = toEl.getBoundingClientRect();
     const dx = r2.left - r1.left;
     const dy = r2.top - r1.top;
+    const glowTarget = toEl.querySelector('.m-empty-slot') || (toEl.classList.contains('m-empty-slot') ? toEl : null);
 
     if (!global.gsap || isReducedMotion()) {
       const flyer = document.createElement('div');
@@ -1261,6 +1328,7 @@
       return null;
     }
 
+    if (glowTarget) glowTarget.classList.add('slot-target-glow');
     const flyer = document.createElement('div');
     flyer.className = `m-block ${cls} flying-capsule`;
     flyer.innerHTML = initialHtml;
@@ -1270,6 +1338,7 @@
 
     const tl = global.gsap.timeline({
       onComplete: () => {
+        if (glowTarget) glowTarget.classList.remove('slot-target-glow');
         if (activeFlightTl === tl) activeFlightTl = null;
         flyer.remove();
         if (onDone) onDone();
@@ -1277,19 +1346,25 @@
     });
     activeFlightTl = tl;
 
+    const midX = dx * 0.5;
+    const midY = dy * 0.5 - Math.min(34, Math.max(18, Math.abs(dy) * 0.22 + 16));
     tl.fromTo(
       flyer,
-      { x: 0, y: 0, scale: 0.96, autoAlpha: 0.95 },
-      { x: dx, y: dy, scale: 1.05, autoAlpha: 1, duration: durationSec * 0.72, ease: 'power3.out' }
+      { x: 0, y: 0, scale: 0.96, autoAlpha: 0.96 },
+      { x: midX, y: midY, scale: 1.12, autoAlpha: 1, duration: durationSec * 0.45, ease: 'power2.out' }
     ).to(
       flyer,
-      { scale: 1, duration: durationSec * 0.28, ease: 'power2.out' }
+      { x: dx, y: dy, scale: 1.03, duration: durationSec * 0.40, ease: 'power2.inOut' }
+    ).to(
+      flyer,
+      { scale: 1, duration: durationSec * 0.15, ease: 'power2.out' }
     );
 
     if (midFlightHtml) {
       tl.call(() => {
         flyer.innerHTML = midFlightHtml;
-      }, null, durationSec * 0.45);
+        global.gsap.fromTo(flyer, { scale: 1.18 }, { scale: 1.08, duration: 0.18, ease: 'back.out(2)' });
+      }, null, durationSec * 0.42);
     }
 
     return tl;
@@ -1362,7 +1437,7 @@
     }
   }
 
-  // --- 2. Situation Trip: Auto Lively Dad + Kid Conversation -> Label Click Instruction -> Zoom ---
+  // --- 2. Situation Trip: Full-Slide Visual Scene -> Sign Hotspot -> Smooth Gradual Zoom ---
   function renderSituationTrip(body, scr) {
     let zooming = false;
     const turns = scr.dialogue && scr.dialogue.length
@@ -1374,36 +1449,26 @@
 
     body.innerHTML = `
       <div class="screen-head">
-        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="stage-badge badge-core">${esc(scr.badge)}</span>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="cue-pill">${esc(scr.cue)}</span>
-          <button type="button" class="mini-step-btn" id="replayChatBtn">🔊 Replay Chat</button>
+          <button type="button" class="mini-step-btn" id="replayChatBtn">🔊 Replay Story</button>
         </div>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div class="situation-split">
+      <div class="situation-full-stage">
         <div class="scene-frame" id="tripSceneFrame">
-          <img src="${esc(scr.image)}" id="tripSceneImg" alt="Omar and Dad approaching the stone bridge and roadside sign" class="scene-img" />
-          <button type="button" class="sign-hotspot" id="tapSignBtn" title="Click the roadside green Stone Bridge sign to zoom in">
-            <span>🔍 Zoom Sign</span>
+          <img src="${esc(scr.image)}" id="tripSceneImg" alt="Omar and Dad approaching the stone bridge and green roadside sign" class="scene-img" />
+          <button type="button" class="sign-hotspot" id="tapSignBtn" title="Click the green Stone Bridge sign ahead">
+            <span>🔍 Read Sign</span>
           </button>
-          ${modernPointerHtml('tripHandCue', 'right', 'hand-cue', 'left:76.5%;top:38.5%;')}
-        </div>
-        <div class="dialogue-col">
-          <div class="speech-stack" id="speechStack">
-            ${turns
-              .map(
-                (t, idx) => `
-              <button type="button" class="speech-card speech-${t.speaker === 'dad' ? 'dad' : 'omar'}" id="chatTurn_${idx}" data-role="${esc(t.role)}">
-                <strong>${esc(t.label)} &bull; 🔊 Tap</strong>
-                <p>"${esc(t.line)}"</p>
-              </button>`
-              )
-              .join('')}
-          </div>
-          <div class="sign-action-banner" id="signActionBanner">
-            <span id="signBannerIcon">🎧</span>
-            <span id="signBannerText">Listen to Omar &amp; Dad talking on the way to school...</span>
+          ${modernPointerHtml('tripHandCue', 'right', 'hand-cue', 'left:74.5%;top:37.5%;')}
+          <div class="situation-float-bar" id="signActionBanner">
+            <div>
+              <div class="situation-float-speaker" id="signFloatSpeaker">🎧 Story Audio</div>
+              <div class="situation-float-line" id="signBannerText">Listen to Omar &amp; Dad as they drive toward the stone bridge...</div>
+            </div>
+            <span id="signBannerIcon" style="font-size:1.35rem;flex-shrink:0;">🎧</span>
           </div>
         </div>
       </div>
@@ -1412,13 +1477,15 @@
     const signBtn = body.querySelector('#tapSignBtn');
     const handCue = body.querySelector('#tripHandCue');
     const banner = body.querySelector('#signActionBanner');
+    const speakerEl = body.querySelector('#signFloatSpeaker');
     const bannerIcon = body.querySelector('#signBannerIcon');
     const bannerText = body.querySelector('#signBannerText');
 
     function revealInstruction() {
       if (banner) banner.classList.add('action-ready');
+      if (speakerEl) speakerEl.textContent = '👉 Your Turn';
       if (bannerIcon) bannerIcon.textContent = '👉';
-      if (bannerText) bannerText.textContent = scr.signInstructionShort || scr.signInstruction || 'Click the green STONE BRIDGE sign to zoom in!';
+      if (bannerText) bannerText.textContent = scr.signInstructionShort || scr.signInstruction || 'Tap the green STONE BRIDGE sign ahead!';
       if (signBtn) signBtn.classList.add('sign-spotlight');
       if (handCue) handCue.classList.add('cue-spotlight');
     }
@@ -1427,11 +1494,10 @@
       clearAsyncVisuals();
       stopAllAudio();
       const myToken = chatToken;
-      const cards = turns.map((_, i) => body.querySelector(`#chatTurn_${i}`));
-      cards.forEach((c) => c && c.classList.add('turn-queued'));
       if (banner) banner.classList.remove('action-ready');
       if (signBtn) signBtn.classList.remove('sign-spotlight');
       if (handCue) handCue.classList.remove('cue-spotlight');
+      if (speakerEl) speakerEl.textContent = '🎧 Story Audio';
       if (bannerIcon) bannerIcon.textContent = '🎧';
       if (bannerText) bannerText.textContent = "Listen to Omar & Dad's conversation...";
 
@@ -1449,12 +1515,10 @@
           return;
         }
         const t = turns[i];
-        const card = cards[i];
-        if (card) {
-          card.classList.remove('turn-queued');
-          card.classList.add('turn-revealed');
-        }
-        speakText(t.line, t.audio, card, {
+        if (speakerEl) speakerEl.textContent = t.label;
+        if (bannerIcon) bannerIcon.textContent = '🔊';
+        if (bannerText) bannerText.textContent = `"${t.line}"`;
+        speakText(t.line, t.audio, banner, {
           mode: i === 0 ? 'user' : 'auto',
           role: t.role,
           token: myToken,
@@ -1463,17 +1527,6 @@
       }
       nextTurn(0);
     }
-
-    turns.forEach((t, idx) => {
-      const card = body.querySelector(`#chatTurn_${idx}`);
-      if (!card) return;
-      card.onclick = () => {
-        clearAsyncVisuals();
-        body.querySelectorAll('.speech-card').forEach((c) => c.classList.remove('turn-queued'));
-        revealInstruction();
-        speakText(t.line, t.audio, card, { mode: 'user', role: t.role });
-      };
-    });
 
     body.querySelector('#replayChatBtn').onclick = () => {
       STATE.sitAutoPlayed = true;
@@ -1488,8 +1541,10 @@
       const img = body.querySelector('#tripSceneImg');
       if (signBtn) signBtn.style.opacity = '0';
       if (handCue) handCue.style.display = 'none';
+      if (banner) banner.style.opacity = '0';
       if (img) img.classList.add('zooming-to-sign');
-      machineTimers.push(setTimeout(() => navigate(1), 460));
+      const delayMs = isReducedMotion() ? 220 : 1050;
+      machineTimers.push(setTimeout(() => navigate(1), delayMs));
     };
 
     onSituationIntroDone = () => {
@@ -1507,20 +1562,20 @@
     }
   }
 
-  // --- 3. Zoomed Stone Bridge & Visitor Heritage Signboard Showcase ---
+  // --- 3. Straight-On Stone Bridge Visitor Signboard Showcase ---
   function renderSituationSign(body, scr) {
     const activeIdx = typeof STATE.signModelIdx === 'number' ? STATE.signModelIdx : 0;
     const activeModel = scr.models[activeIdx] || scr.models[0];
 
     body.innerHTML = `
       <div class="screen-head">
-        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="stage-badge badge-core">${esc(scr.badge)}</span>
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="sign-monument-wrap">
         <div class="sign-monument-stage">
-          <img src="${esc(scr.image)}" alt="Zoomed overlook of the carved stone-arch bridge and heritage Stone Bridge signboard" class="sign-monument-img" />
+          <img src="${esc(scr.image)}" alt="Eye-level view standing in front of the green Stone Bridge visitor signboard" class="sign-monument-img" />
           <div class="bridge-detail-pin" id="bridgeDetailPin" style="left:${esc(activeModel.pinLeft || '28%')};top:${esc(activeModel.pinTop || '45%')};">
             ${esc(activeModel.detailBadge || '🏛️ Stone Bridge')}
           </div>
@@ -1698,7 +1753,8 @@
           st.solved = true;
           st.locked = true;
           st.kind = 'ok';
-          st.fb = opt.feedback || (scr.isMastery ? 'Recorded cleanly!' : 'Great job!');
+          const challengeUnlocked = maybeInjectChallengePath(scr);
+          st.fb = (opt.feedback || (scr.isMastery ? 'Recorded cleanly!' : 'Great job!')) + (challengeUnlocked ? ' 🌟 Gold Challenge Mission unlocked next!' : '');
           const stars = scr.isHots ? 3 : st.attempts === 1 ? 2 : 1;
           showPraise(scr.isHots ? 'Brilliant Thinking!' : 'Awesome!', stars, 1);
 
@@ -2138,47 +2194,50 @@
       tl.timeScale(ms.slowMode ? 0.58 : 1);
       activeMachineTl = tl;
 
-      // Beat 1: Receiver moves to Slot 1 & capitalizes
+      // Beat 1: Receiver arches smoothly to Slot 1 & visibly flips capitalization mid-flight
       tl.addLabel('beat1_receiver');
       const flight1 = flyCapsule(
         document.getElementById('actObj'),
         document.getElementById('pasSlot1'),
         'm-obj',
-        `${esc(scr.active.object)}<small>Moving First...</small>`,
-        `${esc(scr.passive.object)}<small>${esc(scr.passive.capFrom)} → ${esc(scr.passive.capTo)}!</small>`,
+        `${esc(scr.active.object)}<small>1. Moving to Front...</small>`,
+        `<span class="cap-flip-tag">${esc(scr.passive.capFrom)} &rarr; <strong>${esc(scr.passive.capTo)}</strong></span> ${esc(scr.passive.object)}<small>Capitalized Star!</small>`,
         () => {
           ms.step = 1;
           syncMachineDom();
           const b1 = document.querySelector('#pasSlot1 .m-block');
-          if (b1) global.gsap.fromTo(b1, { scale: 0.94, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.18, ease: 'power2.out', clearProps: 'transform,opacity' });
+          if (b1) {
+            b1.classList.add('cap-flipped');
+            global.gsap.fromTo(b1, { scale: 0.92, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.24, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
+          }
         },
-        0.54
+        0.78
       );
       if (flight1) tl.add(flight1, 'beat1_receiver');
 
-      // Beat 2: Helper BE stamps into Slot 2
-      tl.addLabel('beat2_helper', '+=0.34');
+      // Beat 2: Helper BE stamps into Slot 2 with visible helper reason
+      tl.addLabel('beat2_helper', '+=0.38');
       tl.call(() => {
         ms.step = 2;
         syncMachineDom();
         const b2 = document.querySelector('#pasSlot2 .m-block');
-        if (b2) global.gsap.fromTo(b2, { y: -12, scale: 1.08, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.24, ease: 'back.out(1.4)', clearProps: 'transform,opacity' });
+        if (b2) global.gsap.fromTo(b2, { y: -18, scale: 1.12, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
       }, null, 'beat2_helper');
 
       // Beat 3A: 3D Teal V1 flies into the 3rd Form Machine on conveyor
-      tl.addLabel('beat3_enter', '+=0.38');
+      tl.addLabel('beat3_enter', '+=0.42');
       tl.call(() => {
         const f3in = flyCapsule(
           document.getElementById('actVerb'),
           document.getElementById('morphLetters'),
           'm-v1-3d',
-          `${esc(scr.active.verb)}<small>Entering Belt...</small>`,
-          null,
+          `${esc(scr.active.verb)}<small>Entering Forge Belt...</small>`,
+          `${esc(scr.active.verb)}<small>Aligning Letters...</small>`,
           () => {
             ms.morphPhase = 'base';
             syncMachineDom();
           },
-          0.46
+          0.62
         );
         if (f3in && activeMachineTl === tl) {
           f3in.timeScale(tl.timeScale());
@@ -2186,57 +2245,57 @@
       }, null, 'beat3_enter');
 
       // Beat 3B: Curtains shut, gears spin fast, plasma laser sparks hit target letters
-      tl.addLabel('beat3_spark', '+=0.80');
+      tl.addLabel('beat3_spark', '+=0.92');
       tl.call(() => {
         ms.morphPhase = 'sparking';
         syncMachineDom();
       }, null, 'beat3_spark');
 
       // Beat 3C: Old letter ejects & molten bronze V3 locks into place
-      tl.addLabel('beat3_morph', '+=0.62');
+      tl.addLabel('beat3_morph', '+=0.68');
       tl.call(() => {
         ms.morphPhase = 'morphing';
         syncMachineDom();
         const newChs = document.querySelectorAll('#morphLetters .mch-new');
         if (newChs.length) {
-          global.gsap.fromTo(newChs, { y: -8, scale: 0.9, autoAlpha: 0 }, { y: 0, scale: 1.14, autoAlpha: 1, duration: 0.24, stagger: 0.04, ease: 'back.out(1.5)', clearProps: 'opacity' });
+          global.gsap.fromTo(newChs, { y: -8, scale: 0.9, autoAlpha: 0 }, { y: 0, scale: 1.14, autoAlpha: 1, duration: 0.26, stagger: 0.05, ease: 'back.out(1.5)', clearProps: 'opacity' });
         }
       }, null, 'beat3_morph');
 
       // Beat 3D: Newly forged molten-bronze V3 exits to Slot 3
-      tl.addLabel('beat3_exit', '+=0.72');
+      tl.addLabel('beat3_exit', '+=0.78');
       tl.call(() => {
         const f3out = flyCapsule(
           document.getElementById('morphLetters'),
           document.getElementById('pasSlot3'),
           'm-v3',
-          `${esc(scr.passive.v3)}<small>Forged 3rd Form!</small>`,
-          null,
+          `${esc(scr.passive.v3)}<small>Transformed V3!</small>`,
+          `${esc(scr.passive.v3)}<small>Locking into Slot 3</small>`,
           () => {
             ms.step = 3;
             ms.morphPhase = 'done';
             syncMachineDom();
             const b3 = document.querySelector('#pasSlot3 .m-block');
-            if (b3) global.gsap.fromTo(b3, { scale: 0.94, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.18, ease: 'power2.out', clearProps: 'transform,opacity' });
+            if (b3) global.gsap.fromTo(b3, { scale: 0.92, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' });
           },
-          0.50
+          0.64
         );
         if (f3out && activeMachineTl === tl) {
           f3out.timeScale(tl.timeScale());
         }
       }, null, 'beat3_exit');
 
-      // Beat 4: Optional Doer glides to Slot 4 ("by ...")
-      tl.addLabel('beat4_agent', '+=0.78');
+      // Beat 4: Doer glides in arc to Slot 4 & attaches "by ..." in lowercase
+      tl.addLabel('beat4_agent', '+=0.86');
       tl.call(() => {
         const f4 = flyCapsule(
           document.getElementById('actSubj'),
           document.getElementById('pasSlot4'),
           'm-agent',
-          `${esc(scr.active.subject)}<small>Moving to End</small>`,
-          `${esc(scr.passive.agent)}.<small>Added "by"</small>`,
+          `${esc(scr.active.subject)}<small>Doer Moving...</small>`,
+          `<strong>by</strong> ${esc(scr.active.subject.toLowerCase())}.<small>Lowercase + "by"</small>`,
           finishMachineSequence,
-          0.52
+          0.72
         );
         if (f4 && activeMachineTl === tl) {
           f4.timeScale(tl.timeScale());
@@ -2245,38 +2304,175 @@
     };
   }
 
-  // --- 6. Rule Anchor ---
+  // --- 6. Interactive Rule Anchor (Order 4 Building Blocks + Synced Demo + 6 Verbs) ---
   function renderRuleAnchor(body, scr) {
+    startTimer(scr.id);
+    const rf = STATE.ruleFormula;
+    const byId = {};
+    (scr.formula || []).forEach((f) => { byId[f.id] = f; });
+    const usedIds = new Set(rf.slots.filter(Boolean));
+    const allFilled = rf.slots.every(Boolean);
+    const demoWords = (scr.demoSentence && scr.demoSentence.words) || ['Bridges', 'are', 'designed', 'by engineers.'];
+
     body.innerHTML = `
       <div class="screen-head">
-        <span class="stage-badge">${esc(scr.badge)}</span>
-        <span class="cue-pill">${!STATE.v3Heard ? modernPointerHtml('v3CardHand', 'down', 'guide-hand inline-hand') + ' ' : ''}${esc(scr.cue)}</span>
+        <span class="stage-badge badge-core">${esc(scr.badge)}</span>
+        <span class="cue-pill">${rf.solved && !STATE.v3Heard ? modernPointerHtml('v3CardHand', 'down', 'guide-hand inline-hand') + ' ' : ''}${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div class="formula-strip" id="formulaStrip"></div>
-      <div class="v3-grid-6" id="v3Grid"></div>
+      <div class="formula-arrange-wrap">
+        <div class="formula-slots-row" id="formulaSlotsRow">
+          ${[0, 1, 2, 3].map((i) => {
+            const f = rf.slots[i] ? byId[rf.slots[i]] : null;
+            const glow = rf.demoing && rf.activeSlotIdx === i ? 'demo-glow' : '';
+            return `
+              <button type="button" class="formula-slot-box ${f ? 'filled' : ''} ${glow}" id="fSlot_${i}" data-slot="${i}" ${rf.solved || rf.demoing ? 'disabled' : ''}>
+                ${
+                  f
+                    ? `<span class="m-block ${esc(f.cls)}" style="padding:5px 10px;font-size:0.84rem;">${esc(f.part)}<small>${esc(f.role)}</small></span>`
+                    : `<span style="font-size:0.78rem;font-weight:800;color:var(--muted);">Step ${i + 1}: Tap card</span>`
+                }
+              </button>`;
+          }).join('')}
+        </div>
+        ${
+          !rf.solved
+            ? `<div class="formula-tray" id="formulaTray">
+                 ${(rf.poolOrder || [0, 1, 2, 3]).map((idx) => {
+                   const item = scr.formula[idx];
+                   if (!item) return '';
+                   const picked = usedIds.has(item.id);
+                   return `<button type="button" class="formula-pick-btn" data-pick-id="${esc(item.id)}" ${picked || rf.demoing ? 'disabled' : ''}>${esc(item.part)}</button>`;
+                 }).join('')}
+               </div>
+               <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
+                 <button type="button" class="btn btn-primary" id="checkFormulaBtn" ${!allFilled || rf.demoing ? 'disabled' : ''}>✓ Check My Recipe</button>
+                 <button type="button" class="btn btn-secondary" id="clearFormulaBtn" ${!usedIds.size || rf.demoing ? 'disabled' : ''}>↺ Reset</button>
+               </div>`
+            : ''
+        }
+        <div class="formula-live-demo">
+          <span style="font-size:0.8rem;font-weight:800;color:var(--muted);">Model: <em>${esc((scr.demoSentence && scr.demoSentence.active) || 'Engineers design bridges.')}</em> &rarr;</span>
+          <div class="formula-demo-words">
+            ${[0, 1, 2, 3].map((i) => {
+              const fid = rf.slots[i];
+              const lit = rf.solved || (rf.demoing && rf.activeSlotIdx >= i);
+              const f = fid ? byId[fid] : scr.formula[i];
+              return `<span id="fDemoWord_${i}" class="${lit ? esc(f.cls) : ''}" style="padding:3px 9px;border-radius:8px;font-weight:800;opacity:${lit ? '1' : '0.32'};">${esc(demoWords[i] || f.sample)}</span>`;
+            }).join('')}
+          </div>
+        </div>
+        ${rf.msg ? `<div class="feedback-box ${esc(rf.kind || 'hint')}" style="margin-top:8px;"><span>${rf.kind === 'ok' ? '✅' : '💡'}</span><div>${esc(rf.msg)}</div></div>` : ''}
+      </div>
+      <div class="v3-grid-6" id="v3Grid" style="${rf.solved ? '' : 'opacity:0.45;pointer-events:none;'}"></div>
     `;
-    const fs = body.querySelector('#formulaStrip');
-    scr.formula.forEach((f, idx) => {
-      if (idx > 0) {
-        const sp = document.createElement('span');
-        sp.style.cssText = 'font-weight:900;color:var(--muted);font-size:1.3rem;';
-        sp.textContent = '+';
-        fs.appendChild(sp);
-      }
-      const blk = document.createElement('span');
-      blk.className = 'm-block ' + f.cls;
-      blk.innerHTML = `${esc(f.part)}<small>${esc(f.role)}</small>`;
-      fs.appendChild(blk);
+
+    body.querySelectorAll('#formulaTray .formula-pick-btn').forEach((btn) => {
+      btn.onclick = () => {
+        if (rf.solved || rf.demoing) return;
+        const nextOpen = rf.slots.indexOf(null);
+        if (nextOpen < 0) return;
+        rf.slots[nextOpen] = btn.dataset.pickId;
+        rf.msg = null;
+        renderCurrentScreen();
+      };
     });
+
+    body.querySelectorAll('#formulaSlotsRow .formula-slot-box').forEach((slotEl) => {
+      slotEl.onclick = () => {
+        if (rf.solved || rf.demoing) return;
+        const si = Number(slotEl.dataset.slot);
+        if (!rf.slots[si]) return;
+        rf.slots[si] = null;
+        rf.msg = null;
+        renderCurrentScreen();
+      };
+    });
+
+    const clearBtn = body.querySelector('#clearFormulaBtn');
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        if (rf.demoing || rf.solved) return;
+        rf.slots = [null, null, null, null];
+        rf.msg = null;
+        renderCurrentScreen();
+      };
+    }
+
+    const checkBtn = body.querySelector('#checkFormulaBtn');
+    if (checkBtn) {
+      checkBtn.onclick = () => {
+        if (!rf.slots.every(Boolean) || rf.demoing || rf.solved) return;
+        rf.attempts += 1;
+        const expected = scr.formula.map((f) => f.id);
+        const ok = rf.slots.every((id, i) => id === expected[i]);
+        telemetry.track({
+          stage_id: scr.stage_id,
+          activity_id: 'rule_formula_sort',
+          objective_id: 'EW5.U3.GRAM.O3',
+          action_type: 'attempt_submitted',
+          attempt_number: rf.attempts,
+          used_hint: !ok,
+          is_correct: ok,
+          misconception_code: ok ? null : 'ERR_WORD_ORDER',
+          response_payload: { submitted_order: [...rf.slots] },
+          duration_ms: elapsedMs(scr.id)
+        });
+        if (ok) {
+          rf.solved = true;
+          rf.kind = 'ok';
+          rf.msg = 'Exact recipe! Receiver + is/are + V3 + (by ...). Now tap any verb card below!';
+          showPraise('Formula Master!', 2, 1);
+          speakText('Great job! You built the exact passive recipe! Now tap any verb card below.', 'praise_great_job', null, { mode: 'user', role: 'narrator' });
+          renderCurrentScreen();
+          return;
+        }
+
+        // Wrong arrangement: animate synchronized step-by-step correction on slots AND live model sentence!
+        rf.demoing = true;
+        rf.activeSlotIdx = -1;
+        rf.slots = [null, null, null, null];
+        rf.kind = 'hint';
+        rf.msg = 'Not quite! Watch the simulation arrange all 4 blocks into "Bridges are designed by engineers."!';
+        speakText(rf.msg, scr.demoAudio || 'formula_arrange_demo', null, { mode: 'user', role: 'narrator' });
+        renderCurrentScreen();
+
+        const stepInterval = isReducedMotion() ? 180 : 620;
+        expected.forEach((fid, stepIdx) => {
+          machineTimers.push(setTimeout(() => {
+            rf.slots[stepIdx] = fid;
+            rf.activeSlotIdx = stepIdx;
+            renderCurrentScreen();
+            if (global.gsap && !isReducedMotion()) {
+              const sEl = document.getElementById('fSlot_' + stepIdx);
+              const wEl = document.getElementById('fDemoWord_' + stepIdx);
+              if (sEl) global.gsap.fromTo(sEl, { scale: 0.9, y: -10 }, { scale: 1, y: 0, duration: 0.28, ease: 'back.out(1.6)', clearProps: 'transform' });
+              if (wEl) global.gsap.fromTo(wEl, { scale: 0.88, y: 6 }, { scale: 1, y: 0, duration: 0.28, ease: 'back.out(1.6)', clearProps: 'transform' });
+            }
+          }, stepIdx * stepInterval + 220));
+        });
+
+        machineTimers.push(setTimeout(() => {
+          rf.demoing = false;
+          rf.activeSlotIdx = 3;
+          rf.solved = true;
+          rf.kind = 'ok';
+          rf.msg = 'Look! Thing first + is/are + V3 + (by ...). Now tap any verb card below to hear its V3!';
+          renderCurrentScreen();
+          refreshFooterNextCue(scr);
+        }, expected.length * stepInterval + 480));
+      };
+    }
 
     const vg = body.querySelector('#v3Grid');
     scr.verbs.forEach((v) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'v3-tile';
+      btn.disabled = !rf.solved;
       btn.innerHTML = `${esc(v.v1)} → ${esc(v.v2)} → <span class="hl-v3">${esc(v.v3)}</span> <span style="float:right;">🔊</span>`;
       btn.onclick = () => {
+        if (!rf.solved) return;
         const firstV3 = !STATE.v3Heard;
         STATE.v3Heard = true;
         if (firstV3) {
@@ -2300,8 +2496,8 @@
 
     const modeTabsHtml = hasYt
       ? `<div class="video-mode-bar">
-           <button type="button" id="vtTabYoutube" class="video-tab-btn ${mode === 'youtube' ? 'active' : ''}">🎬 Real Bridges Video (YouTube)</button>
-           <button type="button" id="vtTabDoc" class="video-tab-btn ${mode === 'documentary' ? 'active' : ''}">🎧 Offline Interactive Book Film</button>
+           <button type="button" id="vtTabDoc" class="video-tab-btn ${mode === 'documentary' ? 'active' : ''}">🌉 Real Bridges Film (Interactive)</button>
+           <button type="button" id="vtTabYoutube" class="video-tab-btn ${mode === 'youtube' ? 'active' : ''}">🎬 YouTube Clip</button>
          </div>`
       : '';
 
@@ -2397,21 +2593,22 @@
     const totalScenes = scr.scenes.length;
     const overallPct = Math.round(((vs.sceneIdx + vs.progress) / totalScenes) * 100);
     const showCpOverlay = vs.pausedAtCp && sc.checkpoint && !vs.solvedCps[sc.checkpoint.id];
+    const vidSrc = sc.videoSrc || sc.video;
 
     body.innerHTML = `
       <div class="screen-head">
-        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="stage-badge badge-core">${esc(scr.badge)}</span>
         ${modeTabsHtml || `<span class="cue-pill">${esc(scr.cue)}</span>`}
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="video-theater" id="videoTheater" data-anim-scene="${vs.sceneIdx}" data-anim-playing="${vs.playing ? '1' : '0'}">
         ${
-          sc.video
-            ? `<video src="${esc(sc.video)}" class="vt-img" autoplay muted loop playsinline></video>`
-            : `<img src="${esc(sc.image)}" alt="Engineering documentary scene" class="vt-img" />`
+          vidSrc
+            ? `<video id="vtClipVideo" src="${esc(vidSrc)}" class="vt-img" ${vs.playing ? 'autoplay' : ''} muted loop playsinline></video>`
+            : `<img src="${esc(sc.image)}" alt="Real bridge engineering scene" class="vt-img" />`
         }
         <canvas id="vtAnimCanvas" class="vt-anim-canvas" width="1280" height="714" aria-hidden="true"></canvas>
-        ${vs.playing ? '<span class="vt-live-pill"><span class="vt-live-dot"></span>LIVE 3D SCENE</span>' : ''}
+        ${vs.playing ? '<span class="vt-live-pill"><span class="vt-live-dot"></span>LIVE BRIDGE FILM</span>' : ''}
         <div class="vt-caption-bar">${esc(sc.caption)}</div>
         ${
           showCpOverlay
@@ -2529,6 +2726,13 @@
     renderCurrentScreen();
 
     const sc = scr.scenes[idx];
+    const clipVid = document.getElementById('vtClipVideo');
+    if (clipVid) {
+      try {
+        clipVid.currentTime = 0;
+        clipVid.play().catch(() => {});
+      } catch (e) {}
+    }
     if (STATE.soundEnabled && sc.audio) {
       playMp3(sc.audio);
     }
@@ -3096,71 +3300,223 @@
     }
   }
 
-  function renderCreateSentence(body, scr) {
+  function renderAdaptiveChallenge(body, scr) {
     startTimer(scr.id);
-    const tpl = scr.templates.find((t) => t.id === STATE.create.selectedId) || scr.templates[0];
-    const isSolved = Boolean(STATE.create.solvedMap[tpl.id]);
+    if (!STATE.challenge[scr.id]) {
+      STATE.challenge[scr.id] = { idx: 0, solved: {}, wrong: {}, msg: null, kind: null };
+    }
+    const ch = STATE.challenge[scr.id];
+    const tasks = scr.tasks || [];
+    const cur = tasks[ch.idx] || tasks[0];
+    const doneCount = Object.keys(ch.solved).length;
 
     body.innerHTML = `
       <div class="screen-head">
-        <span class="stage-badge hots">${esc(scr.badge)}</span>
+        <span class="stage-badge badge-challenge">${esc(scr.badge)}</span>
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
-      <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div class="create-cards" id="crPickers"></div>
-      <div class="create-preview">
-        <div>
-          <span class="hl-obj">${esc(tpl.thing)}</span>
-          <span class="hl-be" style="margin:0 4px;">${isSolved ? esc(tpl.expectedBe) : '___'}</span>
-          <span class="hl-v3">${esc(tpl.v3)}</span>
-          <span> ${esc(tpl.ending)}</span>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn btn-secondary" id="crIsBtn" ${isSolved ? 'disabled' : ''}>is</button>
-          <button type="button" class="btn btn-secondary" id="crAreBtn" ${isSolved ? 'disabled' : ''}>are</button>
-        </div>
+      <h2 class="screen-title">${esc(scr.title)} (${Math.min(ch.idx + 1, tasks.length)}/${tasks.length})</h2>
+      <div class="context-banner" style="border-left-color:var(--purple);background:var(--purple-soft);">
+        🌟 Unlocked by your strong accuracy! Solve both editor challenges to advance to Mastery!
       </div>
-      <div id="crFb"></div>
+      <p class="q-prompt-lg">${esc(cur.prompt)}</p>
+      <div class="options-col" id="chOpts"></div>
+      <div id="chFb"></div>
     `;
-    const pk = body.querySelector('#crPickers');
-    scr.templates.forEach((t) => {
+
+    const optsEl = body.querySelector('#chOpts');
+    cur.options.forEach((opt) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'opt-btn' + (t.id === tpl.id ? ' correct' : '');
-      b.style.textAlign = 'center';
-      b.textContent = t.thing + (STATE.create.solvedMap[t.id] ? ' ✓' : '');
-      b.onclick = () => { STATE.create.selectedId = t.id; STATE.create.msg = null; renderCurrentScreen(); };
-      pk.appendChild(b);
+      b.className = 'opt-btn';
+      const wasWrong = (ch.wrong[cur.id] || []).includes(opt.text);
+      if (ch.solved[cur.id] && opt.isCorrect) b.classList.add('correct');
+      else if (wasWrong) b.classList.add('wrong');
+      b.disabled = Boolean(ch.solved[cur.id]) || wasWrong;
+      b.textContent = opt.text;
+      b.onclick = () => {
+        if (ch.solved[cur.id]) return;
+        telemetry.track({
+          stage_id: scr.stage_id,
+          activity_id: cur.id,
+          objective_id: scr.objective_id,
+          action_type: 'attempt_submitted',
+          attempt_number: (ch.wrong[cur.id] || []).length + 1,
+          used_hint: !opt.isCorrect,
+          is_correct: Boolean(opt.isCorrect),
+          misconception_code: opt.isCorrect ? null : 'ERR_CHALLENGE_STRETCH',
+          response_payload: { selected: opt.text },
+          duration_ms: elapsedMs(scr.id)
+        });
+        if (opt.isCorrect) {
+          ch.solved[cur.id] = true;
+          ch.kind = 'ok';
+          ch.msg = opt.feedback;
+          showPraise('Gold Editor!', 3, 2);
+          speakText(opt.feedback, 'praise_great_job', null, { mode: 'user', role: 'narrator' });
+          if (ch.idx < tasks.length - 1) {
+            machineTimers.push(setTimeout(() => { ch.idx += 1; ch.msg = null; renderCurrentScreen(); }, 750));
+          }
+        } else {
+          if (!ch.wrong[cur.id]) ch.wrong[cur.id] = [];
+          ch.wrong[cur.id].push(opt.text);
+          ch.kind = 'hint';
+          ch.msg = opt.hint;
+          speakText(opt.hint, 'hint_check_be_v3', null, { mode: 'user', role: 'narrator' });
+        }
+        renderCurrentScreen();
+      };
+      optsEl.appendChild(b);
     });
 
-    const handlePick = (be) => {
-      const ok = be === tpl.expectedBe;
-      const full = `${tpl.thing} ${tpl.expectedBe} ${tpl.v3} ${tpl.ending}`;
-      telemetry.track({
-        stage_id: scr.stage_id, activity_id: 'create_' + tpl.id, objective_id: scr.objective_id,
-        action_type: 'attempt_submitted', attempt_number: 1, used_hint: !ok, is_correct: ok,
-        misconception_code: ok ? null : 'ERR_SINGULAR_ARE_INSTEAD_OF_IS',
-        response_payload: { thing: tpl.thing, picked_be: be, sentence: full }, duration_ms: elapsedMs(scr.id)
-      });
-      if (ok) {
-        STATE.create.solvedMap[tpl.id] = true;
-        STATE.create.kind = 'ok';
-        STATE.create.msg = `Your sentence: "${full}"`;
-        showPraise('Creative Engineer!', 3, 2);
-        speakText('Your sentence reads: ' + full, 'praise_great_job', null, { mode: 'user', role: 'narrator' });
-      } else {
-        STATE.create.kind = 'hint';
-        STATE.create.msg = `Look closely at "${tpl.thing}" — is it singular/uncountable ("is") or plural ("are")?`;
-        const crHintAudio = tpl.expectedBe === 'is' ? 'hint_uncountable' : 'hint_check_be_v3';
-        speakText('Careful! Look closely at ' + tpl.thing + '. Is it singular or plural?', crHintAudio, null, { mode: 'user', role: 'narrator' });
-      }
-      renderCurrentScreen();
-    };
-    body.querySelector('#crIsBtn').onclick = () => handlePick('is');
-    body.querySelector('#crAreBtn').onclick = () => handlePick('are');
+    if (ch.msg) {
+      body.querySelector('#chFb').innerHTML = `<div class="feedback-box ${esc(ch.kind || 'hint')}"><span>${ch.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(ch.msg)}</div></div>`;
+    } else if (doneCount === tasks.length) {
+      body.querySelector('#chFb').innerHTML = `<div class="feedback-box ok"><span>🏆</span><div>Stretch Challenge Complete! Continue →</div></div>`;
+    }
+  }
 
-    if (STATE.create.msg) {
-      body.querySelector('#crFb').innerHTML = `<div class="feedback-box ${STATE.create.kind}"><span>${STATE.create.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(STATE.create.msg)}</div></div>`;
+  function renderCreateSentence(body, scr) {
+    startTimer(scr.id);
+    const cs = STATE.create;
+    const missions = scr.missions || [];
+    const m = missions[cs.missionIdx] || missions[0];
+    if (!cs.stepData[m.id]) {
+      cs.stepData[m.id] = { recv: null, be: null, v3: null, agent: null, wrong: {} };
+    }
+    const sd = cs.stepData[m.id];
+    const perfTier = getPerformanceTier();
+    const isSolved = Boolean(cs.solvedMissions[m.id]);
+
+    const previewRecv = sd.recv || '___';
+    const previewBe = sd.be || '___';
+    const previewV3 = sd.v3 || '___';
+    const previewEnd = sd.agent ? sd.agent.shortEnding : '___';
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-challenge">${esc(scr.badge)}</span>
+        <span class="cue-pill">${perfTier === 'challenge' ? '👑 Expert Writer Path • ' : ''}${esc(scr.cue)}</span>
+      </div>
+      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <div class="hots-studio-wrap">
+        <div class="create-cards" id="crMissionTabs"></div>
+        ${
+          perfTier === 'support'
+            ? `<div class="hots-scaffold-strip">💡 Adaptive Scaffold: Build <strong>Receiver + is/are + V3</strong> first, then decide whether naming <strong>"by..."</strong> helps the reader!</div>`
+            : ''
+        }
+        <div class="hots-active-card">
+          <div>
+            <span style="font-size:0.74rem;font-weight:800;color:var(--purple);text-transform:uppercase;">Active Situation:</span>
+            <strong style="margin-left:6px;color:var(--navy);">${esc(m.activeSentence)}</strong>
+          </div>
+          <button type="button" class="audio-btn" id="crHearInstrBtn">🔊 Instructions</button>
+        </div>
+
+        <div class="create-preview">
+          <div>
+            <span class="hl-obj">${esc(previewRecv)}</span>
+            <span class="hl-be" style="margin:0 4px;">${esc(previewBe)}</span>
+            <span class="hl-v3">${esc(previewV3)}</span>
+            <span class="hl-agent" style="margin-left:4px;">${esc(previewEnd)}</span>
+          </div>
+          ${isSolved ? `<button type="button" class="audio-btn" id="crSpeakBuiltBtn">🔊 Read Sentence</button>` : ''}
+        </div>
+
+        <div class="hots-steps-grid">
+          <div class="hots-step-box ${sd.recv ? 'step-done' : ''}" id="hotsStep1">
+            <div class="hots-step-title">Step 1: Choose Passive Receiver</div>
+            <div class="hots-choices-row" id="hotsChoices1"></div>
+          </div>
+          <div class="hots-step-box ${sd.be ? 'step-done' : ''}" id="hotsStep2" style="${sd.recv ? '' : 'opacity:0.45;pointer-events:none;'}">
+            <div class="hots-step-title">Step 2: Choose Helper Verb (is / are)</div>
+            <div class="hots-choices-row" id="hotsChoices2"></div>
+          </div>
+          <div class="hots-step-box ${sd.v3 ? 'step-done' : ''}" id="hotsStep3" style="${sd.be ? '' : 'opacity:0.45;pointer-events:none;'}">
+            <div class="hots-step-title">Step 3: Choose True Past Participle (V3)</div>
+            <div class="hots-choices-row" id="hotsChoices3"></div>
+          </div>
+          <div class="hots-step-box ${sd.agent ? 'step-done' : ''}" id="hotsStep4" style="${sd.v3 ? '' : 'opacity:0.45;pointer-events:none;'}">
+            <div class="hots-step-title">Step 4: Keep or Omit "by..."?</div>
+            <div class="hots-choices-row" id="hotsChoices4"></div>
+          </div>
+        </div>
+        <div id="crFb"></div>
+      </div>
+    `;
+
+    body.querySelector('#crHearInstrBtn').onclick = (e) => speakText(scr.guideIntro, scr.audio || 'hots_create_instr', e.currentTarget);
+    const speakBuilt = body.querySelector('#crSpeakBuiltBtn');
+    if (speakBuilt) speakBuilt.onclick = (e) => speakText(m.full, 'praise_great_job', e.currentTarget);
+
+    const tabs = body.querySelector('#crMissionTabs');
+    missions.forEach((mi, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-btn' + (idx === cs.missionIdx ? ' correct' : '');
+      b.textContent = mi.label + (cs.solvedMissions[mi.id] ? ' ✓' : '');
+      b.onclick = () => { cs.missionIdx = idx; cs.msg = null; renderCurrentScreen(); };
+      tabs.appendChild(b);
+    });
+
+    function mountChoices(hostId, stepKey, choices, misconception, onSuccess) {
+      const host = body.querySelector(hostId);
+      if (!host) return;
+      const doneVal = sd[stepKey];
+      const wrongList = sd.wrong[stepKey] || [];
+      choices.forEach((ch) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hots-chip-btn';
+        if (doneVal && ch.isCorrect) b.classList.add('chosen-ok');
+        else if (wrongList.includes(ch.text)) b.classList.add('chosen-wrong');
+        b.textContent = ch.text;
+        b.disabled = Boolean(doneVal);
+        b.onclick = () => {
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: `${m.id}_${stepKey}`,
+            objective_id: scr.objective_id,
+            action_type: 'attempt_submitted',
+            attempt_number: wrongList.length + 1,
+            used_hint: !ch.isCorrect,
+            is_correct: Boolean(ch.isCorrect),
+            misconception_code: ch.isCorrect ? null : misconception,
+            response_payload: { choice: ch.text },
+            duration_ms: elapsedMs(scr.id)
+          });
+          if (ch.isCorrect) {
+            sd[stepKey] = stepKey === 'agent' ? ch : ch.text;
+            cs.kind = 'ok';
+            cs.msg = onSuccess(ch);
+            renderCurrentScreen();
+          } else {
+            if (!sd.wrong[stepKey]) sd.wrong[stepKey] = [];
+            if (!sd.wrong[stepKey].includes(ch.text)) sd.wrong[stepKey].push(ch.text);
+            cs.kind = 'hint';
+            cs.msg = ch.hint || 'Check the grammar clue and try again!';
+            const audioMap = { recv: 'hint_passive_focus', be: 'hint_uncountable', v3: 'hint_check_be_v3', agent: 'hint_passive_focus' };
+            speakText(cs.msg, audioMap[stepKey] || 'hint_check_be_v3', null, { mode: 'user', role: 'narrator' });
+            renderCurrentScreen();
+          }
+        };
+        host.appendChild(b);
+      });
+    }
+
+    mountChoices('#hotsChoices1', 'recv', m.receiverChoices, 'ERR_PASSIVE_FOCUS_MISCONCEPTION', () => 'Nice! The receiver moves to position #1!');
+    mountChoices('#hotsChoices2', 'be', m.beChoices, 'ERR_SINGULAR_ARE_INSTEAD_OF_IS', () => 'Exact helper verb selected!');
+    mountChoices('#hotsChoices3', 'v3', m.v3Choices, 'ERR_V2_INSTEAD_OF_V3', () => 'Spot on! True Past Participle (V3) selected!');
+    mountChoices('#hotsChoices4', 'agent', m.agentChoices, 'ERR_AGENT_CHOICE', (ch) => {
+      cs.solvedMissions[m.id] = true;
+      showPraise('Master Writer!', 3, 2);
+      speakText(ch.reason, 'praise_great_job', null, { mode: 'user', role: 'narrator' });
+      return `🎉 "${m.full}" — ${ch.reason}`;
+    });
+
+    if (cs.msg) {
+      body.querySelector('#crFb').innerHTML = `<div class="feedback-box ${esc(cs.kind || 'hint')}"><span>${cs.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(cs.msg)}</div></div>`;
     }
   }
 
@@ -3342,22 +3698,216 @@
     celebrateRafId = requestAnimationFrame(tick);
   }
 
-  function renderFinale(body, scr) {
-    const snap = telemetry.getSnapshot();
-    const statusLabel = { mastered: 'Mastered', developing: 'With Support', needs_support: 'Needs Practice', internalized: 'Value Earned', not_started: 'Pending' };
-    const barColor = (st) => (st === 'mastered' ? '#138a5b' : st === 'developing' ? '#e68a1e' : st === 'needs_support' ? '#c81e3d' : st === 'internalized' ? '#1d5bd6' : '#9aa8be');
-    const lmsName = global.SCORM && global.SCORM.name ? global.SCORM.name() : '';
-    const finaleTitle = lmsName ? `Congratulations, ${lmsName}!` : scr.title;
+  function computeInitialMasteryScore() {
+    return ['scr_mast_1', 'scr_mast_2', 'scr_mast_3'].filter((id) => STATE.mcq[id] && STATE.mcq[id].solved).length;
+  }
+
+  function renderMasteryGate(body, scr) {
+    startTimer(scr.id);
+    const ms = STATE.mastery;
+    const scoreNow = computeInitialMasteryScore();
+    const threshold = scr.passThreshold || 3;
 
     body.innerHTML = `
       <div class="screen-head">
-        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="stage-badge badge-mastery">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <div class="mastery-gate-card">
+        <p style="font-size:1.05rem;font-weight:700;color:var(--navy);margin:0 0 14px;">
+          You completed the 3 independent mastery questions! Click the action button below to check your result and unlock your next step.
+        </p>
+        ${
+          !ms.checked
+            ? `<button type="button" class="btn btn-accent" id="checkMasteryBtn" style="font-size:1.08rem;padding:12px 24px;">🎯 Check My Mastery Score</button>`
+            : ms.passedInitial
+              ? `<div class="feedback-box ok" style="justify-content:center;font-size:1rem;">
+                   <span>🏆</span>
+                   <div><strong>Mastered! (${scoreNow}/3 Correct)</strong> — Fantastic work! Your Mastery Badge is unlocked. Click Continue to view your final report!</div>
+                 </div>`
+              : `<div class="feedback-box hint" style="justify-content:center;font-size:0.98rem;">
+                   <span>💛</span>
+                   <div><strong>Score: ${scoreNow}/3 — Almost there!</strong> Let's review a quick video &amp; 4-step guide next, then take your second mastery check!</div>
+                 </div>`
+        }
+      </div>
+    `;
+
+    const chkBtn = body.querySelector('#checkMasteryBtn');
+    if (chkBtn) {
+      chkBtn.onclick = () => {
+        const s = computeInitialMasteryScore();
+        ms.checked = true;
+        ms.initialScore = s;
+        ms.passedInitial = s >= threshold;
+
+        if (ms.passedInitial) {
+          ms.finalStatus = 'mastered_first_try';
+          telemetry.setFinalMasteryResult({
+            status: 'mastered_first_try',
+            initial_score: s,
+            initial_total: 3,
+            remedial_completed: false,
+            recheck_passed: null
+          });
+          showPraise('Mastery Verified!', 3, 2);
+          speakText('Fantastic work! You have mastered the Present Simple Passive!', scr.passAudio || 'mast_pass_praise', null, { mode: 'user', role: 'narrator' });
+        } else {
+          // Route to remedial guide + second check
+          const gateIdx = STATE.queue.indexOf('scr_mastery_gate');
+          if (gateIdx >= 0 && !STATE.queue.includes('scr_mastery_remedial')) {
+            STATE.queue.splice(gateIdx + 1, 0, 'scr_mastery_remedial', 'scr_mastery_recheck');
+          }
+          speakText('Let us review the simple steps together, then try a quick second check!', 'hint_check_be_v3', null, { mode: 'user', role: 'narrator' });
+        }
+        renderCurrentScreen();
+      };
+    }
+  }
+
+  function renderMasteryRemedial(body, scr) {
+    startTimer(scr.id);
+    const ms = STATE.mastery;
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-remedial">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <div class="remedial-split">
+        <div>
+          <div class="machine-media-frame" style="min-height:210px;">
+            <video id="remedialGuideVid" class="machine-media-el" src="${esc(scr.videoSrc)}" autoplay loop muted playsinline controls></video>
+            <span class="machine-media-tag">Step-by-Step Passive Machine</span>
+          </div>
+          <div style="margin-top:8px;text-align:center;">
+            <button type="button" class="audio-btn" id="remedialHearGuideBtn">🔊 Hear 4-Step Coaching</button>
+          </div>
+        </div>
+        <div class="remedial-steps-list">
+          ${(scr.steps || []).map((st) => `
+            <div class="remedial-step-item active-step" data-rstep="${st.num}">
+              <span class="m-block ${esc(st.cls)}" style="padding:2px 8px;font-size:0.78rem;margin-right:6px;">Step ${st.num}</span>
+              <strong style="color:var(--navy);font-size:0.94rem;">${esc(st.title)}</strong>
+              <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">${esc(st.detail)}</div>
+            </div>
+          `).join('')}
+          <button type="button" class="btn btn-primary" id="remedialReadyBtn" style="margin-top:4px;">
+            ${ms.remedialReviewed ? '✓ Ready! Click Continue for Rematch →' : '✓ I Reviewed the 4 Steps — Ready for Check #2!'}
+          </button>
+        </div>
+      </div>
+    `;
+
+    body.querySelector('#remedialHearGuideBtn').onclick = (e) => {
+      ms.remedialReviewed = true;
+      speakText(scr.guideIntro, scr.audio || 'formula_arrange_demo', e.currentTarget);
+      refreshFooterNextCue(scr);
+    };
+    body.querySelectorAll('.remedial-step-item').forEach((el) => {
+      el.onclick = () => {
+        ms.remedialReviewed = true;
+        refreshFooterNextCue(scr);
+      };
+    });
+    body.querySelector('#remedialReadyBtn').onclick = () => {
+      ms.remedialReviewed = true;
+      renderCurrentScreen();
+    };
+  }
+
+  function renderMasteryRecheck(body, scr) {
+    startTimer(scr.id);
+    const ms = STATE.mastery;
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-remedial">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <div style="max-width:740px;margin:0 auto;">
+        <p class="q-prompt-lg">${esc(scr.prompt)}</p>
+        <div class="options-col" id="recheckOpts"></div>
+        <div id="recheckFb"></div>
+      </div>
+    `;
+    const col = body.querySelector('#recheckOpts');
+    scr.options.forEach((opt) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-btn';
+      if (ms.recheckAttempted) {
+        if (opt.isCorrect) b.classList.add('correct');
+        else if (ms.recheckPicked === opt.text) b.classList.add('wrong');
+      }
+      b.disabled = ms.recheckAttempted;
+      b.textContent = opt.text;
+      b.onclick = () => {
+        if (ms.recheckAttempted) return;
+        ms.recheckAttempted = true;
+        ms.recheckPicked = opt.text;
+        ms.recheckPassed = Boolean(opt.isCorrect);
+        ms.finalStatus = ms.recheckPassed ? 'mastered_after_remedial' : 'not_mastered';
+        ms.feedback = opt.isCorrect
+          ? opt.feedback
+          : 'Not yet mastered — your score and follow-up flag have been recorded in your final performance report.';
+
+        telemetry.setFinalMasteryResult({
+          status: ms.finalStatus,
+          initial_score: ms.initialScore,
+          initial_total: 3,
+          remedial_completed: true,
+          recheck_passed: ms.recheckPassed
+        });
+        if (ms.recheckPassed) {
+          showPraise('Mastered After Review!', 2, 1);
+          speakText(opt.feedback, scr.audio || 'off_bridge_designed', null, { mode: 'user', role: 'narrator' });
+        } else {
+          telemetry.awardMotivation({ resetStreak: true });
+          speakText('This check is recorded for teacher follow-up in your final report.', 'hint_check_be_v3', null, { mode: 'user', role: 'narrator' });
+        }
+        renderCurrentScreen();
+      };
+      col.appendChild(b);
+    });
+    if (ms.recheckAttempted && ms.feedback) {
+      body.querySelector('#recheckFb').innerHTML = `<div class="feedback-box ${ms.recheckPassed ? 'ok' : 'err'}"><span>${ms.recheckPassed ? '🌟' : '📋'}</span><div>${esc(ms.feedback)}</div></div>`;
+    }
+  }
+
+  function renderFinale(body, scr) {
+    const snap = telemetry.getSnapshot();
+    const mr = snap.final_mastery_report;
+    const statusLabel = { mastered: 'Mastered', developing: 'With Support', needs_support: 'Needs Practice', internalized: 'Value Earned', not_started: 'Pending' };
+    const barColor = (st) => (st === 'mastered' ? '#138a5b' : st === 'developing' ? '#e68a1e' : st === 'needs_support' ? '#c81e3d' : st === 'internalized' ? '#1d5bd6' : '#9aa8be');
+    const lmsName = global.SCORM && global.SCORM.name ? global.SCORM.name() : '';
+    const isUnmet = mr && mr.status === 'not_mastered';
+    const finaleTitle = isUnmet
+      ? `Keep Practising, ${lmsName || 'Junior Site Engineer'}!`
+      : lmsName ? `Congratulations, ${lmsName}!` : scr.title;
+
+    let reportBannerHtml = '';
+    if (mr) {
+      if (mr.status === 'mastered_first_try') {
+        reportBannerHtml = `<div class="report-status-banner mastered"><span>🏆 Final Mastery Status: <strong>Mastered (${mr.initial_score}/3 on First Check)</strong></span><span>Badge Unlocked ✓</span></div>`;
+      } else if (mr.status === 'mastered_after_remedial') {
+        reportBannerHtml = `<div class="report-status-banner mastered"><span>🌟 Final Mastery Status: <strong>Mastered After Remedial Coaching &amp; Rematch</strong></span><span>Recorded in Report ✓</span></div>`;
+      } else {
+        reportBannerHtml = `<div class="report-status-banner not-mastered"><span>📋 Final Mastery Status: <strong>Not Mastered (Initial ${mr.initial_score}/3 • Rematch Missed)</strong></span><span>Flagged: Needs Teacher Support</span></div>`;
+      }
+    }
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-mastery">${esc(scr.badge)}</span>
         <span class="cue-pill">⭐ ${snap.motivation.stars} Stars &bull; 👍 ${snap.motivation.likes} Likes &bull; 🔥 Best Streak ${snap.motivation.best_streak}</span>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-        <h2 class="screen-title" style="margin:0;">🏆 ${esc(finaleTitle)}</h2>
-        <span class="cue-pill">Ajyal Al-Mawaheb Honor Roll</span>
+        <h2 class="screen-title" style="margin:0;">${isUnmet ? '📋' : '🏆'} ${esc(finaleTitle)}</h2>
+        <span class="cue-pill">Ajyal Al-Mawaheb Performance Report</span>
       </div>
+      ${reportBannerHtml}
       <div class="mastery-grid">
         ${snap.objectives
           .map(
@@ -3385,7 +3935,7 @@
       </div>
     `;
     body.querySelector('#openDbBtn').onclick = () => { STATE.drawerOpen = true; renderTelemetryDrawer(); };
-    startFinaleCelebration();
+    if (!isUnmet) startFinaleCelebration();
   }
 
   function isScreenReadyForNext(scr) {
@@ -3393,15 +3943,19 @@
     if (scr.type === 'situation_sign') return Boolean(STATE.signHeard);
     if (scr.type === 'machine') return Boolean(STATE.machine[scr.id] && STATE.machine[scr.id].step >= 4 && !STATE.machine[scr.id].running);
     if (scr.type === 'mcq') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
-    if (scr.type === 'rule_anchor') return Boolean(STATE.v3Heard);
+    if (scr.type === 'rule_anchor') return Boolean(STATE.ruleFormula.solved && STATE.v3Heard);
     if (scr.type === 'interactive_video') return Boolean(STATE.ytSpot.solved || Object.keys(STATE.video.solvedCps).length >= 3);
     if (scr.type === 'adaptive_sorter') return Boolean(STATE.sorter[scr.id] && STATE.sorter[scr.id].done);
     if (scr.type === 'adaptive_v3_match') return Boolean(STATE.v3match[scr.id] && STATE.v3match[scr.id].matched.length === (scr.pairs || []).length);
+    if (scr.type === 'adaptive_challenge') return Boolean(STATE.challenge[scr.id] && (scr.tasks || []).every((t) => STATE.challenge[scr.id].solved[t.id]));
     if (scr.type === 'tunnel_match') return Object.keys(STATE.tunnel.matched).length === (scr.items || []).length;
     if (scr.type === 'tile_builder') return Boolean(STATE.tiles[scr.id] && STATE.tiles[scr.id].solved && (!scr.v3Word || STATE.tiles[scr.id].v3Found));
     if (scr.type === 'qa_workshop') return Boolean(STATE.qa[scr.id] && STATE.qa[scr.id].aSolved);
-    if (scr.type === 'create_sentence') return Object.keys(STATE.create.solvedMap).length >= 1;
+    if (scr.type === 'create_sentence') return Object.keys(STATE.create.solvedMissions).length >= 1;
     if (scr.type === 'value') return Boolean(STATE.value.choiceId);
+    if (scr.type === 'mastery_gate') return Boolean(STATE.mastery.checked);
+    if (scr.type === 'mastery_remedial') return Boolean(STATE.mastery.remedialReviewed);
+    if (scr.type === 'mastery_recheck') return Boolean(STATE.mastery.recheckAttempted);
     return false;
   }
 
@@ -3534,8 +4088,11 @@
     document.getElementById('progressFill').style.width = pct + '%';
 
     const card = document.getElementById('screenCard');
+    const pathType = scr.pathType || (scr.isHots ? 'challenge' : scr.isMastery ? 'mastery' : 'core');
+    card.className = 'screen-card theme-' + pathType;
     card.dataset.screenId = scr.id;
     card.dataset.screenType = scr.type;
+    card.dataset.pathType = pathType;
     card.innerHTML = '';
     const body = document.createElement('div');
     body.className = 'screen-body';
@@ -3550,12 +4107,21 @@
     else if (scr.type === 'interactive_video') renderInteractiveVideo(body, scr);
     else if (scr.type === 'adaptive_sorter') renderAdaptiveSorter(body, scr);
     else if (scr.type === 'adaptive_v3_match') renderAdaptiveV3Match(body, scr);
+    else if (scr.type === 'adaptive_challenge') renderAdaptiveChallenge(body, scr);
     else if (scr.type === 'tunnel_match') renderTunnelMatch(body, scr);
     else if (scr.type === 'tile_builder') renderTileBuilder(body, scr);
     else if (scr.type === 'qa_workshop') renderQaWorkshop(body, scr);
     else if (scr.type === 'create_sentence') renderCreateSentence(body, scr);
     else if (scr.type === 'value') renderValueScreen(body, scr);
+    else if (scr.type === 'mastery_gate') renderMasteryGate(body, scr);
+    else if (scr.type === 'mastery_remedial') renderMasteryRemedial(body, scr);
+    else if (scr.type === 'mastery_recheck') renderMasteryRecheck(body, scr);
     else if (scr.type === 'finale') renderFinale(body, scr);
+
+    const headBadge = body.querySelector('.screen-head .stage-badge');
+    if (headBadge) {
+      headBadge.classList.add('badge-' + pathType);
+    }
 
     if (scr.id !== 'scr_situation_1') {
       const head = body.querySelector('.screen-head');
@@ -3665,7 +4231,7 @@
       stopAllAudio();
       clearAsyncVisuals();
       telemetry.reset();
-      STATE.queue = DATA.screens.map((s) => s.id);
+      STATE.queue = DATA.screens.filter((s) => !s.dynamicOnly).map((s) => s.id);
       STATE.cursor = 0;
       STATE.sitAutoPlayed = false;
       STATE.guidedScreens = {};
@@ -3674,15 +4240,18 @@
       STATE.heroPin = null;
       STATE.mcq = {};
       STATE.machine = {};
+      STATE.ruleFormula = { slots: [null, null, null, null], poolOrder: [2, 0, 3, 1], attempts: 0, solved: false, demoing: false, activeSlotIdx: -1, msg: null, kind: null };
       STATE.ytSpot = { solved: false, wrongTexts: [], fb: null, kind: null };
       STATE.video = { sceneIdx: 0, playing: false, pausedAtCp: false, progress: 0, solvedCps: {}, cpMsg: null, cpKind: null, sceneStartMs: 0 };
       STATE.sorter = {};
       STATE.v3match = {};
+      STATE.challenge = {};
       STATE.tunnel = { selectedLeft: null, matched: {}, msg: null, kind: null, pulseStage: null, pulseUntil: 0 };
       STATE.tiles = {};
       STATE.qa = {};
-      STATE.create = { selectedId: 'cr_bag', solvedMap: {}, msg: null, kind: null };
+      STATE.create = { missionIdx: 0, solvedMissions: {}, stepData: {}, msg: null, kind: null };
       STATE.value = { choiceId: null };
+      STATE.mastery = { checked: false, initialScore: 0, passedInitial: false, remedialReviewed: false, recheckAttempted: false, recheckPassed: null, finalStatus: null, feedback: null };
       STATE.boostersInjected = new Set();
       lastAnimatedScreenId = null;
       lastHudSnapshot = { stars: 0, likes: 0, streak: 0 };

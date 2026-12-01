@@ -26,6 +26,7 @@
       this.affectiveChoice = null;
       this.adaptiveTriggers = [];
       this.motivation = { stars: 0, likes: 0, streak: 0, best_streak: 0 };
+      this.finalMasteryReport = null;
       this.listeners = [];
       this.loadFromStorage();
     }
@@ -52,6 +53,7 @@
         if (parsed.affectiveChoice) this.affectiveChoice = parsed.affectiveChoice;
         if (Array.isArray(parsed.adaptiveTriggers)) this.adaptiveTriggers = parsed.adaptiveTriggers;
         if (parsed.motivation) this.motivation = parsed.motivation;
+        if (parsed.finalMasteryReport) this.finalMasteryReport = parsed.finalMasteryReport;
       } catch (e) {}
     }
 
@@ -66,6 +68,7 @@
             affectiveChoice: this.affectiveChoice,
             adaptiveTriggers: this.adaptiveTriggers,
             motivation: this.motivation,
+            finalMasteryReport: this.finalMasteryReport,
             updatedAt: new Date().toISOString()
           })
         );
@@ -77,11 +80,34 @@
       this.affectiveChoice = null;
       this.adaptiveTriggers = [];
       this.motivation = { stars: 0, likes: 0, streak: 0, best_streak: 0 };
+      this.finalMasteryReport = null;
       this.sessionId = 'sess_' + Date.now().toString(36);
       try {
         global.localStorage.removeItem(STORAGE_KEY);
       } catch (e) {}
       this.notify();
+    }
+
+    setFinalMasteryResult(report) {
+      this.finalMasteryReport = {
+        status: report.status || 'not_mastered',
+        initial_score: Number(report.initial_score || 0),
+        initial_total: Number(report.initial_total || 3),
+        remedial_completed: Boolean(report.remedial_completed),
+        recheck_passed: report.recheck_passed === undefined ? null : Boolean(report.recheck_passed),
+        flagged_needs_support: report.status === 'not_mastered',
+        recorded_at: new Date().toISOString()
+      };
+      this.track({
+        stage_id: 'stage_7_mastery',
+        activity_id: 'final_mastery_report',
+        action_type:
+          this.finalMasteryReport.status === 'not_mastered'
+            ? 'MASTERY_UNMET_REPORTED'
+            : 'MASTERY_VERIFIED',
+        is_correct: this.finalMasteryReport.status !== 'not_mastered',
+        response_payload: this.finalMasteryReport
+      });
     }
 
     subscribe(fn) {
@@ -259,6 +285,7 @@
         event_count: this.events.length,
         motivation: { ...this.motivation },
         adaptive_scaffolds_triggered: [...this.adaptiveTriggers],
+        final_mastery_report: this.finalMasteryReport ? { ...this.finalMasteryReport } : null,
         generated_at: new Date().toISOString(),
         objectives: summaries
       };

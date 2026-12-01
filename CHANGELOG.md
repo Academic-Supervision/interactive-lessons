@@ -4,6 +4,26 @@
 
 ---
 
+## [2026-12-01] | Model: Gemini (Antigravity) | Scope: lessons/ew5-u3-grammar (Pedagogical, Visual & Adaptive Overhaul v1.2.0)
+- **Added / Updated Assets & Studio Audio (`res/assets/`, `res/audio/`, `imsmanifest.xml`):**
+  - Added straight-on eye-level Stone Bridge signboard photo (`res/assets/bridge_sign_front.jpg`) generated via Gemini in continuity with `story_omar_dad.jpg`.
+  - Extracted transparent cartoon pointing hand sprite (`res/assets/pointing_hand.png`) replacing the previous SVG pointer.
+  - Added 10 studio `Sulafat` voice clips (`bridge_b1_line..b4_line`, `formula_arrange_instr`, `formula_arrange_demo`, `hots_create_instr`, `challenge_unlock_praise`, `mast_gate_prompt`, `mast_pass_praise`), all normalized (`24 kHz`, mono, `48 kbps`, `-16 LUFS`) and registered in `imsmanifest.xml`.
+- **Story Intro & Opener UX (`res/intro/intro.html`, `res/js/lesson-player.js`, `res/css/lesson.css`):**
+  - Replaced the bright overlay flash in `intro.html` with a centered circular portal emerge animation (`#portalPhotoStage`) zooming `story_omar_dad.jpg` smoothly out of the space tunnel center (`t = 7.15s–9.05s`).
+  - Converted `scr_situation_1` into a full-slide visual scene (`.situation-full-stage`) with a bottom frosted floating speaker caption bar, smooth `1.25s` sign push-in zoom, removal of `"Zoomed In"`/`"Zoomed View"` text, eye-level straight-on sign alignment on `scr_situation_2`, and authentic Grade 5 ESL teacher titles/cues across `lesson-data.js`.
+- **Simulations, Bridges Media & Formula Interactivity:**
+  - Upgraded `flyCapsule` + `activeMachineTl` with arched GSAP coordinate flight, visible mid-flight capitalization flip, `"by "` lowercase attachment, and target slot glow.
+  - Upgraded `scr_rule_anchor` to require arranging the 4 passive blocks first, playing a synchronized GSAP auto-arrange simulation onto a live model sentence (`Engineers design bridges.` -> `Bridges are designed by engineers.`) when incorrect, before unlocking the 6 V3 verb tiles.
+  - Fixed `scr_interactive_video` (`How Real Bridges Are Built`) to showcase genuine bridge footage & animations (`hero_stone_bridge.jpg`, `bridge_build.mp4`, `suspension_bridge.jpg`, `hero_bridge_tunnel.jpg` + `drawBridgeTrainStage`) instead of tunnel scenes, and smoothed excavator/bulldozer easing in `drawTunnelConstructionStage`.
+- **HOTS Upgrade, Adaptive Color Coding & Mastery Gate (`telemetry.js`, `lesson-player.js`, `lesson-data.js`):**
+  - Upgraded `scr_hots_create` into a 4-step Active → Passive transformation & `"by..."` keep/omit evaluation studio (`Fresh bread is baked in ovens every morning.`, `These colourful maps are drawn by talented Grade 5 students.`).
+  - Added path color coding (`theme-core` Blue, `theme-remedial` Amber, `theme-challenge` Purple, `theme-mastery` Emerald), dynamic `challenge_o3` stretch unlock on strong Guided Practice performance, and adaptive scaffolding on `scr_hots_create`.
+  - Added `scr_mastery_gate`, conditional `scr_mastery_remedial` (video + 4-step guide), conditional `scr_mastery_recheck`, and explicit `final_mastery_report` status persistence (`mastered_first_try`, `mastered_after_remedial`, `not_mastered`) rendered in `scr_finale` and logged via `MASTERY_VERIFIED` / `MASTERY_UNMET_REPORTED`.
+- **Verified:** Automated Playwright regression across `1366x768` (`DESKTOP_MASTERED_OK`, 29 screens including `challenge_o3`) and `1024x768` reduced-motion (`TABLET_REMEDIAL_REPORT_OK`, 31 screens including remedial & `Not Mastered` report path) with zero console/page/HTTP errors, zero overflow, and visual screenshot verification.
+
+---
+
 ## [2026-12-01] | Model: Gemini (Antigravity) | Scope: lessons/ew5-u3-grammar (First Reference Model)
 - **Added:** Upgraded `ew5_u3_grammar_v2` into `lessons/ew5-u3-grammar/` as the first reference interactive lesson model applying `ui-ux-pro-max`, `emil-design-eng`, `choreograph`, `gsap-core`, `gsap-timeline`, and `gsap-performance`.
 - **Design & Accessibility Upgrades (`lesson.css`, `intro.html`):**

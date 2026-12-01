@@ -16,10 +16,12 @@
       <file href="res/assets/anim/tube_hero.png"/>
       <file href="res/assets/anim/tunnel_bg_clean.jpg"/>
       <file href="res/assets/anim/worker_front.png"/>
+      <file href="res/assets/bridge_sign_front.jpg"/>
       <file href="res/assets/bridge_sign_zoom.jpg"/>
       <file href="res/assets/hero_bridge_tunnel.jpg"/>
       <file href="res/assets/hero_stone_bridge.jpg"/>
       <file href="res/assets/logo.png"/>
+      <file href="res/assets/pointing_hand.png"/>
       <file href="res/assets/scene_bread_basket.jpg"/>
       <file href="res/assets/scene_farm_crops.jpg"/>
       <file href="res/assets/scene_milk_market.jpg"/>
@@ -36,9 +38,16 @@
       <file href="res/assets/video/bridge_build.mp4"/>
       <file href="res/assets/video/forge_build_built.mp4"/>
       <file href="res/assets/video/star_burst.mp4"/>
+      <file href="res/audio/bridge_b1_line.mp3"/>
+      <file href="res/audio/bridge_b2_line.mp3"/>
+      <file href="res/audio/bridge_b3_line.mp3"/>
+      <file href="res/audio/bridge_b4_line.mp3"/>
       <file href="res/audio/ccq_1.mp3"/>
       <file href="res/audio/ccq_2.mp3"/>
       <file href="res/audio/ccq_3.mp3"/>
+      <file href="res/audio/challenge_unlock_praise.mp3"/>
+      <file href="res/audio/formula_arrange_demo.mp3"/>
+      <file href="res/audio/formula_arrange_instr.mp3"/>
       <file href="res/audio/guide_boost_o1.mp3"/>
       <file href="res/audio/guide_boost_o2.mp3"/>
       <file href="res/audio/guide_scr_ccq_1.mp3"/>
@@ -76,6 +85,7 @@
       <file href="res/audio/hint_uncountable.mp3"/>
       <file href="res/audio/hint_word_order.mp3"/>
       <file href="res/audio/hots_eval.mp3"/>
+      <file href="res/audio/hots_create_instr.mp3"/>
       <file href="res/audio/hots_fixed.mp3"/>
       <file href="res/audio/lab_act_1.mp3"/>
       <file href="res/audio/lab_act_2.mp3"/>
@@ -86,6 +96,8 @@
       <file href="res/audio/mast_1.mp3"/>
       <file href="res/audio/mast_3.mp3"/>
       <file href="res/audio/mast_5.mp3"/>
+      <file href="res/audio/mast_gate_prompt.mp3"/>
+      <file href="res/audio/mast_pass_praise.mp3"/>
       <file href="res/audio/off_bridge_designed.mp3"/>
       <file href="res/audio/off_tunnel_step1.mp3"/>
       <file href="res/audio/off_tunnel_step2.mp3"/>
