@@ -3,9 +3,10 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "last_updated": "2026-12-01",
   "last_updated_by": "Gemini (Antigravity)",
+  "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
     "title": "EW5 Unit 3 Grammar — Present Simple Passive",
@@ -44,12 +45,11 @@
     "web-games",
     "2d-games"
   ],
-  "rules_count": 7,
+  "rules_count": 6,
   "rules": [
     "00-shared-evolution-protocol.md",
     "school-identity.md",
     "arabic-rtl-direction.md",
-    "interactive-teacher-guidance.md",
     "audio-tts-workflow.md",
     "media-generation-workflow.md",
     "custom-browser-portals.md"

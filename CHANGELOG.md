@@ -4,6 +4,17 @@
 
 ---
 
+## [2026-12-01] | Model: Gemini (Antigravity) | Scope: repository-reorganization (Single Pedagogical SSOT)
+- **Added Canonical File:** Created [PEDAGOGY.md](./PEDAGOGY.md) as the single authoritative document collecting all pedagogical rules governing interactive lesson components, stage sequence, flow, teacher voice guidance, adaptive color-coded routing, and mastery assessment/remedial logic.
+- **Removed Contradictions & Duplicates:**
+  - Removed obsolete/conflicting pedagogical rules from `.agents/skills/lab-module-skill/INSTRUCTIONS.md` (`"No scores on screen"`, fixed `1280x720 fit() zoom`, `"golden warp burst -> world.jpg"`, conflicting `Gemini 3.8 Flash TTS Achird` notes), narrowing `lab-module-skill` strictly to technical packaging, intro messaging, audio scripts, and Playwright/SCORM checks.
+  - Deleted duplicate stubs/files: `.agents/skills/lab-module-skill/AGENTS.md`, `GEMINI.md`, `README.md`, and `.agents/rules/interactive-teacher-guidance.md` (converted global `~/.gemini/config/rules/interactive-teacher-guidance.md` to a concise pointer to `PEDAGOGY.md`).
+  - Updated shared `.agents/skills/lab-module-skill/assets/intro/intro.html` to use the tunnel-center portal emerge reveal (`#portalPhotoStage`) without `#flashOverlay` or hardcoded Grade-3 lesson defaults.
+  - Deduplicated rule summaries in `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and `ARCHITECTURE.md`; updated `scripts/export-web-bundle.ps1` and `STATE.json` (`v1.3.0`).
+- **Action for Other Models:** Always treat `PEDAGOGY.md` as the sole pedagogical authority; never duplicate or override instructional flow rules inside individual skills or tool rules.
+
+---
+
 ## [2026-12-01] | Model: Gemini (Antigravity) | Scope: lessons/ew5-u3-grammar (Pedagogical, Visual & Adaptive Overhaul v1.2.0)
 - **Added / Updated Assets & Studio Audio (`res/assets/`, `res/audio/`, `imsmanifest.xml`):**
   - Added straight-on eye-level Stone Bridge signboard photo (`res/assets/bridge_sign_front.jpg`) generated via Gemini in continuity with `story_omar_dad.jpg`.

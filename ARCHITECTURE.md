@@ -7,16 +7,17 @@ This document defines the unified architecture, skills, workflows, and tools use
 ```text
 interactive-lessons/
 ├── AGENTS.md                 # Universal entrypoint for all models
-├── CLAUDE.md                 # Claude Code entrypoint -> AGENTS.md
-├── GEMINI.md                 # Antigravity / Gemini entrypoint -> AGENTS.md
-├── ARCHITECTURE.md           # This file
+├── PEDAGOGY.md               # Single Source of Truth for learning flow, components, adaptation & mastery
+├── CLAUDE.md                 # Claude Code entrypoint -> AGENTS.md + PEDAGOGY.md
+├── GEMINI.md                 # Antigravity / Gemini entrypoint -> AGENTS.md + PEDAGOGY.md
+├── ARCHITECTURE.md           # This file (technical repository layout & tooling map)
 ├── CHANGELOG.md              # Append-only shared evolution log
 ├── STATE.json                # Machine-readable stack manifest
 ├── .gitignore                # Ignores .claude/, .cursor/, dist/, __pycache__/
 ├── .agents/
-│   ├── rules/                # 7 interactive-lessons rules
+│   ├── rules/                # 6 non-pedagogical technical/protocol rules
 │   └── skills/               # 28 canonical interactive-lessons skills (1-level deep)
-│       ├── lab-module-skill/ # SCORM 1.2 & single-HTML pipeline + intro + scripts
+│       ├── lab-module-skill/ # Technical SCORM 1.2, single-HTML, intro iframe & voice scripts
 │       ├── ui-ux-pro-max/    # Design intelligence + Python BM25 search
 │       ├── emil-design-eng/  # UI polish & micro-interaction craft
 │       ├── choreograph/      # Multi-element animation sequencing
@@ -37,41 +38,27 @@ interactive-lessons/
 
 ---
 
-## 2. Functional Pipeline & Skill Selection
+## 2. Technical Pipeline & Tool Routing
 
-### Stage A: Pedagogy, Structure & Packaging (`lab-module-skill`)
-- Follow [INSTRUCTIONS.md](./.agents/skills/lab-module-skill/INSTRUCTIONS.md) for constructivist primary/elementary lessons, fixed 16:9 (`1280x720`) viewport scaling, SCORM 1.2 (`res/index.html` inside `imsmanifest.xml`), or single offline HTML (`bundle_single_html.py`).
-- Intro template lives in `.agents/skills/lab-module-skill/assets/intro/`.
-- Core packaging & audio scripts:
-  - `scripts/scorm.js`
-  - `scripts/make_scorm.py`
-  - `scripts/process_voice.py`
-  - `scripts/openrouter_tts_runner.js`
-  - `scripts/voice_review_template.html`
-  - `scripts/bundle_single_html.py`
+> All **pedagogical structure, stage sequence, component behavior, adaptive rules, and voice/feedback policies** live solely in **[PEDAGOGY.md](./PEDAGOGY.md)**.
 
-### Stage B: UI Design, RTL & Craft
-- **Design System & Palettes:** Use `ui-ux-pro-max` (`python .agents/skills/ui-ux-pro-max/scripts/search.py ... --rtl` for Arabic lessons) alongside `school-identity.md` and `arabic-rtl-direction.md`.
-- **Micro-Interactions & Polish:** Apply `emil-design-eng` and `choreograph` for snappy transitions (`< 300ms`), custom `cubic-bezier` curves, interruptible state transitions, and origin-aware popovers.
-- **DOM / Timeline / Scroll Motion:** Use `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-react`, `gsap-frameworks`, `gsap-performance`, `gsap-utils`.
+### Stage A: Technical Packaging, Intro Bridge & Voice Utilities (`lab-module-skill`)
+- Follow [INSTRUCTIONS.md](./.agents/skills/lab-module-skill/INSTRUCTIONS.md) for viewport contracts, Three.js camera docking, `window.INTRO` / `postMessage` bridge (`assets/intro/`), SCORM 1.2 (`make_scorm.py`, `scorm.js`), offline single HTML (`bundle_single_html.py`), and batch audio scripts (`process_voice.py`, `openrouter_tts_runner.js`, `voice_review_template.html`).
 
-### Stage C: 3D Simulations & Educational Games
-- **3D Scenes (WebGL / WebGPU / R3F):** Use the 13 `threejs-*` skills (`threejs-fundamentals`, `threejs-materials`, `threejs-lighting`, `threejs-geometry`, `threejs-animation`, `threejs-interaction`, `threejs-loaders`, `threejs-shaders`, `threejs-postprocessing`, `threejs-textures`, `threejs-asset-pipeline`, `threejs-performance`, `threejs-react-three-fiber`).
-- **2D & Browser Games / Hybrid DOM+Canvas Challenges:** Use `game-development`, `web-games`, and `2d-games`.
+### Stage B: UI Design, RTL & Motion Libraries
+- **Design System & Palettes:** Use `ui-ux-pro-max` (`python .agents/skills/ui-ux-pro-max/scripts/search.py ... --rtl` for Arabic lessons) alongside `.agents/rules/school-identity.md` and `.agents/rules/arabic-rtl-direction.md`.
+- **Micro-Interactions & Motion Choreography:** Apply `emil-design-eng`, `choreograph`, and the 8 `gsap-*` skills (using local `vendor/gsap.min.js` offline bundles).
 
-### Stage D: Teacher Voice & Visual Media
-- **Teacher Voice (`interactive-teacher-guidance.md` + `audio-tts-workflow.md`):**
-  - Studio/recorded teacher voice leads instructions, CCQs, and hints. Never use `speechSynthesis` or jarring synthetic `SND.*` buzzers.
-  - Primary generation: Google AI Studio (`generate-speech`) via active Chrome session (`custom-browser`) + `ffmpeg` trim & `-16 LUFS` normalization (`process_voice.py`).
-  - Secondary / batch alternatives: `elevenlabs` MCP or `openrouter_tts_runner.js`.
-- **Images & Video (`media-generation-workflow.md`):**
-  - Images: `canva` MCP or Google AI Studio / Gemini AI via `custom-browser`.
-  - Video: Gemini AI or Google Flow via `custom-browser`.
+### Stage C: 3D Scenes & Games
+- **3D WebGL / WebGPU:** Use the 13 `threejs-*` skills.
+- **2D & Browser Games:** Use `game-development`, `web-games`, and `2d-games`.
 
-### Stage E: Verification Before Delivery
-- Full automated Playwright playthrough (zero console/page errors, no clipping/overflow at `1366x768` and iPad/mobile landscape, screenshots per step).
-- Complete audio coverage check (every runtime line mapped, no duplicates).
-- Mock `window.API` SCORM playthrough (`LMSInitialize -> incomplete -> completed` + student name on certificate).
+### Stage D: Media & Voice Tool Workflows
+- **Audio Generation Tools:** Follow `.agents/rules/audio-tts-workflow.md` (`generate-speech` + `ffmpeg` `-16 LUFS`, or `elevenlabs` MCP).
+- **Image & Video Tools:** Follow `.agents/rules/media-generation-workflow.md` (`canva` MCP or Gemini / AI Studio / Google Flow via `custom-browser` MCP).
+
+### Stage E: Automated Verification Stack
+- Headless Playwright suite using HTTP/1.1 local static serving + `window.API` SCORM mock + reduced-motion parity checks across `1366x768` and `1024x768`.
 
 ---
 

@@ -146,16 +146,38 @@
     }
     .warp-badge.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    #flashOverlay {
+    #portalPhotoStage {
       position: fixed;
       inset: 0;
       z-index: 25;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at center, #ffffff 0%, #ffe89e 42%, #f4b740 100%);
-      transition: opacity 0.55s ease-in;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(10, 17, 42, 0.25) 0%, rgba(7, 11, 28, 0.78) 100%);
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #flashOverlay.peak { opacity: 1; }
+    #portalPhotoStage.emerge { opacity: 1; }
+
+    #portalPhotoWrap {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform: scale(0.22);
+      clip-path: circle(8% at 50% 50%);
+      will-change: transform, clip-path;
+      transition: transform 1.85s cubic-bezier(0.22, 1, 0.36, 1), clip-path 1.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #portalPhotoStage.emerge #portalPhotoWrap {
+      transform: scale(1);
+      clip-path: circle(85% at 50% 50%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .warp-badge, #worldReveal, #portalPhotoStage { transition: opacity 180ms ease; transform: none; }
+      #portalPhotoWrap { transform: none; clip-path: none; transition: opacity 180ms ease; }
+    }
 
     #worldReveal {
       position: fixed;
@@ -196,14 +218,14 @@
   window.INTRO = {
     lang: "ar",
     school: "مدارس أجيال المواهب",
-    subject: "العلوم – الصف الثالث الابتدائي",
-    title: "تغيّرات الأرض الفجائية",
+    subject: "المادة – الصف",
+    title: "عنوان الدرس التفاعلي",
     tapLabel: "👆 اضغط للبدء",
     tapHint: "شغّل الصوت 🔊 ثم اضغط للبدء",
     skipLabel: "تخطي الانترو ⏭",
     warpLabel: "✨ دخول عالم الدرس...",
     cta: "🚀 ابدأ رحلتي",
-    autoEnterAfterVideo: false,
+    autoEnterAfterVideo: true,
     videoSrc: "ajyal_portal.mp4",
     worldImage: "img/world.jpg",
     logoSrc: "img/tri.webp"
@@ -227,7 +249,9 @@
 </div>
 <button type="button" class="hud-skip" id="skipVideoBtn" hidden></button>
 <div class="warp-badge" id="warpBadge"></div>
-<div id="flashOverlay"></div>
+<div id="portalPhotoStage" aria-hidden="true">
+  <div id="portalPhotoWrap"></div>
+</div>
 
 <section id="worldReveal" hidden>
   <span class="world-subj" id="worldSubj"></span>
@@ -262,6 +286,7 @@
     $("#worldTitle").textContent = C.title || "";
     $("#worldStartBtn").textContent = C.cta || "Start";
     $("#worldReveal").style.backgroundImage = `url("${C.worldImage || "img/world.jpg"}")`;
+    $("#portalPhotoWrap").style.backgroundImage = `url("${C.worldImage || "img/world.jpg"}")`;
 
     const video = $("#portalVideo");
     video.src = C.videoSrc || "ajyal_portal.mp4";
@@ -276,8 +301,18 @@
       }
     }
 
+    function unlockParentAudio() {
+      if (!inParent) return;
+      try {
+        if (window.parent && typeof window.parent.__ajyalUnlockAudio === "function") {
+          window.parent.__ajyalUnlockAudio();
+        }
+      } catch (e) {}
+    }
+
     function completeIntro() {
       if (finished) return;
+      unlockParentAudio();
       finished = true;
       try { video.pause(); } catch (e) {}
       notifyParent("start");
@@ -293,20 +328,17 @@
       const wr = $("#worldReveal");
       wr.hidden = false;
       requestAnimationFrame(() => wr.classList.add("in"));
-      $("#flashOverlay").classList.remove("peak");
     }
 
     function finishPortalTransition() {
       if (finished) return;
-      $("#flashOverlay").classList.add("peak");
-      setTimeout(() => {
-        if (C.autoEnterAfterVideo) completeIntro();
-        else showStandaloneWorld();
-      }, 420);
+      if (C.autoEnterAfterVideo) completeIntro();
+      else showStandaloneWorld();
     }
 
     function startPortal() {
       if (enteredPortal) return;
+      unlockParentAudio();
       enteredPortal = true;
       finished = false;
       try {
@@ -316,7 +348,7 @@
       $("#s0").classList.add("off");
       $("#videoStage").hidden = false;
       $("#skipVideoBtn").hidden = false;
-      $("#flashOverlay").classList.remove("peak");
+      $("#portalPhotoStage").classList.remove("emerge");
       $("#warpBadge").hidden = false;
       $("#warpBadge").classList.remove("show");
       try { video.currentTime = 0; } catch (e) {}
@@ -326,8 +358,12 @@
 
     video.addEventListener("timeupdate", () => {
       const t = video.currentTime || 0;
-      if (t >= 7.6) $("#warpBadge").classList.add("show");
-      if (t >= 9.35 && !finished) finishPortalTransition();
+      if (t >= 6.8 && t < 7.25) $("#warpBadge").classList.add("show");
+      if (t >= 7.15) {
+        $("#portalPhotoStage").classList.add("emerge");
+        $("#warpBadge").classList.remove("show");
+      }
+      if (t >= 9.05 && !finished) finishPortalTransition();
     });
     video.addEventListener("ended", finishPortalTransition);
     video.addEventListener("error", finishPortalTransition);
@@ -345,7 +381,7 @@
         $("#worldReveal").classList.remove("in");
         $("#s0").hidden = false;
         $("#s0").classList.remove("off");
-        $("#flashOverlay").classList.remove("peak");
+        $("#portalPhotoStage").classList.remove("emerge");
         startPortal();
       }
     });

@@ -11,7 +11,7 @@ $null = $sb.AppendLine("# Interactive Lessons - Portable Cross-Model Context Bun
 $null = $sb.AppendLine("Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
 $null = $sb.AppendLine("")
 
-foreach ($doc in @("AGENTS.md", "ARCHITECTURE.md", "STATE.json", "CHANGELOG.md")) {
+foreach ($doc in @("AGENTS.md", "PEDAGOGY.md", "ARCHITECTURE.md", "STATE.json", "CHANGELOG.md")) {
   $p = Join-Path $repoRoot $doc
   if (Test-Path $p) {
     $null = $sb.AppendLine("---")
