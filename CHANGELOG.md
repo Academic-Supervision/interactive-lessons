@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-01] | Model: Gemini (Antigravity) | Scope: lesson (lessons/ew5-u3-reading, v1.5.0)
+- **Built EW5 Unit 3 Lesson 1 Reading & Vocabulary (`lessons/ew5-u3-reading/`)** for *"Building for travel"* (`PB pp. 40–42`), strictly complying with `PEDAGOGY.md` (`v1.4.0`) and `ARCHITECTURE.md` §4:
+  - **Before Reading:** Valley panorama (`story_travel_hook.jpg`) + smooth push-in to `TRAVEL GUIDE` signboard (`travel_sign_front.jpg`) with Norway 24.5 km world record (`read_norway_fact.mp3`) and prediction capture; `<= 5` blocking vocabulary pre-teach (`enormous, bore, piers, arch, cables`) with Meaning -> Form -> Use cards & CCQs; task-first Gist scan.
+  - **While Reading:** Verbatim passages kept visible beside 1-at-a-time text-order questions, authentic `EWC5_U03_025.mp3` Track 25 read-along slices, animated Cut-and-Cover Method 1/2 Canvas simulation, 3-hotspot TBM cutaway (`tbm_machine.jpg`), Beam/Arch (`arch_33_iran.jpg`)/Suspension span comparator, diagram literacy ICQ & Ex. 3 matcher (`diagram, labels, caption`), and fluency True/False round.
+  - **Adaptive, After Reading & Mastery:** Dynamic Amber `boost_scan` or Purple `challenge_crossing` injection, prediction recall + PB p. 42 Ex. 2 HOTS evaluation, affective care/heritage reflection, 3 hint-free Mastery checks + action gate + conditional remedial coaching & rematch, end-only celebration stars (`scr_finale`), Workbook pp. 22–23 isolation & closing invite, and Teacher-only Report drawer (`#telemetryDrawer`).
+- **Verification & Packaging:** Playwright E2E passed on `1366x768` Desktop (Mastered + Challenge) and `1024x768` Tablet reduced-motion (Remedial + `not_mastered` Teacher Report) with `0` console/HTTP errors and `72`-file SCORM 1.2 `imsmanifest.xml`.
+- **Note on TTS Fallback:** AI Studio TTS (`HTTP 403` requiring paid API key) and ElevenLabs Free Tier (`disabled`) were unavailable; 28 British educator voice clips were generated with Microsoft Neural `en-GB-SoniaNeural` (`edge-tts`) alongside 7 sliced PB Track 25 audio clips (`24 kHz`, mono, `48 kbps`, `-16 LUFS`).
+
+---
+
 ## [2026-12-01] | Model: Claude Code | Scope: architecture (PEDAGOGY.md restructure, v1.4.0)
 - **Restructured [PEDAGOGY.md](./PEDAGOGY.md)** from a grammar-only blueprint into two parts: **Part A** general rules for every lesson (intake, fidelity, 7-stage spine, screens, feedback/adaptation, motivation, teacher voice) and **Part B** strand rules (Grammar, Vocabulary, Reading, Listening, Speaking, Writing, Phonics & Pronunciation), plus references with a section that settles where sources disagree.
 - **Motivation rule (teacher decision):** no scores, stars, counters or percentages on screen during the lesson; only celebration stars at the end for completing the final check. Detailed mastery status goes to the teacher report only. This replaces the earlier `⭐ Stars / 👍 Likes / 🔥 Streak` live counters.

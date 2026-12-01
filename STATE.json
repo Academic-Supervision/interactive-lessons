@@ -3,9 +3,9 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "last_updated": "2026-12-01",
-  "last_updated_by": "Claude Code",
+  "last_updated_by": "Gemini (Antigravity)",
   "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
@@ -90,5 +90,26 @@
   },
   "pending": [
     "lessons/ew5-u3-grammar still shows live Stars/Likes/Streak counters (lesson-player.js showPraise, scr_finale pill) — remove per PEDAGOGY A6"
-  ]
+  ],
+  "lessons": {
+    "ew5-u3-reading": {
+      "title": "Unit 3 Lesson 1: Building for Travel (Reading & Vocabulary)",
+      "pages": "PB pp. 40-42 (WB pp. 22-23 isolated)",
+      "status": "verified_ready",
+      "pedagogy_version": "1.4.0",
+      "objectives": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "A1"
+      ],
+      "audio_tracks": 36,
+      "manifest_files": 72,
+      "verified_scenarios": [
+        "1366x768 mastered + challenge_crossing",
+        "1024x768 reduced-motion remedial + not_mastered report"
+      ]
+    }
+  }
 }
