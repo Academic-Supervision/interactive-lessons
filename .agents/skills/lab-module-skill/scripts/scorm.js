@@ -1,4 +1,4 @@
-/* SCORM 1.2 bridge — reports started/completed only; nothing is shown to the student */
+/* SCORM 1.2 bridge — reports started/completed + optional save point (suspend_data); nothing is shown to the student */
 (function(){
   function find(w){var n=0;while(w&&n<12){try{if(w.API)return w.API}catch(e){}if(!w.parent||w.parent===w)break;w=w.parent;n++}return null}
   var api=find(window);if(!api&&window.opener){api=find(window.opener)}
@@ -15,8 +15,10 @@
   var t0=Date.now();
   function hhmmss(ms){var t=Math.round(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;
     return (h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(x<10?'0':'')+x}
-  var fin=false;function finish(){if(!on||fin)return;fin=true;s('cmi.core.session_time',hhmmss(Date.now()-t0));c();try{api.LMSFinish('')}catch(e){}}
+  var fin=false;function finish(){if(!on||fin)return;fin=true;s('cmi.core.session_time',hhmmss(Date.now()-t0));if(!done)s('cmi.core.exit','suspend');c();try{api.LMSFinish('')}catch(e){}}
   window.addEventListener('pagehide',finish);window.addEventListener('beforeunload',finish);
   window.SCORM={active:function(){return on},name:studentName,
+    saveProgress:function(str,loc){if(!on)return;s('cmi.suspend_data',String(str||'').slice(0,4000));if(loc)s('cmi.core.lesson_location',String(loc).slice(0,250));c()},
+    loadProgress:function(){return on?g('cmi.suspend_data'):''},
     ev:function(ev){if(!on)return;if(ev==='cert'&&!done){done=true;s('cmi.core.lesson_status','completed');c()}else if(!done){c()}}};
 })();

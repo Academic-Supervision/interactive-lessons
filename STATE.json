@@ -3,18 +3,21 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "last_updated": "2026-12-01",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
-    "title": "EW5 Unit 3 Grammar — Present Simple Passive",
+    "title": "EW5 Unit 3 Grammar — Present Simple Passive (v1.5, two missions)",
     "gsap_version": "3.15.1",
-    "verified_screens": 29,
+    "verified_screens": 35,
     "verified_paths": [
-      "mastered_first_try (29 screens, challenge_o3 unlocked)",
-      "remedial_to_not_mastered (31 screens, explicit report flag)"
+      "mastered_first_try (5/5, stars)",
+      "missed O2 → remedial (step 3) → second check O2 → mastered_after_remedial (stars)",
+      "not_mastered (encouragement only)",
+      "resume Mission 2 from save point",
+      "teacher_mode ?teacher=1"
     ]
   },
   "skills_count": 28,
@@ -85,10 +88,13 @@
       "Writing",
       "Phonics & Pronunciation"
     ],
-    "motivation_rule": "No scores/stars/counters on screen during the lesson; celebration stars only at the end for completing the final check",
+    "motivation_rule": "No scores/stars/counters on screen during the lesson; celebration stars at the end only when the final check is completed with mastery",
     "technical_conventions": "ARCHITECTURE.md §4"
   },
   "pending": [
-    "lessons/ew5-u3-grammar still shows live Stars/Likes/Streak counters (lesson-player.js showPraise, scr_finale pill) — remove per PEDAGOGY A6"
+    "lessons/ew5-u3-grammar: record 11 new clips (VOICE_SCRIPT.md) and listen to challenge_unlock_praise + mast_gate_prompt",
+    "lessons/ew5-u3-grammar: teacher to confirm the tile-builder sentence is not a Workbook p.30 item, and that vegetables/cakes/bakery fit the book level",
+    "lessons/ew5-u3-grammar: shorten on-screen instructions to key-word labels once all clips are recorded (PEDAGOGY A4)",
+    "Test the v1.5 SCORM package inside the real LMS (suspend_data resume)"
   ]
 }

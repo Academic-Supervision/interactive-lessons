@@ -31,23 +31,26 @@ Every lesson follows this order; Part B says what fills stages 2–5.
 | 6 | **Values (A1)** | One short real-life link to integrity, teamwork, safety or responsibility |
 | 7 | **Mastery** | Independent check → result → remedial loop → celebration |
 
+**Length:** a lesson longer than about 20 screens is split into missions with a save point; each later mission opens with a short review of the earlier one.
+
 ### A4. Screens and interaction
 - One idea per screen; picture before text; short sentences; no scrolling.
 - Predict or try before the reveal; never show an answer before its question.
 - The learner makes decisions — not just presses *Next*.
 - Every video, image and sound matches the screen's topic exactly.
 - Motion and media are used only when they carry the meaning; nothing decorative competes for attention.
+- Animations that teach a rule move one step at a time, at the learner's tap, with everything else dimmed.
 - Instructions are spoken, with only a short key-word label on screen. Captions show the English being spoken in dialogues and texts.
 
 ### A5. Feedback and adaptation
 - **Practice feedback:** a wrong answer first gets a guiding hint that pushes the learner to self-correct; it never gives the answer. After 2 misses, the correct option is highlighted.
 - **Branching:** guided practice aims at about 80% success. Below that → short remedial booster; consistently high → challenge mission.
-- **Mastery check:** no hints, one attempt. Below threshold → remedial mini-lesson, then a second check.
+- **Mastery check:** no hints, one attempt, at least one item for every objective, in mixed formats (choose, type, build). Below threshold → remedial mini-lesson on the missed parts, then a second check on those parts only.
 - **Recycling:** earlier items return later in the lesson and in the mastery check. Include one quick fluency round using only familiar language.
 
 ### A6. Motivation and results
 - **No scores, stars, counters or percentages on screen during the lesson.** Encouragement is spoken and written praise only.
-- **At the end only:** celebration stars for completing the final check.
+- **At the end only:** celebration stars when the learner completes the final check with mastery (first try or after the remedial loop). Not reaching mastery → warm encouragement only, no stars. Reaching the last screen alone never earns stars.
 - Detailed results (per-objective mastery, first-try / after-remedial / needs teacher support) go to the teacher report, not the student screen.
 
 ### A7. Teacher voice and tone
