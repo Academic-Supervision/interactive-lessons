@@ -3,16 +3,19 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "last_updated": "2026-12-01",
-  "last_updated_by": "Gemini (Antigravity)",
+  "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
     "title": "EW5 Unit 3 Grammar — Present Simple Passive",
     "gsap_version": "3.15.1",
     "verified_screens": 29,
-    "verified_paths": ["mastered_first_try (29 screens, challenge_o3 unlocked)", "remedial_to_not_mastered (31 screens, explicit report flag)"]
+    "verified_paths": [
+      "mastered_first_try (29 screens, challenge_o3 unlocked)",
+      "remedial_to_not_mastered (31 screens, explicit report flag)"
+    ]
   },
   "skills_count": 28,
   "skills": [
@@ -70,5 +73,22 @@
     "node",
     "npx",
     "ffmpeg"
+  ],
+  "pedagogy_structure": {
+    "part_a": "General rules (all strands)",
+    "part_b_strands": [
+      "Grammar",
+      "Vocabulary",
+      "Reading",
+      "Listening",
+      "Speaking",
+      "Writing",
+      "Phonics & Pronunciation"
+    ],
+    "motivation_rule": "No scores/stars/counters on screen during the lesson; celebration stars only at the end for completing the final check",
+    "technical_conventions": "ARCHITECTURE.md §4"
+  },
+  "pending": [
+    "lessons/ew5-u3-grammar still shows live Stars/Likes/Streak counters (lesson-player.js showPraise, scr_finale pill) — remove per PEDAGOGY A6"
   ]
 }

@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-01] | Model: Claude Code | Scope: architecture (PEDAGOGY.md restructure, v1.4.0)
+- **Restructured [PEDAGOGY.md](./PEDAGOGY.md)** from a grammar-only blueprint into two parts: **Part A** general rules for every lesson (intake, fidelity, 7-stage spine, screens, feedback/adaptation, motivation, teacher voice) and **Part B** strand rules (Grammar, Vocabulary, Reading, Listening, Speaking, Writing, Phonics & Pronunciation), plus references with a section that settles where sources disagree.
+- **Motivation rule (teacher decision):** no scores, stars, counters or percentages on screen during the lesson; only celebration stars at the end for completing the final check. Detailed mastery status goes to the teacher report only. This replaces the earlier `⭐ Stars / 👍 Likes / 🔥 Streak` live counters.
+- **Moved every technical detail** (intro timings, push-in easing, GSAP simulation specs, path colour table, pointer sprite, audio unlock, `maxAttempts`, telemetry/SCORM fields, Playwright checks) into new [ARCHITECTURE.md](./ARCHITECTURE.md) §4 "Lesson Build Conventions".
+- **Files:** `PEDAGOGY.md`, `ARCHITECTURE.md`, `CHANGELOG.md`, `STATE.json`.
+- **Action for Other Models:** Read PEDAGOGY Part A plus the Part B section for the lesson's strand; implement via ARCHITECTURE §4. Remove any live star/like/streak counters from lessons (`lessons/ew5-u3-grammar` still shows them and needs updating).
+
+---
+
 ## [2026-12-01] | Model: Gemini (Antigravity) | Scope: repository-reorganization (Single Pedagogical SSOT)
 - **Added Canonical File:** Created [PEDAGOGY.md](./PEDAGOGY.md) as the single authoritative document collecting all pedagogical rules governing interactive lesson components, stage sequence, flow, teacher voice guidance, adaptive color-coded routing, and mastery assessment/remedial logic.
 - **Removed Contradictions & Duplicates:**

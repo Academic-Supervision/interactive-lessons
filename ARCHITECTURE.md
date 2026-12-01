@@ -7,7 +7,7 @@ This document defines the unified architecture, skills, workflows, and tools use
 ```text
 interactive-lessons/
 ├── AGENTS.md                 # Universal entrypoint for all models
-├── PEDAGOGY.md               # Single Source of Truth for learning flow, components, adaptation & mastery
+├── PEDAGOGY.md               # Single Source of Truth for how lessons teach (general rules + per-strand rules)
 ├── CLAUDE.md                 # Claude Code entrypoint -> AGENTS.md + PEDAGOGY.md
 ├── GEMINI.md                 # Antigravity / Gemini entrypoint -> AGENTS.md + PEDAGOGY.md
 ├── ARCHITECTURE.md           # This file (technical repository layout & tooling map)
@@ -40,7 +40,7 @@ interactive-lessons/
 
 ## 2. Technical Pipeline & Tool Routing
 
-> All **pedagogical structure, stage sequence, component behavior, adaptive rules, and voice/feedback policies** live solely in **[PEDAGOGY.md](./PEDAGOGY.md)**.
+> All **teaching rules** (stage order, strand rules, feedback, adaptation, motivation, teacher voice) live solely in **[PEDAGOGY.md](./PEDAGOGY.md)**. This file holds only the technical way to implement them (§4).
 
 ### Stage A: Technical Packaging, Intro Bridge & Voice Utilities (`lab-module-skill`)
 - Follow [INSTRUCTIONS.md](./.agents/skills/lab-module-skill/INSTRUCTIONS.md) for viewport contracts, Three.js camera docking, `window.INTRO` / `postMessage` bridge (`assets/intro/`), SCORM 1.2 (`make_scorm.py`, `scorm.js`), offline single HTML (`bundle_single_html.py`), and batch audio scripts (`process_voice.py`, `openrouter_tts_runner.js`, `voice_review_template.html`).
@@ -66,3 +66,53 @@ interactive-lessons/
 - **MCP Servers:** `custom-browser` (active Chrome profile), `canva`, `elevenlabs`
 - **Antigravity Plugins:** `canva`, `figma`, `gsheets`
 - **Local CLI Runtimes:** `python` (3.13+), `git`, `node` / `npx`, `ffmpeg`
+
+---
+
+## 4. Lesson Build Conventions (implements PEDAGOGY.md)
+
+> Moved from `PEDAGOGY.md` on 2026-12-01. When a convention here conflicts with `PEDAGOGY.md`, the pedagogy wins.
+
+### 4.1 Portal intro (`assets/intro/intro.html`)
+- Sound-unlock gate first, with a visible `Skip Intro` control.
+- Play `ajyal_portal.mp4`; reveal the Stage 1 story image out of the tunnel centre (`scale` + circular portal emerge, `t ≈ 7.15s–9.05s`). No white or bright flash overlays.
+
+### 4.2 Story hook (Stage 1)
+- Opening image full-width in the stage; no side-panel chat stacks.
+- Dialogue: studio audio synced to a floating caption strip at the bottom of the frame.
+- Clicking the scene landmark triggers a gradual camera push-in (`~1.0s–1.25s`, `cubic-bezier(0.22, 1, 0.36, 1)`) landing on a straight-on, eye-level close-up of that same anchor.
+- Never label slides "Zoomed In" / "Zoomed View" or similar.
+
+### 4.3 Simulations and rule builder
+- Transformations are animated physically (elements move, reorder, flip capitals, attach helpers, morph) with GPU-composited GSAP timelines — never static box toggles.
+- Formula builder: learner orders the blocks; on a wrong order, run a synchronised auto-arrange animation applied live to a model sentence, then unlock the reference grid (e.g. V3 verb explorer).
+- Smooth easing everywhere; no mechanical jitter.
+
+### 4.4 Path colour coding
+| Path | Classes | Colour | Used for |
+| :--- | :--- | :--- | :--- |
+| Core | `theme-core` / `badge-core` | Cobalt `#1d5bd6` | Discovery, formula, video, guided practice, values |
+| Remedial | `theme-remedial` / `badge-remedial` | Amber `#e68a1e` | `boost_*` scaffolds, HOTS cues, `scr_mastery_remedial`, `scr_mastery_recheck` |
+| Challenge / HOTS | `theme-challenge` / `badge-challenge` | Purple `#6b21a8` | `challenge_*` missions, Stage 5 HOTS |
+| Mastery | `theme-mastery` / `badge-mastery` | Emerald `#138a5b` | Mastery check, result gate, celebration screen |
+- The Crimson `#c81e3d` "needs teacher support" flag appears in the teacher report only, never on the student screen (PEDAGOGY A6).
+
+### 4.5 Screen components
+- Viewports: no scrolling or horizontal overflow at `1366x768` and `1024x768`; phones in portrait show a rotate-device message.
+- Pointer: `pointing_hand.png` sprite, oriented `right` / `down` / `left` (mirrored) / `up` beside the trigger or Next button, never covering a click target.
+- Answer options use meaning-matched inline SVG icons, not emoji.
+- Every question has a 🔊 replay button.
+
+### 4.6 Audio implementation
+- Clips at `audio/<clip>.mp3`, produced per `.agents/rules/audio-tts-workflow.md`.
+- Unlock audio on first gesture (`pointerdown` / intro gate); cancel playing audio cleanly on navigation.
+- Never bake the student's LMS name into a recorded clip.
+
+### 4.7 Mastery, telemetry and SCORM
+- Mastery items: `maxAttempts: 1`, no hints; result evaluated after the learner action gate (`scr_mastery_gate`).
+- During the lesson the UI shows **no** stars, likes, streaks, scores or counters. `scr_finale` shows celebration stars for completing the final check only.
+- `AjyalTelemetry` records per-objective mastery %, misconception codes, and the final status (`mastered_first_try`, `mastered_after_remedial`, `not_mastered`), persisted to SCORM state for the teacher.
+- Learner name: read `cmi.core.student_name`, reorder `"Last, First"`; fallback `Junior Engineer` / `عالِم المستقبل`. No name-entry screen when SCORM is active.
+
+### 4.8 Pre-delivery verification
+Automated Playwright runs must confirm: full audio-clip coverage; zero broken assets and zero console/HTTP errors; SCORM `incomplete → completed` lifecycle (`window.API` mock); reduced-motion parity; zero overflow; and both the **mastered** path and the **remedial → recheck → report** path.
