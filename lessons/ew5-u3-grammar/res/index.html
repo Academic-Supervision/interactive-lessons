@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EW5 Unit 3 Grammar — Present Simple Passive | Ajyal Al-Mawaheb Schools</title>
+  <script src="js/scorm.js"></script>
+  <link rel="stylesheet" href="css/lesson.css" />
+</head>
+<body>
+  <iframe id="introF" class="intro-frame" src="intro/intro.html?mode=auto" title="Ajyal Al-Mawaheb Schools Portal Intro" allow="autoplay"></iframe>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <img src="assets/logo.png" alt="Ajyal Al-Mawaheb Schools" class="brand-logo" />
+        <div class="brand-meta">
+          <h1>Unit 3 • Present Simple Passive</h1>
+          <p>Ajyal Al-Mawaheb Schools &bull; English World 5 — PB p. 43</p>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <span class="reward-pill" title="Stars Earned">⭐ <span id="starsCount">0</span></span>
+        <span class="reward-pill" title="Likes Earned">👍 <span id="likesCount">0</span></span>
+        <span class="reward-pill" title="Current Streak">🔥 <span id="streakCount">0</span></span>
+        <button type="button" id="replayIntroHudBtn" class="hud-btn" title="Replay 3D Portal Intro">🎬 Intro</button>
+        <button type="button" id="soundToggleBtn" class="hud-btn">🔊 Sound</button>
+        <button type="button" id="telemetryToggleBtn" class="hud-btn">
+          📡 تتبع الأهداف <span id="evtCountBadge" class="evt-pill">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="progress-strip">
+      <div class="progress-inner">
+        <span class="progress-label" id="progressLabel">Step 1 / 27</span>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill" style="width:4%"></div>
+        </div>
+        <span class="voice-badge" id="voiceBadge">🎙 Voice Auto</span>
+      </div>
+    </div>
+
+    <main class="main-stage">
+      <section class="screen-card" id="screenCard"></section>
+    </main>
+  </div>
+
+  <!-- Live Platform Telemetry & DB Simulation Drawer -->
+  <aside class="telemetry-drawer" id="telemetryDrawer" aria-label="Objective Telemetry Simulator">
+    <div class="td-head">
+      <h2>📡 محاكاة تتبع الأهداف وقاعدة بيانات المنصة</h2>
+      <button type="button" id="tdCloseBtn" class="td-btn">✕ إغلاق</button>
+    </div>
+    <div class="td-body">
+      <div class="td-section">
+        <h3>1. حالة تحقق أهداف الدرس (Student Objective Mastery)</h3>
+        <div id="tdObjectivesList"></div>
+      </div>
+
+      <div class="td-section">
+        <h3>2. أدوات المحاكاة والتصدير</h3>
+        <div class="td-actions">
+          <button type="button" id="tdDownloadBtn" class="td-btn">⬇ تحميل JSON</button>
+          <button type="button" id="tdResetBtn" class="td-btn">↺ إعادة المحاكاة</button>
+        </div>
+        <p style="font-size:0.73rem;color:#b8c7e4;margin:7px 0 0;">
+          يتم بث كل حدث تلقائياً عبر <code>window.parent.postMessage</code> للمنصة المستضيفة مع الحفظ الاحتياطي في <code>localStorage</code>.
+        </p>
+      </div>
+
+      <div class="td-section">
+        <h3>3. آخر حدث مُرسَل لقاعدة البيانات (Latest LearningEvent)</h3>
+        <pre class="td-json" id="tdLastEventJson"></pre>
+      </div>
+
+      <div class="td-section">
+        <h3>4. ملخص سجل الطالب الحالي (ObjectiveMasterySnapshot)</h3>
+        <pre class="td-json" id="tdSnapshotJson"></pre>
+      </div>
+    </div>
+  </aside>
+
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/lesson-data.js"></script>
+  <script src="js/lesson-player.js"></script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ajyal Al-Mawaheb Schools • Interactive Portal Intro</title>
+  <style>
+    :root {
+      --navy: #0f1848;
+      --gold: #f2dc00;
+      --amber: #e68a1e;
+      --crimson: #c81e3d;
+      --emerald: #03a07d;
+      --cream: #fff9ee;
+      --ink: #14224b;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", "Tajawal", Tahoma, sans-serif;
+      background: #060b1c;
+      color: var(--ink);
+    }
+
+    /* Screen 0: Clean Audio-Unlock Entry Gate */
+    #s0 {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255, 224, 130, 0.42), transparent 55%),
+        linear-gradient(160deg, #fffaf0 0%, #eaf1fc 100%);
+      transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1), transform 280ms cubic-bezier(0.23, 1, 0.32, 1);
+      z-index: 30;
+    }
+    #s0.off { opacity: 0; transform: scale(1.03); pointer-events: none; }
+    button:focus-visible { outline: 2.5px solid #2563eb; outline-offset: 2px; }
+
+    .gate-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #d7e2f3;
+      border-radius: 26px;
+      padding: clamp(22px, 3.5vw, 42px) clamp(24px, 4.5vw, 56px);
+      max-width: min(92vw, 660px);
+      box-shadow: 0 22px 54px rgba(15, 24, 72, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .gate-logo {
+      height: clamp(58px, 8vh, 84px);
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(15, 24, 72, 0.14));
+    }
+    .gate-school {
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+    .gate-pill {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: #eaf1ff;
+      color: #1644ad;
+      font-weight: 800;
+      font-size: clamp(0.78rem, 1vw, 0.94rem);
+    }
+    .gate-title {
+      margin: 2px 0;
+      font-size: clamp(1.5rem, 2.7vw, 2.4rem);
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.18;
+    }
+    .gate-hint {
+      margin: 0 0 6px;
+      font-size: clamp(0.9rem, 1.15vw, 1.05rem);
+      font-weight: 700;
+      color: #536483;
+    }
+
+    .big-cta {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 38px;
+      font: 900 clamp(1.05rem, 1.5vw, 1.32rem) inherit;
+      background: linear-gradient(180deg, #fff078 0%, var(--gold) 100%);
+      color: #181408;
+      box-shadow: 0 6px 0 #b59e00, 0 12px 26px rgba(15, 24, 72, 0.2);
+      cursor: pointer;
+      animation: breath 2.1s ease-in-out infinite;
+      transition: transform 0.14s ease;
+    }
+    .big-cta:hover { transform: translateY(-2px); }
+    .big-cta:active { transform: translateY(3px); box-shadow: 0 3px 0 #b59e00; }
+    @keyframes breath {
+      50% { box-shadow: 0 6px 0 #b59e00, 0 0 0 9px rgba(242, 220, 0, 0.18), 0 12px 28px rgba(15, 24, 72, 0.22); }
+    }
+
+    .skip-link {
+      margin-top: 6px;
+      border: 1.5px solid #cbd7eb;
+      background: #f6f9ff;
+      color: #465a7a;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font: 700 0.84rem inherit;
+      cursor: pointer;
+    }
+    .skip-link:hover { background: #e8effc; color: var(--navy); }
+
+    /* Stage 1: Fullscreen Portal Reveal Video */
+    #videoStage {
+      position: fixed;
+      inset: 0;
+      background: #050914;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+    }
+    #portalVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hud-skip {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 40;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      background: rgba(11, 20, 48, 0.68);
+      color: #fff;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font: 800 0.86rem inherit;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.18s;
+    }
+    .hud-skip:hover { background: rgba(11, 20, 48, 0.92); }
+
+    .warp-badge {
+      position: fixed;
+      bottom: 11%;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 22;
+      background: rgba(11, 22, 54, 0.78);
+      border: 1.5px solid rgba(255, 224, 130, 0.7);
+      color: #fff6d4;
+      padding: 9px 24px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .warp-badge.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Soft Golden Warm Dissolve Layer (non-jarring) */
+    #flashOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 245, 200, 0.85) 0%, rgba(244, 183, 64, 0.65) 100%);
+      transition: opacity 320ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    #flashOverlay.peak { opacity: 0.35; }
+    @media (prefers-reduced-motion: reduce) {
+      .big-cta { animation: none; }
+      #s0, .warp-badge, #worldReveal, #flashOverlay { transition: opacity 180ms ease; transform: none; }
+    }
+
+    /* Optional Standalone World Reveal (used when autoEnterAfterVideo is false) */
+    #worldReveal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 6vh 24px 10vh;
+      text-align: center;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.1);
+      transition: opacity 0.75s ease, transform 2.4s cubic-bezier(0.16, 0.84, 0.28, 1);
+    }
+    #worldReveal::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 14, 24, 0.08) 25%, rgba(10, 14, 24, 0.72) 80%, rgba(10, 14, 24, 0.88) 100%);
+      z-index: -1;
+    }
+    #worldReveal.in { opacity: 1; transform: scale(1); }
+    .world-title {
+      color: #fff9e8;
+      font-size: clamp(1.8rem, 4vw, 3.4rem);
+      font-weight: 900;
+      margin: 8px 0 18px;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.65);
+    }
+    .world-subj {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 18px;
+      border-radius: 999px;
+      background: rgba(3, 160, 125, 0.28);
+      border: 1.5px solid rgba(52, 211, 153, 0.9);
+      color: #ecfdf5;
+      font-weight: 800;
+      font-size: clamp(0.88rem, 1.3vw, 1.1rem);
+    }
+  </style>
+</head>
+<body>
+
+<script>
+  /* ===== EDIT HERE FOR OTHER LESSONS ===== */
+  window.INTRO = {
+    lang: "en",
+    school: "Ajyal Al-Mawaheb Schools",
+    subject: "English World 5 • Unit 3 Grammar",
+    title: "Tunnels & Bridges: Present Simple Passive",
+    tapLabel: "👆 Tap to Start",
+    tapHint: "🔊 Enable sound & enter the 3D lesson portal",
+    skipLabel: "Skip Intro ⏭",
+    warpLabel: "✨ Entering Stone Bridge World...",
+    cta: "🚀 Start My Journey",
+    autoEnterAfterVideo: true,
+    videoSrc: "ajyal_portal.mp4",
+    worldImage: "../assets/hero_stone_bridge.jpg",
+    logoSrc: "../assets/logo.png"
+  };
+</script>
+
+<section id="s0">
+  <div class="gate-card">
+    <img id="gateLogo" class="gate-logo" src="../assets/logo.png" alt="Ajyal Al-Mawaheb Schools Logo" />
+    <div id="gateSchool" class="gate-school">Ajyal Al-Mawaheb Schools</div>
+    <span id="gateSubj" class="gate-pill">English World 5 • Unit 3 Grammar</span>
+    <h1 id="gateTitle" class="gate-title">Tunnels &amp; Bridges: Present Simple Passive</h1>
+    <p id="gateHint" class="gate-hint">🔊 Enable sound &amp; enter the 3D lesson portal</p>
+    <button type="button" class="big-cta" id="tapBtn">👆 Tap to Start</button>
+    <button type="button" class="skip-link" id="skipInitialBtn">Skip Intro ⏭</button>
+  </div>
+</section>
+
+<div id="videoStage" hidden>
+  <video id="portalVideo" playsinline preload="auto"></video>
+</div>
+<button type="button" class="hud-skip" id="skipVideoBtn" hidden>Skip Intro ⏭</button>
+<div class="warp-badge" id="warpBadge">✨ Entering Stone Bridge World...</div>
+<div id="flashOverlay"></div>
+
+<section id="worldReveal" hidden>
+  <span class="world-subj" id="worldSubj"></span>
+  <h2 class="world-title" id="worldTitle"></h2>
+  <button type="button" class="big-cta" id="worldStartBtn">🚀 Start My Journey</button>
+</section>
+
+<script>
+  "use strict";
+  (function () {
+    const C = window.INTRO || {};
+    const $ = (s) => document.querySelector(s);
+    const params = new URLSearchParams(location.search);
+    if (params.get("mode") === "standalone") C.autoEnterAfterVideo = false;
+    if (params.get("mode") === "auto") C.autoEnterAfterVideo = true;
+
+    if (C.lang === "ar") {
+      document.documentElement.lang = "ar";
+      document.documentElement.dir = "rtl";
+    }
+    $("#gateLogo").src = C.logoSrc || "../assets/logo.png";
+    $("#gateLogo").alt = C.school || "Logo";
+    $("#gateSchool").textContent = C.school || "";
+    $("#gateSubj").textContent = C.subject || "";
+    $("#gateTitle").textContent = C.title || "";
+    $("#gateHint").textContent = C.tapHint || "";
+    $("#tapBtn").textContent = C.tapLabel || "Tap to Start";
+    $("#skipInitialBtn").textContent = C.skipLabel || "Skip Intro";
+    $("#skipVideoBtn").textContent = C.skipLabel || "Skip Intro";
+    $("#warpBadge").textContent = C.warpLabel || "Entering Lesson...";
+    $("#worldSubj").textContent = C.subject || "";
+    $("#worldTitle").textContent = C.title || "";
+    $("#worldStartBtn").textContent = C.cta || "Start Adventure";
+    $("#worldReveal").style.backgroundImage = `url("${C.worldImage || ""}")`;
+
+    const video = $("#portalVideo");
+    video.src = C.videoSrc || "ajyal_portal.mp4";
+
+    let finished = false;
+    let enteredPortal = false;
+    const inParent = window.parent && window.parent !== window;
+
+    function notifyParent(type) {
+      if (inParent) {
+        try { window.parent.postMessage({ ajyalIntro: type }, "*"); } catch (e) {}
+      }
+    }
+
+    function unlockParentAudio() {
+      if (!inParent) return;
+      try {
+        if (window.parent && typeof window.parent.__ajyalUnlockAudio === "function") {
+          window.parent.__ajyalUnlockAudio();
+        }
+      } catch (e) {}
+    }
+
+    function completeIntro() {
+      if (finished) return;
+      unlockParentAudio();
+      finished = true;
+      try { video.pause(); } catch (e) {}
+      notifyParent("start");
+      if (!inParent) {
+        showStandaloneWorld();
+      }
+    }
+
+    function showStandaloneWorld() {
+      $("#s0").hidden = true;
+      $("#videoStage").hidden = true;
+      $("#skipVideoBtn").hidden = true;
+      $("#warpBadge").hidden = true;
+      $("#warpBadge").classList.remove("show");
+      const wr = $("#worldReveal");
+      wr.hidden = false;
+      requestAnimationFrame(() => wr.classList.add("in"));
+    }
+
+    function finishPortalTransition() {
+      if (finished) return;
+      if (C.autoEnterAfterVideo) {
+        completeIntro();
+      } else {
+        showStandaloneWorld();
+      }
+    }
+
+    function startPortal() {
+      if (enteredPortal) return;
+      unlockParentAudio();
+      enteredPortal = true;
+      finished = false;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) { const c = new AC(); if (c.state === "suspended") c.resume(); }
+      } catch (e) {}
+
+      $("#s0").classList.add("off");
+      $("#videoStage").hidden = false;
+      $("#skipVideoBtn").hidden = false;
+      $("#flashOverlay").classList.remove("peak");
+      $("#warpBadge").hidden = false;
+      $("#warpBadge").classList.remove("show");
+      try { video.currentTime = 0; } catch (e) {}
+
+      const p = video.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          // Fallback silently into lesson if browser blocks unmuted video playback
+          finishPortalTransition();
+        });
+      }
+    }
+
+    video.addEventListener("timeupdate", () => {
+      const t = video.currentTime || 0;
+      if (t >= 7.6) $("#warpBadge").classList.add("show");
+      if (t >= 9.35 && !finished) finishPortalTransition();
+    });
+    video.addEventListener("ended", finishPortalTransition);
+    video.addEventListener("error", finishPortalTransition);
+
+    $("#tapBtn").onclick = startPortal;
+    $("#skipInitialBtn").onclick = completeIntro;
+    $("#skipVideoBtn").onclick = completeIntro;
+    $("#worldStartBtn").onclick = () => notifyParent("start");
+
+    window.addEventListener("message", (e) => {
+      if (e && e.data && e.data.ajyalIntroCmd === "replay") {
+        enteredPortal = false;
+        finished = false;
+        $("#worldReveal").hidden = true;
+        $("#worldReveal").classList.remove("in");
+        $("#s0").hidden = false;
+        $("#s0").classList.remove("off");
+        $("#flashOverlay").classList.remove("peak");
+        startPortal();
+      }
+    });
+
+    notifyParent("ready");
+  })();
+</script>
+</body>
+</html>

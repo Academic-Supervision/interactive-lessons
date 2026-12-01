@@ -2,6 +2,10 @@
 .claude/
 .cursor/
 
+# Google Drive Desktop temp sync folders
+.tmp.driveupload/
+.tmp.drivedownload/
+
 # Generated web bundle & temp artifacts
 dist/
 __pycache__/
