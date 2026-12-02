@@ -3,21 +3,25 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "1.5.0",
-  "last_updated": "2026-12-01",
+  "version": "2.1.0",
+  "last_updated": "2026-12-02",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
-    "title": "EW5 Unit 3 Grammar — Present Simple Passive (v1.5, two missions)",
+    "title": "EW5 Unit 3 Grammar — Present Simple Passive (v2.1, two missions)",
     "gsap_version": "3.15.1",
-    "verified_screens": 35,
+    "verified_screens": 38,
     "verified_paths": [
       "mastered_first_try (5/5, stars)",
       "missed O2 → remedial (step 3) → second check O2 → mastered_after_remedial (stars)",
       "not_mastered (encouragement only)",
       "resume Mission 2 from save point",
-      "teacher_mode ?teacher=1"
+      "teacher_mode ?teacher=1",
+      "fullscreen enter/exit + intro emerge",
+      "speaking record/compare (nothing stored)",
+      "one-tap sign move",
+      "type audit 0 problems (1366 + 1024)"
     ]
   },
   "skills_count": 28,
@@ -92,9 +96,28 @@
     "technical_conventions": "ARCHITECTURE.md §4"
   },
   "pending": [
-    "lessons/ew5-u3-grammar: record 11 new clips (VOICE_SCRIPT.md) and listen to challenge_unlock_praise + mast_gate_prompt",
+    "lessons/ew5-u3-grammar: record 15 clips (VOICE_SCRIPT.md) and listen to challenge_unlock_praise + mast_gate_prompt; then regenerate res/js/audio-timings.js",
     "lessons/ew5-u3-grammar: teacher to confirm the tile-builder sentence is not a Workbook p.30 item, and that vegetables/cakes/bakery fit the book level",
     "lessons/ew5-u3-grammar: shorten on-screen instructions to key-word labels once all clips are recorded (PEDAGOGY A4)",
-    "Test the v1.5 SCORM package inside the real LMS (suspend_data resume)"
+    "Test the v2.0 SCORM package inside the real LMS: suspend_data resume, full screen and microphone (iframe allow=\"fullscreen; microphone\")",
+    "lessons/ew5-u3-grammar: fix spoken feedback on concept cards (e.g. 'This bridge is made of stone') with matching recordings — on hold by teacher's request",
+    "lessons/ew5-u3-grammar: remove unused old machine/sign CSS from lesson.css"
+  ],
+  "skills_added_2026_12_01": {
+    "emilkowalski/skills": [
+      "animate",
+      "review-animations",
+      "find-animation-opportunities",
+      "improve-animations",
+      "animation-performance",
+      "apple-design"
+    ],
+    "kylezantos/design-motion-principles": [
+      "design-motion-principles"
+    ]
+  },
+  "school_identity_en": "Ajyal Al-Mawaheb Schools",
+  "tools": [
+    "scripts/type_audit.py (Playwright; type floor + no-scroll check)"
   ]
 }

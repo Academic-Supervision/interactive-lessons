@@ -21,7 +21,7 @@ Select and read the relevant `SKILL.md` before writing code:
 
 ## 3. Non-Pedagogical Workspace Rules (`.agents/rules/`)
 - `00-shared-evolution-protocol.md` — Sync on startup, edit SSOT only, log every improvement to `CHANGELOG.md` + `STATE.json` + Git.
-- `school-identity.md` — Ajyal Almawaheb naming and brand colors.
+- `school-identity.md` — Ajyal Al-Mawaheb naming and brand colors.
 - `arabic-rtl-direction.md` — Technical RTL markup (`dir="rtl"`, `unicode-bidi`, Arabic typography).
 - `audio-tts-workflow.md` — TTS generation tools (Google AI Studio / `elevenlabs` MCP) and audio normalization.
 - `media-generation-workflow.md` — Image & video generation tools (`canva` / Gemini / Google Flow via `custom-browser`).

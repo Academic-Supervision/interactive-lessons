@@ -4,6 +4,45 @@
 
 ---
 
+## [2026-12-02] | Model: Claude Code | Scope: lesson v2.1 (ew5-u3-grammar) + PEDAGOGY type floor
+- **Intro:** the story picture now appears in its own place and size through a widening opening at the tunnel end; no zoom in or out at the handoff. The rest of the first screen settles in after the portal fades.
+- **Sign:** one tap moves the camera from the car straight to the readable sign in one continuous move (no second tap, no visible picture swap).
+- **Slide numbers:** a small fixed number in each footer (boosters continue after the lesson screens).
+- **Pictures:** concept cards show a large photo beside the sentence; the speaking screen thumbnail is larger.
+- **Type floor (PEDAGOGY A4):** key sentence 32–40 px; other learner English ≥ 24 px (≥ 22 at 1024); prompts/labels/feedback ≥ 18; navigation ≥ 14. Applied to every screen; tunnel matching now runs in two parts of three, the Writer's Studio shows one step at a time, the factory and the recipe were re-laid out; long on-screen cues shortened.
+- **New tool:** `scripts/type_audit.py` checks every screen at 1366 and 1024 for small text and scrolling (result: 0 problems).
+- **Names:** "Ajyal Al-Mawaheb" in `PEDAGOGY.md`, `ARCHITECTURE.md`, `AGENTS.md`.
+- **Not changed on purpose:** spoken feedback clips (mismatch on the stone-bridge concept card) wait for a proper fix with the teacher's recordings.
+- **Verified:** full flow to `mastered_after_remedial`, 36 queue screens at 1366 and 1024 (reduced motion) with no errors; tunnel and Writer's Studio played through; type audit 0 problems.
+- **Action for Other Models:** run `scripts/type_audit.py` before delivering any lesson; when text does not fit, show less at a time instead of shrinking it.
+
+---
+
+## [2026-12-01] | Model: Claude Code | Scope: lesson v2.0 (ew5-u3-grammar) + identity + architecture + pedagogy
+- **Identity:** the approved English name is now `Ajyal Al-Mawaheb Schools` (with the hyphen), approved by the school. `.agents/rules/school-identity.md` updated.
+- **Title card:** subject · unit · lesson · Start only (no logo, no school name). Start fades the card, enters full screen on the parent page, then plays the portal. A top-right control toggles *Exit full screen / Full screen*.
+- **Portal:** the story scene emerges from the end of the tunnel from 5.6 s and fills by 8.6 s (`emergeStart` / `emergeFull` / `finishAt` in `intro.html`).
+- **Sign slide:** one continuous camera zoom until the three lines fill the stage as a crisp board (32–40 px); the photo and the board share one affine path.
+- **Concept cards** replace paragraph-style check slides: sentence strip → short question → picture cards; feedback appears inside the sentence with a misconception tag.
+- **Sentence Stage** replaces the transformation machine: active and passive lines, one grammar move per tap, spotlight dimming, words travel on an arc.
+- **New:** words light up as spoken (`res/js/audio-timings.js`), drag-to-build tiles with tap fallback, one-time "watch me" demos, mission map (Discover · Practise · Use · Check), soft synthesized sounds, speaking screen (record → compare sound shapes → self-check; nothing stored or sent; optional on-device word check).
+- **Assets added:** Lexend font (OFL), GSAP Flip + SplitText 3.15.1; manifest updated. 38 screens.
+- **Docs:** `ARCHITECTURE.md` §4.9 (v2 interface system + ui-ux-pro-max usage limits), `PEDAGOGY.md` (target English largest with fixed role colours; speaking recordings stay on the device), `VOICE_SCRIPT.md` now 15 lines.
+- **Verified:** 36 queue screens at 1366×768 and 1024×768 (reduced motion), no overflow, no console errors; full flow to `mastered_after_remedial`; SCORM mock suspend/resume; motion audit clean (no `scale(0)`, no ease-in on UI).
+- **Action for Other Models:** build new lessons on the §4.9 components; regenerate `audio-timings.js` after re-recording clips; LMS frames need `allow="fullscreen; microphone"` for full screen and speaking.
+
+---
+
+## [2026-12-01] | Model: Claude Code | Scope: skills (motion & design skills added from GitHub)
+- **Added 7 skills** (MIT, each folder carries its upstream LICENSE), reviewed before adding — plain Markdown/HTML, no scripts:
+  - From `emilkowalski/skills`: `animate` (build a motion from scratch: should it animate → purpose → tool → properties → curve/duration → interruption → reduced motion), `review-animations` (strict review against STANDARDS.md), `find-animation-opportunities`, `improve-animations` (audit + implementation plans), `animation-performance`, `apple-design`.
+  - From `kylezantos/design-motion-principles`: `design-motion-principles` (Create / Audit modes; weights Emil Kowalski, Jakub Krehel, Jhey Tompkins by project type).
+- **Checked, already current:** `choreograph`, `emil-design-eng`, `gsap-core`, `gsap-timeline`, `gsap-plugins`, `gsap-performance`, `gsap-utils` match the latest upstream versions (`emilkowalski/skills`, `greensock/gsap-skills`).
+- **Action for Other Models:** for lesson motion, use `design-motion-principles` with the **Kids app / Educational** weighting (Jakub primary, Jhey secondary, Emil only for high-frequency taps); build with `animate` + `choreograph` + `gsap-plugins` (Flip, SplitText); check every slide with `review-animations` before delivery. Known findings to fix in `lessons/ew5-u3-grammar`: `scale(0)` entrances (finale stars, mission trophy) and an ease-in second keyframe in the question-morph FLIP.
+- **Files:** `.agents/skills/{animate, review-animations, find-animation-opportunities, improve-animations, animation-performance, apple-design, design-motion-principles}/**`, `CHANGELOG.md`, `STATE.json`.
+
+---
+
 ## [2026-12-01] | Model: Claude Code | Scope: lessons/ew5-u3-grammar v1.5 (learning-effectiveness upgrade) + PEDAGOGY/ARCHITECTURE
 - **Final check now covers every objective:** 5 items (O1 ×2 choose, O2 typed V3, O3 build-with-trap-tiles, O4 choose); mastered only if all are correct. Missed objectives are recorded (`missed_objectives`), the remedial screen highlights only the matching steps (plus a question tip for O4), and the second check gives one new item per missed objective (`recheckBank`) instead of one 4-option guess.
 - **More production:** practice item 4 is now typed (V1/V2/-ed/-ing hints, first-letter hint after 2 misses); new **Passive Sentence Factory** (choose thing + is/are + V3 + ending; checked for grammar AND meaning; 3 different sentences).
