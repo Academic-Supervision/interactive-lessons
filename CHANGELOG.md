@@ -4,6 +4,24 @@
 
 ---
 
+## [2026-12-02] | Model: Gemini / Antigravity | Scope: post-merge reconciliation (`d3428d8`) + `video-explainer` setup check
+- **Merged & reconciled collaborator updates (`4764cc3` / `d3428d8`):** Removed leftover `video-explainer-main.zip` per `STATE.json`, ran `scripts/setup-links.ps1 -Global` (`36` canonical interactive-lesson skills linked across `.claude`, `.cursor`, `.gemini/config/skills`, and `.agents/skills`), regenerated `lessons/ew5-u3-grammar/res/js/audio-timings.js` via `scripts/audio_timings.py --no-words` (`106` 16 kHz envelopes + `AUDIO_WORDS = {}` v3 header), and restored `v2.2`/`v2.3` `CHANGELOG.md` and `STATE.json` history overwritten during the GitHub merge.
+- **Environment readiness check for Slide 19 (`scr_interactive_video`) `video-explainer` render:** Verified Python `3.13.15` (`numpy 2.5.3`), `Node v24.15.0`, and `ffmpeg 9.0.2` are present, while WSL/bash (`wsl -l -v`) and `hyperframes@0.9.79` + Parakeet/Chrome are not yet installed on this Windows host (`npx` failed with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` on `registry.npmjs.org`), and external TTS (`elevenlabs` `x509`, AI Studio `403`) is blocked. Blocked per `video-explainer/SKILL.md` to confirm install/audio approach with the user before building the clip.
+
+---
+
+## [2026-12-02] | Model: Gemini / Antigravity | Scope: assets/ + lessons/ew5-u3-grammar (v2.3) + lessons/ew5-u3-reading + ARCHITECTURE.md
+- **Creative Ajyal Guide Character & Pointing Hand (`assets/guide_character.png`, `assets/pointing_hand.png`, copied into `lessons/ew5-u3-grammar/res/assets/`, `lessons/ew5-u3-reading/res/assets/`, `imsmanifest.xml`, `ARCHITECTURE.md`):** Designed via Canva (`generate-image` + `remove-background` + transparent `export-design`) a 3D Pixar-style Ajyal Al-Mawaheb guide mascot (`#0a1544` navy + `#ffd91a` gold + `#039a79` emerald emblem) and matching navy-and-gold-cuffed white-gloved `pointing_hand.png`. Replaced the static `🧑‍🏫 Guide` label pill (`#guideReplayBtn`) across both interactive lessons with an expressive animated Guide Character badge (`Listen` -> emerald `Speaking…` with animated equalizer bars) and updated `.ptr-img` sizing for the new pointing hand (`256x132`). Documented as shared SSOT in `ARCHITECTURE.md` §4.5.
+- **Slide 11 (`scr_v3_lab`) Stage 1 & Stage 2 Audio + Highlighted Instructions (`ew5-u3-grammar`):** Added `guide_scr_v3_lab_finder.mp3` (*"Now let us hunt for all six third forms!"*, sliced via `ffmpeg silencedetect` from `v3_lab_hook_ready.mp3` & normalized to `-16 LUFS`, `24 kHz`, mono, `48 kbps`), stage-aware `triggerScreenGuide` keys (`_hook`/`_finder`) + `onBlocked` unlock, highlighted `.is-callout` prompt bars with dark navy `🔊 Hear` buttons, and high-contrast `.cue-pill` styling across both lessons (`verify_v23.py` passed: Grammar 42-screen `0 issues` at `1366x768`/`1024x768`, Reading 22-screen sweep `0` errors).
+
+---
+
+## [2026-12-02] | Model: Gemini / Antigravity | Scope: lessons/ew5-u3-grammar (v2.2) + scripts/type_audit.py
+- **Concept-card & MCQ hint audio (`lesson-data.js`, `lesson-player.js`, `res/audio/`):** Added per-option `hintAudio` override support so Slide 3 (`hint_warmup_no_workers.mp3`), Slide 7 (`hint_ccq2_workers.mp3`), and `scr_hots_eval` (`hint_hots_eval_focus.mp3`) no longer collide on `hint_passive_focus.mp3`.
+- **Slide 10 drag-and-drop & New Slide 11 (`scr_rule_anchor`, `scr_v3_lab`):** Generalized `enableTileDrag` (`window` listeners + multi-slot drop/swap/tray removal) on `scr_rule_anchor` & `scr_tile_builder`, removed `#v3Grid` from Slide 10 (`praise_formula.mp3`), and built Slide 11 `scr_v3_lab` (Stage 1 Noticing Hook + Stage 2 12-tile V3 Finder + 3s peek + `V3 Ready` tray).
+
+---
+
 ## [2026-12-02] | Model: Claude Code | Scope: skill (video-explainer) + word-timing script + PEDAGOGY A4/A7 + rules + architecture
 - **New skill `video-explainer`** (`petergyang/video-explainer`, MIT, unmodified, LICENSE inside): renders short animated explainer clips (MP4) with captions and aligned narration. Approved by the user for **lesson video screens only, never to build a lesson**. Its files stay as upstream so it can be updated; every lesson limit lives in our docs.
 - **PEDAGOGY A4:** video screens have four places only (hook, in-context input with checkpoints, mission review, remedial replay), ≤ 60 s, never replace the learner's discovery of a rule, always pause for or end with a learner decision.
