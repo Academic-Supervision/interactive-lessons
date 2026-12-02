@@ -1,0 +1,45 @@
+{
+  "background": "#0a1544",
+  "caption_y": {
+    "16:9": 950,
+    "9:16": 1460,
+    "1:1": 950
+  },
+  "caption": {
+    "font": "fonts/lexend-latin-wght.woff2",
+    "weight": 600,
+    "size": 64,
+    "color": "#FFFFFF",
+    "box": "#071033E6",
+    "border": "#FFFFFF22",
+    "radius": 14,
+    "pad": [
+      28,
+      14
+    ],
+    "uppercase": false,
+    "max_words": 5,
+    "max_chars": 30,
+    "emphasis": "#ffd27a"
+  },
+  "theme": {
+    "background": "#0a1544",
+    "surface": "#122952",
+    "surface_2": "#1a3566",
+    "border": "#FFFFFF1F",
+    "text": "#F8FAFC",
+    "muted": "#c3cde0",
+    "accent": "#a9c7ff",
+    "accent_2": "#ffd27a",
+    "good": "#3fc48f",
+    "warn": "#ffb347",
+    "danger": "#ff8a65",
+    "title_font": "fonts/lexend-latin-wght.woff2",
+    "body_font": "fonts/lexend-latin-wght.woff2",
+    "number_font": "fonts/lexend-latin-wght.woff2",
+    "title_weight": 700,
+    "body_weight": 500,
+    "number_weight": 700
+  },
+  "sound_effects": "subtle"
+}

@@ -18,13 +18,15 @@ Select and read the relevant `SKILL.md` before writing code:
 - **DOM / SVG / Scroll Motion:** `gsap-core`, `gsap-timeline`, `gsap-scrolltrigger`, `gsap-plugins`, `gsap-react`, `gsap-frameworks`, `gsap-performance`, `gsap-utils`
 - **3D WebGL / WebGPU Scenes:** `threejs-fundamentals`, `threejs-materials`, `threejs-lighting`, `threejs-geometry`, `threejs-animation`, `threejs-interaction`, `threejs-loaders`, `threejs-shaders`, `threejs-postprocessing`, `threejs-textures`, `threejs-asset-pipeline`, `threejs-performance`, `threejs-react-three-fiber`
 - **Educational Games:** `game-development` (orchestrator), `web-games`, `2d-games`
+- **Motion Craft & Review:** `animate`, `design-motion-principles`, `review-animations`, `find-animation-opportunities`, `improve-animations`, `animation-performance`, `apple-design`
+- **Explainer Video Clips for video screens (never to build a lesson):** `video-explainer` — read `media-generation-workflow.md` §3 and `ARCHITECTURE.md` §4.11 first; do not edit the skill's own files
 
 ## 3. Non-Pedagogical Workspace Rules (`.agents/rules/`)
 - `00-shared-evolution-protocol.md` — Sync on startup, edit SSOT only, log every improvement to `CHANGELOG.md` + `STATE.json` + Git.
 - `school-identity.md` — Ajyal Al-Mawaheb naming and brand colors.
 - `arabic-rtl-direction.md` — Technical RTL markup (`dir="rtl"`, `unicode-bidi`, Arabic typography).
-- `audio-tts-workflow.md` — TTS generation tools (Google AI Studio / `elevenlabs` MCP) and audio normalization.
-- `media-generation-workflow.md` — Image & video generation tools (`canva` / Gemini / Google Flow via `custom-browser`).
+- `audio-tts-workflow.md` — TTS generation tools (Google AI Studio / `elevenlabs` MCP), one generated teacher voice (videos included), audio normalization, and word timings (`scripts/audio_timings.py`).
+- `media-generation-workflow.md` — Image & video generation tools (`canva` / Gemini / Google Flow via `custom-browser`) and code-rendered explainer clips (`video-explainer`).
 - `custom-browser-portals.md` — External authenticated portal access via `custom-browser` MCP.
 
 ## 4. Shared Evolution Rule (Critical)

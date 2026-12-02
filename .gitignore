@@ -6,6 +6,13 @@
 .tmp.driveupload/
 .tmp.drivedownload/
 
+# video-explainer build output (keep script.md, graphics/, media/, narration in git)
+lessons/*/video-src/*/work/
+lessons/*/video-src/*/hf/
+lessons/*/video-src/*/renders/
+.hyperframes/
+.env
+
 # Generated web bundle & temp artifacts
 dist/
 __pycache__/

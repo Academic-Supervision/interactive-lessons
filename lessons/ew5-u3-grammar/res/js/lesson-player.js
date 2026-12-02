@@ -1631,6 +1631,9 @@
   // Word start times (s) for a clip: split the voiced span by syllables, then snap each boundary
   // to the quietest 20 ms frame within ±120 ms (the natural gap between spoken words).
   function wordStartTimes(clipId, words, duration) {
+    // Exact spoken word starts (scripts/audio_timings.py, Parakeet) when they match the words on screen.
+    const aligned = global.AUDIO_WORDS && global.AUDIO_WORDS[clipId];
+    if (aligned && aligned.length === words.length) return aligned.map((w) => w.s);
     const env = global.AUDIO_ENV && global.AUDIO_ENV[clipId];
     const hop = global.AUDIO_ENV_HOP || 0.02;
     const weights = words.map(syllableWeight);

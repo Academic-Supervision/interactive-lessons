@@ -4,6 +4,21 @@
 
 ---
 
+## [2026-12-02] | Model: Claude Code | Scope: skill (video-explainer) + word-timing script + PEDAGOGY A4/A7 + rules + architecture
+- **New skill `video-explainer`** (`petergyang/video-explainer`, MIT, unmodified, LICENSE inside): renders short animated explainer clips (MP4) with captions and aligned narration. Approved by the user for **lesson video screens only, never to build a lesson**. Its files stay as upstream so it can be updated; every lesson limit lives in our docs.
+- **PEDAGOGY A4:** video screens have four places only (hook, in-context input with checkpoints, mission review, remedial replay), ≤ 60 s, never replace the learner's discovery of a rule, always pause for or end with a learner decision.
+- **PEDAGOGY A7 (teacher voice policy, approved by the user):** one high-quality, native-sounding generated voice made with the approved tools; staff do not record lesson audio; the same voice narrates every lesson video.
+- **ARCHITECTURE §4.11:** video-screen spec (`script.md` header, source folder `lessons/<lesson>/video-src/<slug>/`, role colours, 2 words/s, 64 px captions shown ≥ 720 px wide, 720p ≤ 3 MB, re-normalise to −16 LUFS, checks, what needs approval). Stage D routing, Stage E contact-sheet + fresh-eyes check, §4.6/§4.9 word timings, repository layout (36 skills, presets, scripts).
+- **Preset:** `.agents/presets/video-explainer/ajyal-lesson.json` + Lexend (OFL) — loads in the skill's `load_style` (tested).
+- **New tool `scripts/audio_timings.py`:** regenerates `res/js/audio-timings.js` (there was no generator before). `AUDIO_ENV` reproduces the v2 envelope (16 kHz RMS, 20 ms; tested on 3 clips: 2 identical, 1 differs in 1 frame of 268). Adds `AUDIO_WORDS` (Parakeet word start/end via `hyperframes transcribe`) when Parakeet is installed; keeps going without it. `--clips` redoes only changed clips. **Parakeet path not run end to end yet** (model download was blocked in the build sandbox).
+- **Lesson player:** `wordStartTimes` uses `AUDIO_WORDS` when its word count matches the words on screen, else the envelope as before (3 lines; no change until `AUDIO_WORDS` exists; tested in Node).
+- **Rules:** `media-generation-workflow.md` §3 (video-explainer: clip not lesson, voice, style, motion mode only, WSL setup, licences); `audio-tts-workflow.md` §3–4 (one generated voice incl. video narration; word timings after every audio change). `AGENTS.md` routing for `video-explainer` and the 7 motion skills added on 2026-12-01 (they were missing from the matrix). `.gitignore`: video build output.
+- **STATE.json:** v2.2.0; skills list now names all 36 folders (count was stale at 28).
+- **Files:** `.agents/skills/video-explainer/**`, `.agents/presets/video-explainer/**`, `scripts/audio_timings.py`, `lessons/ew5-u3-grammar/res/js/lesson-player.js`, `PEDAGOGY.md`, `ARCHITECTURE.md`, `AGENTS.md`, `.agents/rules/media-generation-workflow.md`, `.agents/rules/audio-tts-workflow.md`, `.gitignore`, `CHANGELOG.md`, `STATE.json`.
+- **Action for Other Models:** for a video screen, read `media-generation-workflow.md` §3 and `ARCHITECTURE.md` §4.11 before opening the skill; bring narration generated per `audio-tts-workflow.md`; never edit the skill's own files. After any audio change, run `scripts/audio_timings.py`.
+
+---
+
 ## [2026-12-02] | Model: Claude Code | Scope: lesson v2.1 (ew5-u3-grammar) + PEDAGOGY type floor
 - **Intro:** the story picture now appears in its own place and size through a widening opening at the tunnel end; no zoom in or out at the handoff. The rest of the first screen settles in after the portal fades.
 - **Sign:** one tap moves the camera from the car straight to the readable sign in one continuous move (no second tap, no visible picture swap).

@@ -16,8 +16,11 @@ interactive-lessons/
 ├── .gitignore                # Ignores .claude/, .cursor/, dist/, __pycache__/
 ├── .agents/
 │   ├── rules/                # 6 non-pedagogical technical/protocol rules
-│   └── skills/               # 28 canonical interactive-lessons skills (1-level deep)
+│   ├── presets/
+│   │   └── video-explainer/  # ajyal-lesson.json style + Lexend for lesson video clips
+│   └── skills/               # 36 canonical interactive-lessons skills (1-level deep)
 │       ├── lab-module-skill/ # Technical SCORM 1.2, single-HTML, intro iframe & voice scripts
+│       ├── video-explainer/  # Code-rendered explainer clips for video screens (upstream, unmodified)
 │       ├── ui-ux-pro-max/    # Design intelligence + Python BM25 search
 │       ├── emil-design-eng/  # UI polish & micro-interaction craft
 │       ├── choreograph/      # Multi-element animation sequencing
@@ -25,13 +28,16 @@ interactive-lessons/
 │       ├── threejs-*/ (13)   # Three.js WebGL/WebGPU suite
 │       ├── game-development/ # Game orchestrator (web-games & 2d-games)
 │       ├── web-games/        # Browser 2D/3D/hybrid DOM+canvas game patterns
-│       └── 2d-games/         # Sprites, tilemaps, 2D physics, cameras, genres
+│       ├── 2d-games/         # Sprites, tilemaps, 2D physics, cameras, genres
+│       └── animate/ … design-motion-principles/ (7) # Motion craft & review (emilkowalski, kylezantos)
 ├── .claude/skills/           # Local NTFS Junction -> ../.agents/skills (gitignored)
 ├── .cursor/skills/           # Local NTFS Junction -> ../.agents/skills (gitignored)
 ├── lessons/                  # Interactive lesson source & build workspaces
 └── scripts/
     ├── setup-links.ps1       # Recreates project & optional global NTFS junctions
-    └── export-web-bundle.ps1 # Generates dist/INTERACTIVE_LESSONS_BUNDLE.md for web chats
+    ├── export-web-bundle.ps1 # Generates dist/INTERACTIVE_LESSONS_BUNDLE.md for web chats
+    ├── type_audit.py         # Type floor + no-scroll check (Playwright)
+    └── audio_timings.py      # Builds res/js/audio-timings.js (loudness envelope + Parakeet word times)
 ```
 
 > **Isolation Rule:** School exam and academic report skills (`academic-report-designer`, `ajyal-exams`, `exam-paper`) are strictly **excluded** from this repository and remain isolated in global user configuration.
@@ -56,9 +62,12 @@ interactive-lessons/
 ### Stage D: Media & Voice Tool Workflows
 - **Audio Generation Tools:** Follow `.agents/rules/audio-tts-workflow.md` (`generate-speech` + `ffmpeg` `-16 LUFS`, or `elevenlabs` MCP).
 - **Image & Video Tools:** Follow `.agents/rules/media-generation-workflow.md` (`canva` MCP or Gemini / AI Studio / Google Flow via `custom-browser` MCP).
+- **Code-rendered explainer clips:** `video-explainer` skill, only for the video screens allowed in PEDAGOGY A4 — never to build a lesson. Settings and limits in §4.11 and `media-generation-workflow.md` §3.
+- **Word timings:** `python scripts/audio_timings.py lessons/<lesson>/res` after any clip is added or replaced (§4.6).
 
 ### Stage E: Automated Verification Stack
 - Headless Playwright suite using HTTP/1.1 local static serving + `window.API` SCORM mock + reduced-motion parity checks across `1366x768` and `1024x768`.
+- Contact sheet + fresh eyes (borrowed from `video-explainer`): tile one screenshot per screen into a single image and give it, with only the lesson title, to a reviewer that did not build the lesson (a fresh subagent, or the author if none). Ask: does any screen read as a static slide where the learner only presses *Next*? Does any motion or picture decorate rather than carry meaning? Fix every yes.
 
 ---
 
@@ -112,6 +121,7 @@ interactive-lessons/
 - Clips at `audio/<clip>.mp3`, produced per `.agents/rules/audio-tts-workflow.md`.
 - Unlock audio on first gesture (`pointerdown` / intro gate); cancel playing audio cleanly on navigation.
 - Never bake the student's LMS name into a recorded clip.
+- Word timings: `python scripts/audio_timings.py lessons/<lesson>/res` writes `res/js/audio-timings.js` with `AUDIO_ENV` (20 ms loudness envelope, always) and `AUDIO_WORDS` (spoken word start/end from Parakeet, when installed; see `audio-tts-workflow.md` §3). `wordStartTimes` uses `AUDIO_WORDS` when its word count matches the words on screen, otherwise it snaps to quiet gaps in `AUDIO_ENV`. Use `--clips <id> …` to redo only changed clips.
 
 ### 4.7 Mastery, telemetry and SCORM
 - Mastery items: `maxAttempts: 1`, no hints; result evaluated after the learner action gate (`scr_mastery_gate`).
@@ -127,7 +137,7 @@ interactive-lessons/
 - **Portal emerge:** the story scene grows from the tunnel centre, driven every frame by `video.currentTime` (`emergeStart` 5.6 s → `emergeFull` 8.6 s, `finishAt` 9.0 s in `intro.html` → `window.INTRO`), with a strong ease-in growth curve (an opening getting closer).
 - **Type:** Lexend (OFL), bundled at `res/fonts/`. Target sentences 32–42 px, fitted in JS so they stay on one line.
 - **Sentence roles (fixed colours everywhere):** `.rp-obj` blue · `.rp-be` amber · `.rp-v3` bronze · `.rp-agent/.rp-rest` slate. Build sentences with `roleSentenceHtml(parts)`.
-- **Words light up as spoken:** `speakWithWords(text, clipId, wordEls, btn)`. Timings come from `res/js/audio-timings.js` (20 ms loudness envelope per clip; boundaries snap to quiet gaps). Regenerate it whenever clips are re-recorded.
+- **Words light up as spoken:** `speakWithWords(text, clipId, wordEls, btn)`. Timings come from `res/js/audio-timings.js` (§4.6: Parakeet word times when they match, else the 20 ms loudness envelope snapped to quiet gaps). Regenerate it with `scripts/audio_timings.py` whenever clips change.
 - **Sign close-up:** one camera move (`power3.inOut`, 1.5 s). The photo and a crisp CSS board share the same affine path (board laid out at the final rect, animated from `scale(1/Z)`), so text is sharp at the end.
 - **Concept card (`type: 'concept'`):** sentence strip → ≤8-word question → 2–3 picture cards; feedback appears on the chosen card. Blank-gap MCQs show the pick inside the sentence with a short misconception tag.
 - **Sentence Stage (`type: 'machine'`):** two lines (active/passive), one grammar move per tap (*Next step*), spotlight dimming, words travel on an arc (x `power2.inOut`, y `power3.inOut`), letter swaps after landing. Replaces the old conveyor/gear machine.
@@ -141,6 +151,19 @@ interactive-lessons/
 - **Type floor:** the last block of `lesson.css` sets the sizes in PEDAGOGY A4 (`--fs-en`, `--fs-en-lg`, `--fs-label`, `--fs-meta`). `scripts/type_audit.py <lesson>/res` opens every screen (boosters and remedial included) at 1366 and 1024 and lists any text under the floor and any page that scrolls; run it before delivery and keep it at "problems: 0". New classes must be added to its META/LABEL lists only if they really are meta or labels.
 - **Layouts that keep large type:** concept cards with a photo use a two-column card (photo · sentence/question/answers) and `fitOneLine(el, box, max, min, wrapSize)`; tunnel matching runs in parts of three pairs; the Writer's Studio shows one step at a time; the factory puts the four word columns on top and the build line beside the notice board.
 - **Slide numbers:** each footer shows the screen's fixed place in `DATA.screens` (boosters continue after them), so a number never changes with the learner's path.
+
+### 4.11 Video screens made with `video-explainer` (2026-12-02)
+- **Where:** only the four video places in PEDAGOGY A4 (hook, in-context input with checkpoints, mission review, remedial replay). The skill renders one clip; the lesson player shows it (`interactive_video` scene with `mode: 'video'` and a checkpoint, or the hook / review / remedial video). It never makes screens, questions or the lesson flow. Keep the skill's own files unmodified; lesson limits live here and in `media-generation-workflow.md` §3.
+- **Source folder:** `lessons/<lesson>/video-src/<slug>/` (`script.md`, `graphics/`, `media/`, `captures/`, narration audio). `work/`, `hf/` and `renders/` are build output and are git-ignored; only the final clip is copied to `res/assets/video/<slug>.mp4`.
+- **`script.md` header:** `Mode: motion` · `Aspect: 16:9` · `Audience: eli5` · `Style: ../../../../.agents/presets/video-explainer/ajyal-lesson.json` · `Voice: narration.wav` · `Captions: on` · `Music: none` · `Sound effects: subtle` · `Max duration: 60`.
+- **Voice:** the narration is the lesson's teacher voice (PEDAGOGY A7), generated with the approved tools in `audio-tts-workflow.md` and saved as `narration.wav` in the source folder; the skill only aligns it. Never `kokoro:` or `gemini:` voices from the skill.
+- **Words:** the book's language and level; about 2 spoken words per second (not the skill's 2.5), so a 60 s clip carries ≤ 120 words.
+- **Look:** the preset sets Lexend, Ajyal navy and caption size. Sentence parts in graphics use the dark-board role colours from `lesson.css` (`.sz-board`): object `#a9c7ff` · be `#ffd27a` · V3 `#ffb48a` · rest `#e9e2c8`, so a sentence looks the same in the video and on the lesson screens.
+- **Pace:** the skill's "visible change every 2–3 s" gives way to PEDAGOGY A4: motion only when it carries meaning, one idea per beat, no clip art. A clip that would teach a rule step by step belongs on a learner-paced screen (§4.3), not in a video.
+- **Captions:** 64 px in the 1920-wide render; show the clip at least 720 px wide on a 1366 screen so captions stay ≥ 24 px (PEDAGOGY A4 type floor).
+- **Delivery:** `render.py --share` and use the 720p copy, ≤ 3 MB per clip (re-encode with `-crf 28` if larger). The skill's `qa.py` aims at −14 LUFS for standalone videos; re-normalise the clip to the lesson's −16 LUFS before copying it in: `ffmpeg -i clip.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 96k out.mp4`. Add the file to `imsmanifest.xml`.
+- **Checks:** `qa.py` 10/10 on the render (before re-normalising), the skill's fresh-eyes slide check, then the lesson's Playwright suite and `type_audit.py`.
+- **Not used without approval:** `Mode: illustrated` / `3d` (6–7× the tokens), Gemini API voices or Lyria music, web clips without a clear licence.
 
 ### 4.8 Pre-delivery verification
 Ambient canvas scenes run at ≤30 fps and freeze under reduced motion (`sceneFrameDue`). Short landscape screens (`max-height: 820px`) use tighter card padding so no screen scrolls.
