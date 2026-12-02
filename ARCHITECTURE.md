@@ -34,10 +34,12 @@ interactive-lessons/
 ├── .cursor/skills/           # Local NTFS Junction -> ../.agents/skills (gitignored)
 ├── lessons/                  # Interactive lesson source & build workspaces
 └── scripts/
-    ├── setup-links.ps1       # Recreates project & optional global NTFS junctions
-    ├── export-web-bundle.ps1 # Generates dist/INTERACTIVE_LESSONS_BUNDLE.md for web chats
-    ├── type_audit.py         # Type floor + no-scroll check (Playwright)
-    └── audio_timings.py      # Builds res/js/audio-timings.js (loudness envelope + Parakeet word times)
+    ├── setup-links.ps1             # Recreates project & optional global NTFS junctions
+    ├── setup-video-explainer.ps1   # Installs/verifies HyperFrames 0.9.79, Chrome & Parakeet on Windows
+    ├── run_video_explainer.py      # Windows runner (UTF-8, --use-system-ca, cached CLI) for video-explainer
+    ├── export-web-bundle.ps1       # Generates dist/INTERACTIVE_LESSONS_BUNDLE.md for web chats
+    ├── type_audit.py               # Type floor + no-scroll check (Playwright)
+    └── audio_timings.py            # Builds res/js/audio-timings.js (loudness envelope + Parakeet word times)
 ```
 
 > **Isolation Rule:** School exam and academic report skills (`academic-report-designer`, `ajyal-exams`, `exam-paper`) are strictly **excluded** from this repository and remain isolated in global user configuration.
@@ -62,7 +64,7 @@ interactive-lessons/
 ### Stage D: Media & Voice Tool Workflows
 - **Audio Generation Tools:** Follow `.agents/rules/audio-tts-workflow.md` (`generate-speech` + `ffmpeg` `-16 LUFS`, or `elevenlabs` MCP).
 - **Image & Video Tools:** Follow `.agents/rules/media-generation-workflow.md` (`canva` MCP or Gemini / AI Studio / Google Flow via `custom-browser` MCP).
-- **Code-rendered explainer clips:** `video-explainer` skill, only for the video screens allowed in PEDAGOGY A4 — never to build a lesson. Settings and limits in §4.11 and `media-generation-workflow.md` §3.
+- **Code-rendered explainer clips:** `video-explainer` skill (invoke on Windows via `python scripts/run_video_explainer.py <narrate|build|render|qa|review|media> ...`; set up once via `scripts/setup-video-explainer.ps1`), only for the video screens allowed in PEDAGOGY A4 — never to build a lesson. Settings and limits in §4.11 and `media-generation-workflow.md` §3.
 - **Word timings:** `python scripts/audio_timings.py lessons/<lesson>/res` after any clip is added or replaced (§4.6).
 
 ### Stage E: Automated Verification Stack
@@ -74,7 +76,7 @@ interactive-lessons/
 ## 3. Connected Tools & Runtime Dependencies
 - **MCP Servers:** `custom-browser` (active Chrome profile), `canva`, `elevenlabs`
 - **Antigravity Plugins:** `canva`, `figma`, `gsheets`
-- **Local CLI Runtimes:** `python` (3.13+), `git`, `node` / `npx`, `ffmpeg`
+- **Local CLI Runtimes:** `python` (3.13+, `numpy`), `git`, `node` (v22+) / `npx`, `ffmpeg` (with `ffprobe`), `hyperframes@0.9.79` (`chrome-headless-shell` + `parakeet-tdt-0.6b-v3-int8` + `sherpa-onnx-node` via `scripts/setup-video-explainer.ps1`)
 
 ---
 
@@ -162,7 +164,7 @@ interactive-lessons/
 - **Pace:** the skill's "visible change every 2–3 s" gives way to PEDAGOGY A4: motion only when it carries meaning, one idea per beat, no clip art. A clip that would teach a rule step by step belongs on a learner-paced screen (§4.3), not in a video.
 - **Captions:** 64 px in the 1920-wide render; show the clip at least 720 px wide on a 1366 screen so captions stay ≥ 24 px (PEDAGOGY A4 type floor).
 - **Delivery:** `render.py --share` and use the 720p copy, ≤ 3 MB per clip (re-encode with `-crf 28` if larger). The skill's `qa.py` aims at −14 LUFS for standalone videos; re-normalise the clip to the lesson's −16 LUFS before copying it in: `ffmpeg -i clip.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 96k out.mp4`. Add the file to `imsmanifest.xml`.
-- **Checks:** `qa.py` 10/10 on the render (before re-normalising), the skill's fresh-eyes slide check, then the lesson's Playwright suite and `type_audit.py`.
+- **Checks & Windows runner:** `qa.py` 10/10 on the render (before re-normalising), the skill's fresh-eyes slide check, then the lesson's Playwright suite and `type_audit.py`. On Windows (where bare `npx` fails `CreateProcess` and TLS trusts the Windows cert store), run all skill commands through `python scripts/run_video_explainer.py` (sets UTF-8, `NODE_OPTIONS=--use-system-ca`, resolves cached `hyperframes.mjs` / `npx.cmd`, and adds `--timeout=90000` to `snapshot`) after running `scripts/setup-video-explainer.ps1`, keeping `.agents/skills/video-explainer/` unmodified. Note: per-project `style.json` may override `caption.emphasis` to crimson `#9f1239` (`8.02:1` contrast with white caption text) when combining with `ajyal-lesson.json`.
 - **Not used without approval:** `Mode: illustrated` / `3d` (6–7× the tokens), Gemini API voices or Lyria music, web clips without a clear licence.
 
 ### 4.8 Pre-delivery verification

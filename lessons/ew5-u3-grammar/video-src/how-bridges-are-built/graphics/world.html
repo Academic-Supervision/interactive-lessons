@@ -1,0 +1,432 @@
+<template id="world-tpl">
+  <div data-composition-id="world-comp" data-width="1920" data-height="1080" data-duration="22.80">
+    <style>
+      .br-world {
+        background: #071033 !important;
+      }
+      /* Full-bleed panoramic vista frames inside world zones */
+      .br-vista {
+        position: absolute;
+        width: 1980px;
+        height: 1120px;
+        overflow: hidden;
+        background: #071033;
+      }
+      .br-vista video,
+      .br-vista img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform-origin: 50% 50%;
+      }
+      .br-vignette {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(7, 16, 51, 0.84) 0%, rgba(7, 16, 51, 0.56) 22%, rgba(7, 16, 51, 0.14) 38%, rgba(7, 16, 51, 0.14) 52%, rgba(7, 16, 51, 0.92) 84%, rgba(7, 16, 51, 0.98) 100%),
+          radial-gradient(ellipse at 55% 44%, rgba(7, 16, 51, 0) 42%, rgba(7, 16, 51, 0.78) 100%);
+        pointer-events: none;
+      }
+      .br-scrim-left {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, rgba(7, 16, 51, 0.88) 0%, rgba(7, 16, 51, 0.56) 38%, rgba(7, 16, 51, 0.08) 72%, rgba(7, 16, 51, 0.35) 100%),
+          linear-gradient(180deg, rgba(7, 16, 51, 0.60) 0%, rgba(7, 16, 51, 0.0) 26%, rgba(7, 16, 51, 0.94) 84%, #071033 100%);
+        pointer-events: none;
+      }
+      .br-hud-top {
+        position: absolute;
+        left: 135px;
+        right: 135px;
+        top: 66px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 5;
+      }
+      .br-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 20px;
+        border-radius: 999px;
+        background: rgba(7, 16, 51, 0.88);
+        border: 1.5px solid rgba(169, 199, 255, 0.45);
+        font: 700 20px/1.1 Ftitle, sans-serif;
+        letter-spacing: 0.08em;
+        color: #a9c7ff;
+        text-transform: uppercase;
+        box-shadow: 0 10px 28px rgba(2, 6, 24, 0.45);
+      }
+      .br-pill.gold {
+        background: rgba(34, 24, 7, 0.92);
+        border-color: rgba(255, 210, 122, 0.65);
+        color: #ffd27a;
+      }
+      .br-pill.crimson {
+        background: rgba(62, 12, 30, 0.92);
+        border-color: rgba(255, 180, 138, 0.68);
+        color: #ffd27a;
+      }
+      .br-pill.green {
+        background: rgba(8, 34, 22, 0.92);
+        border-color: rgba(63, 196, 143, 0.65);
+        color: #86efac;
+      }
+      /* Open-air kinetic display headlines hovering safely above y=860 caption zone */
+      .br-lower-band {
+        position: absolute;
+        left: 135px;
+        right: 135px;
+        bottom: 295px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        z-index: 6;
+      }
+      .br-disp {
+        margin: 0;
+        font: 900 76px/1.02 Ftitle, sans-serif;
+        letter-spacing: -0.03em;
+        color: #f8fafc;
+        text-shadow: 0 12px 36px rgba(2, 6, 24, 0.90), 0 2px 10px rgba(2, 6, 24, 0.78);
+      }
+      .br-disp-sub {
+        font: 700 32px/1.2 Ftitle, sans-serif;
+        color: #ffd27a;
+        text-shadow: 0 6px 20px rgba(2, 6, 24, 0.92);
+      }
+      .tok-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 14px;
+      }
+      .tok {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 20px;
+        border-radius: 14px;
+        font: 800 34px/1.15 Ftitle, sans-serif;
+        letter-spacing: -0.01em;
+        border: 2px solid transparent;
+        box-shadow: 0 14px 32px rgba(2, 6, 24, 0.65);
+      }
+      .tok-obj {
+        background: #0d1d4d;
+        border-color: #60a5fa;
+        color: #a9c7ff;
+      }
+      .tok-be {
+        background: #241b07;
+        border-color: #fbbf24;
+        color: #ffd27a;
+      }
+      .tok-v3 {
+        background: #3b1121;
+        border-color: #fb7185;
+        color: #ffb48a;
+      }
+      .tok-rest {
+        background: #0b163b;
+        border-color: rgba(233, 226, 200, 0.42);
+        color: #e9e2c8;
+      }
+      .br-scan-beam {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, rgba(125, 211, 252, 0), #7dd3fc 50%, rgba(125, 211, 252, 0));
+        box-shadow: 0 0 28px 10px rgba(56, 189, 248, 0.60);
+        pointer-events: none;
+        z-index: 4;
+      }
+      .br-rail {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(7, 16, 51, 0.90);
+        border: 1.5px solid rgba(169, 199, 255, 0.36);
+        box-shadow: 0 12px 30px rgba(2, 6, 24, 0.6);
+      }
+      .br-rail-node {
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #102256;
+        border: 1.5px solid rgba(169, 199, 255, 0.34);
+        font: 700 20px/1.1 Ftitle, sans-serif;
+        color: #c3cde0;
+      }
+      .br-rail-node.lit {
+        background: #3b1121;
+        border-color: #ffd27a;
+        color: #ffd27a;
+      }
+    </style>
+
+    <div class="st-stage blueprint br-world">
+      <canvas id="backdrop" class="st-backdrop" data-layout-allow-overflow></canvas>
+
+      <div id="cam-shake" class="st-cam-shake">
+        <div id="cam-pivot" class="st-cam-pivot">
+          <div id="cam" class="st-cam">
+
+            <!-- Subtle continuous glowing blueprint datum line across horizon -->
+            <svg width="11000" height="400" viewBox="-1100 -200 11000 400"
+                 style="position:absolute;left:-1100px;top:150px;overflow:visible;z-index:20"
+                 data-layout-allow-overflow>
+              <path id="world-datum"
+                    d="M -960 65 L 1050 65 C 1450 65, 1750 40, 2100 40 L 3150 40 C 3550 40, 3850 75, 4200 75 L 5250 75 C 5650 75, 5950 45, 6300 45 L 7350 45 C 7750 45, 8050 65, 8400 65 L 9500 65"
+                    fill="none" stroke="rgba(255, 210, 122, 0.55)" stroke-width="3.5" stroke-dasharray="12 10" />
+            </svg>
+
+            <!-- ============ ZONE 1 (s01 | x = 0): FULL-BLEED CGI SPARKS & WIREFRAME HOOK ============ -->
+            <div id="z1-vista" class="br-vista" data-layout-allow-overflow style="left:-990px;top:-520px">
+              <!-- Starts at 0.90s: wireframe blueprint grids -> giant welding sparks -> closing trusses -->
+              <video id="broll-hook" class="clip" src="../assets/media/bridge_build.mp4"
+                     data-start="0.00" data-duration="4.20" data-media-start="0.90" data-track-index="1"
+                     muted playsinline></video>
+              <div class="br-vignette"></div>
+              <div id="z1-scan" class="br-scan-beam" style="top:90px"></div>
+
+              <div class="br-hud-top">
+                <span class="br-pill">Unit 3 · Engineering Passive</span>
+                <span class="br-pill crimson">Stage 1 of 4</span>
+              </div>
+
+              <div class="br-lower-band">
+                <h1 id="z1-head" class="br-disp">How Real Bridges <span style="color:#ffd27a">Are Built</span></h1>
+                <div class="tok-row">
+                  <span id="z1-tok-obj" class="tok tok-obj">Large bridges</span>
+                  <span id="z1-tok-be" class="tok tok-be">are</span>
+                  <span id="z1-tok-v3" class="tok tok-v3">designed</span>
+                  <span id="z1-tok-rest" class="tok tok-rest">by engineers.</span>
+                  <span id="z1-rule" class="br-pill gold" style="margin-left:auto">Object + IS / ARE + V3</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============ ZONE 2 (s02 | x = 2100): ARCH VALLEY -> ARCH CLOSEUP + TOP-SKY TITLE ============ -->
+            <div id="z2-vista" class="br-vista" data-layout-allow-overflow style="left:1110px;top:-520px">
+              <img id="z2-img" src="../assets/media/hero_stone_bridge.jpg" alt="">
+              <div class="br-vignette"></div>
+
+              <div class="br-hud-top">
+                <span class="br-pill">Step 1 · River Arches</span>
+                <span id="z2-v3-note" class="br-pill crimson">build &rarr; built (V3)</span>
+              </div>
+
+              <!-- Upper-left sky framing over valley mist (breaks lower-left slide monotony) -->
+              <div style="position:absolute;left:135px;top:150px;max-width:940px;z-index:6">
+                <h2 id="z2-head" class="br-disp" style="font-size:66px">Stone Arches <span style="color:#ffd27a">Across the River</span></h2>
+              </div>
+
+              <!-- Lower-right anchored passive breakdown leaving center stone arch unobstructed -->
+              <div class="br-lower-band" style="left:420px;align-items:flex-end">
+                <div class="tok-row" style="justify-content:flex-end">
+                  <span id="z2-tok-obj" class="tok tok-obj">Strong stone arches</span>
+                  <span id="z2-tok-be" class="tok tok-be">are</span>
+                  <span id="z2-tok-v3" class="tok tok-v3">built</span>
+                  <span id="z2-tok-rest" class="tok tok-rest">across the river.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============ ZONE 3 (s03 | x = 4200): LIVE CGI CRANES & RIGHT-ALIGNED LIFTING STACK ============ -->
+            <div id="z3-vista" class="br-vista" data-layout-allow-overflow style="left:3210px;top:-520px">
+              <!-- Timed to s03 (7.80..12.95) playing 4.80..9.95 of CGI closing girders & locking span -->
+              <video id="broll-lift" class="clip" src="../assets/media/bridge_build.mp4"
+                     data-start="7.80" data-duration="5.15" data-media-start="4.80" data-track-index="2"
+                     muted playsinline></video>
+              <div class="br-vignette"></div>
+
+              <div class="br-hud-top">
+                <span id="z3-alt-pill" class="br-pill gold">Altitude +65m · Plural: are</span>
+                <span class="br-pill">Step 2 · Heavy Crane Hoist</span>
+              </div>
+
+              <div class="br-lower-band" style="align-items:flex-end;text-align:right">
+                <h2 id="z3-head" class="br-disp" style="font-size:66px">Lifting Giant <span style="color:#ffb48a">Steel Beams</span></h2>
+                <div class="tok-row" style="justify-content:flex-end">
+                  <span id="z3-tok-obj" class="tok tok-obj">Giant steel beams</span>
+                  <span id="z3-tok-be" class="tok tok-be">are</span>
+                  <span id="z3-tok-v3" class="tok tok-v3">lifted</span>
+                  <span id="z3-tok-rest" class="tok tok-rest">high above the water.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============ ZONE 4 (s04 | x = 6300): MID-LEFT CALLOUT COLUMN + BAY-TO-TOWER PUSH ============ -->
+            <div id="z4-vista" class="br-vista" data-layout-allow-overflow style="left:5310px;top:-520px">
+              <img id="z4-img" src="../assets/media/suspension_bridge.jpg" alt="">
+              <div class="br-scrim-left"></div>
+
+              <div class="br-hud-top">
+                <span class="br-pill crimson">Step 3 · Suspension Towers</span>
+                <span id="z4-target-pill" class="br-pill gold">Passive Focus: are supported</span>
+              </div>
+
+              <!-- Mid-left bay placement keeping both towering crimson suspension pylons unobstructed -->
+              <div style="position:absolute;left:135px;top:245px;max-width:740px;display:flex;flex-direction:column;gap:22px;z-index:6">
+                <h2 id="z4-head" class="br-disp" style="font-size:62px">Strong Cables &amp; <span style="color:#ffd27a">Tall Towers</span></h2>
+                <div class="tok-row">
+                  <span id="z4-tok-obj" class="tok tok-obj">These strong cables</span>
+                  <span id="z4-tok-be" class="tok tok-be">are</span>
+                  <span id="z4-tok-v3" class="tok tok-v3">supported</span>
+                  <span id="z4-tok-rest" class="tok tok-rest">by tall towers.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ============ ZONE 5 (s05 | x = 8400): EXPRESS TRAIN & CENTERED FORMULA FINALE ============ -->
+            <div id="z5-vista" class="br-vista" data-layout-allow-overflow style="left:7410px;top:-520px">
+              <img id="z5-img" src="../assets/media/hero_bridge_tunnel.jpg" alt="">
+              <div class="br-vignette"></div>
+
+              <div class="br-hud-top">
+                <span class="br-pill green">Step 4 · Express Crossing</span>
+                <div class="br-rail">
+                  <span id="p5-1" class="br-rail-node">designed</span>
+                  <span id="p5-2" class="br-rail-node">built</span>
+                  <span id="p5-3" class="br-rail-node">lifted</span>
+                  <span id="p5-4" class="br-rail-node lit">supported</span>
+                  <span id="p5-5" class="br-rail-node">carried</span>
+                </div>
+              </div>
+
+              <!-- Centered finale lock above caption zone -->
+              <div class="br-lower-band" style="align-items:center;text-align:center">
+                <h2 id="z5-head" class="br-disp" style="font-size:62px">Every Step Uses <span style="color:#ffd27a">ARE + V3</span></h2>
+                <div class="tok-row" style="justify-content:center">
+                  <span id="z5-tok-obj" class="tok tok-obj">Heavy trains</span>
+                  <span id="z5-tok-be" class="tok tok-be">are</span>
+                  <span id="z5-tok-v3" class="tok tok-v3">carried</span>
+                  <span id="z5-tok-rest" class="tok tok-rest">across the bridge every hour.</span>
+                  <span id="z5-takeaway" class="br-pill gold">Object + IS / ARE + V3</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const stage = ExplainerStage.create("world-comp", {
+        drift: { swayX: 6, swayY: 4, scale: 0.008, rot: 0.20, speed: 0.9 }
+      });
+
+      stage.camInit({ x: 0, y: 0, scale: 1.0 });
+      stage.mountBackdrop("#backdrop", {
+        preset: "blueprint",
+        onDraw(ctx, t) {
+          const W = stage.W, H = stage.H;
+          ctx.fillStyle = "#071033";
+          ctx.fillRect(0, 0, W, H);
+          const g = ctx.createRadialGradient(W * 0.5, H * 0.45, 60, W * 0.5, H * 0.45, 960);
+          g.addColorStop(0, "rgba(26, 53, 102, 0.25)");
+          g.addColorStop(1, "rgba(5, 11, 36, 0.55)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+          // Subtle pulse glow along lower frame horizon during whip transitions
+          const pulse = 0.08 + 0.05 * Math.sin(t * 2.4);
+          ctx.strokeStyle = `rgba(169, 199, 255, ${pulse.toFixed(3)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 32) {
+            const y = 795 + Math.sin(x * 0.012 + t * 2.1) * 5;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      });
+
+      const s1 = stage.scene("s01");
+      const s2 = stage.scene("s02");
+      const s3 = stage.scene("s03");
+      const s4 = stage.scene("s04");
+      const s5 = stage.scene("s05");
+
+      stage.drawStroke("#world-datum", 0.0, 22.4, "none");
+
+      // ---------- SCENE 1 (0.00 - 3.60): DYNAMIC VIDEO ZOOM + VISIBLE HEADLINE FROM FRAME 0 ----------
+      // Zoom inner video layer so backdrop surges forward while typography stays cleanly inside safe margins
+      stage.tl.fromTo("#broll-hook", { scale: 1.0, y: 0 }, { scale: 1.16, y: -14, duration: 3.60, ease: "sine.inOut" }, 0);
+      stage.tl.fromTo("#z1-scan", { y: 0, autoAlpha: 0.95 }, { y: 780, autoAlpha: 0.08, duration: 2.5, ease: "sine.inOut" }, 0.04);
+      stage.tl.fromTo("#z1-head", { scale: 1.04, y: 10 }, { scale: 1.0, y: 0, duration: 0.42, ease: "power2.out" }, 0);
+      stage.kineticPunch("#z1-tok-obj", stage.cue("s01", "Large", 0.24), { fromScale: 1.22, dur: 0.30 });
+      stage.kineticPunch("#z1-tok-be", stage.cue("s01", "are", 1.35), { fromScale: 1.32, dur: 0.26 });
+      stage.kineticPunch("#z1-tok-v3", stage.cue("s01", "designed", 1.55), { fromScale: 1.32, dur: 0.32 });
+      stage.kineticPunch("#z1-tok-rest", stage.cue("s01", "engineers", 2.15), { fromScale: 1.15, dur: 0.30 });
+      stage.popIn("#z1-rule", stage.cue("s01", "designed", 1.70), { fromScale: 0.90, y: 14, dur: 0.36 });
+
+      // ---------- SCENE 2 (3.60 - 8.30): ARCH VALLEY -> DYNAMIC ARCH PUSH-IN ----------
+      stage.whipTo(s2.start - 0.28, { x: 2100, y: 0, scale: 1.0, dur: 0.48 });
+      // Two-beat dynamic reframe: wide valley sweep -> zoom onto central masonry arch on "are built"
+      stage.tl.fromTo("#z2-img", { scale: 1.04, x: 24, y: 0 }, { scale: 1.13, x: -24, y: -12, duration: 2.1, ease: "power1.inOut" }, s2.start - 0.2);
+      stage.tl.to("#z2-img", { scale: 1.28, x: -95, y: -38, duration: 2.6, ease: "power2.inOut" }, stage.cue("s02", "are", 2.0));
+      stage.kineticPunch("#z2-head", s2.start, { fromScale: 1.06, y: 20, dur: 0.40 });
+      stage.kineticPunch("#z2-tok-obj", stage.cue("s02", "Strong", 0.24), { fromScale: 1.20, dur: 0.30 });
+      stage.kineticPunch("#z2-tok-be", stage.cue("s02", "are", 2.15), { fromScale: 1.35, dur: 0.26 });
+      stage.kineticPunch("#z2-tok-v3", stage.cue("s02", "built", 2.45), { fromScale: 1.35, dur: 0.32 });
+      stage.kineticPunch("#z2-tok-rest", stage.cue("s02", "across", 2.95), { fromScale: 1.15, dur: 0.30 });
+      stage.popIn("#z2-v3-note", stage.cue("s02", "built", 2.55), { fromScale: 0.88, y: 12, dur: 0.32 });
+
+      // ---------- SCENE 3 (8.30 - 12.90): LIVE CGI CRANES & SPARKS + RISING MOTION ----------
+      stage.whipTo(s3.start - 0.28, { x: 4200, y: 0, scale: 1.0, dur: 0.48 });
+      stage.tl.fromTo("#broll-lift", { scale: 1.04, y: 12 }, { scale: 1.20, y: -20, duration: 4.80, ease: "sine.inOut" }, s3.start - 0.2);
+      stage.kineticPunch("#z3-head", s3.start, { fromScale: 1.06, y: 20, dur: 0.40 });
+      stage.kineticPunch("#z3-tok-obj", stage.cue("s03", "Giant", 0.18), { fromScale: 1.20, dur: 0.30 });
+      stage.kineticPunch("#z3-tok-be", stage.cue("s03", "are", 1.75), { fromScale: 1.35, dur: 0.26 });
+      // Physical upward lift animation on "lifted"
+      stage.kineticPunch("#z3-tok-v3", stage.cue("s03", "lifted", 2.00), { fromScale: 1.35, y: 55, dur: 0.38 });
+      stage.kineticPunch("#z3-tok-rest", stage.cue("s03", "high", 2.55), { fromScale: 1.15, dur: 0.30 });
+      stage.popIn("#z3-alt-pill", stage.cue("s03", "high", 2.65), { fromScale: 0.88, y: 12, dur: 0.32 });
+
+      // ---------- SCENE 4 (12.90 - 17.60): SUSPENSION TOWERS BAY -> TALL PYLON PUSH ----------
+      stage.whipTo(s4.start - 0.28, { x: 6300, y: 0, scale: 1.0, dur: 0.48 });
+      // Dynamic mid-scene zoom push from wide bay vista to dramatic close framing of the tall right tower
+      stage.tl.fromTo("#z4-img", { scale: 1.02, x: 18, y: 0 }, { scale: 1.12, x: -30, y: -14, duration: 1.9, ease: "sine.inOut" }, s4.start - 0.2);
+      stage.tl.to("#z4-img", { scale: 1.28, x: -95, y: 24, duration: 2.8, ease: "power2.inOut" }, stage.cue("s04", "are", 1.7));
+      stage.kineticPunch("#z4-head", s4.start, { fromScale: 1.06, y: 20, dur: 0.40 });
+      stage.kineticPunch("#z4-tok-obj", stage.cue("s04", "These", 0.06), { fromScale: 1.20, dur: 0.30 });
+      stage.kineticPunch("#z4-tok-be", stage.cue("s04", "are", 1.75), { fromScale: 1.38, dur: 0.28 });
+      stage.kineticPunch("#z4-tok-v3", stage.cue("s04", "supported", 2.00), { fromScale: 1.38, dur: 0.36, shake: true });
+      stage.kineticPunch("#z4-tok-rest", stage.cue("s04", "tall", 2.95), { fromScale: 1.15, dur: 0.30 });
+      stage.stampSlam("#z4-target-pill", stage.cue("s04", "supported", 2.10), { rot: -1.5, shake: false });
+
+      // ---------- SCENE 5 (17.60 - 22.80): EXPRESS TRAIN & 5-VERB TIMELINE ----------
+      stage.whipTo(s5.start - 0.28, { x: 8400, y: 0, scale: 1.0, dur: 0.50 });
+      stage.tl.fromTo("#z5-img", { scale: 1.04, x: 35, y: 0 }, { scale: 1.24, x: -85, y: -18, duration: 5.2, ease: "power1.inOut" }, s5.start - 0.2);
+      stage.kineticPunch("#z5-head", s5.start, { fromScale: 1.05, y: 20, dur: 0.40 });
+      stage.kineticPunch("#z5-tok-obj", stage.cue("s05", "Heavy", 0.08), { fromScale: 1.20, dur: 0.30 });
+      stage.kineticPunch("#z5-tok-be", stage.cue("s05", "are", 1.30), { fromScale: 1.35, dur: 0.26 });
+      stage.kineticPunch("#z5-tok-v3", stage.cue("s05", "carried", 1.50), { fromScale: 1.35, dur: 0.34 });
+      stage.kineticPunch("#z5-tok-rest", stage.cue("s05", "across", 2.05), { fromScale: 1.15, dur: 0.30 });
+      stage.popIn("#z5-takeaway", stage.cue("s05", "every", 3.10), { fromScale: 0.90, y: 12, dur: 0.36 });
+
+      // Subtle continuous spotlight glow on key target pill & final 5-verb rail
+      stage.onTick((t) => {
+        const pulse = 0.5 + 0.5 * Math.sin(t * 4.5);
+        const pill = document.getElementById("z4-target-pill");
+        if (pill && t >= s4.start + 2.0) {
+          pill.style.boxShadow = `0 0 ${(14 + 18 * pulse).toFixed(1)}px rgba(255, 210, 122, ${(0.28 + 0.30 * pulse).toFixed(2)})`;
+        }
+        const carryNode = document.getElementById("p5-5");
+        if (carryNode && t >= s5.start + 1.5) {
+          carryNode.classList.add("lit");
+        } else if (carryNode) {
+          carryNode.classList.remove("lit");
+        }
+      });
+
+      stage.finalize();
+    </script>
+  </div>
+</template>

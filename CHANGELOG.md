@@ -4,6 +4,17 @@
 
 ---
 
+## [2026-12-02] | Model: Gemini / Antigravity | Scope: scripts/ + lessons/ew5-u3-grammar/video-src/how-bridges-are-built/ + docs (`v2.4`)
+- **Windows `video-explainer` Toolchain Installed & Registered (`scripts/setup-video-explainer.ps1`, `scripts/run_video_explainer.py`, `ARCHITECTURE.md`, `STATE.json`):**
+  - Installed and verified `hyperframes@0.9.79`, `chrome-headless-shell` (`win64-158.0.8127.36`), Parakeet (`parakeet-tdt-0.6b-v3-int8` + `sherpa-onnx-node@1.13.8-win32-x64`), and Three.js vendor cache using `NODE_OPTIONS=--use-system-ca`.
+  - Added project-level Windows setup and launcher scripts (`scripts/setup-video-explainer.ps1` and `scripts/run_video_explainer.py`) so native Windows runs without WSL or modifying `.agents/skills/video-explainer/` (`PYTHONUTF8=1`/`-X utf8`, `--use-system-ca`, cached `hyperframes.mjs` / `npx.cmd` resolution, and `--timeout=90000` snapshot handling).
+- **Standalone Slide 19 Explainer Video Produced (`lessons/ew5-u3-grammar/video-src/how-bridges-are-built/`):**
+  - Staged `media/` assets (`bridge_build.mp4` re-clipped to seek-safe 30 fps 10.0 s silent clip, `hero_stone_bridge.jpg`, `suspension_bridge.jpg`, `hero_bridge_tunnel.jpg`) and assembled `narration.wav` (`22.80 s`, `48 kHz` mono PCM) from the lesson's five unified British teacher recordings (`lab_pas_1.mp3`, `bridge_b1_line.mp3`, `bridge_b2_line.mp3`, `yt_bridges_q.mp3`, `bridge_b4_line.mp3`).
+  - Aligned 40 words via Parakeet (`work/words.json`, `work/transcript.md`), authored 5 full-bleed `Mode: motion` spatial scenes in `graphics/world.html` with Ajyal role colors (`#a9c7ff` / `#ffd27a` / `#ffb48a` / `#e9e2c8`), and added project-local `style.json` overriding caption emphasis to crimson `#9f1239` (`8.02:1` WCAG AAA contrast with white caption text).
+  - Rendered final `v3` `1080p` master (`renders/how-bridges-are-built-v3.mp4`, `22.861 MB`) passing `qa.py` `10/10` (`-14.4 LUFS`, `motion_liveliness` `100%`, `errors=0, warnings=0`), passed all 3 fresh-eyes reviewer checks (`No / No / No`), and exported normalized `720p` lesson deliverable (`renders/share/how-bridges-are-built-v3-lufs16.mp4`, `2.457 MB`, `-16.2 LUFS`, `-3.0 dBFS` peak). Slide 19 (`lesson-data.js` / `res/assets/video/`) left untouched per user instruction for later swap.
+
+---
+
 ## [2026-12-02] | Model: Gemini / Antigravity | Scope: post-merge reconciliation (`d3428d8`) + `video-explainer` setup check
 - **Merged & reconciled collaborator updates (`4764cc3` / `d3428d8`):** Removed leftover `video-explainer-main.zip` per `STATE.json`, ran `scripts/setup-links.ps1 -Global` (`36` canonical interactive-lesson skills linked across `.claude`, `.cursor`, `.gemini/config/skills`, and `.agents/skills`), regenerated `lessons/ew5-u3-grammar/res/js/audio-timings.js` via `scripts/audio_timings.py --no-words` (`106` 16 kHz envelopes + `AUDIO_WORDS = {}` v3 header), and restored `v2.2`/`v2.3` `CHANGELOG.md` and `STATE.json` history overwritten during the GitHub merge.
 - **Environment readiness check for Slide 19 (`scr_interactive_video`) `video-explainer` render:** Verified Python `3.13.15` (`numpy 2.5.3`), `Node v24.15.0`, and `ffmpeg 9.0.2` are present, while WSL/bash (`wsl -l -v`) and `hyperframes@0.9.79` + Parakeet/Chrome are not yet installed on this Windows host (`npx` failed with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` on `registry.npmjs.org`), and external TTS (`elevenlabs` `x509`, AI Studio `403`) is blocked. Blocked per `video-explainer/SKILL.md` to confirm install/audio approach with the user before building the clip.

@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "last_updated": "2026-12-02",
   "last_updated_by": "Gemini / Antigravity",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -90,10 +90,12 @@
   ],
   "cli_tools": [
     "python",
+    "numpy",
     "git",
     "node",
     "npx",
-    "ffmpeg"
+    "ffmpeg",
+    "hyperframes@0.9.79 (chrome-headless-shell + parakeet-tdt-0.6b-v3-int8 + sherpa-onnx-node)"
   ],
   "pedagogy_structure": {
     "part_a": "General rules (all strands)",
@@ -116,8 +118,8 @@
     "Test the v2.0 SCORM package inside the real LMS: suspend_data resume, full screen and microphone (iframe allow=\"fullscreen; microphone\")",
     "lessons/ew5-u3-grammar: optionally re-record the 12 v2.2/v2.3 ElevenLabs Alice clips (incl. fuller Stage 2 Finder line) in Google AI Studio Sulafat once account verification is completed",
     "lessons/ew5-u3-grammar: remove unused old machine/sign CSS from lesson.css",
-    "Set up video-explainer once on the Windows machine (WSL or native Windows + hyperframes@0.9.79 + Chrome/Parakeet) and produce Slide 19 replacement video (ARCHITECTURE.md §4.11)",
-    "Install Parakeet (npx -y hyperframes@0.9.79 models install parakeet), run scripts/audio_timings.py on ew5-u3-grammar, and listen-check word lighting"
+    "lessons/ew5-u3-grammar: replace Slide 19 (scr_interactive_video) animation with renders/share/how-bridges-are-built-v3-lufs16.mp4 from video-src/how-bridges-are-built (copy to res/assets/video/, wire lesson-data.js + lesson-player.js + imsmanifest.xml, run type_audit.py & Playwright)",
+    "Run scripts/audio_timings.py on lessons/ew5-u3-grammar/res now that Parakeet is installed to populate AUDIO_WORDS and listen-check word lighting"
   ],
   "skills_added_2026_12_01": {
     "emilkowalski/skills": [
@@ -135,7 +137,18 @@
   "school_identity_en": "Ajyal Al-Mawaheb Schools",
   "tools": [
     "scripts/type_audit.py (Playwright; type floor + no-scroll check)",
-    "scripts/audio_timings.py (res/js/audio-timings.js: AUDIO_ENV envelope + AUDIO_WORDS Parakeet word times)"
+    "scripts/audio_timings.py (res/js/audio-timings.js: AUDIO_ENV envelope + AUDIO_WORDS Parakeet word times)",
+    "scripts/setup-video-explainer.ps1 (Windows HyperFrames 0.9.79 + Chrome + Parakeet + Three.js vendor installer)",
+    "scripts/run_video_explainer.py (Windows UTF-8 + --use-system-ca + cached CLI wrapper keeping .agents/skills/video-explainer unmodified)"
+  ],
+  "video_explainer_projects": [
+    {
+      "path": "lessons/ew5-u3-grammar/video-src/how-bridges-are-built",
+      "target_screen": "ew5-u3-grammar scr_interactive_video (Slide 19 — staged, not yet swapped into lesson)",
+      "duration_s": 22.8,
+      "qa_master": "renders/how-bridges-are-built-v3.mp4 (1920x1080@30fps, 10/10 QA, 0 errors/warnings)",
+      "lesson_ready_clip": "renders/share/how-bridges-are-built-v3-lufs16.mp4 (1280x720@30fps, 2.457 MB, -16.2 LUFS)"
+    }
   ],
   "skills_added_2026_12_02": {
     "petergyang/video-explainer": {
