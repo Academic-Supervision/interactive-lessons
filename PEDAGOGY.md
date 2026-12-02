@@ -38,6 +38,7 @@ Every lesson follows this order; Part B says what fills stages 2–5.
 - Predict or try before the reveal; never show an answer before its question.
 - The learner makes decisions — not just presses *Next*.
 - Every video, image and sound matches the screen's topic exactly.
+- **Video screens** (60 s or less each) have four places only: the hook story; real-world input in context, paused at checkpoints the learner answers; the short review that opens a later mission; and a remedial replay of a step the learner has already met. A video never replaces the learner's own discovery of a rule (B1), and every video pauses for, or ends with, a learner decision. Captions show only the English being taught, at the type floor.
 - Motion and media are used only when they carry the meaning; nothing decorative competes for attention.
 - Animations that teach a rule move one step at a time, at the learner's tap, with everything else dimmed.
 - The English being taught is the largest text on the screen, always in the same colours for the same sentence parts, and its words light up as they are spoken.
@@ -58,7 +59,7 @@ Every lesson follows this order; Part B says what fills stages 2–5.
 - Detailed results (per-objective mastery, first-try / after-remedial / needs teacher support) go to the teacher report, not the student screen.
 
 ### A7. Teacher voice and tone
-- A recorded teacher voice gives instructions, CCQs, hints and praise. No browser TTS, no buzzer sounds.
+- One high-quality, native-sounding teacher voice, generated with the approved voice tools (`.agents/rules/audio-tts-workflow.md`), gives instructions, CCQs, hints and praise, and narrates every lesson video. Staff do not record lesson audio themselves. No browser TTS, no buzzer sounds.
 - Every target word and sentence has clear model audio and a replay button.
 - On-screen text sounds like a warm, experienced teacher — no technical or camera jargon.
 - English is the language of the lesson; brief Arabic support only in remedial hints, when the teacher approves.

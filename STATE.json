@@ -3,19 +3,15 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.3.0",
+  "version": "2.2.0",
   "last_updated": "2026-12-02",
-  "last_updated_by": "Gemini / Antigravity",
+  "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
-  "shared_assets": [
-    "assets/guide_character.png (256x256 RGBA)",
-    "assets/pointing_hand.png (256x132 RGBA)"
-  ],
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
-    "title": "EW5 Unit 3 Grammar — Present Simple Passive (v2.3, two missions)",
+    "title": "EW5 Unit 3 Grammar — Present Simple Passive (v2.1, two missions)",
     "gsap_version": "3.15.1",
-    "verified_screens": 39,
+    "verified_screens": 38,
     "verified_paths": [
       "mastered_first_try (5/5, stars)",
       "missed O2 → remedial (step 3) → second check O2 → mastered_after_remedial (stars)",
@@ -25,12 +21,10 @@
       "fullscreen enter/exit + intro emerge",
       "speaking record/compare (nothing stored)",
       "one-tap sign move",
-      "Slide 3/7/hots_eval targeted hint audio + Slide 10 drag-and-drop + Slide 11 V3 Noticing & Finder (Stage 1/2 audio + callouts)",
-      "Ajyal Guide Character mascot + matching 3D Pointing Hand deployed in ew5-u3-grammar + ew5-u3-reading",
-      "type audit 0 problems across 42 screens/boosters (1366 + 1024)"
+      "type audit 0 problems (1366 + 1024)"
     ]
   },
-  "skills_count": 28,
+  "skills_count": 36,
   "skills": [
     "lab-module-skill",
     "ui-ux-pro-max",
@@ -59,7 +53,15 @@
     "threejs-textures",
     "game-development",
     "web-games",
-    "2d-games"
+    "2d-games",
+    "animate",
+    "review-animations",
+    "find-animation-opportunities",
+    "improve-animations",
+    "animation-performance",
+    "apple-design",
+    "design-motion-principles",
+    "video-explainer"
   ],
   "rules_count": 6,
   "rules": [
@@ -102,12 +104,15 @@
     "technical_conventions": "ARCHITECTURE.md §4"
   },
   "pending": [
-    "lessons/ew5-u3-grammar: record 15 clips (VOICE_SCRIPT.md) and listen to challenge_unlock_praise + mast_gate_prompt; then regenerate res/js/audio-timings.js",
+    "lessons/ew5-u3-grammar: generate 15 clips (VOICE_SCRIPT.md) with the approved voice tools and listen to challenge_unlock_praise + mast_gate_prompt; then run scripts/audio_timings.py",
     "lessons/ew5-u3-grammar: teacher to confirm the tile-builder sentence is not a Workbook p.30 item, and that vegetables/cakes/bakery fit the book level",
     "lessons/ew5-u3-grammar: shorten on-screen instructions to key-word labels once all clips are recorded (PEDAGOGY A4)",
     "Test the v2.0 SCORM package inside the real LMS: suspend_data resume, full screen and microphone (iframe allow=\"fullscreen; microphone\")",
-    "lessons/ew5-u3-grammar: optionally re-record the 12 v2.2/v2.3 ElevenLabs Alice clips (incl. fuller Stage 2 Finder line) in Google AI Studio Sulafat once account verification is completed",
-    "lessons/ew5-u3-grammar: remove unused old machine/sign CSS from lesson.css"
+    "lessons/ew5-u3-grammar: fix spoken feedback on concept cards (e.g. 'This bridge is made of stone') with matching recordings — on hold by teacher's request",
+    "lessons/ew5-u3-grammar: remove unused old machine/sign CSS from lesson.css",
+    "Set up video-explainer once on the Windows machine (WSL: Node 22+, ffmpeg, Python 3.10+, setup.sh --voice) and make a first trial clip (ARCHITECTURE.md §4.11)",
+    "Install Parakeet (npx -y hyperframes@0.9.79 models install parakeet), run scripts/audio_timings.py on ew5-u3-grammar, and listen-check word lighting",
+    "Delete video-explainer-main.zip from the repository root (already unpacked into .agents/skills/video-explainer/)"
   ],
   "skills_added_2026_12_01": {
     "emilkowalski/skills": [
@@ -124,6 +129,23 @@
   },
   "school_identity_en": "Ajyal Al-Mawaheb Schools",
   "tools": [
-    "scripts/type_audit.py (Playwright; type floor + no-scroll check)"
+    "scripts/type_audit.py (Playwright; type floor + no-scroll check)",
+    "scripts/audio_timings.py (res/js/audio-timings.js: AUDIO_ENV envelope + AUDIO_WORDS Parakeet word times)"
+  ],
+  "skills_added_2026_12_02": {
+    "petergyang/video-explainer": {
+      "skills": [
+        "video-explainer"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/petergyang/video-explainer (main branch zip)",
+      "imported": "2026-12-02",
+      "modified": false,
+      "skill_md_sha256_16": "3155477679d562a4",
+      "use": "clips for PEDAGOGY A4 video screens only; never to build a lesson (ARCHITECTURE.md §4.11)"
+    }
+  },
+  "presets": [
+    ".agents/presets/video-explainer/ajyal-lesson.json (Lexend, Ajyal navy, 64 px captions)"
   ]
 }
