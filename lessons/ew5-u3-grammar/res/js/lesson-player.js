@@ -4,12 +4,23 @@
  * - Rich 3D Pixar-style Scenes + Interactive Hotspots
  * - True Coordinate-Tracked Flying + Letter-Morphing Active -> Passive Simulation
  * - Embedded Situational Interactive Documentary Video (Authentic British Studio Audio + Checkpoints)
- * - Best-Available Browser TTS + Official MP3 + Adaptive Scaffolding + HOTS + Stars/Likes/Streaks
+ * - Studio MP3 teacher voice + Adaptive Scaffolding + HOTS (no on-screen scores; celebration stars only on mastery)
+ * - v1.5: two missions with a save point, typed/built production items, sentence factory, fluency + retrieval
+ *   rounds, statement→question discovery, final check covering every objective, step-by-step machine with spotlight
  */
 (function (global) {
   'use strict';
 
   const DATA = global.LESSON_DATA;
+  // v1.5: explicit two-mission order (lesson-data.js → screenOrder). Unlisted screens keep their relative order at the end.
+  if (Array.isArray(DATA.screenOrder)) {
+    const ord = DATA.screenOrder;
+    const rank = (id) => { const i = ord.indexOf(id); return i < 0 ? 1e6 : i; };
+    DATA.screens.sort((a, b) => rank(a.id) - rank(b.id));
+  }
+  // v1.5: one motion system (ARCHITECTURE §4.3) — fast UI moves, slower "meaning" moves, one pop ease.
+  const MOTION = { fast: 0.2, base: 0.28, meaning: 0.7, ease: 'power2.out', pop: 'back.out(1.7)', move: 'power3.inOut' };
+  const MASTERY_IDS = DATA.screens.filter((s) => s.isMastery).map((s) => s.id);
   const telemetry = new global.AjyalTelemetry(DATA.meta, DATA.objectives);
 
   const STATE = {
@@ -50,7 +61,12 @@
     create: { missionIdx: 0, solvedMissions: {}, stepData: {}, msg: null, kind: null },
     value: { choiceId: null },
     mastery: { checked: false, initialScore: 0, passedInitial: false, remedialReviewed: false, recheckAttempted: false, recheckPassed: null, finalStatus: null, feedback: null },
-    boostersInjected: new Set()
+    boostersInjected: new Set(),
+    groupMisses: {},
+    quick: {},
+    qmorph: {},
+    factory: null,
+    recheck: null
   };
 
   let currentAudio = null;
@@ -65,6 +81,19 @@
   let lastHudSnapshot = { stars: 0, likes: 0, streak: 0 };
   let chatToken = 0;
   let onSituationIntroDone = null;
+
+  // v1.5 performance: ambient canvas scenes run at ≤30 fps (≤4 fps and frozen under reduced motion)
+  // so school tablets keep their frame budget for the learning animations.
+  let lastSceneFrameMs = 0;
+  function sceneFrameDue(now) {
+    const gap = isReducedMotion() ? 250 : 33;
+    if (now - lastSceneFrameMs < gap) return false;
+    lastSceneFrameMs = now;
+    return true;
+  }
+  function sceneClock(now) {
+    return isReducedMotion() ? 0 : now;
+  }
 
   function isReducedMotion() {
     return Boolean(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -619,6 +648,7 @@
     const loop = (now) => {
       const cvs = document.getElementById('vtAnimCanvas');
       if (!cvs) { animRafId = null; return; }
+      if (!sceneFrameDue(now)) { animRafId = requestAnimationFrame(loop); return; }
       const ctx = cvs.getContext('2d');
       const vs = STATE.video;
       const sc = scr.scenes[vs.sceneIdx] || scr.scenes[0];
@@ -653,6 +683,7 @@
     const loop = (now) => {
       const cvs = document.getElementById('tunAnimCanvas');
       if (!cvs) { animRafId = null; return; }
+      if (!sceneFrameDue(now)) { animRafId = requestAnimationFrame(loop); return; }
       const ctx = cvs.getContext('2d');
       const tun = STATE.tunnel;
       const pulseActive = Boolean(tun.pulseStage && now < tun.pulseUntil);
@@ -1055,14 +1086,16 @@
     const loop = (now) => {
       const cvs = document.getElementById('mcqStageCanvas');
       if (!cvs) { animRafId = null; return; }
+      if (!sceneFrameDue(now)) { animRafId = requestAnimationFrame(loop); return; }
       const ctx = cvs.getContext('2d');
       const st = STATE.mcq[scr.id] || {};
+      const t = sceneClock(now);
       if (scr.animPreset === 'site_sign') {
-        drawSiteSignStage(ctx, now, baseImg, scr, st);
+        drawSiteSignStage(ctx, t, baseImg, scr, st);
       } else if (scr.animPreset === 'plane_flight') {
-        drawPlaneFlightStage(ctx, now, scr, st);
+        drawPlaneFlightStage(ctx, t, scr, st);
       } else {
-        drawAmbientSceneStage(ctx, now, baseImg, scr.animPreset || 'harbor_bridge', scr, st);
+        drawAmbientSceneStage(ctx, t, baseImg, scr.animPreset || 'harbor_bridge', scr, st);
       }
       animRafId = requestAnimationFrame(loop);
     };
@@ -1152,6 +1185,16 @@
     'hint_tun_ending', 'praise_great_job'
   ]);
 
+  // v1.5 clips still to record (see lessons/ew5-u3-grammar/VOICE_SCRIPT.md). Until a clip exists the
+  // screen stays silent and the on-screen text carries the instruction. After recording, move the id
+  // into STUDIO_AUDIO_IDS above and add <file href="res/audio/<id>.mp3"/> to imsmanifest.xml.
+  const PENDING_STUDIO_AUDIO = [
+    'guide_scr_mission_break', 'guide_scr_retrieval', 'guide_scr_q_morph', 'qm_bread_q', 'qm_stones_q',
+    'guide_scr_factory', 'guide_scr_fluency', 'guide_scr_mast_v3', 'guide_scr_mast_build',
+    'guide_recheck_intro', 'finale_keep_practising'
+  ];
+  void PENDING_STUDIO_AUDIO;
+
   function clearSpeakerGlow() {
     if (activeAudioBtn) {
       activeAudioBtn.classList.remove('playing', 'speaking-now');
@@ -1230,8 +1273,7 @@
     toast.className = 'praise-toast';
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
-    const streakNote = telemetry.motivation.streak >= 2 ? ` • 🔥 ${telemetry.motivation.streak}x Streak!` : '';
-    toast.textContent = `${msg}  +${starsEarned} ⭐  +${likesEarned} 👍${streakNote}`;
+    toast.textContent = msg;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 1450);
   }
@@ -1250,6 +1292,9 @@
     if (!screenObj || !screenObj.adaptiveGroup) return false;
     const boosterId = 'boost_' + screenObj.adaptiveGroup;
     if (!DATA.adaptiveBoosters[boosterId] || STATE.boostersInjected.has(boosterId)) return false;
+    // PEDAGOGY A5: open the remedial booster on the 2nd miss within the same objective group
+    STATE.groupMisses[screenObj.adaptiveGroup] = (STATE.groupMisses[screenObj.adaptiveGroup] || 0) + 1;
+    if (STATE.groupMisses[screenObj.adaptiveGroup] < 2) return false;
 
     STATE.boostersInjected.add(boosterId);
     STATE.queue.splice(STATE.cursor + 1, 0, boosterId);
@@ -1363,7 +1408,7 @@
     if (midFlightHtml) {
       tl.call(() => {
         flyer.innerHTML = midFlightHtml;
-        global.gsap.fromTo(flyer, { scale: 1.18 }, { scale: 1.08, duration: 0.18, ease: 'back.out(2)' });
+        global.gsap.fromTo(flyer, { scale: 1.18 }, { scale: 1.08, duration: 0.18, ease: MOTION.pop });
       }, null, durationSec * 0.42);
     }
 
@@ -2110,8 +2155,29 @@
 
       const lBtn = body.querySelector('#launchSimBtn');
       if (lBtn) {
-        lBtn.disabled = ms.running;
-        lBtn.textContent = ms.running ? '⏳ Forging...' : st === 4 ? '↺ Replay Animation' : '⚡ Launch Simulation';
+        lBtn.disabled = ms.running && !ms.paused;
+        lBtn.textContent = ms.paused ? '▶ Next Step' : ms.running ? '⏳ Watch…' : st === 4 ? '↺ Replay Animation' : '⚡ Launch Simulation';
+        lBtn.classList.toggle('btn-next-ready', Boolean(ms.paused));
+      }
+
+      // v1.5 spotlight (PEDAGOGY A4: one focus at a time): dim every block except the ones in the current move.
+      const chamber = body.querySelector('#machineChamber');
+      if (chamber) {
+        const focusBeat = ms.running ? (ms.paused ? st : st + 1) : 0;
+        const FOCUS = {
+          1: ['#actObj', '#pasSlot1'],
+          2: ['#pasSlot2'],
+          3: ['#actVerb', '#morphForge', '#pasSlot3'],
+          4: ['#actSubj', '#pasSlot4']
+        };
+        chamber.classList.toggle('spotlight', focusBeat > 0);
+        chamber.querySelectorAll('.is-focus').forEach((el) => el.classList.remove('is-focus'));
+        (FOCUS[focusBeat] || []).forEach((sel) => {
+          const el = chamber.querySelector(sel);
+          if (!el) return;
+          el.classList.add('is-focus');
+          el.querySelectorAll('.m-block').forEach((b) => b.classList.add('is-focus'));
+        });
       }
     }
 
@@ -2145,6 +2211,7 @@
         clearAsyncVisuals();
         const n = Number(b.dataset.jump);
         ms.running = false;
+        ms.paused = false;
         ms.step = n;
         ms.morphPhase = n >= 3 ? 'done' : 'idle';
         if (n === 4) speakText(scr.passive.full, scr.passive.audio);
@@ -2156,6 +2223,7 @@
     function finishMachineSequence() {
       ms.step = 4;
       ms.running = false;
+      ms.paused = false;
       activeMachineTl = null;
       speakText('Look at that! ' + scr.passive.full + ' Tap Continue when ready!', scr.passive.audio, null, { mode: 'user', role: 'narrator' });
       showPraise('3rd Form Forged!', 1, 1);
@@ -2172,11 +2240,19 @@
     }
 
     body.querySelector('#launchSimBtn').onclick = () => {
+      // v1.5 segmenting: the learner moves the simulation on, one grammar move at a time.
+      if (ms.running && ms.paused && activeMachineTl) {
+        ms.paused = false;
+        syncMachineDom();
+        activeMachineTl.resume();
+        return;
+      }
       stopAllAudio();
       clearAsyncVisuals();
       ms.step = 0;
       ms.morphPhase = 'idle';
       ms.running = true;
+      ms.paused = false;
       syncMachineDom();
       refreshFooterNextCue(scr);
       if (clipVid) {
@@ -2208,7 +2284,7 @@
           const b1 = document.querySelector('#pasSlot1 .m-block');
           if (b1) {
             b1.classList.add('cap-flipped');
-            global.gsap.fromTo(b1, { scale: 0.92, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.24, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
+            global.gsap.fromTo(b1, { scale: 0.92, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.24, ease: MOTION.pop, clearProps: 'transform,opacity' });
           }
         },
         0.78
@@ -2221,7 +2297,7 @@
         ms.step = 2;
         syncMachineDom();
         const b2 = document.querySelector('#pasSlot2 .m-block');
-        if (b2) global.gsap.fromTo(b2, { y: -18, scale: 1.12, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
+        if (b2) global.gsap.fromTo(b2, { y: -18, scale: 1.12, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: MOTION.pop, clearProps: 'transform,opacity' });
       }, null, 'beat2_helper');
 
       // Beat 3A: 3D Teal V1 flies into the 3rd Form Machine on conveyor
@@ -2258,7 +2334,7 @@
         syncMachineDom();
         const newChs = document.querySelectorAll('#morphLetters .mch-new');
         if (newChs.length) {
-          global.gsap.fromTo(newChs, { y: -8, scale: 0.9, autoAlpha: 0 }, { y: 0, scale: 1.14, autoAlpha: 1, duration: 0.26, stagger: 0.05, ease: 'back.out(1.5)', clearProps: 'opacity' });
+          global.gsap.fromTo(newChs, { y: -8, scale: 0.9, autoAlpha: 0 }, { y: 0, scale: 1.14, autoAlpha: 1, duration: 0.26, stagger: 0.05, ease: MOTION.pop, clearProps: 'opacity' });
         }
       }, null, 'beat3_morph');
 
@@ -2301,6 +2377,17 @@
           f4.timeScale(tl.timeScale());
         }
       }, null, 'beat4_agent');
+
+      // Pause before beats 2, 3 and 4 so each move can be seen, read and discussed (Mayer: segmenting).
+      const pauseHere = () => {
+        if (activeMachineTl !== tl) return;
+        ms.paused = true;
+        syncMachineDom();
+      };
+      // Pause just BEFORE each beat label so the previous move is finished and the next has not started.
+      tl.addPause('beat2_helper-=0.02', pauseHere);
+      tl.addPause('beat3_enter-=0.02', pauseHere);
+      tl.addPause('beat4_agent-=0.02', pauseHere);
     };
   }
 
@@ -2446,8 +2533,8 @@
             if (global.gsap && !isReducedMotion()) {
               const sEl = document.getElementById('fSlot_' + stepIdx);
               const wEl = document.getElementById('fDemoWord_' + stepIdx);
-              if (sEl) global.gsap.fromTo(sEl, { scale: 0.9, y: -10 }, { scale: 1, y: 0, duration: 0.28, ease: 'back.out(1.6)', clearProps: 'transform' });
-              if (wEl) global.gsap.fromTo(wEl, { scale: 0.88, y: 6 }, { scale: 1, y: 0, duration: 0.28, ease: 'back.out(1.6)', clearProps: 'transform' });
+              if (sEl) global.gsap.fromTo(sEl, { scale: 0.9, y: -10 }, { scale: 1, y: 0, duration: 0.28, ease: MOTION.pop, clearProps: 'transform' });
+              if (wEl) global.gsap.fromTo(wEl, { scale: 0.88, y: 6 }, { scale: 1, y: 0, duration: 0.28, ease: MOTION.pop, clearProps: 'transform' });
             }
           }, stepIdx * stepInterval + 220));
         });
@@ -3317,7 +3404,7 @@
       </div>
       <h2 class="screen-title">${esc(scr.title)} (${Math.min(ch.idx + 1, tasks.length)}/${tasks.length})</h2>
       <div class="context-banner" style="border-left-color:var(--purple);background:var(--purple-soft);">
-        🌟 Unlocked by your strong accuracy! Solve both editor challenges to advance to Mastery!
+        🌟 Unlocked by your great work! Solve both editor puzzles to continue.
       </div>
       <p class="q-prompt-lg">${esc(cur.prompt)}</p>
       <div class="options-col" id="chOpts"></div>
@@ -3534,6 +3621,7 @@
         </div>
         <div>
           <div class="context-banner" style="border-left-color:var(--amber);background:#fffaf0;">
+            ${scr.sign ? `<div class="value-sign">🪧 ${esc(scr.sign)}</div>` : ''}
             <p style="margin:0 0 8px;">${esc(scr.scenario)}</p>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <span class="hl-obj">"${esc(scr.quote)}"</span>
@@ -3699,14 +3787,13 @@
   }
 
   function computeInitialMasteryScore() {
-    return ['scr_mast_1', 'scr_mast_2', 'scr_mast_3'].filter((id) => STATE.mcq[id] && STATE.mcq[id].solved).length;
+    return MASTERY_IDS.filter((id) => STATE.mcq[id] && STATE.mcq[id].solved).length;
   }
 
   function renderMasteryGate(body, scr) {
     startTimer(scr.id);
     const ms = STATE.mastery;
-    const scoreNow = computeInitialMasteryScore();
-    const threshold = scr.passThreshold || 3;
+    const threshold = MASTERY_IDS.length; // every final-check item, so every objective is shown
 
     body.innerHTML = `
       <div class="screen-head">
@@ -3716,19 +3803,19 @@
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="mastery-gate-card">
         <p style="font-size:1.05rem;font-weight:700;color:var(--navy);margin:0 0 14px;">
-          You completed the 3 independent mastery questions! Click the action button below to check your result and unlock your next step.
+          You answered all the mastery questions! Press the button below to see your next step.
         </p>
         ${
           !ms.checked
-            ? `<button type="button" class="btn btn-accent" id="checkMasteryBtn" style="font-size:1.08rem;padding:12px 24px;">🎯 Check My Mastery Score</button>`
+            ? `<button type="button" class="btn btn-accent" id="checkMasteryBtn" style="font-size:1.08rem;padding:12px 24px;">🎯 Check My Mastery</button>`
             : ms.passedInitial
               ? `<div class="feedback-box ok" style="justify-content:center;font-size:1rem;">
                    <span>🏆</span>
-                   <div><strong>Mastered! (${scoreNow}/3 Correct)</strong> — Fantastic work! Your Mastery Badge is unlocked. Click Continue to view your final report!</div>
+                   <div><strong>Mastered!</strong> Fantastic work! Click Continue to celebrate.</div>
                  </div>`
               : `<div class="feedback-box hint" style="justify-content:center;font-size:0.98rem;">
                    <span>💛</span>
-                   <div><strong>Score: ${scoreNow}/3 — Almost there!</strong> Let's review a quick video &amp; 4-step guide next, then take your second mastery check!</div>
+                   <div><strong>Almost there!</strong> Let's review a short video and 4 easy steps together, then try one more check.</div>
                  </div>`
         }
       </div>
@@ -3744,17 +3831,22 @@
 
         if (ms.passedInitial) {
           ms.finalStatus = 'mastered_first_try';
+          ms.missedObjectives = [];
           telemetry.setFinalMasteryResult({
             status: 'mastered_first_try',
             initial_score: s,
-            initial_total: 3,
+            initial_total: MASTERY_IDS.length,
+            missed_objectives: [],
             remedial_completed: false,
             recheck_passed: null
           });
           showPraise('Mastery Verified!', 3, 2);
           speakText('Fantastic work! You have mastered the Present Simple Passive!', scr.passAudio || 'mast_pass_praise', null, { mode: 'user', role: 'narrator' });
         } else {
-          // Route to remedial guide + second check
+          // Route to remedial guide + second check (only the objectives that were missed)
+          ms.missedObjectives = missedMasteryObjectives();
+          STATE.recheck = null;
+          telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'mastery_gap_found', response_payload: { initial_score: s, initial_total: MASTERY_IDS.length, missed_objectives: ms.missedObjectives } });
           const gateIdx = STATE.queue.indexOf('scr_mastery_gate');
           if (gateIdx >= 0 && !STATE.queue.includes('scr_mastery_remedial')) {
             STATE.queue.splice(gateIdx + 1, 0, 'scr_mastery_remedial', 'scr_mastery_recheck');
@@ -3769,6 +3861,20 @@
   function renderMasteryRemedial(body, scr) {
     startTimer(scr.id);
     const ms = STATE.mastery;
+    // v1.5: highlight only the steps behind the objectives the learner missed
+    const missed = ms.missedObjectives || [];
+    const remedialFocus = [];
+    if (missed.includes('EW5.U3.GRAM.O3')) remedialFocus.push(1, 4);
+    if (missed.includes('EW5.U3.GRAM.O1')) remedialFocus.push(2);
+    if (missed.includes('EW5.U3.GRAM.O2')) remedialFocus.push(3);
+    if (!remedialFocus.length && !missed.includes('EW5.U3.GRAM.O4')) remedialFocus.push(1, 2, 3, 4);
+    const qTip = missed.includes('EW5.U3.GRAM.O4')
+      ? `<div class="remedial-step-item active-step focus-step" data-rstep="5">
+           <span class="m-block m-be" style="padding:2px 8px;font-size:0.78rem;margin-right:6px;">Questions</span>
+           <strong style="color:var(--navy);font-size:0.94rem;">Question word + is / are + thing + V3 ?</strong>
+           <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">Where is bread baked? &bull; Who are bridges designed by?</div>
+         </div>`
+      : '';
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-remedial">${esc(scr.badge)}</span>
@@ -3787,12 +3893,13 @@
         </div>
         <div class="remedial-steps-list">
           ${(scr.steps || []).map((st) => `
-            <div class="remedial-step-item active-step" data-rstep="${st.num}">
+            <div class="remedial-step-item ${remedialFocus.includes(st.num) ? 'active-step focus-step' : 'calm-step'}" data-rstep="${st.num}">
               <span class="m-block ${esc(st.cls)}" style="padding:2px 8px;font-size:0.78rem;margin-right:6px;">Step ${st.num}</span>
               <strong style="color:var(--navy);font-size:0.94rem;">${esc(st.title)}</strong>
               <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">${esc(st.detail)}</div>
             </div>
           `).join('')}
+          ${qTip}
           <button type="button" class="btn btn-primary" id="remedialReadyBtn" style="margin-top:4px;">
             ${ms.remedialReviewed ? '✓ Ready! Click Continue for Rematch →' : '✓ I Reviewed the 4 Steps — Ready for Check #2!'}
           </button>
@@ -3817,125 +3924,801 @@
     };
   }
 
+  // =====================================================================
+  // v1.5 — Production, fluency, question discovery, factory, missions,
+  //        and a final check that covers every objective (PEDAGOGY A3–A6, B1)
+  // =====================================================================
+
+  const OBJ_SHORT = {
+    'EW5.U3.GRAM.O1': 'is / are',
+    'EW5.U3.GRAM.O2': 'the third form (V3)',
+    'EW5.U3.GRAM.O3': 'building the sentence in order',
+    'EW5.U3.GRAM.O4': 'passive questions'
+  };
+
+  function normWord(v) {
+    return String(v || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+  }
+
+  // --- Typed-V3 evaluation with misconception codes ---
+  function evaluateTyped(item, raw) {
+    const v = normWord(raw);
+    const base = normWord(item.base);
+    const ans = normWord(item.answer);
+    const v2 = normWord(item.v2);
+    if (!v) return { ok: false, code: 'ERR_EMPTY', hint: 'Type one word in the box.' };
+    if (v === ans) return { ok: true };
+    if (v === base) return { ok: false, code: 'ERR_V1_INSTEAD_OF_V3', hint: `"${item.base}" is the base form (V1). Passive needs the third form: ${item.base} → ${item.v2} → ___ ?` };
+    if (v2 && v === v2 && v2 !== ans) return { ok: false, code: 'ERR_V2_INSTEAD_OF_V3', hint: `"${item.v2}" is the past form (V2). We need the third form (V3).` };
+    if (/ing$/.test(v)) return { ok: false, code: 'ERR_ING_FORM', hint: 'Passive never uses -ing. Use the third form (V3).' };
+    if (v === base + 'ed' || v === base + 'd' || v === base.replace(/y$/, 'ied')) {
+      return { ok: false, code: 'ERR_REGULARIZED_V3', hint: `"${item.base}" is irregular — no -ed. Think: ${item.base} → ${item.v2} → ___ ?` };
+    }
+    return { ok: false, code: 'ERR_V3_SPELLING', hint: `Check the spelling. Say it: ${item.base} → ${item.v2} → ___ ?` };
+  }
+
+  // --- Built-sentence evaluation with misconception codes ---
+  function evaluateBuilt(item, chosen) {
+    const target = item.target;
+    const traps = item.traps || {};
+    const trap = chosen.find((t) => traps[t]);
+    if (trap) {
+      const code = traps[trap];
+      const hint = code === 'ERR_V1_INSTEAD_OF_V3'
+        ? `"${trap}" is V1. Passive needs the third form (V3).`
+        : code === 'ERR_SINGULAR_ARE_INSTEAD_OF_IS'
+          ? `"${target[0]}" is one thing → use "is", not "are".`
+          : code === 'ERR_PLURAL_IS_INSTEAD_OF_ARE'
+            ? `"${target[0]}" is more than one → use "are".`
+            : 'One of these tiles does not belong in the sentence.';
+      return { ok: false, code, hint };
+    }
+    if (chosen.length < target.length) return { ok: false, code: 'ERR_INCOMPLETE', hint: 'The sentence is not finished yet — add the missing words.' };
+    if (chosen.join(' ') === target.join(' ')) return { ok: true };
+    return { ok: false, code: 'ERR_WORD_ORDER', hint: 'Check the order: the thing first, then is / are, then the V3, then the rest.' };
+  }
+
+  // --- One item widget used by practice, final check and second check ---
+  // kinds: 'type' (type the V3), 'build' (tap tiles in order, with trap tiles), 'choose' (options)
+  function mountItem(host, item, st, opts) {
+    const mastery = Boolean(opts.mastery);
+    const maxAttempts = opts.maxAttempts || (mastery ? 1 : 3);
+    const wrap = document.createElement('div');
+    wrap.className = 'item-widget item-' + item.kind;
+    host.appendChild(wrap);
+
+    const finishAttempt = (res, payload) => {
+      st.attempts += 1;
+      if (res.ok) {
+        st.solved = true;
+        st.locked = true;
+        st.kind = 'ok';
+        st.fb = mastery ? 'Answer saved ✓' : (opts.praise || 'Great job! ') + (item.full ? `"${item.full}"` : '');
+      } else if (mastery || st.attempts >= maxAttempts) {
+        st.locked = true;
+        st.kind = mastery ? 'neutral' : 'err';
+        st.fb = mastery ? `Answer saved. The correct sentence is: "${item.full}"` : `${res.hint} Target: "${item.full}".`;
+      } else {
+        st.kind = 'hint';
+        st.fb = res.hint;
+      }
+      opts.onAttempt(res, payload);
+    };
+
+    if (item.kind === 'type') {
+      const showLetter = !mastery && !st.solved && st.attempts >= 2;
+      wrap.innerHTML = `
+        <div class="type-line">
+          <span class="type-before">${esc(item.before)}</span>
+          <input type="text" class="type-input ${st.locked ? (st.solved ? 'is-ok' : 'is-err') : ''}" id="typeInput"
+                 autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="14"
+                 aria-label="Type the third form of ${esc(item.base)}" value="${esc(st.typed || '')}" ${st.locked ? 'disabled' : ''} />
+          <span class="type-after">${esc(item.after)}</span>
+        </div>
+        <div class="type-base-row">
+          <span class="type-base-chip">${esc(item.base)}</span>
+          <span class="type-base-arrow">→ V3</span>
+          ${showLetter ? `<span class="type-letter-hint">Starts with: <strong>${esc(item.answer.charAt(0))}…</strong></span>` : ''}
+        </div>
+        ${st.locked ? '' : '<button type="button" class="btn btn-accent" id="typeCheckBtn">Check ✓</button>'}
+      `;
+      const input = wrap.querySelector('#typeInput');
+      const btn = wrap.querySelector('#typeCheckBtn');
+      if (input && !st.locked) {
+        input.addEventListener('input', () => { st.typed = input.value; });
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && btn) btn.click(); });
+        setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 60);
+      }
+      if (btn) {
+        btn.onclick = () => {
+          st.typed = input.value;
+          if (!normWord(st.typed)) {
+            st.kind = 'hint';
+            st.fb = 'Type one word in the box.';
+            opts.rerender();
+            return;
+          }
+          const res = evaluateTyped(item, st.typed);
+          finishAttempt(res, { typed: st.typed });
+        };
+      }
+    } else if (item.kind === 'build') {
+      st.chosen = st.chosen || [];
+      const nextCorrect = !mastery && !st.solved && st.attempts >= 2 ? item.target[st.chosen.length] : null;
+      wrap.innerHTML = `
+        <div class="build-drop ${st.locked ? (st.solved ? 'is-ok' : 'is-err') : ''}" id="buildDrop" aria-live="polite">
+          ${st.chosen.length ? '' : '<span class="build-placeholder">Tap the tiles in order…</span>'}
+        </div>
+        <div class="build-bank" id="buildBank"></div>
+        ${st.locked ? '' : `<div class="build-actions">
+            <button type="button" class="btn btn-secondary" id="buildClearBtn" ${st.chosen.length ? '' : 'disabled'}>↺ Clear</button>
+            <button type="button" class="btn btn-accent" id="buildCheckBtn" ${st.chosen.length ? '' : 'disabled'}>Check ✓</button>
+          </div>`}
+      `;
+      const drop = wrap.querySelector('#buildDrop');
+      st.chosen.forEach((t, i) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'build-tile placed';
+        chip.textContent = t;
+        chip.disabled = st.locked;
+        chip.onclick = () => { st.chosen.splice(i, 1); opts.rerender(); };
+        drop.appendChild(chip);
+      });
+      const bank = wrap.querySelector('#buildBank');
+      item.tiles.forEach((t) => {
+        const used = st.chosen.includes(t);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'build-tile' + (used ? ' used' : '') + (nextCorrect === t && !used ? ' opt-glow' : '');
+        chip.textContent = t;
+        chip.disabled = used || st.locked;
+        chip.onclick = () => {
+          st.chosen.push(t);
+          opts.rerender();
+          const placed = document.querySelectorAll('#buildDrop .build-tile');
+          const last = placed[placed.length - 1];
+          if (last && global.gsap && !isReducedMotion()) {
+            global.gsap.from(last, { y: 18, scale: 0.85, autoAlpha: 0, duration: MOTION.fast, ease: MOTION.pop, clearProps: 'transform,opacity,visibility' });
+          }
+        };
+        bank.appendChild(chip);
+      });
+      const clr = wrap.querySelector('#buildClearBtn');
+      if (clr) clr.onclick = () => { st.chosen = []; opts.rerender(); };
+      const chk = wrap.querySelector('#buildCheckBtn');
+      if (chk) {
+        chk.onclick = () => {
+          const res = evaluateBuilt(item, st.chosen);
+          finishAttempt(res, { built: st.chosen.join(' ') });
+          if (!res.ok && !st.locked) st.chosen = [];
+        };
+      }
+    } else {
+      // 'choose'
+      wrap.innerHTML = `<p class="q-prompt-lg">${esc(item.prompt)}</p><div class="options-col"></div>`;
+      const col = wrap.querySelector('.options-col');
+      st.wrongTexts = st.wrongTexts || [];
+      item.options.forEach((opt) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = opt.text;
+        const wasWrong = st.wrongTexts.includes(opt.text);
+        if (st.locked && opt.isCorrect) b.classList.add('correct');
+        else if (wasWrong) b.classList.add('wrong');
+        b.disabled = st.locked || wasWrong;
+        b.onclick = () => {
+          if (st.locked) return;
+          if (!opt.isCorrect) st.wrongTexts.push(opt.text);
+          finishAttempt(
+            opt.isCorrect ? { ok: true } : { ok: false, code: opt.misconception || 'ERR_GENERAL', hint: opt.hint || 'Look again at is / are and the V3.' },
+            { selected: opt.text }
+          );
+        };
+        col.appendChild(b);
+      });
+    }
+
+    if (st.fb) {
+      const fb = document.createElement('div');
+      fb.className = 'feedback-box ' + (st.kind === 'neutral' ? 'ok' : st.kind);
+      const icon = st.kind === 'ok' ? '✅' : st.kind === 'hint' ? '💡' : st.kind === 'neutral' ? '📝' : '📌';
+      fb.innerHTML = `<span>${icon}</span><div>${esc(st.fb)}</div>`;
+      wrap.appendChild(fb);
+    }
+  }
+
+  // --- 'check' screen: practice or final-check item with the scene picture ---
+  function renderCheckScreen(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.mcq[scr.id]) STATE.mcq[scr.id] = { attempts: 0, wrongTexts: [], solved: false, locked: false, fb: null, kind: null, typed: '', chosen: [] };
+    const st = STATE.mcq[scr.id];
+    const animated = Boolean(scr.animPreset && (scr.animPreset === 'plane_flight' || scr.animPreset === 'site_sign' || AMBIENT_FX_CFG[scr.animPreset]));
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue || '')}</span>
+      </div>
+      <div class="mcq-split">
+        <div class="mcq-stage-frame" id="mcqStageFrame">
+          <img src="${esc(scr.image)}" alt="" class="mcq-stage-img" />
+          ${animated ? '<canvas id="mcqStageCanvas" class="mcq-stage-canvas" width="1280" height="714" aria-hidden="true"></canvas>' : ''}
+        </div>
+        <div class="mcq-q-col" id="checkCol"></div>
+      </div>
+    `;
+    const col = body.querySelector('#checkCol');
+    if (st.locked && scr.audio) {
+      const hb = document.createElement('button');
+      hb.type = 'button';
+      hb.className = 'audio-btn';
+      hb.textContent = '🔊 Hear Full Sentence';
+      hb.onclick = (e) => speakText(scr.item.full, scr.audio, e.currentTarget);
+      col.appendChild(hb);
+    }
+    mountItem(col, scr.item, st, {
+      mastery: Boolean(scr.isMastery),
+      maxAttempts: scr.maxAttempts,
+      rerender: renderCurrentScreen,
+      onAttempt: (res, payload) => {
+        if (res.ok) {
+          if (!scr.isMastery) maybeInjectChallengePath(scr);
+          showPraise(scr.isMastery ? 'Saved!' : 'Brilliant!', 0, 0);
+          speakText(scr.isMastery ? 'Well done! Answer recorded.' : scr.item.full, scr.isMastery ? 'praise_great_job' : (scr.audio || 'praise_great_job'), null, { mode: 'user', role: 'narrator' });
+        } else if (!scr.isMastery) {
+          maybeInjectAdaptiveBooster(scr);
+        }
+        telemetry.track({
+          stage_id: scr.stage_id,
+          activity_id: scr.id,
+          objective_id: scr.objective_id,
+          action_type: 'attempt_submitted',
+          attempt_number: st.attempts,
+          used_hint: !res.ok || st.attempts > 1,
+          is_correct: res.ok,
+          misconception_code: res.ok ? null : res.code,
+          response_payload: Object.assign({ kind: scr.item.kind, is_mastery: Boolean(scr.isMastery) }, payload),
+          duration_ms: elapsedMs(scr.id)
+        });
+        renderCurrentScreen();
+      }
+    });
+    if (animated) startMcqAnimator(scr);
+  }
+
+  // --- 'quick_round': retrieval (Mission 2 opener) and fluency (speed round) ---
+  function renderQuickRound(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.quick[scr.id]) STATE.quick[scr.id] = { idx: 0, done: false, rounds: 0, answered: null, t0: 0 };
+    const q = STATE.quick[scr.id];
+    const isFluency = scr.mode === 'fluency';
+    const item = scr.items[q.idx];
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <h2 class="screen-title" style="text-align:center;">${esc(scr.title)}</h2>
+      <div class="quick-dots" aria-hidden="true">
+        ${scr.items.map((_, i) => `<span class="quick-dot ${q.done || i < q.idx ? 'past' : i === q.idx ? 'now' : ''}"></span>`).join('')}
+      </div>
+      <div class="quick-stage" id="quickStage"></div>
+    `;
+    const stage = body.querySelector('#quickStage');
+    if (q.done) {
+      stage.innerHTML = `
+        <div class="quick-card quick-end">
+          <div class="quick-end-icon">${isFluency ? '⚡' : '🧠'}</div>
+          <p class="finale-message" style="margin:6px auto;">${isFluency ? 'Great speed! Your brain is getting faster with passive sentences.' : 'Nice remembering! You are ready for Mission 2.'}</p>
+          ${isFluency ? '<button type="button" class="btn btn-secondary" id="quickAgainBtn">↺ Go again — even faster!</button>' : ''}
+        </div>`;
+      const again = stage.querySelector('#quickAgainBtn');
+      if (again) again.onclick = () => { q.idx = 0; q.done = false; q.answered = null; q.rounds += 1; renderCurrentScreen(); };
+      return;
+    }
+    if (!q.t0) q.t0 = Date.now();
+    stage.innerHTML = `
+      <div class="quick-card" id="quickCard">
+        <p class="quick-prompt">${esc(item.prompt)}</p>
+        <div class="quick-opts">
+          ${item.options.map((o) => `<button type="button" class="quick-opt" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}
+        </div>
+      </div>`;
+    const card = stage.querySelector('#quickCard');
+    if (global.gsap && !isReducedMotion()) {
+      global.gsap.from(card, { x: 40, autoAlpha: 0, duration: MOTION.fast, ease: MOTION.ease, clearProps: 'transform,opacity,visibility' });
+    }
+    stage.querySelectorAll('.quick-opt').forEach((b) => {
+      b.onclick = () => {
+        if (q.answered) return;
+        const picked = b.dataset.opt;
+        const ok = picked === item.answer;
+        q.answered = picked;
+        stage.querySelectorAll('.quick-opt').forEach((x) => {
+          x.disabled = true;
+          if (x.dataset.opt === item.answer) x.classList.add('is-ok');
+          else if (x === b) x.classList.add('is-err');
+        });
+        telemetry.track({
+          stage_id: scr.stage_id,
+          activity_id: scr.id + '_' + (q.idx + 1),
+          objective_id: item.objective_id,
+          action_type: isFluency ? 'fluency_response' : 'retrieval_response',
+          is_correct: ok,
+          response_payload: { prompt: item.prompt, selected: picked, round: q.rounds + 1 },
+          duration_ms: Date.now() - q.t0
+        });
+        if (global.gsap && !isReducedMotion()) {
+          if (ok) global.gsap.fromTo(b, { scale: 1 }, { scale: 1.08, duration: MOTION.fast / 2, yoyo: true, repeat: 1, ease: MOTION.ease });
+          else global.gsap.fromTo(b, { x: -6 }, { x: 0, duration: 0.35, ease: 'elastic.out(1, 0.3)', clearProps: 'transform' });
+        }
+        const wait = ok ? (isFluency ? 520 : 750) : (isFluency ? 1000 : 1400);
+        machineTimers.push(setTimeout(() => {
+          q.answered = null;
+          q.t0 = 0;
+          if (q.idx >= scr.items.length - 1) {
+            q.done = true;
+            showPraise(isFluency ? 'Speedy!' : 'Well remembered!', 0, 0);
+          } else {
+            q.idx += 1;
+          }
+          renderCurrentScreen();
+        }, wait));
+      };
+    });
+  }
+
+  // --- 'question_morph': O4 discovery — a statement visibly becomes a question ---
+  function qmTokens(ex, step) {
+    const obj = ex.statement[0];
+    const be = ex.statement[1];
+    const v3 = ex.statement[2];
+    const ans = ex.statement[ex.answerIdx];
+    const objLower = obj.charAt(0).toLowerCase() + obj.slice(1);
+    const T = (key, text, role) => ({ key, text, role });
+    if (step <= 1) {
+      return [T('obj', obj, 'obj'), T('be', be, 'be'), T('v3', v3, 'v3'), T('ans', ans, step === 1 ? 'answer' : 'rest'), T('punct', '.', 'punct')];
+    }
+    const tail = ex.keepBy ? [T('by', 'by', 'agent')] : [];
+    if (step === 2) return [T('ans', ex.qWord, 'qword'), T('obj', obj, 'obj'), T('be', be, 'be'), T('v3', v3, 'v3'), ...tail, T('punct', '.', 'punct')];
+    if (step === 3) return [T('ans', ex.qWord, 'qword'), T('be', be, 'be'), T('obj', obj, 'obj'), T('v3', v3, 'v3'), ...tail, T('punct', '.', 'punct')];
+    return [T('ans', ex.qWord, 'qword'), T('be', be, 'be'), T('obj', objLower, 'obj'), T('v3', v3, 'v3'), ...tail, T('punct', '?', 'punct')];
+  }
+
+  const QM_FOCUS = { 1: ['ans'], 2: ['ans'], 3: ['be'], 4: ['obj', 'punct'] };
+
+  function renderQuestionMorph(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.qmorph[scr.id]) STATE.qmorph[scr.id] = { ex: 0, step: 0, seen: {}, ccq: { attempts: 0, wrongTexts: [], solved: false, locked: false, fb: null, kind: null } };
+    const qm = STATE.qmorph[scr.id];
+    const ex = scr.examples[qm.ex];
+    const lastEx = qm.ex === scr.examples.length - 1;
+    const showCcq = lastEx && qm.step === 4;
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <div class="qm-stage">
+        <div class="qm-tabs">${scr.examples.map((e, i) => `<span class="qm-tab ${i === qm.ex ? 'now' : i < qm.ex ? 'past' : ''}">Example ${i + 1}</span>`).join('')}</div>
+        <div class="qm-row" id="qmRow"></div>
+        <div class="qm-caption" id="qmCaption">${qm.step === 0 ? 'Here is a passive sentence. Let’s turn it into a question!' : esc(scr.stepCaptions[qm.step - 1])}${qm.step >= 1 && qm.step <= 2 ? ` <span class="qm-why">${esc(ex.qWhy)}</span>` : ''}</div>
+        <div class="qm-controls">
+          ${qm.step === 0 && ex.statementAudio ? '<button type="button" class="audio-btn" id="qmHearStmt">🔊 Hear Sentence</button>' : ''}
+          ${qm.step === 4 && ex.questionAudio ? '<button type="button" class="audio-btn" id="qmHearQ">🔊 Hear Question</button>' : ''}
+          ${qm.step < 4 ? '<button type="button" class="btn btn-accent btn-next-ready" id="qmNextBtn">▶ Next Step</button>' : ''}
+          ${qm.step === 4 ? '<button type="button" class="btn btn-secondary" id="qmReplayBtn">↺ Replay</button>' : ''}
+          ${qm.step === 4 && !lastEx ? '<button type="button" class="btn btn-accent btn-next-ready" id="qmNextExBtn">Next Example →</button>' : ''}
+        </div>
+      </div>
+      <div id="qmCcqHost" class="qm-ccq"></div>
+    `;
+
+    const row = body.querySelector('#qmRow');
+    const toks = qmTokens(ex, qm.step);
+    const focus = QM_FOCUS[qm.step] || [];
+    toks.forEach((t) => {
+      const el = document.createElement('span');
+      el.className = `qm-tok qm-${t.role}` + (focus.length && !focus.includes(t.key) ? ' qm-dim' : '') + (focus.includes(t.key) ? ' qm-focus' : '');
+      el.dataset.key = t.key;
+      el.textContent = t.text;
+      row.appendChild(el);
+    });
+
+    // FLIP: animate from the previous token positions (stored before the step changed)
+    const prev = qm.prevRects;
+    qm.prevRects = null;
+    if (prev && global.gsap && !isReducedMotion()) {
+      row.querySelectorAll('.qm-tok').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const p = prev[el.dataset.key];
+        if (!p) {
+          global.gsap.from(el, { scale: 0.5, autoAlpha: 0, duration: MOTION.base, ease: MOTION.pop, clearProps: 'transform,opacity,visibility' });
+          return;
+        }
+        const dx = p.left - r.left;
+        const dy = p.top - r.top;
+        if (Math.abs(dx) < 3 && Math.abs(dy) < 3) {
+          if (p.text !== el.textContent) global.gsap.fromTo(el, { scale: 1.25 }, { scale: 1, duration: MOTION.base, ease: MOTION.pop, clearProps: 'transform' });
+          return;
+        }
+        const lift = el.dataset.key === 'be' ? -34 : el.dataset.key === 'ans' ? -46 : 0;
+        global.gsap.set(el, { x: dx, y: dy, zIndex: 3 });
+        global.gsap.to(el, {
+          keyframes: [
+            { x: dx / 2, y: dy / 2 + lift, duration: MOTION.meaning / 2, ease: 'power1.out' },
+            { x: 0, y: 0, duration: MOTION.meaning / 2, ease: 'power1.in' }
+          ],
+          clearProps: 'transform,zIndex'
+        });
+      });
+    }
+
+    const capture = () => {
+      const rects = {};
+      row.querySelectorAll('.qm-tok').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        rects[el.dataset.key] = { left: r.left, top: r.top, text: el.textContent };
+      });
+      qm.prevRects = rects;
+    };
+    const stmtBtn = body.querySelector('#qmHearStmt');
+    if (stmtBtn) stmtBtn.onclick = (e) => speakText(ex.statement.join(' ').replace(' .', '.'), ex.statementAudio, e.currentTarget);
+    const qBtn = body.querySelector('#qmHearQ');
+    if (qBtn) qBtn.onclick = (e) => speakText(ex.question, ex.questionAudio, e.currentTarget);
+    const nextBtn = body.querySelector('#qmNextBtn');
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        capture();
+        qm.step += 1;
+        if (qm.step === 4) {
+          qm.seen[qm.ex] = true;
+          speakText(ex.question, ex.questionAudio, null, { mode: 'user', role: 'narrator' });
+          telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id, action_type: 'discovery_question_morph_viewed', response_payload: { example: qm.ex + 1, question: ex.question }, duration_ms: elapsedMs(scr.id) });
+        }
+        renderCurrentScreen();
+      };
+    }
+    const replay = body.querySelector('#qmReplayBtn');
+    if (replay) replay.onclick = () => { qm.step = 0; qm.prevRects = null; renderCurrentScreen(); };
+    const nextEx = body.querySelector('#qmNextExBtn');
+    if (nextEx) nextEx.onclick = () => { qm.ex += 1; qm.step = 0; qm.prevRects = null; renderCurrentScreen(); };
+
+    if (showCcq) {
+      const host = body.querySelector('#qmCcqHost');
+      const c = qm.ccq;
+      mountItem(host, { kind: 'choose', prompt: scr.ccq.prompt, options: scr.ccq.options, full: scr.ccq.options.find((o) => o.isCorrect).text }, c, {
+        mastery: false,
+        maxAttempts: 2,
+        praise: 'Yes! ',
+        rerender: renderCurrentScreen,
+        onAttempt: (res, payload) => {
+          if (res.ok) {
+            c.fb = scr.ccq.options.find((o) => o.isCorrect).feedback;
+            showPraise('Question Master!', 0, 0);
+          }
+          telemetry.track({
+            stage_id: scr.stage_id, activity_id: scr.id + '_ccq', objective_id: scr.objective_id,
+            action_type: 'attempt_submitted', attempt_number: c.attempts, used_hint: !res.ok || c.attempts > 1,
+            is_correct: res.ok, misconception_code: res.ok ? null : res.code, response_payload: payload, duration_ms: elapsedMs(scr.id)
+          });
+          renderCurrentScreen();
+        }
+      });
+    }
+  }
+
+  // --- 'factory': freer production — build sentences that are correct AND make sense ---
+  function renderFactory(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.factory) STATE.factory = { pick: {}, built: [], fb: null, kind: null, misses: 0, attempts: 0 };
+    const f = STATE.factory;
+    const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+    const recv = scr.receivers.find((r) => r.text === f.pick.r);
+    const verb = scr.verbs.find((v) => v.text === f.pick.v);
+    const sentence = recv && f.pick.b && verb && f.pick.e ? `${recv.text} ${f.pick.b} ${verb.text} ${f.pick.e}` : '';
+    const done = f.built.length >= scr.goal;
+
+    const col = (title, cls, items, key) => `
+      <div class="fac-col">
+        <div class="fac-col-title ${cls}">${title}</div>
+        ${items.map((t) => `<button type="button" class="fac-chip ${cls} ${f.pick[key] === t ? 'picked' : ''}" data-key="${key}" data-val="${esc(t)}">${esc(t)}</button>`).join('')}
+      </div>`;
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <div class="fac-layout">
+        <div class="fac-machine">
+          <div class="fac-cols">
+            ${col('1. Thing', 'm-obj', scr.receivers.map((r) => r.text), 'r')}
+            ${col('2. is / are', 'm-be', ['is', 'are'], 'b')}
+            ${col('3. V3', 'm-v3', scr.verbs.map((v) => v.text), 'v')}
+            ${col('4. Ending', 'm-rest', scr.endings, 'e')}
+          </div>
+          <div class="fac-preview" id="facPreview">
+            ${['r', 'b', 'v', 'e'].map((k, i) => `<span class="fac-slot ${['m-obj', 'm-be', 'm-v3', 'm-rest'][i]} ${f.pick[k] ? 'filled' : ''}">${f.pick[k] ? esc(f.pick[k]) : '…'}</span>`).join('')}
+          </div>
+          <div class="fac-actions">
+            <button type="button" class="btn btn-secondary" id="facClearBtn" ${Object.keys(f.pick).length ? '' : 'disabled'}>↺ Clear</button>
+            <button type="button" class="btn btn-accent ${sentence ? 'btn-next-ready' : ''}" id="facCheckBtn" ${sentence && !done ? '' : 'disabled'}>🏭 Build It!</button>
+          </div>
+          <div id="facFb"></div>
+        </div>
+        <aside class="fac-board">
+          <div class="fac-board-title">📋 Notice Board</div>
+          <ol class="fac-list" id="facList">
+            ${f.built.map((b) => `<li>${esc(b)}</li>`).join('')}
+            ${Array.from({ length: Math.max(0, scr.goal - f.built.length) }).map(() => '<li class="empty">…</li>').join('')}
+          </ol>
+          ${done ? '<p class="fac-done">Brilliant writing! 🎉</p>' : ''}
+        </aside>
+      </div>
+    `;
+    if (f.fb) {
+      body.querySelector('#facFb').innerHTML = `<div class="feedback-box ${f.kind}"><span>${f.kind === 'ok' ? '✅' : '💡'}</span><div>${esc(f.fb)}</div></div>`;
+    }
+    body.querySelectorAll('.fac-chip').forEach((b) => {
+      b.disabled = done;
+      b.onclick = () => {
+        f.pick[b.dataset.key] = b.dataset.val;
+        f.fb = null;
+        renderCurrentScreen();
+      };
+    });
+    body.querySelector('#facClearBtn').onclick = () => { f.pick = {}; f.fb = null; renderCurrentScreen(); };
+    body.querySelector('#facCheckBtn').onclick = () => {
+      const rule = scr.valid[recv.text];
+      const needs = recv.number === 'plural' ? 'are' : 'is';
+      let res = { ok: true };
+      if (f.pick.b !== needs) {
+        res = recv.number === 'uncountable'
+          ? { ok: false, code: 'ERR_UNCOUNTABLE_ARE', hint: `"${recv.text}" is uncountable → use "is".` }
+          : recv.number === 'singular'
+            ? { ok: false, code: 'ERR_SINGULAR_ARE_INSTEAD_OF_IS', hint: `"${recv.text}" is one thing → use "is".` }
+            : { ok: false, code: 'ERR_PLURAL_IS_INSTEAD_OF_ARE', hint: `"${recv.text}" means more than one → use "are".` };
+      } else if (verb.isV1) {
+        res = { ok: false, code: 'ERR_V1_INSTEAD_OF_V3', hint: `"${verb.text}" is V1. Passive needs V3: ${verb.text} → ${verb.v3}.` };
+      } else if (!rule.verbs.includes(verb.text)) {
+        res = { ok: false, code: 'ERR_MEANING_VERB', hint: `Can ${lowerFirst(recv.text)} be ${verb.text}? Choose a verb that makes sense.` };
+      } else if (!(rule.endings[verb.text] || []).includes(f.pick.e)) {
+        res = { ok: false, code: 'ERR_MEANING_ENDING', hint: `Hmm — ${lowerFirst(recv.text)} ${f.pick.b} ${verb.text} ${f.pick.e} Does that make sense? Choose another ending.` };
+      } else if (f.built.includes(sentence)) {
+        res = { ok: false, code: 'ERR_DUPLICATE', hint: 'You already built that one! Try a different sentence.' };
+      }
+      f.attempts += 1;
+      if (res.ok) {
+        f.built.push(sentence);
+        f.pick = {};
+        f.misses = 0;
+        f.kind = 'ok';
+        f.fb = f.built.length >= scr.goal ? 'Three great sentences — correct AND meaningful!' : `Great sentence! Now build a different one (${scr.goal - f.built.length} more).`;
+        showPraise('Built!', 0, 0);
+      } else {
+        f.misses += res.code === 'ERR_DUPLICATE' ? 0 : 1;
+        f.kind = 'hint';
+        f.fb = res.hint;
+        if (f.misses >= 2) {
+          const idea = factoryIdea(scr, f.built);
+          if (idea) f.fb += ` Need an idea? Try: "${idea}"`;
+        }
+      }
+      telemetry.track({
+        stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id, action_type: 'attempt_submitted',
+        attempt_number: f.attempts, used_hint: !res.ok, is_correct: res.ok,
+        misconception_code: res.ok ? null : res.code, response_payload: { sentence, built_count: f.built.length }, duration_ms: elapsedMs(scr.id)
+      });
+      renderCurrentScreen();
+      if (res.ok && global.gsap && !isReducedMotion()) {
+        const items = document.querySelectorAll('#facList li:not(.empty)');
+        const last = items[items.length - 1];
+        if (last) global.gsap.from(last, { x: -30, scale: 0.9, autoAlpha: 0, duration: MOTION.base, ease: MOTION.pop, clearProps: 'transform,opacity,visibility' });
+      }
+    };
+  }
+
+  function factoryIdea(scr, built) {
+    for (const r of scr.receivers) {
+      const rule = scr.valid[r.text];
+      for (const v of rule.verbs) {
+        for (const e of rule.endings[v] || []) {
+          const s = `${r.text} ${r.number === 'plural' ? 'are' : 'is'} ${v} ${e}`;
+          if (!built.includes(s)) return s;
+        }
+      }
+    }
+    return null;
+  }
+
+  // --- Mission save point (SCORM suspend_data, localStorage fallback) ---
+  const PROGRESS_KEY = 'ajyal_progress_' + (DATA.meta && DATA.meta.id ? DATA.meta.id : 'lesson');
+  function saveProgress(obj) {
+    const str = JSON.stringify(obj);
+    try { if (global.SCORM && global.SCORM.saveProgress) global.SCORM.saveProgress(str, obj.at || ''); } catch (e) {}
+    try { global.localStorage.setItem(PROGRESS_KEY, str); } catch (e) {}
+  }
+  function loadProgress() {
+    let raw = '';
+    try { if (global.SCORM && global.SCORM.loadProgress) raw = global.SCORM.loadProgress(); } catch (e) {}
+    if (!raw) { try { raw = global.localStorage.getItem(PROGRESS_KEY) || ''; } catch (e) {} }
+    try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function jumpToScreen(id) {
+    const i = STATE.queue.indexOf(id);
+    if (i < 0) return;
+    STATE.cursor = Math.max(0, i - 1);
+    navigate(1);
+  }
+
+  function renderMissionBreak(body, scr) {
+    startTimer(scr.id);
+    saveProgress({ mission: 2, at: DATA.mission2Start, savedAt: new Date().toISOString() });
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge">${esc(scr.badge)}</span>
+      </div>
+      <div class="mission-break">
+        <div class="mission-trophy" aria-hidden="true">🏅</div>
+        <h2 class="screen-title" style="text-align:center;margin:0;">${esc(scr.title)}</h2>
+        <p class="finale-message" style="margin:4px auto 10px;">Here is what you discovered:</p>
+        <ul class="mission-recap">
+          ${scr.recap.map((r) => `<li><span class="m-block ${esc(r.cls)}" style="padding:2px 10px;font-size:0.8rem;">✓</span> ${esc(r.text)}</li>`).join('')}
+        </ul>
+        <div class="mission-save-note">💾 Need a break? Your place is saved — next time you can jump straight to <strong>Mission 2: Apply &amp; Master</strong>.</div>
+      </div>
+    `;
+    if (global.gsap && !isReducedMotion()) {
+      global.gsap.from(body.querySelectorAll('.mission-recap li'), { x: -20, autoAlpha: 0, duration: MOTION.base, stagger: 0.12, ease: MOTION.ease, clearProps: 'transform,opacity,visibility' });
+      global.gsap.from(body.querySelector('.mission-trophy'), { scale: 0, rotation: -30, duration: 0.5, ease: MOTION.pop, clearProps: 'transform' });
+    }
+    telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'mission_completed', response_payload: { mission: 1 }, duration_ms: elapsedMs(scr.id) });
+  }
+
+  function maybeOfferResume() {
+    const pr = loadProgress();
+    if (!pr || pr.mission !== 2 || pr.completed || STATE.cursor !== 0) return;
+    if (document.getElementById('resumeBanner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'resumeBanner';
+    bar.className = 'resume-banner';
+    bar.setAttribute('role', 'dialog');
+    bar.innerHTML = `<span>👋 Welcome back! Your place is saved.</span>
+      <button type="button" class="btn btn-accent" id="resumeGoBtn">▶ Continue Mission 2</button>
+      <button type="button" class="btn btn-secondary" id="resumeStartBtn">Start from the beginning</button>`;
+    document.body.appendChild(bar);
+    bar.querySelector('#resumeGoBtn').onclick = () => {
+      bar.remove();
+      telemetry.track({ stage_id: 'stage_4_practice', activity_id: 'mission_resume', action_type: 'mission_resumed', response_payload: { mission: 2 } });
+      jumpToScreen(DATA.mission2Start);
+    };
+    bar.querySelector('#resumeStartBtn').onclick = () => bar.remove();
+  }
+
+  // --- Final check (all objectives) → remedial for missed parts → second check of missed parts only ---
+  function missedMasteryObjectives() {
+    const missed = [];
+    MASTERY_IDS.forEach((id) => {
+      const scr = getScreenDef(id);
+      const ok = STATE.mcq[id] && STATE.mcq[id].solved;
+      if (!ok && scr && scr.objective_id && !missed.includes(scr.objective_id)) missed.push(scr.objective_id);
+    });
+    return missed;
+  }
+
   function renderMasteryRecheck(body, scr) {
     startTimer(scr.id);
     const ms = STATE.mastery;
+    const missed = (ms.missedObjectives && ms.missedObjectives.length) ? ms.missedObjectives : ['EW5.U3.GRAM.O3'];
+    if (!STATE.recheck) {
+      STATE.recheck = { idx: 0, items: missed.map((o) => DATA.recheckBank[o]).filter(Boolean), states: {}, results: {} };
+    }
+    const rc = STATE.recheck;
+    const total = rc.items.length;
+    const item = rc.items[Math.min(rc.idx, total - 1)];
+    if (!rc.states[rc.idx]) rc.states[rc.idx] = { attempts: 0, wrongTexts: [], solved: false, locked: false, fb: null, kind: null, typed: '', chosen: [] };
+    const st = rc.states[rc.idx];
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-remedial">${esc(scr.badge)}</span>
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div style="max-width:740px;margin:0 auto;">
-        <p class="q-prompt-lg">${esc(scr.prompt)}</p>
-        <div class="options-col" id="recheckOpts"></div>
-        <div id="recheckFb"></div>
+      <div class="mcq-split">
+        <div class="mcq-stage-frame"><img src="${esc(item.image)}" alt="" class="mcq-stage-img" /></div>
+        <div class="mcq-q-col" id="recheckCol">
+          <div class="recheck-topic">Part ${rc.idx + 1} of ${total}: <strong>${esc(OBJ_SHORT[item.objective_id] || '')}</strong></div>
+        </div>
       </div>
+      <div id="recheckFb"></div>
     `;
-    const col = body.querySelector('#recheckOpts');
-    scr.options.forEach((opt) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'opt-btn';
-      if (ms.recheckAttempted) {
-        if (opt.isCorrect) b.classList.add('correct');
-        else if (ms.recheckPicked === opt.text) b.classList.add('wrong');
-      }
-      b.disabled = ms.recheckAttempted;
-      b.textContent = opt.text;
-      b.onclick = () => {
-        if (ms.recheckAttempted) return;
-        ms.recheckAttempted = true;
-        ms.recheckPicked = opt.text;
-        ms.recheckPassed = Boolean(opt.isCorrect);
-        ms.finalStatus = ms.recheckPassed ? 'mastered_after_remedial' : 'not_mastered';
-        ms.feedback = opt.isCorrect
-          ? opt.feedback
-          : 'Not yet mastered — your score and follow-up flag have been recorded in your final performance report.';
-
-        telemetry.setFinalMasteryResult({
-          status: ms.finalStatus,
-          initial_score: ms.initialScore,
-          initial_total: 3,
-          remedial_completed: true,
-          recheck_passed: ms.recheckPassed
+    const col = body.querySelector('#recheckCol');
+    const itemForWidget = item.kind === 'type' ? item : item.kind === 'build' ? item : Object.assign({}, item);
+    mountItem(col, itemForWidget, st, {
+      mastery: true,
+      maxAttempts: 1,
+      rerender: renderCurrentScreen,
+      onAttempt: (res, payload) => {
+        rc.results[item.objective_id] = res.ok;
+        telemetry.track({
+          stage_id: scr.stage_id, activity_id: scr.id + '_' + item.objective_id.split('.').pop(), objective_id: item.objective_id,
+          action_type: 'attempt_submitted', attempt_number: 1, used_hint: false, is_correct: res.ok,
+          misconception_code: res.ok ? null : res.code, response_payload: Object.assign({ recheck: true }, payload), duration_ms: elapsedMs(scr.id)
         });
-        if (ms.recheckPassed) {
-          showPraise('Mastered After Review!', 2, 1);
-          speakText(opt.feedback, scr.audio || 'off_bridge_designed', null, { mode: 'user', role: 'narrator' });
+        if (rc.idx < total - 1) {
+          machineTimers.push(setTimeout(() => { rc.idx += 1; renderCurrentScreen(); }, 1100));
         } else {
-          telemetry.awardMotivation({ resetStreak: true });
-          speakText('This check is recorded for teacher follow-up in your final report.', 'hint_check_be_v3', null, { mode: 'user', role: 'narrator' });
+          const passed = rc.items.every((it) => rc.results[it.objective_id]);
+          ms.recheckAttempted = true;
+          ms.recheckPassed = passed;
+          ms.finalStatus = passed ? 'mastered_after_remedial' : 'not_mastered';
+          ms.feedback = passed ? 'Yes! You fixed every part. Mastery achieved!' : 'Good try! Your teacher will practise this with you. Keep going!';
+          telemetry.setFinalMasteryResult({
+            status: ms.finalStatus,
+            initial_score: ms.initialScore,
+            initial_total: MASTERY_IDS.length,
+            remedial_completed: true,
+            recheck_passed: passed,
+            missed_objectives: missed
+          });
+          if (passed) {
+            showPraise('Mastered After Review!', 0, 0);
+            speakText(ms.feedback, 'mast_pass_praise', null, { mode: 'user', role: 'narrator' });
+          } else {
+            speakText(ms.feedback, null, null, { mode: 'user', role: 'narrator' });
+          }
         }
         renderCurrentScreen();
-      };
-      col.appendChild(b);
+      }
     });
     if (ms.recheckAttempted && ms.feedback) {
-      body.querySelector('#recheckFb').innerHTML = `<div class="feedback-box ${ms.recheckPassed ? 'ok' : 'err'}"><span>${ms.recheckPassed ? '🌟' : '📋'}</span><div>${esc(ms.feedback)}</div></div>`;
+      body.querySelector('#recheckFb').innerHTML = `<div class="feedback-box ${ms.recheckPassed ? 'ok' : 'hint'}" style="margin-top:10px;"><span>${ms.recheckPassed ? '🌟' : '💛'}</span><div>${esc(ms.feedback)}</div></div>`;
     }
   }
 
   function renderFinale(body, scr) {
+    saveProgress({ mission: 1, completed: true, savedAt: new Date().toISOString() });
+    // PEDAGOGY A6: no scores, percentages or status flags on the student screen.
+    // Celebration stars appear only when mastery is reached (first try or after the remedial loop).
+    // The full report stays in telemetry / SCORM and the teacher-only drawer (?teacher=1).
     const snap = telemetry.getSnapshot();
     const mr = snap.final_mastery_report;
-    const statusLabel = { mastered: 'Mastered', developing: 'With Support', needs_support: 'Needs Practice', internalized: 'Value Earned', not_started: 'Pending' };
-    const barColor = (st) => (st === 'mastered' ? '#138a5b' : st === 'developing' ? '#e68a1e' : st === 'needs_support' ? '#c81e3d' : st === 'internalized' ? '#1d5bd6' : '#9aa8be');
+    const mastered = Boolean(mr && (mr.status === 'mastered_first_try' || mr.status === 'mastered_after_remedial'));
     const lmsName = global.SCORM && global.SCORM.name ? global.SCORM.name() : '';
-    const isUnmet = mr && mr.status === 'not_mastered';
-    const finaleTitle = isUnmet
-      ? `Keep Practising, ${lmsName || 'Junior Site Engineer'}!`
-      : lmsName ? `Congratulations, ${lmsName}!` : scr.title;
-
-    let reportBannerHtml = '';
-    if (mr) {
-      if (mr.status === 'mastered_first_try') {
-        reportBannerHtml = `<div class="report-status-banner mastered"><span>🏆 Final Mastery Status: <strong>Mastered (${mr.initial_score}/3 on First Check)</strong></span><span>Badge Unlocked ✓</span></div>`;
-      } else if (mr.status === 'mastered_after_remedial') {
-        reportBannerHtml = `<div class="report-status-banner mastered"><span>🌟 Final Mastery Status: <strong>Mastered After Remedial Coaching &amp; Rematch</strong></span><span>Recorded in Report ✓</span></div>`;
-      } else {
-        reportBannerHtml = `<div class="report-status-banner not-mastered"><span>📋 Final Mastery Status: <strong>Not Mastered (Initial ${mr.initial_score}/3 • Rematch Missed)</strong></span><span>Flagged: Needs Teacher Support</span></div>`;
-      }
-    }
+    const who = lmsName || 'Junior Site Engineer';
+    const finaleTitle = mastered ? `Congratulations, ${who}!` : `Keep Practising, ${who}!`;
+    const message = mastered
+      ? 'You mastered the Present Simple Passive. You should be proud of yourself!'
+      : 'You worked hard today. Your teacher will practise this with you, and you will get there!';
 
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-mastery">${esc(scr.badge)}</span>
-        <span class="cue-pill">⭐ ${snap.motivation.stars} Stars &bull; 👍 ${snap.motivation.likes} Likes &bull; 🔥 Best Streak ${snap.motivation.best_streak}</span>
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
-        <h2 class="screen-title" style="margin:0;">${isUnmet ? '📋' : '🏆'} ${esc(finaleTitle)}</h2>
-        <span class="cue-pill">Ajyal Al-Mawaheb Performance Report</span>
-      </div>
-      ${reportBannerHtml}
-      <div class="mastery-grid">
-        ${snap.objectives
-          .map(
-            (o) => `
-          <div class="mastery-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <strong style="color:var(--navy);">${esc(o.code)}</strong>
-              <span class="status-badge st-${esc(o.status)}">${esc(statusLabel[o.status] || o.status)}</span>
-            </div>
-            <p style="font-size:0.84rem;margin:5px 0;font-weight:600;color:var(--text);">${esc(o.title_en)}</p>
-            <div class="progress-track"><div class="progress-fill" style="width:${o.mastery_pct}%;background:${barColor(o.status)};"></div></div>
-            <div style="font-size:0.76rem;color:var(--muted);">${o.mastery_pct}% &bull; Attempts: ${o.attempts_total}</div>
-          </div>
-        `
-          )
-          .join('')}
-      </div>
+      <h2 class="screen-title" style="text-align:center;">${mastered ? '🏆' : '💪'} ${esc(finaleTitle)}</h2>
+      ${mastered ? '<div class="finale-stars" aria-label="Celebration stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>' : ''}
+      <p class="finale-message">${esc(message)}</p>
       <div class="wb-invite">
         <span>📘</span>
-        <span><strong>Next Engineering Mission:</strong> Now apply what you discovered cleanly in <em>English World 5 Workbook pp. 24 &amp; 30</em>!</span>
+        <span><strong>Next Engineering Mission:</strong> Now apply what you discovered in <em>English World 5 Workbook pp. 24 &amp; 30</em>!</span>
       </div>
-      <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
-        ${modernPointerHtml('finaleReportHand', 'right', 'guide-hand inline-hand')}
-        <button type="button" class="btn btn-accent" id="openDbBtn">📡 Inspect Platform DB Report</button>
+      <div class="teacher-only" style="margin-top:12px;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <button type="button" class="btn btn-accent" id="openDbBtn">📡 Teacher Report</button>
       </div>
     `;
     body.querySelector('#openDbBtn').onclick = () => { STATE.drawerOpen = true; renderTelemetryDrawer(); };
-    if (!isUnmet) startFinaleCelebration();
+    if (mastered) {
+      startFinaleCelebration();
+      const stars = body.querySelectorAll('.finale-stars span');
+      if (global.gsap && !isReducedMotion() && stars.length) {
+        global.gsap.from(stars, { scale: 0, rotation: -40, opacity: 0, duration: 0.5, stagger: 0.18, ease: MOTION.pop, clearProps: 'transform,opacity' });
+      }
+    }
   }
 
   function isScreenReadyForNext(scr) {
@@ -3956,6 +4739,11 @@
     if (scr.type === 'mastery_gate') return Boolean(STATE.mastery.checked);
     if (scr.type === 'mastery_remedial') return Boolean(STATE.mastery.remedialReviewed);
     if (scr.type === 'mastery_recheck') return Boolean(STATE.mastery.recheckAttempted);
+    if (scr.type === 'check') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
+    if (scr.type === 'quick_round') return Boolean(STATE.quick[scr.id] && STATE.quick[scr.id].done);
+    if (scr.type === 'question_morph') return Boolean(STATE.qmorph[scr.id] && STATE.qmorph[scr.id].ccq.locked);
+    if (scr.type === 'factory') return Boolean(STATE.factory && STATE.factory.built.length >= scr.goal);
+    if (scr.type === 'mission_break') return true;
     return false;
   }
 
@@ -3968,9 +4756,18 @@
     if (!scr || scr.id === 'scr_situation_1' || !STATE.introDone) return;
     if (!force && STATE.guidedScreens[scr.id]) return;
     STATE.guidedScreens[scr.id] = true;
+    const btn = document.getElementById('guideReplayBtn');
+    if (scr.type === 'finale') {
+      // The recorded guide_scr_finale clip mentions stars/report; until it is re-recorded,
+      // praise mastery with mast_pass_praise and stay silent (text encouragement only) otherwise.
+      const mr = telemetry.getSnapshot().final_mastery_report;
+      const mastered = Boolean(mr && (mr.status === 'mastered_first_try' || mr.status === 'mastered_after_remedial'));
+      if (mastered) speakText('Fantastic work! You have mastered the Present Simple Passive!', 'mast_pass_praise', btn, { mode: force ? 'user' : 'auto', role: 'narrator' });
+      else speakText('You worked hard today. Your teacher will practise this with you, and you will get there!', 'finale_keep_practising', btn, { mode: force ? 'user' : 'auto', role: 'narrator' });
+      return;
+    }
     const msg = cleanSpeechPrompt(scr);
     if (!msg) return;
-    const btn = document.getElementById('guideReplayBtn');
     const guideAudioId = scr.guideAudio || (STUDIO_AUDIO_IDS.has('guide_' + scr.id) ? ('guide_' + scr.id) : null);
     speakText(msg, guideAudioId, btn, { mode: force ? 'user' : 'auto', role: 'narrator' });
   }
@@ -4002,20 +4799,13 @@
     const el = document.getElementById(elId);
     const pill = el && el.closest('.reward-pill');
     if (!pill) return;
-    global.gsap.fromTo(pill, { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'back.out(2)', overwrite: 'auto', clearProps: 'transform' });
+    global.gsap.fromTo(pill, { scale: 1.12 }, { scale: 1, duration: 0.2, ease: MOTION.pop, overwrite: 'auto', clearProps: 'transform' });
   }
 
   function updateHud() {
-    const m = telemetry.motivation;
-    document.getElementById('starsCount').textContent = String(m.stars);
-    document.getElementById('likesCount').textContent = String(m.likes);
-    document.getElementById('streakCount').textContent = String(m.streak);
-    document.getElementById('evtCountBadge').textContent = String(telemetry.events.length);
-
-    if (m.stars > lastHudSnapshot.stars) pulseHudCounter('starsCount');
-    if (m.likes > lastHudSnapshot.likes) pulseHudCounter('likesCount');
-    if (m.streak > lastHudSnapshot.streak) pulseHudCounter('streakCount');
-    lastHudSnapshot = { stars: m.stars, likes: m.likes, streak: m.streak };
+    // PEDAGOGY A6: no stars/likes/streak counters on screen; only the teacher-only event badge updates.
+    const badge = document.getElementById('evtCountBadge');
+    if (badge) badge.textContent = String(telemetry.events.length);
   }
 
   function choreographFirstEntrance(scr, body) {
@@ -4041,7 +4831,7 @@
       if (blocks.length) tl.from(blocks, { y: 8, scale: 0.96, opacity: 0, duration: 0.2, stagger: { amount: 0.12, ease: 'power2.out' } }, 0);
       if (tiles.length) tl.from(tiles, { y: 6, opacity: 0, duration: 0.2, stagger: { amount: 0.14, ease: 'power2.out' } }, 0.08);
     } else if (scr.type === 'finale') {
-      const cards = body.querySelectorAll('.mastery-card');
+      const cards = body.querySelectorAll('.finale-message, .wb-invite');
       if (cards.length) {
         gsap.from(cards, { y: 8, scale: 0.97, opacity: 0, duration: 0.22, stagger: { amount: 0.16, ease: 'power2.out' }, ease: 'power2.out', clearProps: 'transform,opacity' });
       }
@@ -4084,7 +4874,12 @@
     const scr = getScreenDef(STATE.queue[idx]);
     const pct = Math.round(((idx + 1) / total) * 100);
 
-    document.getElementById('progressLabel').textContent = `Step ${idx + 1} / ${total}`;
+    const breakIdx = STATE.queue.indexOf('scr_mission_break');
+    document.getElementById('progressLabel').textContent = breakIdx < 0
+      ? `Step ${idx + 1} / ${total}`
+      : idx <= breakIdx
+        ? `Mission 1 • Step ${idx + 1} / ${breakIdx + 1}`
+        : `Mission 2 • Step ${idx - breakIdx} / ${total - breakIdx - 1}`;
     document.getElementById('progressFill').style.width = pct + '%';
 
     const card = document.getElementById('screenCard');
@@ -4117,6 +4912,11 @@
     else if (scr.type === 'mastery_remedial') renderMasteryRemedial(body, scr);
     else if (scr.type === 'mastery_recheck') renderMasteryRecheck(body, scr);
     else if (scr.type === 'finale') renderFinale(body, scr);
+    else if (scr.type === 'check') renderCheckScreen(body, scr);
+    else if (scr.type === 'quick_round') renderQuickRound(body, scr);
+    else if (scr.type === 'question_morph') renderQuestionMorph(body, scr);
+    else if (scr.type === 'factory') renderFactory(body, scr);
+    else if (scr.type === 'mission_break') renderMissionBreak(body, scr);
 
     const headBadge = body.querySelector('.screen-head .stage-badge');
     if (headBadge) {
@@ -4200,6 +5000,10 @@
   }
 
   function init() {
+    // PEDAGOGY A6: results, telemetry drawer and DB report are for the teacher only (open with ?teacher=1).
+    try {
+      if (new URLSearchParams(global.location.search).get('teacher') === '1') document.body.classList.add('teacher-mode');
+    } catch (e) { /* standalone file:// or sandboxed frame: stay in student mode */ }
     document.getElementById('soundToggleBtn').onclick = () => {
       STATE.soundEnabled = !STATE.soundEnabled;
       if (!STATE.soundEnabled) stopAllAudio();
@@ -4253,6 +5057,11 @@
       STATE.value = { choiceId: null };
       STATE.mastery = { checked: false, initialScore: 0, passedInitial: false, remedialReviewed: false, recheckAttempted: false, recheckPassed: null, finalStatus: null, feedback: null };
       STATE.boostersInjected = new Set();
+      STATE.groupMisses = {};
+      STATE.quick = {};
+      STATE.qmorph = {};
+      STATE.factory = null;
+      STATE.recheck = null;
       lastAnimatedScreenId = null;
       lastHudSnapshot = { stars: 0, likes: 0, streak: 0 };
       telemetry.track({ stage_id: 'stage_1_hook', activity_id: 'session_reset', action_type: 'lesson_started' });
@@ -4278,6 +5087,7 @@
         setTimeout(() => { f.hidden = true; }, 540);
       }
       telemetry.track({ stage_id: 'stage_1_hook', activity_id: 'portal_intro', action_type: 'intro_completed' });
+      maybeOfferResume();
       if (typeof onSituationIntroDone === 'function') {
         machineTimers.push(setTimeout(() => {
           if (typeof onSituationIntroDone === 'function') onSituationIntroDone();
@@ -4288,6 +5098,7 @@
       telemetry.track({ stage_id: 'stage_1_hook', activity_id: 'lesson_entry', action_type: 'lesson_started' });
     }
     renderCurrentScreen();
+    if (STATE.introDone) maybeOfferResume();
   }
 
   document.addEventListener('DOMContentLoaded', init);

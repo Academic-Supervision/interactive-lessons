@@ -1,0 +1,57 @@
+[
+  {
+    "n": 1,
+    "id": "guide_scr_mission_break",
+    "say": "Mission one complete! You discovered how passive sentences are built. Take a short break, or continue to mission two."
+  },
+  {
+    "n": 2,
+    "id": "guide_scr_retrieval",
+    "say": "Welcome to mission two! Let us remember what you learned. Tap the right answer."
+  },
+  {
+    "n": 3,
+    "id": "guide_scr_q_morph",
+    "say": "Watch how a passive sentence turns into a question. Tap Next step to see each move."
+  },
+  {
+    "n": 4,
+    "id": "qm_bread_q",
+    "say": "Where is bread baked?"
+  },
+  {
+    "n": 5,
+    "id": "qm_stones_q",
+    "say": "Who are large stones cut by?"
+  },
+  {
+    "n": 6,
+    "id": "guide_scr_factory",
+    "say": "Welcome to the Passive Sentence Factory! Choose a thing, is or are, a verb and an ending. Build three different sentences that make sense."
+  },
+  {
+    "n": 7,
+    "id": "guide_scr_fluency",
+    "say": "Speed round! Answer as fast as you can. Do not worry about mistakes, just keep going."
+  },
+  {
+    "n": 8,
+    "id": "guide_scr_mast_v3",
+    "say": "Mastery check three! Type the third form of grow: Vegetables are... on farms."
+  },
+  {
+    "n": 9,
+    "id": "guide_scr_mast_build",
+    "say": "Mastery check four! Build the passive sentence. Be careful, there are extra tiles!"
+  },
+  {
+    "n": 10,
+    "id": "guide_recheck_intro",
+    "say": "One more check! Use the steps you just reviewed."
+  },
+  {
+    "n": 11,
+    "id": "finale_keep_practising",
+    "say": "You worked hard today. Your teacher will practise this with you, and you will get there!"
+  }
+]

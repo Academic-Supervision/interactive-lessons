@@ -95,6 +95,7 @@
         initial_total: Number(report.initial_total || 3),
         remedial_completed: Boolean(report.remedial_completed),
         recheck_passed: report.recheck_passed === undefined ? null : Boolean(report.recheck_passed),
+        missed_objectives: Array.isArray(report.missed_objectives) ? report.missed_objectives.slice() : [],
         flagged_needs_support: report.status === 'not_mastered',
         recorded_at: new Date().toISOString()
       };

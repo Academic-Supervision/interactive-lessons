@@ -4,13 +4,30 @@
 
 ---
 
-## [2026-12-01] | Model: Gemini (Antigravity) | Scope: lesson (lessons/ew5-u3-reading, v1.5.0)
-- **Built EW5 Unit 3 Lesson 1 Reading & Vocabulary (`lessons/ew5-u3-reading/`)** for *"Building for travel"* (`PB pp. 40–42`), strictly complying with `PEDAGOGY.md` (`v1.4.0`) and `ARCHITECTURE.md` §4:
-  - **Before Reading:** Valley panorama (`story_travel_hook.jpg`) + smooth push-in to `TRAVEL GUIDE` signboard (`travel_sign_front.jpg`) with Norway 24.5 km world record (`read_norway_fact.mp3`) and prediction capture; `<= 5` blocking vocabulary pre-teach (`enormous, bore, piers, arch, cables`) with Meaning -> Form -> Use cards & CCQs; task-first Gist scan.
-  - **While Reading:** Verbatim passages kept visible beside 1-at-a-time text-order questions, authentic `EWC5_U03_025.mp3` Track 25 read-along slices, animated Cut-and-Cover Method 1/2 Canvas simulation, 3-hotspot TBM cutaway (`tbm_machine.jpg`), Beam/Arch (`arch_33_iran.jpg`)/Suspension span comparator, diagram literacy ICQ & Ex. 3 matcher (`diagram, labels, caption`), and fluency True/False round.
-  - **Adaptive, After Reading & Mastery:** Dynamic Amber `boost_scan` or Purple `challenge_crossing` injection, prediction recall + PB p. 42 Ex. 2 HOTS evaluation, affective care/heritage reflection, 3 hint-free Mastery checks + action gate + conditional remedial coaching & rematch, end-only celebration stars (`scr_finale`), Workbook pp. 22–23 isolation & closing invite, and Teacher-only Report drawer (`#telemetryDrawer`).
-- **Verification & Packaging:** Playwright E2E passed on `1366x768` Desktop (Mastered + Challenge) and `1024x768` Tablet reduced-motion (Remedial + `not_mastered` Teacher Report) with `0` console/HTTP errors and `72`-file SCORM 1.2 `imsmanifest.xml`.
-- **Note on TTS Fallback:** AI Studio TTS (`HTTP 403` requiring paid API key) and ElevenLabs Free Tier (`disabled`) were unavailable; 28 British educator voice clips were generated with Microsoft Neural `en-GB-SoniaNeural` (`edge-tts`) alongside 7 sliced PB Track 25 audio clips (`24 kHz`, mono, `48 kbps`, `-16 LUFS`).
+## [2026-12-01] | Model: Claude Code | Scope: lessons/ew5-u3-grammar v1.5 (learning-effectiveness upgrade) + PEDAGOGY/ARCHITECTURE
+- **Final check now covers every objective:** 5 items (O1 ×2 choose, O2 typed V3, O3 build-with-trap-tiles, O4 choose); mastered only if all are correct. Missed objectives are recorded (`missed_objectives`), the remedial screen highlights only the matching steps (plus a question tip for O4), and the second check gives one new item per missed objective (`recheckBank`) instead of one 4-option guess.
+- **More production:** practice item 4 is now typed (V1/V2/-ed/-ing hints, first-letter hint after 2 misses); new **Passive Sentence Factory** (choose thing + is/are + V3 + ending; checked for grammar AND meaning; 3 different sentences).
+- **Fluency + spaced retrieval:** a no-score speed round of familiar items and a 4-item memory round that opens Mission 2 (logged as `fluency_response` / `retrieval_response`, not counted in mastery %).
+- **Flow:** new O4 discovery screen (statement → question, step by step, with a CCQ) before the Q&A; video moved after practice; values screen shows a passive-voice safety sign; lesson split into **Mission 1 (16 screens) / Mission 2 (19)** with a save point (`cmi.suspend_data`) and a "Continue Mission 2" banner on return.
+- **Motion:** one motion-token set (8 bounce variants → 1); discovery machine pauses before each beat until the learner taps ▶ Next Step, with a spotlight dimming everything but the moving words; FLIP animation for questions; ambient scenes capped at 30 fps and frozen under reduced motion; short-screen spacing removes the old overflow on the sign and machine screens.
+- **Audio:** 11 new lines are silent (text only) until recorded — see `lessons/ew5-u3-grammar/VOICE_SCRIPT.md` + `voice_lines.json`. No new voice was mixed in (ElevenLabs downloads are blocked here and would not match Sulafat).
+- **Verified (Playwright, local server, 1366x768 + 1024x768 reduced motion):** all 35 screens, zero page errors, zero overflow; machine pauses after beat 1; typed hints and 2nd-miss booster; question morph; factory feedback; fluency/retrieval; mastered-first-try and missed-O2 → remedial → second check → mastered paths; resume banner; interruption mid-animation leaves no orphans; mock SCORM: incomplete → suspend_data saved → completed, name "Hassan, Omar" → "Omar Hassan". Not tested inside the real LMS.
+- **Rules:** PEDAGOGY A3 (missions for long lessons), A4 (learner-paced teaching animations), A5 (final check covers every objective, mixed formats, second check on missed parts only); ARCHITECTURE §4.3/4.5/4.7/4.8.
+- **Files:** `lessons/ew5-u3-grammar/res/{index.html, css/lesson.css, js/lesson-player.js, js/lesson-data.js, js/telemetry.js, js/scorm.js}`, `lessons/ew5-u3-grammar/VOICE_SCRIPT.md`, `voice_lines.json`, `PEDAGOGY.md`, `ARCHITECTURE.md`, `.agents/skills/lab-module-skill/scripts/scorm.js`, `CHANGELOG.md`, `STATE.json`.
+- **Teacher review needed:** (1) the tile-builder sentence "English is spoken by many people" is labelled "Workbook p. 30" — check it is not a Workbook item; (2) confirm the new words *vegetables, cakes, bakery* fit the book's level.
+
+---
+
+## [2026-12-01] | Model: Claude Code | Scope: lessons/ew5-u3-grammar (PEDAGOGY v1.4 alignment, v1.4.1)
+- **No results on the student screen (PEDAGOGY A6):** removed the Stars/Likes/Streak top-bar counters (`index.html`), the "+2 ⭐ +1 👍" praise pop-up (`showPraise` now shows the praise text only), and all scores from the mastery gate (`renderMasteryGate`) and the second-check feedback.
+- **Finale (`renderFinale`):** celebration stars + star-burst only when mastery is reached (`mastered_first_try` / `mastered_after_remedial`); not mastered → warm encouragement only. Removed the score banner, per-objective % grid and the red flag from the student view. Workbook invitation kept.
+- **Teacher-only view:** telemetry drawer, event badge and "Teacher Report" button appear only with `?teacher=1` (`body.teacher-mode`, `.teacher-only` in `lesson.css`). Telemetry/SCORM data unchanged.
+- **Remedial trigger (PEDAGOGY A5):** `maybeInjectAdaptiveBooster` now opens `boost_*` on the 2nd miss within the same objective group (`STATE.groupMisses`), not the 1st.
+- **Wording (`lesson-data.js`):** removed "score/streak" language from challenge, gate and finale text. Finale voice uses `mast_pass_praise` when mastered; the old `guide_scr_finale` clip is bypassed.
+- **Verified (Playwright, local server):** 1366x768 booster path (1st miss → no booster, 2nd miss → `boost_o1`, correct option glows); mastered first try; 1024x768 reduced-motion after-remedial and not-mastered paths; teacher mode. Zero page errors, zero overflow (only a local `favicon.ico` 404). Not tested inside the LMS.
+- **Rule update (teacher decision):** celebration stars only when the final check is completed *with mastery*; updated `PEDAGOGY.md` A6 and `ARCHITECTURE.md` §4.7 to match.
+- **Files:** `PEDAGOGY.md`, `ARCHITECTURE.md`, `lessons/ew5-u3-grammar/res/index.html`, `res/css/lesson.css`, `res/js/lesson-player.js`, `res/js/lesson-data.js`, `CHANGELOG.md`, `STATE.json`.
+- **Action for Other Models:** Phase 2 items are listed in `STATE.json` → `pending`.
 
 ---
 

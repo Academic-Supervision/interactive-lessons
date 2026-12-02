@@ -87,6 +87,9 @@ interactive-lessons/
 - Transformations are animated physically (elements move, reorder, flip capitals, attach helpers, morph) with GPU-composited GSAP timelines — never static box toggles.
 - Formula builder: learner orders the blocks; on a wrong order, run a synchronised auto-arrange animation applied live to a model sentence, then unlock the reference grid (e.g. V3 verb explorer).
 - Smooth easing everywhere; no mechanical jitter.
+- Motion tokens (`MOTION` in `lesson-player.js`): `fast` 0.2s for UI, `base` 0.28s, `meaning` 0.7s for words that move, one `pop` ease (`back.out(1.7)`).
+- Teaching animations pause before each beat (`tl.addPause('label-=0.02')`) until the learner taps **▶ Next Step**; a `.spotlight` class dims every block except `.is-focus`.
+- Statement → question moves use FLIP (record rects → re-render → animate from the old position with a small lift).
 
 ### 4.4 Path colour coding
 | Path | Classes | Colour | Used for |
@@ -102,6 +105,8 @@ interactive-lessons/
 - Pointer: `pointing_hand.png` sprite, oriented `right` / `down` / `left` (mirrored) / `up` beside the trigger or Next button, never covering a click target.
 - Answer options use meaning-matched inline SVG icons, not emoji.
 - Every question has a 🔊 replay button.
+- Item widget `mountItem()` kinds: `choose`, `type` (typed V3 with misconception codes V1 / V2 / -ed / -ing / spelling), `build` (tiles with trap tiles). Used by practice, final check and second check.
+- Screen types added in v1.5: `check`, `quick_round` (`retrieval` / `fluency`, no score), `question_morph`, `factory`, `mission_break`. Lesson order comes from `screenOrder` in `lesson-data.js`.
 
 ### 4.6 Audio implementation
 - Clips at `audio/<clip>.mp3`, produced per `.agents/rules/audio-tts-workflow.md`.
@@ -110,9 +115,14 @@ interactive-lessons/
 
 ### 4.7 Mastery, telemetry and SCORM
 - Mastery items: `maxAttempts: 1`, no hints; result evaluated after the learner action gate (`scr_mastery_gate`).
-- During the lesson the UI shows **no** stars, likes, streaks, scores or counters. `scr_finale` shows celebration stars for completing the final check only.
+- During the lesson the UI shows **no** stars, likes, streaks, scores or counters. `scr_finale` shows celebration stars only for `mastered_first_try` / `mastered_after_remedial`; `not_mastered` gets encouragement only.
 - `AjyalTelemetry` records per-objective mastery %, misconception codes, and the final status (`mastered_first_try`, `mastered_after_remedial`, `not_mastered`), persisted to SCORM state for the teacher.
+- Final check = every `isMastery` screen (`MASTERY_IDS`); mastered only if all are correct. Missed objectives go to `final_mastery_report.missed_objectives`; the second check draws one item per missed objective from `recheckBank`.
+- Mission save point: `SCORM.saveProgress()` writes `cmi.suspend_data` + `cmi.core.lesson_location` (localStorage fallback) and sets `cmi.core.exit = suspend` on early exit; a returning learner sees **▶ Continue Mission 2**.
+- Clips not yet recorded stay in `PENDING_STUDIO_AUDIO`; those screens are silent (text only) until the clip is added to `STUDIO_AUDIO_IDS` and `imsmanifest.xml`.
 - Learner name: read `cmi.core.student_name`, reorder `"Last, First"`; fallback `Junior Engineer` / `عالِم المستقبل`. No name-entry screen when SCORM is active.
 
 ### 4.8 Pre-delivery verification
+Ambient canvas scenes run at ≤30 fps and freeze under reduced motion (`sceneFrameDue`). Short landscape screens (`max-height: 820px`) use tighter card padding so no screen scrolls.
+
 Automated Playwright runs must confirm: full audio-clip coverage; zero broken assets and zero console/HTTP errors; SCORM `incomplete → completed` lifecycle (`window.API` mock); reduced-motion parity; zero overflow; and both the **mastered** path and the **remedial → recheck → report** path.

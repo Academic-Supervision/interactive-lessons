@@ -4,7 +4,7 @@
  * - Rich Pixar-style 3D illustrations + interactive hotspots
  * - True Flying + Letter-Morphing Active -> Passive Simulation Machine
  * - Embedded Situational Interactive Documentary Video (Authentic British studio audio + checkpoints)
- * - Adaptive Scaffolding Boosters + HOTS + Stars/Likes/Streaks + Objective Telemetry
+ * - Adaptive Scaffolding Boosters + HOTS + Objective Telemetry (no on-screen scores; stars only on mastery)
  */
 (function (global) {
   'use strict';
@@ -97,8 +97,8 @@
         objective_id: 'EW5.U3.GRAM.O3',
         badge: '🌟 Challenge Unlocked • Stretch Mission',
         title: 'Think Like an Editor: Fix & Choose Passive Style',
-        cue: 'Unlocked by your strong accuracy! Solve two higher-level editor puzzles.',
-        guideIntro: 'Super streak! Because your score is strong, you unlocked a Gold Challenge Mission!',
+        cue: 'Unlocked by your great work! Solve two editor puzzles.',
+        guideIntro: 'Great work! You unlocked a Gold Challenge Mission!',
         audio: 'challenge_unlock_praise',
         tasks: [
           {
@@ -724,39 +724,29 @@
         ]
       },
       {
+        // Production upgrade (PEDAGOGY B1): learner TYPES the V3 instead of choosing it
         id: 'scr_p4',
-        type: 'mcq',
+        type: 'check',
         stage_id: 'stage_4_practice',
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O2',
         adaptiveGroup: 'o2',
         badge: 'Guided Practice • 4 of 4',
-        cue: 'Recall irregular V3: fly → flew → ___!',
+        cue: 'Type the third form (V3)',
         guideIntro: 'Time for an irregular verb! Planes... by pilots. Think: fly, flew, and third form!',
         image: 'assets/scene_plane_sky.jpg',
         animPreset: 'plane_flight',
-        prompt: 'Planes ________ by pilots.',
         audio: 'prac_4',
         maxAttempts: 3,
-        options: [
-          {
-            text: 'are flew',
-            isCorrect: false,
-            misconception: 'ERR_V2_INSTEAD_OF_V3',
-            hint: '"flew" is V2 (Yesterday I flew). Passive uses V3: fly → flew → _____?'
-          },
-          {
-            text: 'is flown',
-            isCorrect: false,
-            misconception: 'ERR_PLURAL_IS_INSTEAD_OF_ARE',
-            hint: '"flown" is the right V3, but check "Planes" (plural)!'
-          },
-          {
-            text: 'are flown',
-            isCorrect: true,
-            feedback: 'Super! "Planes are flown by pilots."'
-          }
-        ]
+        item: {
+          kind: 'type',
+          before: 'Planes are',
+          after: 'by pilots.',
+          base: 'fly',
+          answer: 'flown',
+          v2: 'flew',
+          full: 'Planes are flown by pilots.'
+        }
       },
 
       // 17. Reading & Sequencing Tunnel Construction (PB p.43 Ex.2)
@@ -1023,6 +1013,7 @@
         scenario:
           'School buses will cross your new bridge tomorrow. Your team finished early, and someone says: "Let\'s skip the last cable safety check to go home!"',
         quote: 'Safe bridges are built by honest, careful teams.',
+        sign: 'Bridge Rule: Every cable is checked before the bridge is opened.',
         quoteAudio: 'val_quote',
         choices: [
           {
@@ -1048,7 +1039,7 @@
         pathType: 'mastery',
         objective_id: 'EW5.U3.GRAM.O1',
         isMastery: true,
-        badge: '🟢 Mastery Check • 1 of 3 (No Hints)',
+        badge: '🟢 Mastery Check • 1 of 5 (No Hints)',
         cue: 'Show what you know independently!',
         guideIntro: 'Final mastery check one! Choose cleanly without hints: Tigers... in India.',
         image: 'assets/scene_tigers_india.jpg',
@@ -1070,7 +1061,7 @@
         pathType: 'mastery',
         objective_id: 'EW5.U3.GRAM.O1',
         isMastery: true,
-        badge: '🟢 Mastery Check • 2 of 3 (No Hints)',
+        badge: '🟢 Mastery Check • 2 of 5 (No Hints)',
         cue: 'Check countable vs. uncountable nouns',
         guideIntro: 'Final check two! Think about uncountable nouns: Milk... in all supermarkets.',
         image: 'assets/scene_milk_market.jpg',
@@ -1092,7 +1083,7 @@
         pathType: 'mastery',
         objective_id: 'EW5.U3.GRAM.O4',
         isMastery: true,
-        badge: '🟢 Mastery Check • 3 of 3 (No Hints)',
+        badge: '🟢 Mastery Check • 5 of 5 (No Hints)',
         cue: 'Answer the passive question accurately',
         guideIntro: 'Last mastery check! Answer the question clearly: Who is food grown by?',
         image: 'assets/scene_farm_crops.jpg',
@@ -1114,13 +1105,13 @@
         type: 'mastery_gate',
         stage_id: 'stage_7_mastery',
         pathType: 'mastery',
-        badge: '🟢 Mastery Action Gate • Verify Score',
-        title: 'Submit Your Mastery Check & Unlock Feedback!',
-        cue: 'Press the action button to check your 3 mastery answers.',
-        guideIntro: 'Final Checkpoint! Press Check My Mastery Score to unlock your badge or extra coaching.',
+        badge: '🟢 Mastery Check • Next Step',
+        title: 'Ready? See Your Next Step!',
+        cue: 'Press the button to continue.',
+        guideIntro: 'Final checkpoint! Press Check My Mastery to see your next step.',
         audio: 'mast_gate_prompt',
         passAudio: 'mast_pass_praise',
-        passThreshold: 3
+        passThreshold: 'all'
       },
 
       // 29. Conditional Remedial Video + Step-by-Step Guide (Injected only if initial mastery < 3/3)
@@ -1153,10 +1144,10 @@
         dynamicOnly: true,
         objective_id: 'EW5.U3.GRAM.O3',
         badge: '💛 Second Mastery Check • Rematch',
-        title: 'Apply the 4-Step Guide One More Time!',
-        cue: 'Choose the exact passive sentence using your step-by-step guide.',
-        guideIntro: 'The bridge is designed by engineers.',
-        audio: 'off_bridge_designed',
+        title: 'One More Check — You Can Do It!',
+        cue: 'One new question for each part we reviewed.',
+        guideIntro: 'One more check! Use the steps you just reviewed.',
+        guideAudio: 'guide_recheck_intro',
         prompt: 'Active: "Engineers design the bridge." → Which passive sentence follows all 4 steps?',
         options: [
           { text: 'The bridge is designed by engineers.', isCorrect: true, feedback: 'Yes! Receiver ("The bridge") + is + V3 ("designed") + by engineers. Mastery achieved!' },
@@ -1172,10 +1163,252 @@
         type: 'finale',
         stage_id: 'stage_7_mastery',
         pathType: 'mastery',
-        badge: 'Mission Summary & Performance Report',
-        title: 'Your Present Simple Passive Report',
-        guideIntro: 'Mission complete! Review your mastery stars, objective progress, and final report below!'
+        badge: 'Mission Complete',
+        title: 'Mission Complete!',
+        guideIntro: 'Mission complete! Well done for your hard work today.'
+      },
+
+      // ===== v1.5 additions (PEDAGOGY v1.4 alignment) — order is set by screenOrder below =====
+
+      // Mission break: save point between Mission 1 (Discover & Practise) and Mission 2 (Apply & Master)
+      {
+        id: 'scr_mission_break',
+        type: 'mission_break',
+        stage_id: 'stage_4_practice',
+        pathType: 'core',
+        badge: 'Mission 1 Complete',
+        title: 'Mission 1 Complete — Great Discovering!',
+        guideIntro: 'Mission one complete! You discovered how passive sentences are built. Take a short break, or continue to mission two.',
+        guideAudio: 'guide_scr_mission_break',
+        recap: [
+          { cls: 'm-obj', text: 'The thing comes first: "The bridge…"' },
+          { cls: 'm-be', text: 'One thing or uncountable → is. Two or more → are.' },
+          { cls: 'm-v3', text: 'Then the third form (V3): built, made, designed.' },
+          { cls: 'm-agent', text: 'Add "by…" only when we need to say who.' }
+        ]
+      },
+
+      // Mission 2 opener: spaced retrieval of Mission 1 (PEDAGOGY A5 recycling)
+      {
+        id: 'scr_retrieval',
+        type: 'quick_round',
+        mode: 'retrieval',
+        stage_id: 'stage_4_practice',
+        pathType: 'core',
+        badge: 'Mission 2 • Quick Memory Check',
+        title: 'Do You Remember?',
+        cue: 'Tap the right answer — no rush!',
+        guideIntro: 'Welcome to mission two! Let us remember what you learned. Tap the right answer.',
+        guideAudio: 'guide_scr_retrieval',
+        items: [
+          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'The bridge ___ made of stone.', options: ['is', 'are'], answer: 'is' },
+          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Bridges ___ built by engineers.', options: ['are', 'is'], answer: 'are' },
+          { objective_id: 'EW5.U3.GRAM.O2', prompt: 'build → V3 ?', options: ['builded', 'built'], answer: 'built' },
+          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Wood ___ used to make bridges.', options: ['are', 'is'], answer: 'is' }
+        ]
+      },
+
+      // O4 discovery: statement → question transformation (before the Q&A practice)
+      {
+        id: 'scr_q_morph',
+        type: 'question_morph',
+        stage_id: 'stage_2_discovery',
+        pathType: 'core',
+        objective_id: 'EW5.U3.GRAM.O4',
+        badge: 'Grammar Discovery • Passive Questions',
+        title: 'From Sentence to Question: Watch the Words Move!',
+        cue: 'Tap "Next step" to see each move',
+        guideIntro: 'Watch how a passive sentence turns into a question. Tap Next step to see each move.',
+        guideAudio: 'guide_scr_q_morph',
+        examples: [
+          {
+            statement: ['Bread', 'is', 'baked', 'in ovens', '.'],
+            roles: ['obj', 'be', 'v3', 'rest', 'punct'],
+            answerIdx: 3,
+            qWord: 'Where',
+            qWhy: '"in ovens" is a place → Where',
+            question: 'Where is bread baked?',
+            statementAudio: null,
+            questionAudio: 'qm_bread_q'
+          },
+          {
+            statement: ['Large stones', 'are', 'cut', 'by workers', '.'],
+            roles: ['obj', 'be', 'v3', 'agent', 'punct'],
+            answerIdx: 3,
+            qWord: 'Who',
+            qWhy: '"by workers" is a person → Who … by?',
+            keepBy: true,
+            question: 'Who are large stones cut by?',
+            statementAudio: 'pb_stone_cut',
+            questionAudio: 'qm_stones_q'
+          }
+        ],
+        stepCaptions: [
+          'Step 1: Find the answer part of the sentence.',
+          'Step 2: Swap it for a question word at the front.',
+          'Step 3: "is / are" jumps to the front, after the question word.',
+          'Step 4: The thing gets a small letter, and "." becomes "?".'
+        ],
+        ccq: {
+          prompt: 'In a passive question, where does "is / are" go?',
+          options: [
+            { text: 'Right after the question word (Where is…)', isCorrect: true, feedback: 'Exactly! Question word + is / are + thing + V3 ?' },
+            { text: 'At the end of the question', isCorrect: false, hint: 'Look again at step 3: is / are jumps near the front.' },
+            { text: 'After the V3', isCorrect: false, hint: 'The V3 stays near the end. Watch where is / are moved in step 3.' }
+          ]
+        }
+      },
+
+      // Freer production (PEDAGOGY A3 stage 5 + B1): build sentences that are correct AND make sense
+      {
+        id: 'scr_factory',
+        type: 'factory',
+        stage_id: 'stage_5_hots',
+        pathType: 'core',
+        objective_id: 'EW5.U3.GRAM.O3',
+        badge: 'Your Turn • Sentence Factory',
+        title: 'The Passive Sentence Factory',
+        cue: 'Build 3 different sentences that make sense',
+        guideIntro: 'Welcome to the Passive Sentence Factory! Choose a thing, is or are, a verb and an ending. Build three different sentences that make sense.',
+        guideAudio: 'guide_scr_factory',
+        goal: 3,
+        receivers: [
+          { text: 'Bread', number: 'uncountable' },
+          { text: 'Cakes', number: 'plural' },
+          { text: 'The bridge', number: 'singular' },
+          { text: 'Tunnels', number: 'plural' }
+        ],
+        verbs: [
+          { text: 'baked' }, { text: 'made' }, { text: 'built' }, { text: 'dug' }, { text: 'designed' },
+          { text: 'build', isV1: true, v3: 'built' }
+        ],
+        endings: ['in ovens.', 'by engineers.', 'under the river.', 'of stone.'],
+        valid: {
+          'Bread': { verbs: ['baked', 'made'], endings: { baked: ['in ovens.'], made: ['in ovens.'] } },
+          'Cakes': { verbs: ['baked', 'made'], endings: { baked: ['in ovens.'], made: ['in ovens.'] } },
+          'The bridge': { verbs: ['built', 'designed', 'made'], endings: { built: ['by engineers.', 'of stone.'], designed: ['by engineers.'], made: ['of stone.'] } },
+          'Tunnels': { verbs: ['dug', 'built', 'designed'], endings: { dug: ['under the river.', 'by engineers.'], built: ['under the river.', 'by engineers.'], designed: ['by engineers.'] } }
+        }
+      },
+
+      // Fluency round with familiar language only (PEDAGOGY A5, Nation's fluency strand)
+      {
+        id: 'scr_fluency',
+        type: 'quick_round',
+        mode: 'fluency',
+        stage_id: 'stage_4_practice',
+        pathType: 'core',
+        badge: 'Speed Round • Fluency',
+        title: 'Speed Round!',
+        cue: 'Answer fast — mistakes are OK, keep going!',
+        guideIntro: 'Speed round! Answer as fast as you can. Do not worry about mistakes, just keep going.',
+        guideAudio: 'guide_scr_fluency',
+        items: [
+          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Bread ___ baked.', options: ['is', 'are'], answer: 'is' },
+          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Stones ___ cut.', options: ['are', 'is'], answer: 'are' },
+          { objective_id: 'EW5.U3.GRAM.O2', prompt: 'make → V3 ?', options: ['made', 'maked'], answer: 'made' },
+          { objective_id: 'EW5.U3.GRAM.O2', prompt: 'fly → V3 ?', options: ['flew', 'flown'], answer: 'flown' },
+          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'The bridge ___ designed.', options: ['is', 'are'], answer: 'is' },
+          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Cakes ___ made.', options: ['is', 'are'], answer: 'are' },
+          { objective_id: 'EW5.U3.GRAM.O2', prompt: 'build → V3 ?', options: ['built', 'builded'], answer: 'built' },
+          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Planes ___ flown.', options: ['are', 'is'], answer: 'are' }
+        ]
+      },
+
+      // Mastery O2: typed V3 (no hints, one attempt)
+      {
+        id: 'scr_mast_v3',
+        type: 'check',
+        stage_id: 'stage_7_mastery',
+        pathType: 'mastery',
+        objective_id: 'EW5.U3.GRAM.O2',
+        isMastery: true,
+        badge: '🟢 Mastery Check • 3 of 5 (No Hints)',
+        cue: 'Type the third form (V3)',
+        guideIntro: 'Mastery check three! Type the third form of grow: Vegetables are... on farms.',
+        guideAudio: 'guide_scr_mast_v3',
+        image: 'assets/scene_farm_crops.jpg',
+        animPreset: 'farm_crops',
+        maxAttempts: 1,
+        item: { kind: 'type', before: 'Vegetables are', after: 'on farms.', base: 'grow', answer: 'grown', v2: 'grew', full: 'Vegetables are grown on farms.' }
+      },
+
+      // Mastery O3: build the sentence with extra (distractor) tiles
+      {
+        id: 'scr_mast_build',
+        type: 'check',
+        stage_id: 'stage_7_mastery',
+        pathType: 'mastery',
+        objective_id: 'EW5.U3.GRAM.O3',
+        isMastery: true,
+        badge: '🟢 Mastery Check • 4 of 5 (No Hints)',
+        cue: 'Build the passive sentence — careful, there are extra tiles!',
+        guideIntro: 'Mastery check four! Build the passive sentence. Be careful, there are extra tiles!',
+        guideAudio: 'guide_scr_mast_build',
+        image: 'assets/tunnel_construction.jpg',
+        maxAttempts: 1,
+        item: {
+          kind: 'build',
+          tiles: ['by big machines.', 'The tunnel', 'dug', 'are', 'is', 'dig'],
+          target: ['The tunnel', 'is', 'dug', 'by big machines.'],
+          traps: { are: 'ERR_SINGULAR_ARE_INSTEAD_OF_IS', dig: 'ERR_V1_INSTEAD_OF_V3' },
+          full: 'The tunnel is dug by big machines.'
+        }
       }
-    ]
+    ],
+
+    // v1.5: explicit lesson order (two missions). Screens not listed keep their array order after these.
+    screenOrder: [
+      // Mission 1 — Discover & Practise
+      'scr_situation_1', 'scr_situation_2', 'scr_warmup_ccq',
+      'scr_machine_1', 'scr_ccq_1', 'scr_machine_2', 'scr_ccq_2', 'scr_machine_3', 'scr_ccq_3',
+      'scr_rule_anchor', 'scr_p1', 'scr_p2', 'scr_p3', 'scr_p4', 'scr_tile_builder',
+      'scr_mission_break',
+      // Mission 2 — Apply & Master
+      'scr_retrieval', 'scr_interactive_video', 'scr_tunnel_seq',
+      'scr_q_morph', 'scr_qa_1', 'scr_qa_2',
+      'scr_factory', 'scr_fluency',
+      'scr_hots_fix', 'scr_hots_eval', 'scr_hots_create',
+      'scr_value',
+      'scr_mast_1', 'scr_mast_2', 'scr_mast_v3', 'scr_mast_build', 'scr_mast_3',
+      'scr_mastery_gate', 'scr_mastery_remedial', 'scr_mastery_recheck', 'scr_finale'
+    ],
+    mission2Start: 'scr_retrieval',
+
+    // v1.5: second-check bank — one NEW item per objective, used only for objectives missed in the final check
+    recheckBank: {
+      'EW5.U3.GRAM.O1': {
+        objective_id: 'EW5.U3.GRAM.O1', kind: 'choose', image: 'assets/scene_bread_basket.jpg',
+        prompt: 'Cakes ________ in this bakery.',
+        options: [
+          { text: 'are made', isCorrect: true },
+          { text: 'is made', isCorrect: false, misconception: 'ERR_PLURAL_IS_INSTEAD_OF_ARE' },
+          { text: 'make', isCorrect: false, misconception: 'ERR_MISSING_BE_VERB' }
+        ],
+        full: 'Cakes are made in this bakery.'
+      },
+      'EW5.U3.GRAM.O2': {
+        objective_id: 'EW5.U3.GRAM.O2', kind: 'type', image: 'assets/scene_stream_bridge.jpg',
+        before: 'Bridges are', after: 'across rivers.', base: 'build', answer: 'built', v2: 'built',
+        full: 'Bridges are built across rivers.'
+      },
+      'EW5.U3.GRAM.O3': {
+        objective_id: 'EW5.U3.GRAM.O3', kind: 'build', image: 'assets/hero_stone_bridge.jpg',
+        tiles: ['by engineers.', 'designed', 'The bridge', 'are', 'is', 'design'],
+        target: ['The bridge', 'is', 'designed', 'by engineers.'],
+        traps: { are: 'ERR_SINGULAR_ARE_INSTEAD_OF_IS', design: 'ERR_V1_INSTEAD_OF_V3' },
+        full: 'The bridge is designed by engineers.', audio: 'off_bridge_designed'
+      },
+      'EW5.U3.GRAM.O4': {
+        objective_id: 'EW5.U3.GRAM.O4', kind: 'choose', image: 'assets/scene_bread_basket.jpg',
+        prompt: 'Choose the correct question:',
+        options: [
+          { text: 'Where is bread baked?', isCorrect: true },
+          { text: 'Where bread is baked?', isCorrect: false, misconception: 'ERR_Q_AUX_ORDER' },
+          { text: 'Where are bread baked?', isCorrect: false, misconception: 'ERR_UNCOUNTABLE_ARE' }
+        ],
+        full: 'Where is bread baked?'
+      }
+    }
   };
 })(window);

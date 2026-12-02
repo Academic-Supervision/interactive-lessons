@@ -50,6 +50,8 @@
     if (!on || fin) return;
     fin = true;
     s('cmi.core.session_time', hhmmss(Date.now() - t0));
+    // Keep suspend_data (mission save point) when the learner leaves before the end
+    if (!done) s('cmi.core.exit', 'suspend');
     c();
     try { api.LMSFinish(''); } catch (e) {}
   }
@@ -58,6 +60,14 @@
   window.SCORM = {
     active: function () { return on; },
     name: studentName,
+    // v1.5 mission save point: cmi.suspend_data (max 4096 chars in SCORM 1.2) + lesson_location
+    saveProgress: function (str, loc) {
+      if (!on) return;
+      s('cmi.suspend_data', String(str || '').slice(0, 4000));
+      if (loc) s('cmi.core.lesson_location', String(loc).slice(0, 250));
+      c();
+    },
+    loadProgress: function () { return on ? g('cmi.suspend_data') : ''; },
     ev: function (ev) {
       if (!on) return;
       if (ev === 'cert' && !done) {
