@@ -4,6 +4,19 @@
 
 ---
 
+## [2026-12-02] | Model: Gemini / Antigravity | Scope: lessons/ew5-u3-grammar (v2.2) + scripts/type_audit.py
+- **Concept-card & MCQ hint audio (`lesson-data.js`, `lesson-player.js`, `res/audio/`):** Added per-option `hintAudio` override support in `renderConceptCard` and `renderMcqScreen` so slides no longer collide on `hint_passive_focus.mp3`. Slide 3 (`scr_warmup_ccq`) now plays `hint_warmup_no_workers.mp3` (*"Look at the beginning of the sentence, are there any workers mentioned?"*), Slide 7 (`scr_ccq_2`) plays `hint_ccq2_workers.mp3` (*"Who does the work? Look at the end of the sentence: by workers."*), and `scr_hots_eval` plays `hint_hots_eval_focus.mp3`.
+- **Slide 10 drag-and-drop & focused recipe (`scr_rule_anchor`):** Generalized `enableTileDrag` (attaching move/up listeners on `window` so fast drags never drop capture) to support multi-slot drop targets, slot-to-slot swapping, and drag-back-to-tray removal on `scr_rule_anchor` (plus drag support on `scr_tile_builder`). Removed the passive `#v3Grid` from Slide 10 so Slide 10 stays focused on building the 4-block recipe (plays `praise_formula.mp3`).
+- **New Slide 11 — Interactive V3 Noticing & Finder (`scr_v3_lab`, `type: 'v3_lab'`):** Moved the 6 passive verbs (`design`, `build`, `make`, `dig`, `fly`, `grow`) into a 2-stage interactive slide before Guided Practice:
+  - *Stage 1 (Noticing Hook):* 6-verb chart (`V1 → V2 → V3`) with per-card `🔊` audio buttons; learner taps the 2 verbs where `V3 ≠ V2` (`fly → flew → flown`, `grow → grew → grown`) with targeted hint (`hint_v3_hook_same.mp3`) on `V2 = V3` picks.
+  - *Stage 2 (12-Tile V3 Finder):* 12 shuffled tiles (6 real V3 forms + 6 learner-error traps: `design`/`make` V1, `builded`/`digged` fake `-ed`, `flew`/`grew` V2) with targeted feedback (`hint_v3_trap_v1/fake_ed/v2.mp3`), a 6-slot `V3 Ready` tray (`V1 → V3`, no numeric counters per PEDAGOGY A6), GSAP fly-to-tray animation, and a 3-second `Check Chart (3s)` peek overlay.
+- **Audio & manifest (`res/audio/`, `audio-timings.js`, `imsmanifest.xml`, `VOICE_SCRIPT.md`):** Because Google AI Studio returned `403` (`verify-account` required), generated the 11 new British RP teacher clips via `elevenlabs` (`Alice`, `-16 LUFS`, `24 kHz`, mono, `48 kbps`), updated `audio-timings.js` (105 clips), `STUDIO_AUDIO_IDS`, `imsmanifest.xml`, and `VOICE_SCRIPT.md`.
+- **Type audit & compact fit (`scripts/type_audit.py`, `lesson.css`):** Registered `v3lab` meta/label selectors in `scripts/type_audit.py`, enforced `var(--fs-en)` on `v3lab` verb forms and `.v3lab-frame-cue .m-block`, and tightened `remedial-steps-list` spacing at `<= 1100px`.
+- **Verified (Playwright HTTP/1.1):** Manifest check OK; Slide 3/7/10/11 & `scr_hots_eval` audio verified; Slide 10 & `scr_tile_builder` drag-and-drop verified; Slide 11 Stage 1 + Stage 2 + 3s Peek verified; full 42-screen (`39 screens + 3 boosters`) type-floor & overflow audit passed with **0 issues** at `1366x768` and `1024x768` (`reduced-motion` also verified on Slides 10–11).
+- **Action for Other Models:** `enableTileDrag` now accepts either a single drop element or `() => targetDescriptors[]` with `window` listeners; `scr_v3_lab` is Slide 11 (`39` lesson screens total).
+
+---
+
 ## [2026-12-02] | Model: Claude Code | Scope: lesson v2.1 (ew5-u3-grammar) + PEDAGOGY type floor
 - **Intro:** the story picture now appears in its own place and size through a widening opening at the tunnel end; no zoom in or out at the handoff. The rest of the first screen settles in after the portal fades.
 - **Sign:** one tap moves the camera from the car straight to the readable sign in one continuous move (no second tap, no visible picture swap).

@@ -33,7 +33,6 @@
     sitActiveSpeaker: null,
     guidedScreens: {},
     signHeard: false,
-    v3Heard: false,
     drawerOpen: false,
     itemStartMs: {},
     heroPin: null,
@@ -65,6 +64,7 @@
     groupMisses: {},
     quick: {},
     qmorph: {},
+    v3lab: {},
     factory: null,
     recheck: null
   };
@@ -135,7 +135,9 @@
       animRafId = null;
     }
     stopFinaleCelebration();
-    document.querySelectorAll('.flying-capsule').forEach((el) => {
+    if (typeof activeDragCancel === 'function') { activeDragCancel(); activeDragCancel = null; }
+    dragActive = false;
+    document.querySelectorAll('.flying-capsule, .drag-ghost, .v3-fly-chip').forEach((el) => {
       if (global.gsap) global.gsap.killTweensOf(el);
       el.remove();
     });
@@ -1235,7 +1237,10 @@
     'guide_scr_tile_builder', 'guide_scr_tunnel_seq', 'guide_scr_value', 'guide_scr_warmup_ccq',
     'hint_check_be_v3', 'hint_uncountable', 'hint_passive_focus', 'hint_word_order',
     'hint_find_v3', 'hint_not_v3', 'praise_v3_spotted', 'hint_question_order',
-    'hint_tun_ending', 'praise_great_job'
+    'hint_tun_ending', 'praise_great_job',
+    'hint_warmup_no_workers', 'hint_ccq2_workers', 'hint_hots_eval_focus', 'praise_formula',
+    'guide_scr_v3_lab', 'v3_lab_hook_ready', 'hint_v3_hook_same',
+    'hint_v3_trap_v2', 'hint_v3_trap_fake_ed', 'hint_v3_trap_v1', 'praise_v3_lab_done'
   ]);
 
   // v1.5 clips still to record (see lessons/ew5-u3-grammar/VOICE_SCRIPT.md). Until a clip exists the
@@ -2048,7 +2053,7 @@
           sfx('try');
           if (st.attempts >= maxAttempts) st.locked = true;
           const hintAudioMap = { ERR_UNCOUNTABLE_ARE: 'hint_uncountable', ERR_PASSIVE_FOCUS_MISCONCEPTION: 'hint_passive_focus', ERR_WORD_ORDER: 'hint_word_order' };
-          if (opt.hint) speakText(opt.hint, hintAudioMap[opt.misconception] || 'hint_check_be_v3', null, { mode: 'user', role: 'narrator' });
+          if (opt.hint) speakText(opt.hint, opt.hintAudio || hintAudioMap[opt.misconception] || 'hint_check_be_v3', null, { mode: 'user', role: 'narrator' });
         }
         telemetry.track({
           stage_id: scr.stage_id,
@@ -2134,52 +2139,102 @@
   // v2 — Drag tiles into the sentence (suggestion 3). Tapping still works.
   // =====================================================================
   let dragActive = false;
-  function enableTileDrag(chip, dropZone, onDrop) {
+  let activeDragCancel = null;
+  function enableTileDrag(chip, dropOrGetter, onDrop) {
     chip.addEventListener('pointerdown', (e) => {
       if (chip.disabled || dragActive || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const pid = e.pointerId;
       const start = { x: e.clientX, y: e.clientY };
       let ghost = null;
       let dragging = false;
-      const overDrop = (ev) => {
-        const r = dropZone.getBoundingClientRect();
-        return ev.clientX >= r.left - 12 && ev.clientX <= r.right + 12 && ev.clientY >= r.top - 18 && ev.clientY <= r.bottom + 18;
+      let targets = null;
+      const resolveTargets = () => {
+        if (targets) return targets;
+        const raw = typeof dropOrGetter === 'function' ? dropOrGetter() : dropOrGetter;
+        const list = Array.isArray(raw) ? raw : [raw];
+        targets = list
+          .filter(Boolean)
+          .map((t) => (t.el ? t : { el: t, onDrop }));
+        return targets;
+      };
+      const hitTarget = (ev) => {
+        for (const t of resolveTargets()) {
+          if (!t.el) continue;
+          const r = t.el.getBoundingClientRect();
+          const px = t.padX ?? 12;
+          const py = t.padY ?? 18;
+          if (ev.clientX >= r.left - px && ev.clientX <= r.right + px && ev.clientY >= r.top - py && ev.clientY <= r.bottom + py) {
+            return t;
+          }
+        }
+        return null;
+      };
+      const clearHover = () => {
+        resolveTargets().forEach((t) => {
+          if (t.el) t.el.classList.remove('drop-hover');
+          if (t._lastHoverEl) { t._lastHoverEl.classList.remove('drop-hover'); t._lastHoverEl = null; }
+        });
+      };
+      const detach = () => {
+        global.removeEventListener('pointermove', move, true);
+        global.removeEventListener('pointerup', up, true);
+        global.removeEventListener('pointercancel', up, true);
+        if (activeDragCancel === cancelDrag) activeDragCancel = null;
+      };
+      const cleanup = () => {
+        if (ghost) { ghost.remove(); ghost = null; }
+        chip.classList.remove('is-lifted');
+        dragActive = false;
+      };
+      const cancelDrag = () => {
+        detach();
+        clearHover();
+        cleanup();
       };
       const move = (ev) => {
+        if (ev.pointerId !== pid) return;
         const dx = ev.clientX - start.x;
         const dy = ev.clientY - start.y;
         if (!dragging && Math.hypot(dx, dy) > 8) {
           dragging = true;
           dragActive = true;
+          activeDragCancel = cancelDrag;
           const r = chip.getBoundingClientRect();
           ghost = chip.cloneNode(true);
           ghost.classList.add('drag-ghost');
           Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: '0', zIndex: '90', pointerEvents: 'none' });
           document.body.appendChild(ghost);
           chip.classList.add('is-lifted');
-          try { chip.setPointerCapture(e.pointerId); } catch (err) {}
         }
-        if (dragging) {
+        if (dragging && ghost) {
           ghost.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
-          dropZone.classList.toggle('drop-hover', overDrop(ev));
+          clearHover();
+          const hit = hitTarget(ev);
+          if (hit) {
+            const hEl = typeof hit.getHoverEl === 'function' ? hit.getHoverEl(ev) : hit.el;
+            if (hEl) { hEl.classList.add('drop-hover'); hit._lastHoverEl = hEl; }
+          }
         }
       };
       const up = (ev) => {
-        chip.removeEventListener('pointermove', move);
-        chip.removeEventListener('pointerup', up);
-        chip.removeEventListener('pointercancel', up);
+        if (ev.pointerId !== pid) return;
+        detach();
         if (!dragging) return;
         chip.__dragged = true;
-        dropZone.classList.remove('drop-hover');
-        const ok = ev.type === 'pointerup' && overDrop(ev);
-        const cleanup = () => { if (ghost) ghost.remove(); chip.classList.remove('is-lifted'); dragActive = false; };
-        if (ok) { cleanup(); onDrop(); return; }
-        if (global.gsap && !isReducedMotion()) {
+        clearHover();
+        const hit = ev.type === 'pointerup' ? hitTarget(ev) : null;
+        if (hit && typeof (hit.onDrop || onDrop) === 'function') {
+          cleanup();
+          (hit.onDrop || onDrop)(ev, hit);
+          return;
+        }
+        if (ghost && global.gsap && !isReducedMotion()) {
           global.gsap.to(ghost, { x: 0, y: 0, transform: 'translate(0px, 0px) scale(1)', duration: 0.28, ease: MOTION.ease, onComplete: cleanup });
         } else cleanup();
       };
-      chip.addEventListener('pointermove', move);
-      chip.addEventListener('pointerup', up);
-      chip.addEventListener('pointercancel', up);
+      global.addEventListener('pointermove', move, true);
+      global.addEventListener('pointerup', up, true);
+      global.addEventListener('pointercancel', up, true);
     });
   }
 
@@ -2576,7 +2631,7 @@
             ERR_PASSIVE_FOCUS_MISCONCEPTION: 'hint_passive_focus',
             ERR_WORD_ORDER: 'hint_word_order'
           };
-          const hintAudioId = hintAudioMap[opt.misconception] || 'hint_check_be_v3';
+          const hintAudioId = opt.hintAudio || hintAudioMap[opt.misconception] || 'hint_check_be_v3';
           if (st.attempts >= maxAttempts) {
             st.locked = true;
             st.kind = 'err';
@@ -2817,7 +2872,7 @@
     return String(text).split(/\s+/).filter(Boolean).map((w) => `<span class="kw">${esc(w)}</span>`).join(' ');
   }
 
-  // --- 6. Interactive Rule Anchor (Order 4 Building Blocks + Synced Demo + 6 Verbs) ---
+  // --- 6. Interactive Rule Anchor (Drag or tap 4 Building Blocks + Synced Demo) ---
   function renderRuleAnchor(body, scr) {
     startTimer(scr.id);
     const rf = STATE.ruleFormula;
@@ -2827,10 +2882,51 @@
     const allFilled = rf.slots.every(Boolean);
     const demoWords = (scr.demoSentence && scr.demoSentence.words) || ['Bridges', 'are', 'designed', 'by engineers.'];
 
+    function popFormulaSlot(idx) {
+      if (!global.gsap || isReducedMotion()) return;
+      const blk = document.querySelector('#fSlot_' + idx + ' .fslot-block');
+      if (blk) {
+        global.gsap.fromTo(blk, { scale: 0.86, y: -8, autoAlpha: 0.7 }, { scale: 1, y: 0, autoAlpha: 1, duration: MOTION.fast, ease: MOTION.pop, clearProps: 'transform,opacity,visibility' });
+      }
+    }
+
+    function placeFormulaBlock(pickId, targetIdx) {
+      if (rf.solved || rf.demoing || !pickId) return;
+      const oldAtTarget = rf.slots[targetIdx];
+      const prevIdx = rf.slots.indexOf(pickId);
+      if (prevIdx >= 0) {
+        rf.slots[prevIdx] = oldAtTarget || null;
+      } else if (oldAtTarget) {
+        const freeIdx = rf.slots.indexOf(null);
+        if (freeIdx >= 0) rf.slots[freeIdx] = oldAtTarget;
+      }
+      rf.slots[targetIdx] = pickId;
+      rf.msg = null;
+      sfx('place');
+      renderCurrentScreen();
+      popFormulaSlot(targetIdx);
+    }
+
+    function nearestFormulaSlotIdx(ev, preferredEmpty) {
+      const slotEls = Array.from(body.querySelectorAll('#formulaSlotsRow .formula-slot-box'));
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      slotEls.forEach((el, idx) => {
+        if (preferredEmpty && rf.slots[idx]) return;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const d = Math.hypot(ev.clientX - cx, ev.clientY - cy);
+        if (d < bestDist) { bestDist = d; bestIdx = idx; }
+      });
+      if (preferredEmpty && bestDist === Infinity) return nearestFormulaSlotIdx(ev, false);
+      return bestIdx;
+    }
+
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-core">${esc(scr.badge)}</span>
-        <span class="cue-pill">${rf.solved && !STATE.v3Heard ? modernPointerHtml('v3CardHand', 'down', 'guide-hand inline-hand') + ' ' : ''}${esc(scr.cue)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="formula-arrange-wrap">
@@ -2875,29 +2971,78 @@
             }).join('')}
           </div>
         </div>
-        ${rf.msg && !rf.solved ? `<div class="feedback-box ${esc(rf.kind || 'hint')}" style="margin-top:8px;"><span>${rf.kind === 'ok' ? '✅' : '💡'}</span><div>${esc(rf.msg)}</div></div>` : ''}
+        ${rf.msg ? `<div class="feedback-box ${esc(rf.kind || 'hint')}" style="margin-top:10px;"><span>${rf.kind === 'ok' ? '✅' : '💡'}</span><div>${esc(rf.msg)}</div></div>` : ''}
       </div>
-      <div class="v3-grid-6" id="v3Grid" ${rf.solved ? '' : 'hidden'}></div>
     `;
 
+    const slotsRow = body.querySelector('#formulaSlotsRow');
+    const slotEls = Array.from(body.querySelectorAll('#formulaSlotsRow .formula-slot-box'));
+    const trayEl = body.querySelector('#formulaTray');
+
     body.querySelectorAll('#formulaTray .formula-pick-btn').forEach((btn) => {
+      const pickId = btn.dataset.pickId;
+      if (!btn.disabled) {
+        enableTileDrag(btn, () => {
+          const targets = slotEls.map((el, i) => ({
+            el,
+            padX: 6,
+            padY: 16,
+            onDrop: () => placeFormulaBlock(pickId, i)
+          }));
+          if (slotsRow) {
+            targets.push({
+              el: slotsRow,
+              padX: 14,
+              padY: 20,
+              getHoverEl: (ev) => slotEls[nearestFormulaSlotIdx(ev, true)] || slotsRow,
+              onDrop: (ev) => placeFormulaBlock(pickId, nearestFormulaSlotIdx(ev, true))
+            });
+          }
+          return targets;
+        });
+      }
       btn.onclick = () => {
+        if (btn.__dragged) { btn.__dragged = false; return; }
         if (rf.solved || rf.demoing) return;
         const nextOpen = rf.slots.indexOf(null);
         if (nextOpen < 0) return;
-        rf.slots[nextOpen] = btn.dataset.pickId;
-        rf.msg = null;
-        renderCurrentScreen();
+        placeFormulaBlock(pickId, nextOpen);
       };
     });
 
-    body.querySelectorAll('#formulaSlotsRow .formula-slot-box').forEach((slotEl) => {
+    slotEls.forEach((slotEl) => {
+      const si = Number(slotEl.dataset.slot);
+      if (rf.slots[si] && !rf.solved && !rf.demoing) {
+        enableTileDrag(slotEl, () => {
+          const targets = slotEls
+            .filter((_, j) => j !== si)
+            .map((el) => {
+              const sj = Number(el.dataset.slot);
+              return { el, padX: 6, padY: 16, onDrop: () => placeFormulaBlock(rf.slots[si], sj) };
+            });
+          if (trayEl) {
+            targets.push({
+              el: trayEl,
+              padX: 16,
+              padY: 16,
+              onDrop: () => {
+                rf.slots[si] = null;
+                rf.msg = null;
+                sfx('tap');
+                renderCurrentScreen();
+              }
+            });
+          }
+          return targets;
+        });
+      }
       slotEl.onclick = () => {
+        if (slotEl.__dragged) { slotEl.__dragged = false; return; }
         if (rf.solved || rf.demoing) return;
-        const si = Number(slotEl.dataset.slot);
         if (!rf.slots[si]) return;
         rf.slots[si] = null;
         rf.msg = null;
+        sfx('tap');
         renderCurrentScreen();
       };
     });
@@ -2908,6 +3053,7 @@
         if (rf.demoing || rf.solved) return;
         rf.slots = [null, null, null, null];
         rf.msg = null;
+        sfx('tap');
         renderCurrentScreen();
       };
     }
@@ -2934,10 +3080,12 @@
         if (ok) {
           rf.solved = true;
           rf.kind = 'ok';
-          rf.msg = 'Exact recipe! Receiver + is/are + V3 + (by ...). Now tap any verb card below!';
+          rf.msg = 'Exact recipe! Thing / Receiver + is / are + Verb (V3) + (by ...).';
+          sfx('right');
           showPraise('Formula Master!', 2, 1);
-          speakText('Great job! You built the exact passive recipe! Now tap any verb card below.', 'praise_great_job', null, { mode: 'user', role: 'narrator' });
+          speakText('Great job! You built the exact passive recipe!', 'praise_formula', null, { mode: 'user', role: 'narrator' });
           renderCurrentScreen();
+          refreshFooterNextCue(scr);
           return;
         }
 
@@ -2947,6 +3095,7 @@
         rf.slots = [null, null, null, null];
         rf.kind = 'hint';
         rf.msg = 'Not quite! Watch the simulation arrange all 4 blocks into "Bridges are designed by engineers."!';
+        sfx('try');
         speakText(rf.msg, scr.demoAudio || 'formula_arrange_demo', null, { mode: 'user', role: 'narrator' });
         renderCurrentScreen();
 
@@ -2970,34 +3119,412 @@
           rf.activeSlotIdx = 3;
           rf.solved = true;
           rf.kind = 'ok';
-          rf.msg = 'Look! Thing first + is/are + V3 + (by ...). Now tap any verb card below to hear its V3!';
+          rf.msg = 'Look! Thing first + is / are + Verb (V3) + (by ...). Tap Continue when ready!';
           renderCurrentScreen();
           refreshFooterNextCue(scr);
         }, expected.length * stepInterval + 480));
       };
     }
+  }
 
-    const vg = body.querySelector('#v3Grid');
-    scr.verbs.forEach((v) => {
+  // --- 6b. Interactive V3 Noticing & 12-Tile V3 Finder Lab (O2) ---
+  function buildV3FinderTiles(scr) {
+    const items = [
+      ...(scr.verbs || []).map((v) => ({ word: v.v3, base: v.v1, audio: v.audio, isV3: true })),
+      ...(scr.traps || []).map((t) => ({
+        word: t.word, base: t.base, trapType: t.trapType,
+        misconception: t.misconception, hintAudio: t.hintAudio, hint: t.hint, isV3: false
+      }))
+    ];
+    for (let attempt = 0; attempt < 25; attempt++) {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = items[i];
+        items[i] = items[j];
+        items[j] = tmp;
+      }
+      const hasAdjSameBase = items.some((it, idx) => idx > 0 && it.base === items[idx - 1].base);
+      if (!hasAdjSameBase) break;
+    }
+    return items;
+  }
+
+  function renderV3Lab(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.v3lab[scr.id]) {
+      STATE.v3lab[scr.id] = {
+        stage: 'hook',
+        hookFound: [],
+        hookWrong: [],
+        hookMsg: null,
+        hookKind: null,
+        tiles: null,
+        collected: [],
+        wrongTried: [],
+        finderMsg: null,
+        finderKind: null,
+        peekOpen: false,
+        peekLeft: 0,
+        attempts: 0
+      };
+    }
+    const st = STATE.v3lab[scr.id];
+    const verbs = scr.verbs || [];
+    const diffTargets = verbs.filter((v) => v.v2 !== v.v3).map((v) => v.v1);
+    const hookDone = diffTargets.every((v1) => st.hookFound.includes(v1));
+
+    if (st.stage === 'hook') {
+      body.innerHTML = `
+        <div class="screen-head">
+          <span class="stage-badge badge-core">${esc(scr.badge)}</span>
+          <span class="cue-pill">${esc(scr.cueHook)}</span>
+        </div>
+        <h2 class="screen-title">${esc(scr.title)}</h2>
+        <div class="v3lab-prompt-bar">
+          <p class="v3lab-prompt">Tap the <strong>2 verbs</strong> whose <strong>V3</strong> form is different from <strong>V2</strong>.</p>
+          <div class="v3lab-col-legend" aria-hidden="true">
+            <span class="v3lab-tag">V1 Base</span>
+            <span class="v3lab-tag">V2 Past</span>
+            <span class="v3lab-tag is-v3">V3 Passive</span>
+          </div>
+        </div>
+        <div class="v3lab-hook-grid" id="v3HookGrid"></div>
+        <div class="v3lab-hook-footer">
+          <div class="v3lab-hook-fb">
+            ${
+              st.hookMsg
+                ? `<div class="feedback-box ${esc(st.hookKind || 'hint')}"><span>${st.hookKind === 'ok' ? '✅' : '💡'}</span><div>${esc(st.hookMsg)}</div></div>`
+                : `<div class="v3lab-hint-idle">Listen with 🔊 or tap a verb card to compare V2 and V3.</div>`
+            }
+          </div>
+          ${
+            hookDone
+              ? `<div class="v3lab-next-stage">
+                   ${modernPointerHtml('v3StartFinderHand', 'right', 'guide-hand inline-hand')}
+                   <button type="button" class="btn btn-primary btn-next-ready" id="v3StartFinderBtn">Start V3 Finder ▶</button>
+                 </div>`
+              : ''
+          }
+        </div>
+      `;
+
+      const grid = body.querySelector('#v3HookGrid');
+      verbs.forEach((v) => {
+        const spotted = st.hookFound.includes(v.v1);
+        const missed = st.hookWrong.includes(v.v1);
+        const card = document.createElement('div');
+        card.className = 'v3lab-hook-card' + (spotted ? ' is-spotted' : missed ? ' is-same-hint' : '');
+        card.dataset.v1 = v.v1;
+        card.innerHTML = `
+          <button type="button" class="v3lab-card-main" ${spotted || hookDone ? 'disabled' : ''}>
+            <span class="v3lab-v1">${esc(v.v1)}</span>
+            <span class="v3lab-arrow" aria-hidden="true">→</span>
+            <span class="v3lab-v2">${esc(v.v2)}</span>
+            <span class="v3lab-arrow" aria-hidden="true">→</span>
+            <span class="hl-v3 v3lab-v3">${esc(v.v3)}</span>
+            ${spotted ? '<span class="v3lab-card-badge">✓ V3 ≠ V2</span>' : ''}
+          </button>
+          <button type="button" class="v3lab-listen-btn" aria-label="Listen to ${esc(v.v1)}, ${esc(v.v2)}, ${esc(v.v3)}">🔊</button>
+        `;
+        const audioBtn = card.querySelector('.v3lab-listen-btn');
+        audioBtn.onclick = (e) => {
+          e.stopPropagation();
+          speakText(`${v.v1}, ${v.v2}, ${v.v3}`, v.audio, audioBtn);
+        };
+        card.querySelector('.v3lab-card-main').onclick = () => {
+          if (spotted || hookDone) return;
+          const isDiff = v.v2 !== v.v3;
+          st.attempts += 1;
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: scr.id + '_hook',
+            objective_id: scr.objective_id,
+            action_type: 'attempt_submitted',
+            attempt_number: st.attempts,
+            used_hint: !isDiff,
+            is_correct: isDiff,
+            misconception_code: isDiff ? null : 'ERR_V2_EQUALS_V3_CONFUSION',
+            response_payload: { v1: v.v1, v2: v.v2, v3: v.v3 },
+            duration_ms: elapsedMs(scr.id)
+          });
+          if (isDiff) {
+            st.hookFound.push(v.v1);
+            st.hookKind = 'ok';
+            const nowDone = diffTargets.every((x) => st.hookFound.includes(x));
+            sfx(nowDone ? 'done' : 'right');
+            if (nowDone) {
+              st.hookMsg = 'Both spotted! flew → flown and grew → grown change with -n. Ready for V3 Finder!';
+              speakText('Spot on! Flew becomes flown, and grew becomes grown. Now let us hunt for all six third forms!', 'v3_lab_hook_ready', null, { mode: 'user', role: 'narrator' });
+            } else {
+              st.hookMsg = `Nice eye! "${v.v2} → ${v.v3}" changes! Find 1 more verb like that.`;
+              speakText(`${v.v1}, ${v.v2}, ${v.v3}`, v.audio, null, { mode: 'user', role: 'narrator' });
+            }
+            renderCurrentScreen();
+          } else {
+            if (!st.hookWrong.includes(v.v1)) st.hookWrong.push(v.v1);
+            st.hookKind = 'hint';
+            st.hookMsg = `Look closely: "${v.v2}" and "${v.v3}" are the same! Tap the 2 verbs where V3 changes.`;
+            sfx('try');
+            speakText('Listen closely! Here the second and third forms are the same. Find the two verbs that change.', 'hint_v3_hook_same', null, { mode: 'user', role: 'narrator' });
+            renderCurrentScreen();
+            const cEl = document.querySelector(`.v3lab-hook-card[data-v1="${v.v1}"]`);
+            if (cEl && global.gsap && !isReducedMotion()) {
+              global.gsap.fromTo(cEl, { x: -7 }, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.35)', clearProps: 'transform' });
+            }
+          }
+        };
+        grid.appendChild(card);
+      });
+
+      const goBtn = body.querySelector('#v3StartFinderBtn');
+      if (goBtn) {
+        goBtn.onclick = () => {
+          stopAllAudio();
+          sfx('step');
+          st.stage = 'finder';
+          if (!st.tiles) st.tiles = buildV3FinderTiles(scr);
+          renderCurrentScreen();
+        };
+      }
+      return;
+    }
+
+    // Stage 2: 12-Tile "V3 Finder" Grid + "V3 Ready" Tray + 3s Chart Peek
+    if (!st.tiles) st.tiles = buildV3FinderTiles(scr);
+    const allFound = st.collected.length >= verbs.length;
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-core">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(allFound ? 'All 6 V3 forms ready ✓' : scr.cueFinder)}</span>
+      </div>
+      <div class="v3lab-finder-bar">
+        <div class="v3lab-frame-cue">
+          <span class="v3lab-frame-label">Passive slot:</span>
+          <span class="m-block m-be">is / are</span>
+          <span class="v3lab-plus" aria-hidden="true">+</span>
+          <span class="m-block m-v3">V3</span>
+        </div>
+        <button type="button" class="btn btn-secondary v3lab-peek-btn" id="v3PeekBtn" ${st.peekOpen ? 'disabled' : ''}>
+          👁 ${allFound ? 'View Chart' : 'Check Chart (3s)'}
+        </button>
+      </div>
+      <div class="v3lab-stage-area">
+        <div class="v3lab-finder-grid" id="v3FinderGrid"></div>
+        ${
+          st.peekOpen
+            ? `<div class="v3lab-peek-overlay" id="v3PeekOverlay" role="dialog" aria-label="6-Verb Reference Chart">
+                 <div class="v3lab-peek-head">
+                   <span class="v3lab-peek-title">6 Passive Verbs (V1 → V2 → V3)</span>
+                   <div class="v3lab-peek-actions">
+                     ${!allFound ? `<span class="v3lab-peek-timer" id="v3PeekTimer">${st.peekLeft}s</span>` : ''}
+                     <button type="button" class="btn btn-secondary v3lab-peek-close" id="v3PeekCloseBtn">Hide</button>
+                   </div>
+                 </div>
+                 ${!allFound ? '<div class="v3lab-peek-bar"><span id="v3PeekBarFill"></span></div>' : ''}
+                 <div class="v3lab-peek-rows">
+                   ${verbs.map((v) => `
+                     <div class="v3lab-peek-row ${v.v2 !== v.v3 ? 'is-diff' : ''}">
+                       <span class="v3lab-v1">${esc(v.v1)}</span>
+                       <span class="v3lab-arrow" aria-hidden="true">→</span>
+                       <span class="v3lab-v2">${esc(v.v2)}</span>
+                       <span class="v3lab-arrow" aria-hidden="true">→</span>
+                       <span class="hl-v3 v3lab-v3">${esc(v.v3)}</span>
+                     </div>`).join('')}
+                 </div>
+               </div>`
+            : ''
+        }
+      </div>
+      <div class="v3lab-toast-slot" id="v3LabToastSlot">
+        ${
+          st.finderMsg
+            ? `<div class="feedback-box ${esc(st.finderKind || 'hint')}"><span>${st.finderKind === 'ok' ? '✅' : '💡'}</span><div>${esc(st.finderMsg)}</div></div>`
+            : `<div class="v3lab-hint-idle">Tap the 6 true V3 forms to load the V3 Ready tray below.</div>`
+        }
+      </div>
+      <div class="v3lab-tray" id="v3ReadyTray">
+        <div class="v3lab-tray-head">
+          <span class="v3lab-tray-title">V3 Ready</span>
+          <span class="v3lab-tray-dots" aria-label="${st.collected.length} of ${verbs.length} ready">
+            ${verbs.map((v) => `<span class="v3lab-dot ${st.collected.includes(v.v3) ? 'is-on' : ''}"></span>`).join('')}
+          </span>
+        </div>
+        <div class="v3lab-tray-slots">
+          ${verbs.map((v) => {
+            const ready = st.collected.includes(v.v3);
+            return `
+              <button type="button" class="v3lab-slot ${ready ? 'is-ready' : ''}" id="v3Slot_${esc(v.v1)}" ${ready ? '' : 'disabled'}>
+                <span class="v3lab-slot-v1">${esc(v.v1)}</span>
+                <span class="v3lab-slot-arrow" aria-hidden="true">→</span>
+                <span class="v3lab-slot-v3">${ready ? esc(v.v3) : '___'}</span>
+              </button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    function animateV3FlyToTray(fromRect, v1, word) {
+      if (!fromRect || !global.gsap || isReducedMotion()) return;
+      const target = document.getElementById('v3Slot_' + v1);
+      if (!target) return;
+      const toRect = target.getBoundingClientRect();
+      const fly = document.createElement('span');
+      fly.className = 'v3-fly-chip';
+      fly.textContent = word;
+      Object.assign(fly.style, {
+        position: 'fixed',
+        left: fromRect.left + 'px',
+        top: fromRect.top + 'px',
+        width: fromRect.width + 'px',
+        height: fromRect.height + 'px',
+        zIndex: '95',
+        pointerEvents: 'none'
+      });
+      document.body.appendChild(fly);
+      const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+      const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+      const tl = global.gsap.timeline({
+        onComplete: () => {
+          fly.remove();
+          global.gsap.fromTo(target, { scale: 0.92 }, { scale: 1, duration: MOTION.fast, ease: MOTION.pop, clearProps: 'transform' });
+        }
+      });
+      activeAnimators.push(tl);
+      tl.to(fly, { x: dx, y: dy, scale: 0.88, autoAlpha: 0.2, duration: 0.34, ease: 'power2.out' });
+    }
+
+    const grid = body.querySelector('#v3FinderGrid');
+    st.tiles.forEach((tile) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'v3-tile';
-      btn.disabled = !rf.solved;
-      btn.innerHTML = `${esc(v.v1)} → ${esc(v.v2)} → <span class="hl-v3">${esc(v.v3)}</span> <span style="float:right;">🔊</span>`;
+      const collected = tile.isV3 && st.collected.includes(tile.word);
+      const triedTrap = !tile.isV3 && st.wrongTried.includes(tile.word);
+      btn.className = 'v3lab-tile' + (collected ? ' is-collected' : triedTrap ? ' is-wrong' : '');
+      btn.dataset.v3Tile = tile.word;
+      btn.textContent = tile.word;
+      btn.disabled = collected || triedTrap || st.peekOpen;
       btn.onclick = () => {
-        if (!rf.solved) return;
-        const firstV3 = !STATE.v3Heard;
-        STATE.v3Heard = true;
-        if (firstV3) {
+        if (btn.disabled || st.peekOpen) return;
+        st.attempts += 1;
+        if (tile.isV3) {
+          const fromRect = btn.getBoundingClientRect();
+          st.collected.push(tile.word);
+          const nowAll = st.collected.length >= verbs.length;
+          st.finderKind = 'ok';
+          st.finderMsg = nowAll
+            ? 'All 6 V3 verbs ready! Now you can use them in passive sentences.'
+            : `Yes! "${tile.word}" is the V3 form of "${tile.base}".`;
+          sfx(nowAll ? 'done' : 'right');
+          const tok = chatToken;
+          speakText(`${tile.base} → ${tile.word}`, tile.audio, null, {
+            mode: 'user',
+            role: 'narrator',
+            onEnd: nowAll ? () => {
+              if (tok === chatToken) speakText('Brilliant! All six third forms are ready to use!', 'praise_v3_lab_done', null, { mode: 'user', role: 'narrator' });
+            } : null
+          });
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: scr.id + '_finder',
+            objective_id: scr.objective_id,
+            action_type: 'attempt_submitted',
+            attempt_number: st.attempts,
+            used_hint: false,
+            is_correct: true,
+            response_payload: { word: tile.word, base: tile.base, collected_count: st.collected.length },
+            duration_ms: elapsedMs(scr.id)
+          });
+          if (nowAll) showPraise('All 6 V3s Ready!', 0, 0);
           renderCurrentScreen();
-          const b2 = document.querySelectorAll('#v3Grid .v3-tile')[scr.verbs.indexOf(v)];
-          speakText(`${v.v1}, ${v.v2}, ${v.v3}`, v.audio, b2 || btn);
+          animateV3FlyToTray(fromRect, tile.base, tile.word);
+          if (nowAll) refreshFooterNextCue(scr);
         } else {
-          speakText(`${v.v1}, ${v.v2}, ${v.v3}`, v.audio, btn);
+          if (!st.wrongTried.includes(tile.word)) st.wrongTried.push(tile.word);
+          st.finderKind = 'hint';
+          st.finderMsg = tile.hint;
+          sfx('try');
+          speakText(tile.hint, tile.hintAudio, null, { mode: 'user', role: 'narrator' });
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: scr.id + '_finder',
+            objective_id: scr.objective_id,
+            action_type: 'attempt_submitted',
+            attempt_number: st.attempts,
+            used_hint: true,
+            is_correct: false,
+            misconception_code: tile.misconception,
+            response_payload: { word: tile.word, base: tile.base, trapType: tile.trapType },
+            duration_ms: elapsedMs(scr.id)
+          });
+          renderCurrentScreen();
+          const tEl = document.querySelector(`.v3lab-tile[data-v3-tile="${tile.word}"]`);
+          if (tEl && global.gsap && !isReducedMotion()) {
+            global.gsap.fromTo(tEl, { x: -7 }, { x: 0, duration: 0.4, ease: 'elastic.out(1, 0.35)', clearProps: 'transform' });
+          }
         }
       };
-      vg.appendChild(btn);
+      grid.appendChild(btn);
     });
+
+    body.querySelectorAll('#v3ReadyTray .v3lab-slot.is-ready').forEach((slotEl) => {
+      const v1 = slotEl.id.replace('v3Slot_', '');
+      const verb = verbs.find((v) => v.v1 === v1);
+      if (verb) {
+        slotEl.onclick = () => speakText(`${verb.v1}, ${verb.v2}, ${verb.v3}`, verb.audio, slotEl);
+      }
+    });
+
+    const peekBtn = body.querySelector('#v3PeekBtn');
+    if (peekBtn) {
+      peekBtn.onclick = () => {
+        if (st.peekOpen) return;
+        sfx('tap');
+        st.peekOpen = true;
+        st.peekLeft = 3;
+        telemetry.track({
+          stage_id: scr.stage_id,
+          activity_id: scr.id + '_peek',
+          objective_id: scr.objective_id,
+          action_type: 'v3_chart_peek',
+          used_hint: true,
+          response_payload: { collected_count: st.collected.length },
+          duration_ms: elapsedMs(scr.id)
+        });
+        renderCurrentScreen();
+        if (!allFound) {
+          const fill = document.getElementById('v3PeekBarFill');
+          if (fill && !isReducedMotion()) {
+            requestAnimationFrame(() => { fill.style.transform = 'scaleX(0)'; });
+          }
+          const tok = chatToken;
+          [1000, 2000, 3000].forEach((ms, i) => {
+            machineTimers.push(setTimeout(() => {
+              if (tok !== chatToken || !st.peekOpen) return;
+              st.peekLeft = 2 - i;
+              const tEl = document.getElementById('v3PeekTimer');
+              if (st.peekLeft > 0 && tEl) {
+                tEl.textContent = st.peekLeft + 's';
+              } else {
+                st.peekOpen = false;
+                st.peekLeft = 0;
+                renderCurrentScreen();
+              }
+            }, ms));
+          });
+        }
+      };
+    }
+
+    const closePeekBtn = body.querySelector('#v3PeekCloseBtn');
+    if (closePeekBtn) {
+      closePeekBtn.onclick = () => {
+        st.peekOpen = false;
+        st.peekLeft = 0;
+        sfx('tap');
+        renderCurrentScreen();
+      };
+    }
   }
 
   // --- 7. EMBEDDED INTERACTIVE SITUATIONAL VIDEO THEATER ---
@@ -3600,7 +4127,7 @@
       <div id="tileFb"></div>
     `;
     const dz = body.querySelector('#tileDrop');
-    if (ts.chosen.length === 0) dz.innerHTML = '<span class="tile-placeholder">Tap the tiles in order…</span>';
+    if (ts.chosen.length === 0) dz.innerHTML = '<span class="tile-placeholder">Drag or tap the tiles in order…</span>';
     else {
       ts.chosen.forEach((idx, pos) => {
         const ch = document.createElement('button');
@@ -3621,7 +4148,21 @@
         ch.className = 'word-chip';
         ch.textContent = w;
         ch.disabled = ts.solved || ts.chosen.includes(idx);
-        ch.onclick = () => { ts.chosen.push(idx); ts.fb = null; renderCurrentScreen(); };
+        if (!ch.disabled) {
+          enableTileDrag(ch, dz, () => {
+            ts.chosen.push(idx);
+            ts.fb = null;
+            sfx('place');
+            renderCurrentScreen();
+          });
+        }
+        ch.onclick = () => {
+          if (ch.__dragged) { ch.__dragged = false; return; }
+          ts.chosen.push(idx);
+          ts.fb = null;
+          sfx('place');
+          renderCurrentScreen();
+        };
         bk.appendChild(ch);
       });
     } else {
@@ -5164,7 +5705,8 @@
     if (scr.type === 'situation_sign') return Boolean(STATE.signHeard);
     if (scr.type === 'machine') return Boolean(STATE.machine[scr.id] && STATE.machine[scr.id].step >= 4);
     if (scr.type === 'mcq') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
-    if (scr.type === 'rule_anchor') return Boolean(STATE.ruleFormula.solved && STATE.v3Heard);
+    if (scr.type === 'rule_anchor') return Boolean(STATE.ruleFormula.solved);
+    if (scr.type === 'v3_lab') return Boolean(STATE.v3lab[scr.id] && STATE.v3lab[scr.id].stage === 'finder' && STATE.v3lab[scr.id].collected.length >= (scr.verbs || []).length);
     if (scr.type === 'interactive_video') return Boolean(STATE.ytSpot.solved || Object.keys(STATE.video.solvedCps).length >= 3);
     if (scr.type === 'adaptive_sorter') return Boolean(STATE.sorter[scr.id] && STATE.sorter[scr.id].done);
     if (scr.type === 'adaptive_v3_match') return Boolean(STATE.v3match[scr.id] && STATE.v3match[scr.id].matched.length === (scr.pairs || []).length);
@@ -5188,6 +5730,9 @@
   }
 
   function cleanSpeechPrompt(scr) {
+    if (scr && scr.type === 'v3_lab' && STATE.v3lab[scr.id] && STATE.v3lab[scr.id].stage === 'finder') {
+      return scr.cueFinder || 'Tap the 6 real V3 forms!';
+    }
     const raw = scr.guideIntro || (scr.contextBox ? `${scr.contextBox}. ${scr.prompt || ''}` : scr.prompt || scr.title || '');
     return String(raw).replace(/_+/g, 'blank').replace(/⚠️|🧠|🎬/g, '').trim();
   }
@@ -5208,7 +5753,8 @@
     }
     const msg = cleanSpeechPrompt(scr);
     if (!msg) return;
-    const guideAudioId = scr.guideAudio || (STUDIO_AUDIO_IDS.has('guide_' + scr.id) ? ('guide_' + scr.id) : null);
+    const inV3Finder = scr.type === 'v3_lab' && STATE.v3lab[scr.id] && STATE.v3lab[scr.id].stage === 'finder';
+    const guideAudioId = inV3Finder ? null : (scr.guideAudio || (STUDIO_AUDIO_IDS.has('guide_' + scr.id) ? ('guide_' + scr.id) : null));
     speakText(msg, guideAudioId, btn, { mode: force ? 'user' : 'auto', role: 'narrator' });
   }
 
@@ -5266,11 +5812,16 @@
       if (actions.length) tl.from(actions, { y: 6, opacity: 0, duration: 0.2, stagger: { amount: 0.06, ease: 'power2.out' } }, 0.1);
       if (pins.length) tl.from(pins, { opacity: 0, scale: 0.92, duration: 0.2, stagger: { amount: 0.1, ease: 'power2.out' } }, 0.08);
     } else if (scr.type === 'rule_anchor') {
-      const blocks = body.querySelectorAll('#formulaStrip .m-block');
-      const tiles = body.querySelectorAll('#v3Grid .v3-tile');
+      const slots = body.querySelectorAll('#formulaSlotsRow .formula-slot-box');
+      const pills = body.querySelectorAll('#formulaTray .formula-pick-btn');
       const tl = gsap.timeline({ defaults: { ease: 'power2.out', clearProps: 'transform,opacity' } });
-      if (blocks.length) tl.from(blocks, { y: 8, scale: 0.96, opacity: 0, duration: 0.2, stagger: { amount: 0.12, ease: 'power2.out' } }, 0);
-      if (tiles.length) tl.from(tiles, { y: 6, opacity: 0, duration: 0.2, stagger: { amount: 0.14, ease: 'power2.out' } }, 0.08);
+      if (slots.length) tl.from(slots, { y: 8, scale: 0.96, opacity: 0, duration: 0.2, stagger: { amount: 0.12, ease: 'power2.out' } }, 0);
+      if (pills.length) tl.from(pills, { y: 6, opacity: 0, duration: 0.2, stagger: { amount: 0.12, ease: 'power2.out' } }, 0.08);
+    } else if (scr.type === 'v3_lab') {
+      const cards = body.querySelectorAll('.v3lab-hook-card');
+      if (cards.length) {
+        gsap.from(cards, { y: 8, scale: 0.97, opacity: 0, duration: 0.22, stagger: { amount: 0.16, ease: 'power2.out' }, ease: 'power2.out', clearProps: 'transform,opacity' });
+      }
     } else if (scr.type === 'finale') {
       const cards = body.querySelectorAll('.finale-message, .wb-invite');
       if (cards.length) {
@@ -5410,6 +5961,7 @@
     else if (scr.type === 'machine') renderSentenceStage(body, scr);
     else if (scr.type === 'mcq') renderMcqScreen(body, scr);
     else if (scr.type === 'rule_anchor') renderRuleAnchor(body, scr);
+    else if (scr.type === 'v3_lab') renderV3Lab(body, scr);
     else if (scr.type === 'interactive_video') renderInteractiveVideo(body, scr);
     else if (scr.type === 'adaptive_sorter') renderAdaptiveSorter(body, scr);
     else if (scr.type === 'adaptive_v3_match') renderAdaptiveV3Match(body, scr);
@@ -5572,7 +6124,6 @@
       STATE.signHeard = false;
       STATE.signZoomed = false;
       STATE.signLinesHeard = {};
-      STATE.v3Heard = false;
       STATE.heroPin = null;
       STATE.mcq = {};
       STATE.machine = {};
@@ -5592,6 +6143,7 @@
       STATE.groupMisses = {};
       STATE.quick = {};
       STATE.qmorph = {};
+      STATE.v3lab = {};
       STATE.factory = null;
       STATE.recheck = null;
       lastAnimatedScreenId = null;

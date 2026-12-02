@@ -12,11 +12,11 @@ srv = socketserver.ThreadingTCPServer(('127.0.0.1', PORT), functools.partial(Q, 
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 META = ('.stage-badge,.guide-pill-btn,.mcq-live-pill,.qm-tab,.video-tab-btn,.mini-step-btn,.hud-btn,.ss-label,.cc-context-tag,'
         '.hotspot-pin,.situation-float-speaker,.sign-hotspot,.fslot-block small,.fmodel-tag,.hots-active-tag,.audio-btn,.sp-privacy,'
-        '.mission-save-note,.tile-zone-label,.btn,.slide-no,.hots-step-no,.sz-play,.cc-play,.drag-ghost,.demo-ghost-tile,.mmap,.tun-col-label .guide-hand,.tile-bank-hdr,.vt-meta,.machine-media-tag,.rs-tag,.sp-btn')
+        '.mission-save-note,.tile-zone-label,.btn,.slide-no,.hots-step-no,.sz-play,.cc-play,.drag-ghost,.demo-ghost-tile,.mmap,.tun-col-label .guide-hand,.tile-bank-hdr,.vt-meta,.machine-media-tag,.rs-tag,.sp-btn,.v3lab-tag,.v3lab-card-badge,.v3lab-peek-timer,.v3lab-listen-btn,.v3lab-peek-close')
 LABEL = ('.cue-pill,.hots-step-title,.fac-col-title,.tun-col-label,.tun-round,.fslot-ph,.sz-head,.ss-empty,.qm-caption,.build-placeholder,'
          '.feedback-box,.cc-note,.fac-board-title,.tile-slot-pill,.tile-placeholder,.sp-check-q,.finale-message,.create-cards .opt-btn,'
          '.type-base-arrow,.bucket-box span,.q-clue-label,.screen-title,.cc-question,.ss-caption,.formula-pick-btn,.sp-hint,.ss-tag,'
-         '.mast-intro,.label-sm,.fac-done,.cc-wrap h2,.sp-label,.mission-card,.finale-wrap,.recap-list,.wb-invite,.fslot-block,.mission-recap,.context-banner,.mastery-gate-card,.recheck-topic,.rs-title,.rs-detail')
+         '.mast-intro,.label-sm,.fac-done,.cc-wrap h2,.sp-label,.mission-card,.finale-wrap,.recap-list,.wb-invite,.fslot-block,.mission-recap,.context-banner,.mastery-gate-card,.recheck-topic,.rs-title,.rs-detail,.v3lab-prompt,.v3lab-hint-idle,.v3lab-frame-label,.v3lab-tray-title,.v3lab-peek-title')
 JS = r"""([META, LABEL, en, lab, meta]) => {
   const c = document.getElementById('screenCard'); const out = [];
   const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n; const seen = new Set();

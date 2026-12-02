@@ -254,7 +254,7 @@
         maxAttempts: 2,
         options: [
           { iconKey: 'bridge', text: 'The bridge and its stone', isCorrect: true, feedback: 'Yes! The bridge comes first.' },
-          { iconKey: 'workers', text: "The workers' names", isCorrect: false, misconception: 'ERR_PASSIVE_FOCUS_MISCONCEPTION', hint: 'Look at the first words: "This bridge…"' }
+          { iconKey: 'workers', text: "The workers' names", isCorrect: false, misconception: 'ERR_PASSIVE_FOCUS_MISCONCEPTION', hintAudio: 'hint_warmup_no_workers', hint: 'Look at the beginning of the sentence — are any workers mentioned?' }
         ]
       },
 
@@ -395,7 +395,7 @@
         maxAttempts: 2,
         options: [
           { iconKey: 'workers', text: 'No — workers build it', isCorrect: true, feedback: 'Right! The bridge receives the action.' },
-          { iconKey: 'bridge', text: 'Yes — it builds itself', isCorrect: false, misconception: 'ERR_PASSIVE_FOCUS_MISCONCEPTION', hint: 'Who does the work? Look at "by workers".' }
+          { iconKey: 'bridge', text: 'Yes — it builds itself', isCorrect: false, misconception: 'ERR_PASSIVE_FOCUS_MISCONCEPTION', hintAudio: 'hint_ccq2_workers', hint: 'Who does the work? Look at "by workers".' }
         ]
       },
 
@@ -469,7 +469,7 @@
         ]
       },
 
-      // 10. Interactive Grammar Rule Builder (Arrange 4 blocks first + Live Simulation + 6 Verbs)
+      // 10. Interactive Grammar Rule Builder (Drag or tap 4 blocks + Live Simulation)
       {
         id: 'scr_rule_anchor',
         type: 'rule_anchor',
@@ -477,7 +477,7 @@
         pathType: 'core',
         badge: 'Build the Grammar Rule',
         title: 'Arrange the Passive Recipe!',
-        cue: 'Order the 4 blocks, then explore the V3 verbs',
+        cue: 'Drag or tap the 4 blocks into order',
         guideIntro: 'Put the four passive building blocks in order first, then check your recipe!',
         guideAudio: 'formula_arrange_instr',
         demoAudio: 'formula_arrange_demo',
@@ -490,7 +490,22 @@
           { id: 'f_be', part: 'is / are', role: 'Helper "be"', sample: 'are', cls: 'm-be' },
           { id: 'f_v3', part: 'Verb (V3)', role: 'Past Participle', sample: 'designed', cls: 'm-v3' },
           { id: 'f_agent', part: '(by ... / place)', role: 'Optional', sample: 'by engineers.', cls: 'm-agent' }
-        ],
+        ]
+      },
+
+      // 11. Interactive V3 Noticing & Finder Lab (Stage 1: Notice V2 ≠ V3 → Stage 2: 12-Tile V3 Finder)
+      {
+        id: 'scr_v3_lab',
+        type: 'v3_lab',
+        stage_id: 'stage_3_anchor',
+        pathType: 'core',
+        objective_id: 'EW5.U3.GRAM.O2',
+        badge: 'Grammar Discovery • Verb Forms (V3)',
+        title: 'Spot & Catch the Passive Verbs (V3)',
+        cueHook: 'Tap the 2 verbs where V3 is different from V2',
+        cueFinder: 'Tap the 6 real V3 forms — watch out for traps!',
+        guideIntro: 'Look at the six verbs. Tap the two verbs whose third form is different from the past form.',
+        guideAudio: 'guide_scr_v3_lab',
         verbs: [
           { v1: 'design', v2: 'designed', v3: 'designed', reg: true, audio: 'v3_design' },
           { v1: 'build', v2: 'built', v3: 'built', reg: false, audio: 'v3_build' },
@@ -498,6 +513,14 @@
           { v1: 'dig', v2: 'dug', v3: 'dug', reg: false, audio: 'v3_dig' },
           { v1: 'fly', v2: 'flew', v3: 'flown', reg: false, audio: 'v3_fly' },
           { v1: 'grow', v2: 'grew', v3: 'grown', reg: false, audio: 'v3_grow' }
+        ],
+        traps: [
+          { word: 'design', base: 'design', trapType: 'v1', misconception: 'ERR_V1_INSTEAD_OF_V3', hintAudio: 'hint_v3_trap_v1', hint: "That's the base verb (V1). Find its changed V3 form." },
+          { word: 'make', base: 'make', trapType: 'v1', misconception: 'ERR_V1_INSTEAD_OF_V3', hintAudio: 'hint_v3_trap_v1', hint: "That's the base verb (V1). Find its changed V3 form." },
+          { word: 'builded', base: 'build', trapType: 'fake_ed', misconception: 'ERR_REGULARIZED_V3', hintAudio: 'hint_v3_trap_fake_ed', hint: "Not a real form — this verb is irregular and doesn't take -ed." },
+          { word: 'digged', base: 'dig', trapType: 'fake_ed', misconception: 'ERR_REGULARIZED_V3', hintAudio: 'hint_v3_trap_fake_ed', hint: "Not a real form — this verb is irregular and doesn't take -ed." },
+          { word: 'flew', base: 'fly', trapType: 'v2', misconception: 'ERR_V2_INSTEAD_OF_V3', hintAudio: 'hint_v3_trap_v2', hint: "Close — that's the past form (V2). Look for the V3 form ending in -n." },
+          { word: 'grew', base: 'grow', trapType: 'v2', misconception: 'ERR_V2_INSTEAD_OF_V3', hintAudio: 'hint_v3_trap_v2', hint: "Close — that's the past form (V2). Look for the V3 form ending in -n." }
         ]
       },
 
@@ -901,6 +924,7 @@
             text: 'Some unknown workers put strong cables on it.',
             isCorrect: false,
             misconception: 'ERR_PASSIVE_FOCUS_MISCONCEPTION',
+            hintAudio: 'hint_hots_eval_focus',
             hint: 'On a bridge poster, visitors want to read about the BRIDGE first — not "some unknown workers"!'
           }
         ]
@@ -1375,7 +1399,7 @@
       // Mission 1 — Discover & Practise
       'scr_situation_1', 'scr_situation_2', 'scr_warmup_ccq',
       'scr_machine_1', 'scr_ccq_1', 'scr_machine_2', 'scr_ccq_2', 'scr_machine_3', 'scr_ccq_3',
-      'scr_rule_anchor', 'scr_p1', 'scr_p2', 'scr_p3', 'scr_p4', 'scr_tile_builder',
+      'scr_rule_anchor', 'scr_v3_lab', 'scr_p1', 'scr_p2', 'scr_p3', 'scr_p4', 'scr_tile_builder',
       'scr_mission_break',
       // Mission 2 — Apply & Master
       'scr_retrieval', 'scr_interactive_video', 'scr_tunnel_seq',
