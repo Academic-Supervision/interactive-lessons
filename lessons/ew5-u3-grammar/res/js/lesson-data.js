@@ -502,10 +502,11 @@
         objective_id: 'EW5.U3.GRAM.O2',
         badge: 'Grammar Discovery • Verb Forms (V3)',
         title: 'Spot & Catch the Passive Verbs (V3)',
-        cueHook: 'Tap the 2 verbs where V3 is different from V2',
-        cueFinder: 'Tap the 6 real V3 forms — watch out for traps!',
+        cueHook: 'Step 1: Spot 2 verbs (V3 ≠ V2)',
+        cueFinder: 'Step 2: Catch all 6 V3 forms!',
         guideIntro: 'Look at the six verbs. Tap the two verbs whose third form is different from the past form.',
         guideAudio: 'guide_scr_v3_lab',
+        guideAudioFinder: 'guide_scr_v3_lab_finder',
         verbs: [
           { v1: 'design', v2: 'designed', v3: 'designed', reg: true, audio: 'v3_design' },
           { v1: 'build', v2: 'built', v3: 'built', reg: false, audio: 'v3_build' },

@@ -53,6 +53,7 @@
 | `hint_hots_eval_focus` | On a bridge poster, visitors want to read about the bridge first, not some unknown workers. |
 | `praise_formula` | Great job! You built the exact passive recipe! |
 | `guide_scr_v3_lab` | Look at the six verbs. Tap the two verbs whose third form is different from the past form. |
+| `guide_scr_v3_lab_finder` | Now let us hunt for all six third forms! |
 | `v3_lab_hook_ready` | Spot on! Flew becomes flown, and grew becomes grown. Now let us hunt for all six third forms! |
 | `hint_v3_hook_same` | Listen closely! Here, the second and third forms are the same. Find the two verbs that change. |
 | `hint_v3_trap_v2` | Close! That is the past form, V2. Look for the third form ending in n. |

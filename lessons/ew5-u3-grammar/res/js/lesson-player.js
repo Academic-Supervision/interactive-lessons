@@ -1239,7 +1239,7 @@
     'hint_find_v3', 'hint_not_v3', 'praise_v3_spotted', 'hint_question_order',
     'hint_tun_ending', 'praise_great_job',
     'hint_warmup_no_workers', 'hint_ccq2_workers', 'hint_hots_eval_focus', 'praise_formula',
-    'guide_scr_v3_lab', 'v3_lab_hook_ready', 'hint_v3_hook_same',
+    'guide_scr_v3_lab', 'guide_scr_v3_lab_finder', 'v3_lab_hook_ready', 'hint_v3_hook_same',
     'hint_v3_trap_v2', 'hint_v3_trap_fake_ed', 'hint_v3_trap_v1', 'praise_v3_lab_done'
   ]);
 
@@ -1261,7 +1261,7 @@
     }
   }
 
-  function playMp3(audioId, btnEl, onEnded, onStart) {
+  function playMp3(audioId, btnEl, onEnded, onStart, onBlocked) {
     if (!audioId) {
       if (onEnded) onEnded();
       return;
@@ -1284,7 +1284,12 @@
       if (typeof onStart === 'function') audio.addEventListener('playing', () => onStart(audio), { once: true });
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
-        p.catch(() => finish());
+        p.catch((err) => {
+          if (typeof onBlocked === 'function' && err && (err.name === 'NotAllowedError' || /notallowed|interact|gesture/i.test(String(err.message || '')))) {
+            try { onBlocked(); } catch (e) {}
+          }
+          finish();
+        });
       }
     } catch (e) {
       finish();
@@ -1295,6 +1300,7 @@
     const opts = typeof optsOrMode === 'string' ? { mode: optsOrMode } : (optsOrMode || {});
     const mode = opts.mode || 'user';
     const onEnd = typeof opts.onEnd === 'function' ? opts.onEnd : null;
+    const onBlocked = typeof opts.onBlocked === 'function' ? opts.onBlocked : null;
     const token = opts.token;
     const isStale = () => token !== undefined && token !== chatToken;
 
@@ -1310,7 +1316,7 @@
     const run = () => {
       if (isStale()) return;
       if (studioAudioId && (STUDIO_AUDIO_IDS.has(studioAudioId) || studioAudioId.startsWith('off_'))) {
-        playMp3(studioAudioId, btnEl, onEnd, opts.onStart);
+        playMp3(studioAudioId, btnEl, onEnd, opts.onStart, onBlocked);
       } else if (onEnd && !isStale()) {
         onEnd();
       }
@@ -3177,11 +3183,14 @@
       body.innerHTML = `
         <div class="screen-head">
           <span class="stage-badge badge-core">${esc(scr.badge)}</span>
-          <span class="cue-pill">${esc(scr.cueHook)}</span>
+          <span class="cue-pill is-action-cue">${esc(scr.cueHook)}</span>
         </div>
         <h2 class="screen-title">${esc(scr.title)}</h2>
-        <div class="v3lab-prompt-bar">
-          <p class="v3lab-prompt">Tap the <strong>2 verbs</strong> whose <strong>V3</strong> form is different from <strong>V2</strong>.</p>
+        <div class="v3lab-prompt-bar is-callout">
+          <div class="v3lab-prompt-left">
+            <button type="button" class="audio-btn v3lab-instr-audio" id="v3HookListenBtn" aria-label="Hear Stage 1 instructions" title="Hear instructions">🔊 Hear</button>
+            <p class="v3lab-prompt">Tap the <strong>2 verbs</strong> whose <strong>V3</strong> form is different from <strong>V2</strong>.</p>
+          </div>
           <div class="v3lab-col-legend" aria-hidden="true">
             <span class="v3lab-tag">V1 Base</span>
             <span class="v3lab-tag">V2 Past</span>
@@ -3276,6 +3285,11 @@
         grid.appendChild(card);
       });
 
+      const hookListenBtn = body.querySelector('#v3HookListenBtn');
+      if (hookListenBtn) {
+        hookListenBtn.onclick = () => triggerScreenGuide(scr, true, hookListenBtn);
+      }
+
       const goBtn = body.querySelector('#v3StartFinderBtn');
       if (goBtn) {
         goBtn.onclick = () => {
@@ -3283,6 +3297,7 @@
           sfx('step');
           st.stage = 'finder';
           if (!st.tiles) st.tiles = buildV3FinderTiles(scr);
+          delete STATE.guidedScreens[scr.id + '_finder'];
           renderCurrentScreen();
         };
       }
@@ -3296,18 +3311,24 @@
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-core">${esc(scr.badge)}</span>
-        <span class="cue-pill">${esc(allFound ? 'All 6 V3 forms ready ✓' : scr.cueFinder)}</span>
+        <span class="cue-pill ${allFound ? 'is-done-cue' : 'is-action-cue'}">${esc(allFound ? 'All 6 V3 forms ready ✓' : scr.cueFinder)}</span>
       </div>
-      <div class="v3lab-finder-bar">
-        <div class="v3lab-frame-cue">
-          <span class="v3lab-frame-label">Passive slot:</span>
-          <span class="m-block m-be">is / are</span>
-          <span class="v3lab-plus" aria-hidden="true">+</span>
-          <span class="m-block m-v3">V3</span>
+      <div class="v3lab-finder-bar is-callout">
+        <div class="v3lab-finder-prompt">
+          <button type="button" class="audio-btn v3lab-instr-audio" id="v3FinderListenBtn" aria-label="Hear Stage 2 instructions" title="Hear instructions">🔊 Hear</button>
+          <p class="v3lab-prompt">Tap the <strong>6 real V3 forms</strong>.</p>
         </div>
-        <button type="button" class="btn btn-secondary v3lab-peek-btn" id="v3PeekBtn" ${st.peekOpen ? 'disabled' : ''}>
-          👁 ${allFound ? 'View Chart' : 'Check Chart (3s)'}
-        </button>
+        <div class="v3lab-finder-tools">
+          <div class="v3lab-frame-cue">
+            <span class="v3lab-frame-label">Passive:</span>
+            <span class="m-block m-be">is / are</span>
+            <span class="v3lab-plus" aria-hidden="true">+</span>
+            <span class="m-block m-v3">V3</span>
+          </div>
+          <button type="button" class="btn btn-secondary v3lab-peek-btn" id="v3PeekBtn" ${st.peekOpen ? 'disabled' : ''}>
+            👁 ${allFound ? 'View Chart' : 'Check Chart (3s)'}
+          </button>
+        </div>
       </div>
       <div class="v3lab-stage-area">
         <div class="v3lab-finder-grid" id="v3FinderGrid"></div>
@@ -3474,6 +3495,11 @@
         slotEl.onclick = () => speakText(`${verb.v1}, ${verb.v2}, ${verb.v3}`, verb.audio, slotEl);
       }
     });
+
+    const finderListenBtn = body.querySelector('#v3FinderListenBtn');
+    if (finderListenBtn) {
+      finderListenBtn.onclick = () => triggerScreenGuide(scr, true, finderListenBtn);
+    }
 
     const peekBtn = body.querySelector('#v3PeekBtn');
     if (peekBtn) {
@@ -5737,11 +5763,13 @@
     return String(raw).replace(/_+/g, 'blank').replace(/⚠️|🧠|🎬/g, '').trim();
   }
 
-  function triggerScreenGuide(scr, force = false) {
+  function triggerScreenGuide(scr, force = false, customBtn = null) {
     if (!scr || scr.id === 'scr_situation_1' || !STATE.introDone) return;
-    if (!force && STATE.guidedScreens[scr.id]) return;
-    STATE.guidedScreens[scr.id] = true;
-    const btn = document.getElementById('guideReplayBtn');
+    const v3Stage = scr.type === 'v3_lab' ? ((STATE.v3lab[scr.id] && STATE.v3lab[scr.id].stage) || 'hook') : '';
+    const guideKey = v3Stage ? `${scr.id}_${v3Stage}` : scr.id;
+    if (!force && STATE.guidedScreens[guideKey]) return;
+    STATE.guidedScreens[guideKey] = true;
+    const btn = customBtn || document.getElementById('guideReplayBtn');
     if (scr.type === 'finale') {
       // The recorded guide_scr_finale clip mentions stars/report; until it is re-recorded,
       // praise mastery with mast_pass_praise and stay silent (text encouragement only) otherwise.
@@ -5753,9 +5781,14 @@
     }
     const msg = cleanSpeechPrompt(scr);
     if (!msg) return;
-    const inV3Finder = scr.type === 'v3_lab' && STATE.v3lab[scr.id] && STATE.v3lab[scr.id].stage === 'finder';
-    const guideAudioId = inV3Finder ? null : (scr.guideAudio || (STUDIO_AUDIO_IDS.has('guide_' + scr.id) ? ('guide_' + scr.id) : null));
-    speakText(msg, guideAudioId, btn, { mode: force ? 'user' : 'auto', role: 'narrator' });
+    const guideAudioId = (scr.type === 'v3_lab' && v3Stage === 'finder')
+      ? (scr.guideAudioFinder || 'guide_scr_v3_lab_finder')
+      : (scr.guideAudio || (STUDIO_AUDIO_IDS.has('guide_' + scr.id) ? ('guide_' + scr.id) : null));
+    speakText(msg, guideAudioId, btn, {
+      mode: force ? 'user' : 'auto',
+      role: 'narrator',
+      onBlocked: !force ? () => { delete STATE.guidedScreens[guideKey]; } : null
+    });
   }
 
   // --- Navigation & Shell ---
@@ -5766,7 +5799,11 @@
     STATE.video.playing = false;
     STATE.cursor = Math.max(0, Math.min(STATE.queue.length - 1, STATE.cursor + delta));
     const scr = getScreenDef(STATE.queue[STATE.cursor]);
-    if (!isScreenReadyForNext(scr)) delete STATE.guidedScreens[scr.id];
+    if (!isScreenReadyForNext(scr)) {
+      delete STATE.guidedScreens[scr.id];
+      delete STATE.guidedScreens[scr.id + '_hook'];
+      delete STATE.guidedScreens[scr.id + '_finder'];
+    }
     telemetry.track({
       stage_id: scr.stage_id,
       activity_id: scr.id,
@@ -6000,8 +6037,18 @@
         gBtn.type = 'button';
         gBtn.className = 'guide-pill-btn';
         gBtn.id = 'guideReplayBtn';
-        gBtn.title = 'Hear tutor instructions & question';
-        gBtn.innerHTML = '🧑‍🏫 Guide';
+        gBtn.title = 'Hear teacher instructions';
+        gBtn.setAttribute('aria-label', 'Hear teacher instructions');
+        gBtn.innerHTML = `
+          <span class="guide-avatar-wrap" aria-hidden="true">
+            <img class="guide-avatar-img" src="assets/guide_character.png" alt="" />
+          </span>
+          <span class="guide-char-label">
+            <span class="guide-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="guide-char-idle">Listen</span>
+            <span class="guide-char-live">Speaking…</span>
+          </span>
+        `;
         gBtn.onclick = () => triggerScreenGuide(scr, true);
         leftWrap.appendChild(gBtn);
       }

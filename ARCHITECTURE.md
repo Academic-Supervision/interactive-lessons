@@ -102,7 +102,7 @@ interactive-lessons/
 
 ### 4.5 Screen components
 - Viewports: no scrolling or horizontal overflow at `1366x768` and `1024x768`; phones in portrait show a rotate-device message.
-- Pointer: `pointing_hand.png` sprite, oriented `right` / `down` / `left` (mirrored) / `up` beside the trigger or Next button, never covering a click target.
+- **Pointer & Guide Companion:** Master transparent PNGs live in `assets/guide_character.png` and `assets/pointing_hand.png` (copied into each lesson's `res/assets/` and `imsmanifest.xml`). Replace static `"Guide"` buttons with the animated `#guideReplayBtn` character badge (`assets/guide_character.png`) and orient `assets/pointing_hand.png` (`right` / `down` / `left` mirrored / `up`) beside triggers or Next buttons, never covering a click target.
 - Answer options use meaning-matched inline SVG icons, not emoji.
 - Every question has a 🔊 replay button.
 - Item widget `mountItem()` kinds: `choose`, `type` (typed V3 with misconception codes V1 / V2 / -ed / -ing / spelling), `build` (tiles with trap tiles). Used by practice, final check and second check.

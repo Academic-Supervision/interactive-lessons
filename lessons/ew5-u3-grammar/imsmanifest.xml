@@ -18,6 +18,7 @@
       <file href="res/assets/anim/worker_front.png"/>
       <file href="res/assets/bridge_sign_front.jpg"/>
       <file href="res/assets/bridge_sign_zoom.jpg"/>
+      <file href="res/assets/guide_character.png"/>
       <file href="res/assets/hero_bridge_tunnel.jpg"/>
       <file href="res/assets/hero_stone_bridge.jpg"/>
       <file href="res/assets/logo.png"/>
@@ -76,6 +77,7 @@
       <file href="res/audio/guide_scr_tunnel_seq.mp3"/>
       <file href="res/audio/guide_scr_value.mp3"/>
       <file href="res/audio/guide_scr_v3_lab.mp3"/>
+      <file href="res/audio/guide_scr_v3_lab_finder.mp3"/>
       <file href="res/audio/guide_scr_warmup_ccq.mp3"/>
       <file href="res/audio/hint_ccq2_workers.mp3"/>
       <file href="res/audio/hint_check_be_v3.mp3"/>

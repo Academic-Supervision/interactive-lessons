@@ -603,7 +603,7 @@
           ${modernPointerHtml('tripHandCue', 'right', 'hand-cue cue-spotlight', 'left:57%;top:53%;')}
           <div class="situation-float-bar action-ready" id="signActionBanner">
             <div>
-              <div class="situation-float-speaker">🧑‍🏫 Teacher Guide</div>
+              <div class="situation-float-speaker">Ajyal Guide</div>
               <div class="situation-float-line">${esc(scr.welcomeLine)}</div>
             </div>
             <span style="font-size:1.3rem;flex-shrink:0;">🧭</span>
@@ -1915,7 +1915,17 @@
         gBtn.className = 'guide-pill-btn';
         gBtn.id = 'guideReplayBtn';
         gBtn.title = 'Hear teacher instructions';
-        gBtn.innerHTML = '🧑‍🏫 Guide';
+        gBtn.setAttribute('aria-label', 'Hear teacher instructions');
+        gBtn.innerHTML = `
+          <span class="guide-avatar-wrap" aria-hidden="true">
+            <img class="guide-avatar-img" src="assets/guide_character.png" alt="" />
+          </span>
+          <span class="guide-char-label">
+            <span class="guide-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="guide-char-idle">Listen</span>
+            <span class="guide-char-live">Speaking…</span>
+          </span>
+        `;
         gBtn.onclick = () => triggerScreenGuide(scr, true);
         leftWrap.appendChild(gBtn);
       }
