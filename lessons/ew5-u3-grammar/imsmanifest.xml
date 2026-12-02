@@ -141,5 +141,10 @@
       <file href="res/js/scorm.js"/>
       <file href="res/js/telemetry.js"/>
       <file href="res/js/vendor/gsap.min.js"/>
+      <file href="res/js/vendor/Flip.min.js"/>
+      <file href="res/js/vendor/SplitText.min.js"/>
+      <file href="res/js/audio-timings.js"/>
+      <file href="res/fonts/lexend-latin-wght.woff2"/>
+      <file href="res/fonts/OFL-Lexend.txt"/>
   </resource></resources>
 </manifest>

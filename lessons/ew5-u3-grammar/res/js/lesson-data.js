@@ -236,30 +236,25 @@
       // 3. Warm-Up CCQ (Meaning Before Form)
       {
         id: 'scr_warmup_ccq',
-        type: 'mcq',
+        type: 'concept',
         stage_id: 'stage_1_hook',
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O3',
         badge: 'Quick Check • Focus & Meaning',
-        cue: 'Think about what matters most in the sentence',
+        cue: 'Choose a card',
         guideIntro: 'Let us think! In the sentence, This bridge is made of stone, what do we care about MOST?',
-        prompt: 'In "This bridge is made of stone.", what do we care about MOST?',
+        image: 'assets/hero_stone_bridge.jpg',
+        sentence: [
+          { text: 'This bridge', role: 'obj' }, { text: 'is', role: 'be' }, { text: 'made', role: 'v3' }, { text: 'of stone.', role: 'rest' }
+        ],
+        sentenceAudio: 'pb_model_1',
+        sentencePlain: 'This bridge is made of stone.',
+        question: 'What matters most here?',
         audio: 'pb_model_1',
         maxAttempts: 2,
         options: [
-          {
-            iconKey: 'bridge',
-            text: 'The bridge itself and what it is made of',
-            isCorrect: true,
-            feedback: 'Yes! When you look at a bridge, you notice the bridge first — not the workers\' names!'
-          },
-          {
-            iconKey: 'workers',
-            text: 'The names of the people who carried the stones',
-            isCorrect: false,
-            misconception: 'ERR_PASSIVE_FOCUS_MISCONCEPTION',
-            hint: 'Look at the first two words: "This bridge...". Does the sign name any workers? Try again!'
-          }
+          { iconKey: 'bridge', text: 'The bridge and its stone', isCorrect: true, feedback: 'Yes! The bridge comes first.' },
+          { iconKey: 'workers', text: "The workers' names", isCorrect: false, misconception: 'ERR_PASSIVE_FOCUS_MISCONCEPTION', hint: 'Look at the first words: "This bridge…"' }
         ]
       },
 
@@ -267,13 +262,17 @@
       {
         id: 'scr_machine_1',
         type: 'machine',
+        stageTitle: 'From Active to Passive',
+        beTag: 'bridges = more than one → are',
+        v3Tag: 'regular verb: add -ed',
+        guideAudio: 'guide_scr_stage_1',
         stage_id: 'stage_2_discovery',
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O3',
         badge: 'Grammar Discovery • Step 1 of 3',
         title: 'From Active to Passive: Watch Words Move!',
-        cue: 'Press "Launch Simulation" to watch the receiver move & letters transform!',
-        guideIntro: 'Here is our transformation machine! Tap Launch Simulation to watch how the active sentence flips into passive.',
+        cue: 'Tap Next step to see each move',
+        guideIntro: 'Here is an active sentence. Tap Next step to see how it becomes passive, one move at a time.',
         media: { type: 'video', src: 'assets/video/bridge_build.mp4', label: 'Engineers design → Bridges are designed!' },
         activeFocus: 'Engineers (DOER) are highlighted first.',
         passiveFocus: 'Large bridges (RECEIVER) move to the front spotlight!',
@@ -307,29 +306,26 @@
       // 5. Clever CCQ #1
       {
         id: 'scr_ccq_1',
-        type: 'mcq',
+        type: 'concept',
         stage_id: 'stage_2_discovery',
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O3',
         badge: 'Concept Check • 1 of 3',
-        cue: 'Compare the active and passive sentences',
+        cue: 'Choose a card',
         guideIntro: 'Brain Spark check! In the passive sentence, Large bridges are designed by engineers, who becomes the star at the front?',
-        contextBox: 'Active: Engineers design large bridges.  |  Passive: Large bridges are designed by engineers.',
-        prompt: 'Both sentences are true! In the PASSIVE sentence, who becomes the STAR at the front?',
+        image: 'assets/suspension_bridge.jpg',
+        contextLine: { tag: 'Active', parts: [{ text: 'Engineers', role: 'agent' }, { text: 'design', role: 'rest' }, { text: 'large bridges.', role: 'obj' }] },
+        sentence: [
+          { text: 'Large bridges', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'designed', role: 'v3' }, { text: 'by engineers.', role: 'agent' }
+        ],
+        sentenceAudio: 'lab_pas_1',
+        sentencePlain: 'Large bridges are designed by engineers.',
+        question: 'Who is the star at the front?',
         audio: 'ccq_1',
         maxAttempts: 2,
         options: [
-          {
-            text: 'Large bridges (the receiver of the action)',
-            isCorrect: true,
-            feedback: 'Bullseye! The receiver flies to position #1 to become the star!'
-          },
-          {
-            text: 'Engineers (the doer)',
-            isCorrect: false,
-            misconception: 'ERR_WORD_ORDER',
-            hint: 'Remember which blue block flew across the machine to Slot #1!'
-          }
+          { iconKey: 'bridge', text: 'Large bridges', isCorrect: true, feedback: 'Yes! The receiver moves to the front.' },
+          { iconKey: 'workers', text: 'Engineers', isCorrect: false, misconception: 'ERR_WORD_ORDER', hint: 'Look at the first words of the passive sentence.' }
         ]
       },
 
@@ -337,13 +333,17 @@
       {
         id: 'scr_machine_2',
         type: 'machine',
+        stageTitle: 'An Irregular Verb: build → built',
+        beTag: 'one stone bridge → is',
+        v3Tag: 'irregular: d becomes t',
+        guideAudio: 'guide_scr_stage_2',
         stage_id: 'stage_2_discovery',
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O2',
         badge: 'Grammar Discovery • Step 2 of 3',
         title: 'Irregular Verb Morph: build → built',
-        cue: 'Watch metallic "build" ride into the spark chamber and forge "built"!',
-        guideIntro: 'Now watch an irregular verb inside the 3rd Form Machine! Tap Launch Simulation to see how build transforms!',
+        cue: 'Tap Next step to see each move',
+        guideIntro: 'Now an irregular verb. Tap Next step and watch build become built.',
         media: { type: 'video', src: 'assets/video/forge_build_built.mp4', hasSfx: true, label: '3D 3rd Form Machine: build → built!' },
         activeFocus: 'Workers (DOER) start the active sentence.',
         passiveFocus: 'A stone bridge (RECEIVER) leads the passive sentence!',
@@ -377,31 +377,25 @@
       // 7. Clever CCQ #2
       {
         id: 'scr_ccq_2',
-        type: 'mcq',
+        type: 'concept',
         stage_id: 'stage_2_discovery',
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O3',
         badge: 'Concept Check • 2 of 3',
-        cue: 'Who really does the action?',
-        guideIntro: 'Quick check! A stone bridge is built by workers. Does a stone bridge build itself?',
+        cue: 'Choose a card',
+        guideIntro: 'Quick check! Does a stone bridge build itself?',
         image: 'assets/hero_stone_bridge.jpg',
-        animPreset: 'stone_bridge',
-        contextBox: 'A stone bridge is built by workers.',
-        prompt: 'Quick check! Does a stone bridge build itself?!',
+        sentence: [
+          { text: 'A stone bridge', role: 'obj' }, { text: 'is', role: 'be' }, { text: 'built', role: 'v3' }, { text: 'by workers.', role: 'agent' }
+        ],
+        sentenceAudio: 'lab_pas_2',
+        sentencePlain: 'A stone bridge is built by workers.',
+        question: 'Does the bridge build itself?',
         audio: 'ccq_2',
         maxAttempts: 2,
         options: [
-          {
-            text: 'No! Workers build it — the stone bridge RECEIVES the action.',
-            isCorrect: true,
-            feedback: 'Right! Even though "A stone bridge" is first, workers do the building!'
-          },
-          {
-            text: 'Yes! The stones stack themselves into arches.',
-            isCorrect: false,
-            misconception: 'ERR_PASSIVE_FOCUS_MISCONCEPTION',
-            hint: 'Imagine heavy stones climbing up by themselves! Look after "by" — who builds it?'
-          }
+          { iconKey: 'workers', text: 'No — workers build it', isCorrect: true, feedback: 'Right! The bridge receives the action.' },
+          { iconKey: 'bridge', text: 'Yes — it builds itself', isCorrect: false, misconception: 'ERR_PASSIVE_FOCUS_MISCONCEPTION', hint: 'Who does the work? Look at "by workers".' }
         ]
       },
 
@@ -409,13 +403,17 @@
       {
         id: 'scr_machine_3',
         type: 'machine',
+        stageTitle: 'Uncountable Nouns: Bread → is',
+        beTag: 'bread is uncountable → is',
+        v3Tag: 'irregular: ke becomes de',
+        guideAudio: 'guide_scr_stage_3',
         stage_id: 'stage_2_discovery',
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O1',
         badge: 'Grammar Discovery • Step 3 of 3',
         title: 'Uncountable Nouns & V3 Swap: make → made',
-        cue: 'Watch why uncountable "Bread" chooses IS and "make" morphs to "made"',
-        guideIntro: 'Watch out for uncountable nouns like bread! Launch the simulation to see whether it takes is or are.',
+        cue: 'Tap Next step to see each move',
+        guideIntro: 'Watch out for uncountable nouns like bread. Tap Next step to see whether it takes is or are.',
         media: { type: 'image', src: 'assets/scene_bread_basket.jpg', gauge: '🍞 Bread = Uncountable (No "-s") → ALWAYS IS!', label: 'Uncountable Material Rule → IS' },
         activeFocus: 'Bakers (DOER) come first in Active voice.',
         passiveFocus: 'Bread (UNCOUNTABLE RECEIVER) always takes IS!',
@@ -449,31 +447,25 @@
       // 9. Clever CCQ #3 (The Uncountable Trap)
       {
         id: 'scr_ccq_3',
-        type: 'mcq',
+        type: 'concept',
         stage_id: 'stage_2_discovery',
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O1',
         badge: 'Concept Check • 3 of 3',
-        cue: 'Check countable vs. uncountable nouns',
-        guideIntro: 'Imagine a giant basket with lots of bread! Should we write is made or are made?',
+        cue: 'Choose a card',
+        guideIntro: 'Imagine a giant basket with LOTS of bread! Should we write is or are?',
         image: 'assets/scene_bread_basket.jpg',
-        animPreset: 'bread_basket',
-        contextBox: 'Bread ___ made by bakers.',
-        prompt: 'Imagine a giant basket with LOTS of bread! Should we write "is" or "are"?',
+        sentence: [
+          { text: 'Bread', role: 'obj' }, { text: '___', role: 'blank' }, { text: 'made', role: 'v3' }, { text: 'by bakers.', role: 'agent' }
+        ],
+        sentenceAudio: 'lab_pas_3',
+        sentencePlain: 'Bread is made by bakers.',
+        question: 'is or are?',
         audio: 'ccq_3',
         maxAttempts: 2,
         options: [
-          {
-            text: 'is — because "bread" is uncountable (never "breads"!)',
-            isCorrect: true,
-            feedback: 'Genius! Uncountable things (bread, wood, milk, silk) ALWAYS take "is"!'
-          },
-          {
-            text: 'are — because there is a lot of bread!',
-            isCorrect: false,
-            misconception: 'ERR_UNCOUNTABLE_ARE',
-            hint: 'Careful! Can we count "1 bread, 2 breads"? No! Uncountable nouns always take "is".'
-          }
+          { iconKey: 'one', text: 'is', blankText: 'is', isCorrect: true, feedback: 'Yes! Bread is uncountable → is.' },
+          { iconKey: 'many', text: 'are', blankText: 'are', isCorrect: false, misconception: 'ERR_UNCOUNTABLE_ARE', hint: 'We never say "breads". Uncountable → is.' }
         ]
       },
 
@@ -485,7 +477,7 @@
         pathType: 'core',
         badge: 'Build the Grammar Rule',
         title: 'Arrange the Passive Recipe!',
-        cue: '1) Order the 4 building blocks  2) Check & explore V3 verbs',
+        cue: 'Order the 4 blocks, then explore the V3 verbs',
         guideIntro: 'Put the four passive building blocks in order first, then check your recipe!',
         guideAudio: 'formula_arrange_instr',
         demoAudio: 'formula_arrange_demo',
@@ -758,7 +750,7 @@
         objective_id: 'EW5.U3.GRAM.O3',
         badge: "Reading & Matching • Pupil's Book p. 43 Ex. 2",
         title: 'Sequence How a Tunnel Is Built',
-        cue: 'Match each sentence beginning on the left to its ending on the right!',
+        cue: 'Match each beginning to its ending',
         guideIntro: 'Let us build the tunnel! First tap a numbered beginning on the left, then tap its matching ending on the right!',
         image: 'assets/tunnel_construction.jpg',
         pins: [
@@ -788,7 +780,7 @@
         objective_id: 'EW5.U3.GRAM.O3',
         badge: 'Word Order Practice • Workbook p. 30',
         title: 'Order the Words & Spot the V3 Verb',
-        cue: '1) Put the passive sentence in order  2) Tap the Past Participle (V3)',
+        cue: 'Put the words in order, then find the V3',
         guideIntro: 'Tap the word tiles in order to build the passive sentence, then click Check Sentence!',
         shuffled: ['people', 'is', 'English', 'by', 'spoken', 'many'],
         target: 'English is spoken by many people',
@@ -924,7 +916,7 @@
         isHots: true,
         badge: '🟣 Challenge Mission • Writer’s Studio',
         title: 'Transform Active → Passive & Judge "by..."',
-        cue: 'Step 1: Receiver  •  Step 2: is / are  •  Step 3: True V3  •  Step 4: Keep or omit "by..."',
+        cue: 'Build the passive sentence step by step',
         guideIntro: 'Level up your grammar! Build the complete passive sentence step by step, and decide if we need by or not.',
         audio: 'hots_create_instr',
         missions: [
@@ -1123,7 +1115,7 @@
         dynamicOnly: true,
         badge: '💛 Remedial Coaching • 4-Step Guide',
         title: 'Quick Video & Step-by-Step Passive Guide',
-        cue: 'Review each step or play the clip, then click Ready for Rematch Check!',
+        cue: 'Review the 4 steps, then tap Ready',
         guideIntro: 'Watch closely! Receiver first, then is or are, then V3, and by the doer. Look how it builds our sentence!',
         audio: 'formula_arrange_demo',
         videoSrc: 'assets/video/forge_build_built.mp4',
@@ -1291,6 +1283,27 @@
         }
       },
 
+      // v2 speaking practice: record → compare with the teacher → self-check (nothing is saved)
+      {
+        id: 'scr_speak',
+        type: 'speak',
+        stage_id: 'stage_5_hots',
+        pathType: 'core',
+        badge: 'Your Voice • Speaking Practice',
+        title: 'Say It Like the Teacher',
+        cue: 'Listen, record, compare',
+        guideIntro: 'Now it is your turn to speak! Listen to the teacher, record yourself, then compare the two.',
+        guideAudio: 'guide_scr_speak',
+        items: [
+          { text: 'Large stones are cut by workers.', audio: 'pb_stone_cut', image: 'assets/hero_stone_bridge.jpg',
+            parts: [{ text: 'Large stones', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'cut', role: 'v3' }, { text: 'by workers.', role: 'agent' }] },
+          { text: 'Large bridges are designed by engineers.', audio: 'lab_pas_1', image: 'assets/suspension_bridge.jpg',
+            parts: [{ text: 'Large bridges', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'designed', role: 'v3' }, { text: 'by engineers.', role: 'agent' }] },
+          { text: 'Bread is made by bakers.', audio: 'lab_pas_3', image: 'assets/scene_bread_basket.jpg',
+            parts: [{ text: 'Bread', role: 'obj' }, { text: 'is', role: 'be' }, { text: 'made', role: 'v3' }, { text: 'by bakers.', role: 'agent' }] }
+        ]
+      },
+
       // Fluency round with familiar language only (PEDAGOGY A5, Nation's fluency strand)
       {
         id: 'scr_fluency',
@@ -1342,7 +1355,7 @@
         objective_id: 'EW5.U3.GRAM.O3',
         isMastery: true,
         badge: '🟢 Mastery Check • 4 of 5 (No Hints)',
-        cue: 'Build the passive sentence — careful, there are extra tiles!',
+        cue: 'Careful: there are extra tiles!',
         guideIntro: 'Mastery check four! Build the passive sentence. Be careful, there are extra tiles!',
         guideAudio: 'guide_scr_mast_build',
         image: 'assets/tunnel_construction.jpg',
@@ -1367,7 +1380,7 @@
       // Mission 2 — Apply & Master
       'scr_retrieval', 'scr_interactive_video', 'scr_tunnel_seq',
       'scr_q_morph', 'scr_qa_1', 'scr_qa_2',
-      'scr_factory', 'scr_fluency',
+      'scr_factory', 'scr_fluency', 'scr_speak',
       'scr_hots_fix', 'scr_hots_eval', 'scr_hots_create',
       'scr_value',
       'scr_mast_1', 'scr_mast_2', 'scr_mast_v3', 'scr_mast_build', 'scr_mast_3',

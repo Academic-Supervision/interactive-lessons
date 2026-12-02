@@ -1,4 +1,4 @@
-# Pedagogy — Ajyal Almawaheb Interactive English Lessons
+# Pedagogy — Ajyal Al-Mawaheb Interactive English Lessons
 
 > Single source of truth for **how lessons teach**. Every model and author reads it before planning or editing a lesson.
 > All technical conventions (timings, colours, assets, SCORM, telemetry, QA) live in `ARCHITECTURE.md` §4 and `.agents/rules/`.
@@ -40,6 +40,10 @@ Every lesson follows this order; Part B says what fills stages 2–5.
 - Every video, image and sound matches the screen's topic exactly.
 - Motion and media are used only when they carry the meaning; nothing decorative competes for attention.
 - Animations that teach a rule move one step at a time, at the learner's tap, with everything else dimmed.
+- The English being taught is the largest text on the screen, always in the same colours for the same sentence parts, and its words light up as they are spoken.
+- **Type floor** (measured on a 1366 × 768 screen): the key sentence 32–40 px (≥ 30 px if it must wrap); any other English the learner reads, chooses, builds or types ≥ 24 px (≥ 22 px on a 1024-wide screen); prompts, grammar labels and feedback ≥ 18 px; badges, buttons and other navigation ≥ 14 px. If the text does not fit, show less at a time (one step, or a few items per part); never shrink the type.
+- Pictures that carry meaning are large enough to read their details; never a thumbnail beside the key sentence.
+- Every slide shows a small fixed number so teachers can point to it.
 - Instructions are spoken, with only a short key-word label on screen. Captions show the English being spoken in dialogues and texts.
 
 ### A5. Feedback and adaptation
@@ -92,7 +96,8 @@ Every lesson follows this order; Part B says what fills stages 2–5.
 ### B5. Speaking  *(task cycle)*
 - Model dialogue (audio) → a language bank of useful phrases → controlled practice (listen, repeat, record and compare) → purposeful task (role-play with a character, information gap).
 - Fluency during the task; accuracy feedback after it.
-- Stress and intonation shown visually; open recordings go to the teacher for review.
+- Stress and intonation shown visually: the learner records, compares their sound shape with the teacher's, and self-checks.
+- Recordings stay on the device and are never stored or sent; any automatic word check must run on the device.
 
 ### B6. Writing  *(model → guided → independent)*
 - Model text → notice its features (organisation, linkers, punctuation) → guided writing (build, order, complete sentences) → independent writing.

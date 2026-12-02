@@ -110,8 +110,12 @@
     if (oldVid) oldVid.remove();
   }
 
+  let activeAnimators = [];
   function clearAsyncVisuals() {
     chatToken += 1;
+    stopKaraoke();
+    activeAnimators.forEach((a) => { try { a.kill(); } catch (e) {} });
+    activeAnimators = [];
     machineTimers.forEach((t) => clearTimeout(t));
     machineTimers = [];
     if (activeMachineTl) {
@@ -1139,6 +1143,48 @@
   }
 
   global.__ajyalUnlockAudio = unlockParentAudioFromGesture;
+
+  // ---- v2 full screen: default after Start, with an exit / re-enter control ----
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const d = document.documentElement;
+    const can = Boolean(d.requestFullscreen || d.webkitRequestFullscreen);
+    const enabled = document.fullscreenEnabled !== undefined ? document.fullscreenEnabled : Boolean(document.webkitFullscreenEnabled);
+    return can && enabled !== false;
+  }
+  function enterFullscreen() {
+    const d = document.documentElement;
+    try {
+      const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : (d.webkitRequestFullscreen ? d.webkitRequestFullscreen() : null);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) { /* blocked (e.g. LMS frame without allow="fullscreen"): stay in the window */ }
+  }
+  function exitFullscreen() {
+    try {
+      const p = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+  function syncFsToggle() {
+    const b = document.getElementById('fsToggleBtn');
+    if (!b) return;
+    if (!fsSupported() || !STATE.fsOffered) { b.hidden = true; return; }
+    const on = Boolean(fsElement());
+    b.hidden = false;
+    b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    const lbl = document.getElementById('fsToggleLabel');
+    if (lbl) lbl.textContent = on ? 'Exit full screen' : 'Full screen';
+    b.querySelector('path').setAttribute('d', on
+      ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'
+      : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+  }
+  global.__ajyalEnterFullscreen = () => {
+    STATE.fsOffered = true;
+    if (fsSupported()) enterFullscreen();
+    syncFsToggle();
+  };
+  document.addEventListener('fullscreenchange', syncFsToggle);
+  document.addEventListener('webkitfullscreenchange', syncFsToggle);
   document.addEventListener('pointerdown', ensureAudioCtx, { once: true, passive: true });
 
   function getSvgIcon(key) {
@@ -1149,7 +1195,14 @@
       arches2: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 19h20M3 19v-5a4.5 4.5 0 0 1 9 0v5M12 19v-5a4.5 4.5 0 0 1 9 0v5"/></svg>',
       gear: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M2 12h3m14 0h3M4.9 19.1l2.1-2.1m10-10l2.1-2.1"/></svg>'
     };
-    return svgs[key] || '';
+    const big = {
+      star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+      one: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="8" width="10" height="9" rx="4"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+      many: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="11" width="7" height="7" rx="3"/><rect x="8.5" y="5" width="7" height="7" rx="3"/><rect x="14.5" y="11" width="7" height="7" rx="3"/></svg>',
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.5 4.5 10.5-10.5"/></svg>',
+      cross: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    };
+    return svgs[key] || big[key] || '';
   }
 
   function modernPointerHtml(id, dir = 'right', cls = 'guide-hand', styleAttr = '') {
@@ -1189,6 +1242,7 @@
   // screen stays silent and the on-screen text carries the instruction. After recording, move the id
   // into STUDIO_AUDIO_IDS above and add <file href="res/audio/<id>.mp3"/> to imsmanifest.xml.
   const PENDING_STUDIO_AUDIO = [
+    'guide_scr_stage_1', 'guide_scr_stage_2', 'guide_scr_stage_3', 'guide_scr_speak',
     'guide_scr_mission_break', 'guide_scr_retrieval', 'guide_scr_q_morph', 'qm_bread_q', 'qm_stones_q',
     'guide_scr_factory', 'guide_scr_fluency', 'guide_scr_mast_v3', 'guide_scr_mast_build',
     'guide_recheck_intro', 'finale_keep_practising'
@@ -1202,7 +1256,7 @@
     }
   }
 
-  function playMp3(audioId, btnEl, onEnded) {
+  function playMp3(audioId, btnEl, onEnded, onStart) {
     if (!audioId) {
       if (onEnded) onEnded();
       return;
@@ -1222,6 +1276,7 @@
       if (activeAudioBtn) activeAudioBtn.classList.add('playing', 'speaking-now');
       audio.addEventListener('ended', finish);
       audio.addEventListener('error', finish);
+      if (typeof onStart === 'function') audio.addEventListener('playing', () => onStart(audio), { once: true });
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => finish());
@@ -1250,7 +1305,7 @@
     const run = () => {
       if (isStale()) return;
       if (studioAudioId && (STUDIO_AUDIO_IDS.has(studioAudioId) || studioAudioId.startsWith('off_'))) {
-        playMp3(studioAudioId, btnEl, onEnd);
+        playMp3(studioAudioId, btnEl, onEnd, opts.onStart);
       } else if (onEnd && !isStale()) {
         onEnd();
       }
@@ -1347,74 +1402,6 @@
   }
 
   // --- Flying Capsule Helper (GPU-Composited GSAP Curved Arc Coordinate Flight) ---
-  function flyCapsule(fromEl, toEl, cls, initialHtml, midFlightHtml, onDone, durationSec = 0.68) {
-    if (!fromEl || !toEl) {
-      if (onDone) onDone();
-      return null;
-    }
-    const r1 = fromEl.getBoundingClientRect();
-    const r2 = toEl.getBoundingClientRect();
-    const dx = r2.left - r1.left;
-    const dy = r2.top - r1.top;
-    const glowTarget = toEl.querySelector('.m-empty-slot') || (toEl.classList.contains('m-empty-slot') ? toEl : null);
-
-    if (!global.gsap || isReducedMotion()) {
-      const flyer = document.createElement('div');
-      flyer.className = `m-block ${cls} flying-capsule`;
-      flyer.innerHTML = midFlightHtml || initialHtml;
-      flyer.style.left = r2.left + 'px';
-      flyer.style.top = r2.top + 'px';
-      document.body.appendChild(flyer);
-      const t = setTimeout(() => {
-        flyer.remove();
-        if (onDone) onDone();
-      }, 140);
-      machineTimers.push(t);
-      return null;
-    }
-
-    if (glowTarget) glowTarget.classList.add('slot-target-glow');
-    const flyer = document.createElement('div');
-    flyer.className = `m-block ${cls} flying-capsule`;
-    flyer.innerHTML = initialHtml;
-    flyer.style.left = r1.left + 'px';
-    flyer.style.top = r1.top + 'px';
-    document.body.appendChild(flyer);
-
-    const tl = global.gsap.timeline({
-      onComplete: () => {
-        if (glowTarget) glowTarget.classList.remove('slot-target-glow');
-        if (activeFlightTl === tl) activeFlightTl = null;
-        flyer.remove();
-        if (onDone) onDone();
-      }
-    });
-    activeFlightTl = tl;
-
-    const midX = dx * 0.5;
-    const midY = dy * 0.5 - Math.min(34, Math.max(18, Math.abs(dy) * 0.22 + 16));
-    tl.fromTo(
-      flyer,
-      { x: 0, y: 0, scale: 0.96, autoAlpha: 0.96 },
-      { x: midX, y: midY, scale: 1.12, autoAlpha: 1, duration: durationSec * 0.45, ease: 'power2.out' }
-    ).to(
-      flyer,
-      { x: dx, y: dy, scale: 1.03, duration: durationSec * 0.40, ease: 'power2.inOut' }
-    ).to(
-      flyer,
-      { scale: 1, duration: durationSec * 0.15, ease: 'power2.out' }
-    );
-
-    if (midFlightHtml) {
-      tl.call(() => {
-        flyer.innerHTML = midFlightHtml;
-        global.gsap.fromTo(flyer, { scale: 1.18 }, { scale: 1.08, duration: 0.18, ease: MOTION.pop });
-      }, null, durationSec * 0.42);
-    }
-
-    return tl;
-  }
-
   // --- 1. Rich Interactive Hero ---
   function renderHero(body, scr) {
     body.innerHTML = `
@@ -1503,7 +1490,7 @@
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="situation-full-stage">
         <div class="scene-frame" id="tripSceneFrame">
-          <img src="${esc(scr.image)}" id="tripSceneImg" alt="Omar and Dad approaching the stone bridge and green roadside sign" class="scene-img" />
+          <img src="${esc(scr.image)}" id="tripSceneImg" data-intro-target alt="Omar and Dad approaching the stone bridge and green roadside sign" class="scene-img" />
           <button type="button" class="sign-hotspot" id="tapSignBtn" title="Click the green Stone Bridge sign ahead">
             <span>🔍 Read Sign</span>
           </button>
@@ -1578,18 +1565,39 @@
       playDialogueSequence();
     };
 
+    // v2.1: one tap, one camera move. The car photo is lifted into a fixed layer and handed to the sign
+    // screen, which carries the same move on to the readable board (renderSituationSign → signFlyIn).
     signBtn.onclick = () => {
       if (zooming) return;
       zooming = true;
       clearAsyncVisuals();
       stopAllAudio();
       const img = body.querySelector('#tripSceneImg');
-      if (signBtn) signBtn.style.opacity = '0';
-      if (handCue) handCue.style.display = 'none';
-      if (banner) banner.style.opacity = '0';
-      if (img) img.classList.add('zooming-to-sign');
-      const delayMs = isReducedMotion() ? 220 : 1050;
-      machineTimers.push(setTimeout(() => navigate(1), delayMs));
+      if (!img || !global.gsap || isReducedMotion()) {
+        STATE.signZoomed = true;
+        navigate(1);
+        return;
+      }
+      const fr = img.getBoundingClientRect();
+      const sr = signBtn.getBoundingClientRect();
+      const frameCs = getComputedStyle(img.parentElement);
+      const radius = Math.max(0, parseFloat(frameCs.borderTopLeftRadius) - parseFloat(frameCs.borderTopWidth || '0'));
+      const ov = document.createElement('div');
+      ov.className = 'sign-fly';
+      Object.assign(ov.style, { left: fr.left + 'px', top: fr.top + 'px', width: fr.width + 'px', height: fr.height + 'px', borderRadius: radius + 'px' });
+      const im = document.createElement('img');
+      im.src = img.currentSrc || img.src;
+      im.alt = '';
+      im.className = 'sign-fly-img';
+      Object.assign(im.style, { width: fr.width + 'px', height: fr.height + 'px' });
+      ov.appendChild(im);
+      document.body.appendChild(ov);
+      STATE.signFly = {
+        F1: { x: fr.left, y: fr.top, w: fr.width, h: fr.height },
+        S1: { x: sr.left, y: sr.top, w: sr.width, h: sr.height },
+        radius, ov, im
+      };
+      navigate(1);
     };
 
     onSituationIntroDone = () => {
@@ -1608,85 +1616,834 @@
   }
 
   // --- 3. Straight-On Stone Bridge Visitor Signboard Showcase ---
+  // =====================================================================
+  // v2 — Words light up as they are spoken (shared by sign, stage, speaking, concept cards)
+  // =====================================================================
+  let activeKaraoke = null;
+
+  function syllableWeight(word) {
+    const w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (!w) return 0.4;
+    const groups = w.replace(/e$/, '').match(/[aeiouy]+/g);
+    return Math.max(1, groups ? groups.length : 1);
+  }
+
+  // Word start times (s) for a clip: split the voiced span by syllables, then snap each boundary
+  // to the quietest 20 ms frame within ±120 ms (the natural gap between spoken words).
+  function wordStartTimes(clipId, words, duration) {
+    const env = global.AUDIO_ENV && global.AUDIO_ENV[clipId];
+    const hop = global.AUDIO_ENV_HOP || 0.02;
+    const weights = words.map(syllableWeight);
+    const total = weights.reduce((a, b) => a + b, 0) || 1;
+    if (!env) {
+      const d = duration || words.length * 0.35;
+      let acc = 0;
+      return weights.map((w) => { const t = (acc / total) * d; acc += w; return t; });
+    }
+    const db = Array.from(env, (c) => c.charCodeAt(0) - 48);
+    let a = 0;
+    while (a < db.length - 1 && db[a] > 45) a++;
+    let b = db.length - 1;
+    while (b > a && db[b] > 45) b--;
+    const starts = [a];
+    let acc = 0;
+    for (let i = 0; i < words.length - 1; i++) {
+      acc += weights[i];
+      const k = Math.round(a + (b - a) * (acc / total));
+      let best = k;
+      for (let j = Math.max(a + 1, k - 6); j <= Math.min(b - 1, k + 6); j++) if (db[j] > db[best]) best = j;
+      starts.push(Math.max(best, starts[starts.length - 1] + 2));
+    }
+    return starts.map((f) => f * hop);
+  }
+
+  function stopKaraoke() {
+    if (activeKaraoke) { activeKaraoke.stop(); activeKaraoke = null; }
+  }
+
+  // Play a clip and light its words. `wordEls` are the word spans in reading order.
+  function speakWithWords(text, clipId, wordEls, btnEl, onEnd) {
+    stopKaraoke();
+    const words = wordEls.map((el) => el.textContent);
+    let raf = null;
+    let audioRef = null;
+    let times = null;
+    const clear = () => wordEls.forEach((el) => el.classList.remove('word-on', 'word-done'));
+    const tick = () => {
+      if (!audioRef) return;
+      if (!times) times = wordStartTimes(clipId, words, audioRef.duration);
+      const t = audioRef.currentTime;
+      let idx = -1;
+      for (let i = 0; i < times.length; i++) if (t >= times[i] - 0.03) idx = i;
+      wordEls.forEach((el, i) => {
+        el.classList.toggle('word-on', i === idx);
+        el.classList.toggle('word-done', i < idx);
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    const session = {
+      stop() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = null;
+        clear();
+      }
+    };
+    activeKaraoke = session;
+    speakText(text, clipId, btnEl, {
+      mode: 'user',
+      onStart: (audio) => {
+        if (activeKaraoke !== session) return;
+        audioRef = audio;
+        raf = requestAnimationFrame(tick);
+      },
+      onEnd: () => {
+        if (activeKaraoke === session) { session.stop(); activeKaraoke = null; }
+        if (onEnd) onEnd();
+      }
+    });
+  }
+
+  // HTML for a sentence split into role parts, each part split into word spans.
+  function roleSentenceHtml(parts, extraClass) {
+    return parts.map((p) => {
+      const words = String(p.text).split(/\s+/).filter(Boolean)
+        .map((w) => `<span class="kw">${esc(w)}</span>`).join(' ');
+      return `<span class="rp rp-${esc(p.role || 'rest')}${p.filled ? ' is-filled' : ''} ${extraClass || ''}" data-role="${esc(p.role || 'rest')}">${words}</span>`;
+    }).join(' ');
+  }
+
+  // Largest font size (max → min px) at which `el` stays on one line inside `box`.
+  // If even `min` does not fit, the sentence wraps onto two lines at `wrapSize` px (never smaller).
+  function fitOneLine(el, box, max, min, wrapSize) {
+    if (!el || !box) return;
+    let fs = max;
+    el.style.whiteSpace = 'nowrap';
+    el.style.fontSize = fs + 'px';
+    const room = () => {
+      const cs = getComputedStyle(box);
+      const others = Array.from(box.children).filter((c) => c !== el).reduce((a, c) => a + c.getBoundingClientRect().width, 0);
+      const gap = parseFloat(cs.columnGap || cs.gap || '0') * Math.max(0, box.children.length - 1);
+      return box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - others - gap;
+    };
+    const avail = room();
+    const width = () => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+    while (fs > min && width() > avail + 1) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    if (width() > avail + 1 && wrapSize) {
+      el.style.whiteSpace = 'normal';
+      el.style.fontSize = wrapSize + 'px';
+      el.style.flex = '1 1 auto';
+      el.style.minWidth = '0';
+    }
+  }
+
+  function speakerSvg() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18.6V5.4L7.6 9.5H4z" fill="currentColor"/><path d="M15.5 8.6a4.6 4.6 0 0 1 0 6.8M18 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  }
+
+  // =====================================================================
+  // v2 — Sign slide: the camera keeps walking toward the sign until the lines are easy to read
+  // =====================================================================
+  const SIGN_IMG = { w: 1376, h: 768, panel: { x: 472, y: 238, w: 450, h: 224 }, board: { x: 440, y: 72, w: 516, h: 420 } };
+
+  function signGeometry(stage) {
+    const W = stage.clientWidth;
+    const H = stage.clientHeight;
+    const k = Math.max(W / SIGN_IMG.w, H / SIGN_IMG.h);
+    const offX = (W - SIGN_IMG.w * k) / 2;
+    const offY = (H - SIGN_IMG.h * k) / 2;
+    const P0 = { x: offX + SIGN_IMG.panel.x * k, y: offY + SIGN_IMG.panel.y * k, w: SIGN_IMG.panel.w * k, h: SIGN_IMG.panel.h * k };
+    const B0 = { x: offX + SIGN_IMG.board.x * k, y: offY + SIGN_IMG.board.y * k, w: SIGN_IMG.board.w * k, h: SIGN_IMG.board.h * k };
+    const Z = Math.min((0.94 * W) / P0.w, (0.9 * H) / P0.h);
+    const c0 = { x: P0.x + P0.w / 2, y: P0.y + P0.h / 2 };
+    const T = { x: W / 2 - Z * c0.x, y: H / 2 - Z * c0.y };
+    const P1 = { x: W / 2 - (Z * P0.w) / 2, y: H / 2 - (Z * P0.h) / 2, w: Z * P0.w, h: Z * P0.h };
+    return { W, H, P0, B0, P1, Z, T };
+  }
+
   function renderSituationSign(body, scr) {
-    const activeIdx = typeof STATE.signModelIdx === 'number' ? STATE.signModelIdx : 0;
-    const activeModel = scr.models[activeIdx] || scr.models[0];
+    startTimer(scr.id);
+    const zoomed = Boolean(STATE.signZoomed);
+    if (!STATE.signLinesHeard) STATE.signLinesHeard = {};
+    const heard = STATE.signLinesHeard;
+    const allHeard = scr.models.every((_, i) => heard[i]);
 
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-core">${esc(scr.badge)}</span>
-        <span class="cue-pill">${esc(scr.cue)}</span>
+        <span class="cue-pill" id="szCue">${zoomed ? 'Tap a line to hear it' : 'Tap the sign to walk closer'}</span>
       </div>
-      <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div class="sign-monument-wrap">
-        <div class="sign-monument-stage">
-          <img src="${esc(scr.image)}" alt="Eye-level view standing in front of the green Stone Bridge visitor signboard" class="sign-monument-img" />
-          <div class="bridge-detail-pin" id="bridgeDetailPin" style="left:${esc(activeModel.pinLeft || '28%')};top:${esc(activeModel.pinTop || '45%')};">
-            ${esc(activeModel.detailBadge || '🏛️ Stone Bridge')}
-          </div>
-          <div class="bridge-callout-card" id="bridgeDetailCallout">
-            <div class="bridge-callout-title">${esc(activeModel.detailBadge || '🏛️ Heritage Notice')}</div>
-            <div class="bridge-callout-text">${esc(activeModel.detailNote || activeModel.plain)}</div>
-          </div>
-          <div class="sign-board-mounted" id="signBoard">
-            <div class="sign-plaque-hdr">
-              <span>🏛️ Visitor Notice</span>
-              <span>${!STATE.signHeard ? modernPointerHtml('signHandCue', 'down', 'guide-hand inline-hand') + ' ' : ''}🔊 Tap a line</span>
-            </div>
-          </div>
+      <h2 class="screen-title" id="szTitle">${zoomed ? 'Which words come first?' : esc(scr.title)}</h2>
+      <div class="sz-stage" id="szStage">
+        <div class="sz-zoom" id="szZoom"><img src="${esc(scr.image)}" alt="A green Stone Bridge visitor sign beside a river and a stone bridge" class="sz-img" /></div>
+        <button type="button" class="sz-hot" id="szHot" aria-label="Walk closer to read the sign" ${zoomed ? 'hidden' : ''}>
+          ${modernPointerHtml('szHand', 'down', 'guide-hand')}
+        </button>
+        <div class="sz-board" id="szBoard" ${zoomed ? '' : 'aria-hidden="true"'}>
+          <div class="sz-head ${allHeard ? 'is-found' : ''}" id="szHead">${allHeard ? 'In every line, the <b>thing</b> comes first.' : 'Visitor Notice'}</div>
+          <div class="sz-lines" id="szLines"></div>
         </div>
       </div>
     `;
 
-    const sb = body.querySelector('#signBoard');
-    const pinEl = body.querySelector('#bridgeDetailPin');
-    const calloutEl = body.querySelector('#bridgeDetailCallout');
+    const stage = body.querySelector('#szStage');
+    const zoomEl = body.querySelector('#szZoom');
+    const board = body.querySelector('#szBoard');
+    const lines = body.querySelector('#szLines');
 
-    scr.models.forEach((m, idx) => {
+    scr.models.forEach((m, i) => {
       const row = document.createElement('div');
-      row.className = 'sign-sentence' + (idx === activeIdx ? ' active-plaque' : '');
-      const spans = m.parts
-        .map((p) => {
-          const cls =
-            p.role === 'obj' ? 'hl-obj' : p.role === 'be' ? 'hl-be' : p.role === 'v3' ? 'hl-v3' : p.role === 'agent' ? 'hl-agent' : '';
-          return cls ? `<span class="${cls}">${esc(p.text)}</span>` : esc(p.text);
-        })
-        .join(' ');
-      row.innerHTML = `<div>${spans}</div>`;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'audio-btn';
-      btn.innerHTML = '🔊';
-
-      const activateLine = () => {
-        STATE.signModelIdx = idx;
+      row.className = 'sz-line' + (heard[i] ? ' is-heard' : '');
+      row.innerHTML = `
+        <span class="sz-text">${roleSentenceHtml(m.parts)}</span>
+        <button type="button" class="sz-play" aria-label="Listen: ${esc(m.plain)}">${speakerSvg()}</button>`;
+      const play = () => {
+        if (!STATE.signZoomed) return;
         STATE.signHeard = true;
-        sb.querySelectorAll('.sign-sentence').forEach((el, j) => el.classList.toggle('active-plaque', j === idx));
-        const cue = body.querySelector('#signHandCue');
-        if (cue) cue.remove();
-        if (pinEl) {
-          pinEl.style.left = m.pinLeft || '28%';
-          pinEl.style.top = m.pinTop || '45%';
-          pinEl.textContent = m.detailBadge || '🏛️ Stone Bridge';
-        }
-        if (calloutEl) {
-          calloutEl.innerHTML = `<div class="bridge-callout-title">${esc(m.detailBadge || '🏛️ Heritage Notice')}</div><div class="bridge-callout-text">${esc(m.detailNote || m.plain)}</div>`;
-        }
+        heard[i] = true;
+        row.classList.add('is-heard');
+        lines.querySelectorAll('.sz-line').forEach((r) => r.classList.toggle('is-playing', r === row));
         refreshFooterNextCue(scr);
-        speakText(m.plain, m.audio, btn);
+        speakWithWords(m.plain, m.audio, Array.from(row.querySelectorAll('.kw')), row.querySelector('.sz-play'), () => {
+          row.classList.remove('is-playing');
+          if (scr.models.every((_, j) => heard[j])) {
+            const head = body.querySelector('#szHead');
+            if (head && !head.classList.contains('is-found')) {
+              head.classList.add('is-found');
+              head.innerHTML = 'In every line, the <b>thing</b> comes first.';
+              if (global.gsap && !isReducedMotion()) {
+                global.gsap.from(head, { y: -8, autoAlpha: 0, duration: MOTION.base, ease: MOTION.ease, clearProps: 'transform,opacity,visibility' });
+                global.gsap.fromTo(lines.querySelectorAll('.rp-obj'), { scale: 1 }, { scale: 1.06, duration: 0.18, yoyo: true, repeat: 1, stagger: 0.12, ease: MOTION.ease });
+              }
+              telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'discovery_pattern_revealed', response_payload: { pattern: 'receiver_first' }, duration_ms: elapsedMs(scr.id) });
+            }
+          }
+        });
       };
-
-      row.onclick = (e) => {
-        if (e.target === btn) return;
-        activateLine();
-      };
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        activateLine();
-      };
-      row.appendChild(btn);
-      sb.appendChild(row);
+      row.onclick = play;
+      lines.appendChild(row);
     });
+
+    // Lay out the crisp board at its final (zoomed) rectangle and fit the text to it.
+    const layout = () => {
+      const g = signGeometry(stage);
+      Object.assign(board.style, { left: g.P1.x + 'px', top: g.P1.y + 'px', width: g.P1.w + 'px', height: g.P1.h + 'px' });
+      const hot = body.querySelector('#szHot');
+      if (hot) Object.assign(hot.style, { left: g.B0.x + 'px', top: g.B0.y + 'px', width: g.B0.w + 'px', height: g.B0.h + 'px' });
+      // largest font (40 → 26px) at which every line fits on one row
+      let fs = 40;
+      board.style.setProperty('--sz-font', fs + 'px');
+      const fits = () => Array.from(lines.querySelectorAll('.sz-text')).every((t) => t.scrollWidth <= t.clientWidth + 1);
+      while (fs > 26 && !fits()) { fs -= 1; board.style.setProperty('--sz-font', fs + 'px'); }
+      return g;
+    };
+
+    const g = layout();
+    if (zoomed) {
+      global.gsap ? global.gsap.set(zoomEl, { x: g.T.x, y: g.T.y, scale: g.Z, transformOrigin: '0 0' })
+        : (zoomEl.style.transform = `translate(${g.T.x}px, ${g.T.y}px) scale(${g.Z})`);
+      board.classList.add('is-live');
+    } else {
+      board.style.opacity = '0';
+    }
+
+    const walkCloser = () => {
+      if (STATE.signZoomed) return;
+      STATE.signZoomed = true;
+      const hot = body.querySelector('#szHot');
+      if (hot) hot.hidden = true;
+      const gg = layout();
+      telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'sign_zoomed', duration_ms: elapsedMs(scr.id) });
+      const finish = () => {
+        board.classList.add('is-live');
+        board.removeAttribute('aria-hidden');
+        body.querySelector('#szTitle').textContent = 'Which words come first?';
+        body.querySelector('#szCue').textContent = 'Tap a line to hear it';
+        refreshFooterNextCue(scr);
+        if (global.gsap && !isReducedMotion()) {
+          global.gsap.from(lines.querySelectorAll('.sz-play'), { scale: 0.85, autoAlpha: 0, duration: MOTION.fast, stagger: 0.05, ease: MOTION.ease, clearProps: 'transform,opacity,visibility' });
+        }
+      };
+      if (!global.gsap || isReducedMotion()) {
+        if (global.gsap) global.gsap.set(zoomEl, { x: gg.T.x, y: gg.T.y, scale: gg.Z, transformOrigin: '0 0' });
+        board.style.transition = 'opacity 220ms ease';
+        board.style.opacity = '1';
+        finish();
+        return;
+      }
+      // One camera move: the photo and the crisp board share the same affine path, so they stay locked.
+      const D = 1.5;
+      const tl = global.gsap.timeline({ onComplete: finish });
+      tl.fromTo(zoomEl, { x: 0, y: 0, scale: 1, transformOrigin: '0 0' },
+        { x: gg.T.x, y: gg.T.y, scale: gg.Z, duration: D, ease: 'power3.inOut' }, 0);
+      tl.fromTo(board, { x: gg.P0.x - gg.P1.x, y: gg.P0.y - gg.P1.y, scale: 1 / gg.Z, transformOrigin: '0 0' },
+        { x: 0, y: 0, scale: 1, duration: D, ease: 'power3.inOut' }, 0);
+      tl.fromTo(board, { opacity: 0 }, { opacity: 1, duration: D * 0.4, ease: 'none' }, D * 0.45);
+      tl.fromTo(zoomEl.querySelector('.sz-img'), { filter: 'blur(0px)' }, { filter: 'blur(1.2px)', duration: D * 0.5, ease: 'none' }, D * 0.5);
+      tl.call(() => { global.gsap.set(board, { clearProps: 'transform' }); }, null, D);
+      activeAnimators.push(tl);
+    };
+    const hot = body.querySelector('#szHot');
+    if (hot && !zoomed) hot.onclick = walkCloser;
+    if (zoomed && global.gsap) global.gsap.set(zoomEl.querySelector('.sz-img'), { filter: 'blur(1.2px)' });
+
+    // v2.1 — arriving from the car with one tap: continue the same camera move without a second tap.
+    const fly = STATE.signFly;
+    STATE.signFly = null;
+    if (fly && !zoomed) signFlyIn(fly);
+    else if (fly && fly.ov) fly.ov.remove();
+
+    function signFlyIn(f) {
+      STATE.signZoomed = true;
+      if (hot) hot.hidden = true;
+      telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'sign_zoomed', duration_ms: elapsedMs(scr.id) });
+      body.querySelector('#szTitle').textContent = 'Which words come first?';
+      body.querySelector('#szCue').textContent = 'Tap a line to hear it';
+      const gg = layout();
+      const sr = stage.getBoundingClientRect();
+      const F2 = { x: sr.left, y: sr.top, w: sr.width, h: sr.height };
+      const B0c = { x: gg.B0.x + gg.B0.w / 2, y: gg.B0.y + gg.B0.h / 2 };
+      const S1c = { x: f.S1.x + f.S1.w / 2, y: f.S1.y + f.S1.h / 2 };
+      const endC = { x: F2.x + gg.T.x + gg.Z * B0c.x, y: F2.y + gg.T.y + gg.Z * B0c.y };
+      const endW = gg.Z * gg.B0.w;
+      const s1c = { x: S1c.x - f.F1.x, y: S1c.y - f.F1.y };
+      const r2 = parseFloat(getComputedStyle(stage).borderTopLeftRadius) || 20;
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const ramp = (e, a, b) => Math.min(1, Math.max(0, (e - a) / (b - a)));
+      const smooth = (x) => x * x * (3 - 2 * x);
+      const img2 = zoomEl.querySelector('.sz-img');
+      const apply = (e) => {
+        // one "camera": the sign's centre and width follow a single path from the car photo to the board
+        const c = { x: lerp(S1c.x, endC.x, e), y: lerp(S1c.y, endC.y, e) };
+        const w = f.S1.w * Math.pow(endW / f.S1.w, e);
+        // frame: from the car picture's rectangle to the sign stage
+        const fe = smooth(ramp(e, 0, 0.55));
+        const C = { x: lerp(f.F1.x, F2.x, fe), y: lerp(f.F1.y, F2.y, fe), w: lerp(f.F1.w, F2.w, fe), h: lerp(f.F1.h, F2.h, fe) };
+        Object.assign(f.ov.style, { left: C.x + 'px', top: C.y + 'px', width: C.w + 'px', height: C.h + 'px', borderRadius: lerp(f.radius, r2, fe) + 'px' });
+        const k = w / f.S1.w;
+        // keep the car photo covering its frame (no empty edges while the frame widens)
+        let ix = c.x - k * s1c.x - C.x;
+        let iy = c.y - k * s1c.y - C.y;
+        const iw = k * f.F1.w, ih = k * f.F1.h;
+        if (iw >= C.w) ix = Math.min(0, Math.max(C.w - iw, ix));
+        if (ih >= C.h) iy = Math.min(0, Math.max(C.h - ih, iy));
+        f.im.style.transform = `translate(${ix.toFixed(2)}px, ${iy.toFixed(2)}px) scale(${k.toFixed(4)})`;
+        f.ov.style.opacity = String(1 - smooth(ramp(e, 0.36, 0.6)));
+        // close photo of the same sign, locked to the same path
+        const z = w / gg.B0.w;
+        const T = { x: c.x - F2.x - z * B0c.x, y: c.y - F2.y - z * B0c.y };
+        global.gsap.set(zoomEl, { x: T.x, y: T.y, scale: z, transformOrigin: '0 0' });
+        zoomEl.style.opacity = String(smooth(ramp(e, 0.28, 0.52)));
+        img2.style.filter = `blur(${(1.2 * ramp(e, 0.55, 1)).toFixed(2)}px)`;
+        // the stage shows only inside the moving frame until the frame has arrived
+        const ins = [Math.max(0, C.y - F2.y), Math.max(0, F2.x + F2.w - C.x - C.w), Math.max(0, F2.y + F2.h - C.y - C.h), Math.max(0, C.x - F2.x)];
+        stage.style.clipPath = fe < 1 ? `inset(${ins.map((v) => v.toFixed(1) + 'px').join(' ')} round ${lerp(f.radius, r2, fe).toFixed(1)}px)` : '';
+        // crisp board rides on the photo's panel
+        const P = { x: T.x + z * gg.P0.x, y: T.y + z * gg.P0.y };
+        global.gsap.set(board, { x: P.x - gg.P1.x, y: P.y - gg.P1.y, scale: z / gg.Z, transformOrigin: '0 0' });
+        board.style.opacity = String(smooth(ramp(e, 0.62, 0.86)));
+      };
+      const done = () => {
+        if (f.ov) f.ov.remove();
+        stage.style.clipPath = '';
+        zoomEl.style.opacity = '';
+        board.style.opacity = '1';
+        global.gsap.set(board, { clearProps: 'transform' });
+        global.gsap.set(zoomEl, { x: gg.T.x, y: gg.T.y, scale: gg.Z, transformOrigin: '0 0' });
+        board.classList.add('is-live');
+        board.removeAttribute('aria-hidden');
+        refreshFooterNextCue(scr);
+        global.gsap.from(lines.querySelectorAll('.sz-play'), { scale: 0.85, autoAlpha: 0, duration: MOTION.fast, stagger: 0.05, ease: MOTION.ease, clearProps: 'transform,opacity,visibility' });
+      };
+      apply(0);
+      const prog = { e: 0 };
+      const tw = global.gsap.to(prog, { e: 1, duration: 2.1, ease: 'power2.inOut', onUpdate: () => apply(prog.e), onComplete: done });
+      activeAnimators.push({ kill() { tw.kill(); if (f.ov) f.ov.remove(); stage.style.clipPath = ''; } });
+    }
+  }
+
+  // =====================================================================
+  // v2 — Concept card: sentence strip → short question → big picture cards → feedback on the card
+  // =====================================================================
+  const MISCONCEPTION_TAGS = {
+    ERR_SINGULAR_ARE_INSTEAD_OF_IS: 'one thing → is',
+    ERR_PLURAL_IS_INSTEAD_OF_ARE: 'more than one → are',
+    ERR_UNCOUNTABLE_ARE: 'uncountable → is',
+    ERR_MISSING_BE_VERB: 'needs is / are',
+    ERR_V1_INSTEAD_OF_V3: 'needs the V3',
+    ERR_V2_INSTEAD_OF_V3: 'needs the V3',
+    ERR_WORD_ORDER: 'check the order',
+    ERR_PASSIVE_FOCUS_MISCONCEPTION: 'look at the first words'
+  };
+
+  function renderConceptCard(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.mcq[scr.id]) STATE.mcq[scr.id] = { attempts: 0, wrongTexts: [], solved: false, locked: false, fb: null, kind: null, lastPick: null };
+    const st = STATE.mcq[scr.id];
+    const maxAttempts = scr.maxAttempts || 2;
+    const right = scr.options.find((o) => o.isCorrect);
+    const blankFill = st.solved ? right.blankText : (st.lastPick && !st.solved ? st.lastPick.blankText : null);
+    const sentenceParts = scr.sentence.map((p) => (p.role === 'blank'
+      ? { role: blankFill ? (st.solved ? 'be' : 'blank-err') : 'blank', text: blankFill || '___', filled: Boolean(blankFill) }
+      : p));
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue || '')}</span>
+      </div>
+      <div class="cc-wrap${scr.image ? ' has-photo' : ''}">
+        ${scr.image ? `<figure class="cc-photo"><img src="${esc(scr.image)}" alt="" /></figure>` : ''}
+        <div class="cc-main">
+          ${scr.contextLine ? `<div class="cc-context"><span class="cc-context-tag">${esc(scr.contextLine.tag)}</span> ${roleSentenceHtml(scr.contextLine.parts)}</div>` : ''}
+          <div class="cc-strip" id="ccStrip">
+            <span class="cc-sentence" id="ccSentence">${roleSentenceHtml(sentenceParts)}</span>
+            ${scr.sentenceAudio && (st.solved || !scr.sentence.some((p) => p.role === 'blank')) ? `<button type="button" class="cc-play" id="ccPlay" aria-label="Listen to the sentence">${speakerSvg()}</button>` : ''}
+          </div>
+          <h2 class="cc-question">${esc(scr.question)}</h2>
+          <div class="cc-options" style="grid-template-columns: repeat(${scr.options.length}, minmax(0, 1fr));" id="ccOptions"></div>
+        </div>
+      </div>
+    `;
+    fitOneLine(body.querySelector('#ccSentence'), body.querySelector('#ccStrip'), 40, 30, 30);
+
+    const playBtn = body.querySelector('#ccPlay');
+    if (playBtn) {
+      playBtn.onclick = (e) => {
+        const words = Array.from(body.querySelectorAll('#ccSentence .kw'));
+        speakWithWords(scr.sentencePlain || '', scr.sentenceAudio, words, e.currentTarget);
+      };
+    }
+
+    const host = body.querySelector('#ccOptions');
+    scr.options.forEach((opt) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'cc-card';
+      const wasWrong = st.wrongTexts.includes(opt.text);
+      const isRightShown = st.locked && opt.isCorrect;
+      if (isRightShown) card.classList.add(st.solved ? 'is-right' : 'is-reveal');
+      if (wasWrong) card.classList.add('is-wrong');
+      if (!st.locked && st.attempts >= 2 && opt.isCorrect) card.classList.add('opt-glow');
+      card.disabled = st.locked || wasWrong;
+      const note = isRightShown ? (st.solved ? opt.feedback : (right.feedback || '')) : (wasWrong && st.lastPick && st.lastPick.text === opt.text ? opt.hint : '');
+      card.innerHTML = `
+        ${opt.iconKey ? `<span class="cc-icon" aria-hidden="true">${getSvgIcon(opt.iconKey)}</span>` : ''}
+        <span class="cc-label">${esc(opt.text)}</span>
+        ${note ? `<span class="cc-note">${esc(note)}</span>` : ''}`;
+      card.onclick = () => {
+        if (st.locked) return;
+        st.attempts += 1;
+        st.lastPick = opt;
+        if (opt.isCorrect) {
+          st.solved = true;
+          st.locked = true;
+          sfx('right');
+          showPraise('Yes!', 0, 0);
+          machineTimers.push(setTimeout(() => {
+            const words = Array.from(document.querySelectorAll('#ccSentence .kw'));
+            if (words.length && scr.sentenceAudio) speakWithWords(scr.sentencePlain || '', scr.sentenceAudio, words, document.getElementById('ccPlay'));
+          }, 60));
+        } else {
+          st.wrongTexts.push(opt.text);
+          sfx('try');
+          if (st.attempts >= maxAttempts) st.locked = true;
+          const hintAudioMap = { ERR_UNCOUNTABLE_ARE: 'hint_uncountable', ERR_PASSIVE_FOCUS_MISCONCEPTION: 'hint_passive_focus', ERR_WORD_ORDER: 'hint_word_order' };
+          if (opt.hint) speakText(opt.hint, hintAudioMap[opt.misconception] || 'hint_check_be_v3', null, { mode: 'user', role: 'narrator' });
+        }
+        telemetry.track({
+          stage_id: scr.stage_id,
+          activity_id: scr.id,
+          objective_id: scr.objective_id,
+          action_type: 'attempt_submitted',
+          attempt_number: st.attempts,
+          used_hint: !opt.isCorrect || st.attempts > 1,
+          is_correct: opt.isCorrect,
+          misconception_code: opt.isCorrect ? null : (opt.misconception || 'ERR_GENERAL'),
+          response_payload: { selected: opt.text, layout: 'concept' },
+          duration_ms: elapsedMs(scr.id)
+        });
+        renderCurrentScreen();
+        animateSentenceFeedback(opt.isCorrect);
+      };
+      host.appendChild(card);
+    });
+  }
+
+  // Feedback shown IN the sentence: the chosen words drop into the gap; a wrong pick shakes with a short tag.
+  function animateSentenceFeedback(ok) {
+    if (!global.gsap || isReducedMotion()) return;
+    const target = document.querySelector('#screenCard .is-filled, #screenCard .gap-ok, #screenCard .gap-err');
+    if (!target) return;
+    if (ok) {
+      global.gsap.fromTo(target, { y: -14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: MOTION.base, ease: MOTION.pop, clearProps: 'transform,opacity,visibility' });
+    } else {
+      global.gsap.fromTo(target, { x: -8 }, { x: 0, duration: 0.45, ease: 'elastic.out(1, 0.3)', clearProps: 'transform' });
+    }
+  }
+
+  // Blank-gap sentences in practice MCQs: show the learner's pick inside the sentence.
+  function blankSentenceHtml(prompt, st, options) {
+    const m = String(prompt).match(/^(.*?)(_{3,})(.*)$/);
+    if (!m) return null;
+    const right = options.find((o) => o.isCorrect);
+    let gap = `<span class="gap-slot">&nbsp;</span>`;
+    if (st.solved) {
+      gap = `<span class="gap-slot gap-ok blank-filled">${esc(right.text)}</span>`;
+    } else if (st.lastPick && !st.lastPick.isCorrect) {
+      const tag = MISCONCEPTION_TAGS[st.lastPick.misconception] || 'try again';
+      gap = `<span class="gap-slot gap-err rp-blank-err">${esc(st.lastPick.text)}<span class="gap-tag">${esc(tag)}</span></span>`;
+    }
+    return `${esc(m[1])}${gap}${esc(m[3])}`;
+  }
+
+  // =====================================================================
+  // v2 — Gentle sound design (suggestion 6): synthesized in the browser, no files, no buzzers
+  // =====================================================================
+  function sfx(kind) {
+    if (!STATE.soundEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const out = ctx.createGain();
+      out.gain.value = 0.0001;
+      out.connect(ctx.destination);
+      const note = (freq, start, dur, peak, type) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, now + start);
+        g.gain.setValueAtTime(0.0001, now + start);
+        g.gain.exponentialRampToValueAtTime(peak, now + start + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(now + start);
+        o.stop(now + start + dur + 0.02);
+      };
+      if (kind === 'tap') note(880, 0, 0.06, 0.025, 'triangle');
+      else if (kind === 'place') note(660, 0, 0.08, 0.035, 'triangle');
+      else if (kind === 'right') { note(1046.5, 0, 0.22, 0.05); note(1318.5, 0.09, 0.3, 0.045); }
+      else if (kind === 'try') note(392, 0, 0.16, 0.03);
+      else if (kind === 'step') note(740, 0, 0.07, 0.025, 'triangle');
+      else if (kind === 'done') { note(784, 0, 0.18, 0.04); note(1046.5, 0.1, 0.22, 0.04); note(1318.5, 0.2, 0.34, 0.04); }
+    } catch (e) { /* audio not available: stay silent */ }
+  }
+
+  // =====================================================================
+  // v2 — Drag tiles into the sentence (suggestion 3). Tapping still works.
+  // =====================================================================
+  let dragActive = false;
+  function enableTileDrag(chip, dropZone, onDrop) {
+    chip.addEventListener('pointerdown', (e) => {
+      if (chip.disabled || dragActive || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const start = { x: e.clientX, y: e.clientY };
+      let ghost = null;
+      let dragging = false;
+      const overDrop = (ev) => {
+        const r = dropZone.getBoundingClientRect();
+        return ev.clientX >= r.left - 12 && ev.clientX <= r.right + 12 && ev.clientY >= r.top - 18 && ev.clientY <= r.bottom + 18;
+      };
+      const move = (ev) => {
+        const dx = ev.clientX - start.x;
+        const dy = ev.clientY - start.y;
+        if (!dragging && Math.hypot(dx, dy) > 8) {
+          dragging = true;
+          dragActive = true;
+          const r = chip.getBoundingClientRect();
+          ghost = chip.cloneNode(true);
+          ghost.classList.add('drag-ghost');
+          Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: '0', zIndex: '90', pointerEvents: 'none' });
+          document.body.appendChild(ghost);
+          chip.classList.add('is-lifted');
+          try { chip.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        if (dragging) {
+          ghost.style.transform = `translate(${dx}px, ${dy}px) scale(1.05)`;
+          dropZone.classList.toggle('drop-hover', overDrop(ev));
+        }
+      };
+      const up = (ev) => {
+        chip.removeEventListener('pointermove', move);
+        chip.removeEventListener('pointerup', up);
+        chip.removeEventListener('pointercancel', up);
+        if (!dragging) return;
+        chip.__dragged = true;
+        dropZone.classList.remove('drop-hover');
+        const ok = ev.type === 'pointerup' && overDrop(ev);
+        const cleanup = () => { if (ghost) ghost.remove(); chip.classList.remove('is-lifted'); dragActive = false; };
+        if (ok) { cleanup(); onDrop(); return; }
+        if (global.gsap && !isReducedMotion()) {
+          global.gsap.to(ghost, { x: 0, y: 0, transform: 'translate(0px, 0px) scale(1)', duration: 0.28, ease: MOTION.ease, onComplete: cleanup });
+        } else cleanup();
+      };
+      chip.addEventListener('pointermove', move);
+      chip.addEventListener('pointerup', up);
+      chip.addEventListener('pointercancel', up);
+    });
+  }
+
+  // =====================================================================
+  // v2 — "Watch me" demos (suggestion 4): the hand shows HOW once, never WHAT the answer is
+  // =====================================================================
+  function demoSeen(key) {
+    if (!STATE.demosSeen) {
+      STATE.demosSeen = {};
+      try { STATE.demosSeen = JSON.parse(global.localStorage.getItem('ajyal_demos_seen') || '{}'); } catch (e) {}
+    }
+    return Boolean(STATE.demosSeen[key]);
+  }
+  function markDemo(key) {
+    STATE.demosSeen[key] = true;
+    try { global.localStorage.setItem('ajyal_demos_seen', JSON.stringify(STATE.demosSeen)); } catch (e) {}
+  }
+
+  // steps: [{ el, action: 'tap' }] or [{ el, action: 'drag', to }]
+  function playDemoOnce(key, buildSteps) {
+    if (demoSeen(key) || isReducedMotion() || !global.gsap) return;
+    machineTimers.push(setTimeout(() => {
+      const steps = buildSteps().filter((s) => s && s.el && s.el.isConnected);
+      if (!steps.length) return;
+      markDemo(key);
+      const hand = document.createElement('img');
+      hand.src = 'assets/pointing_hand.png';
+      hand.alt = '';
+      hand.className = 'demo-hand';
+      document.body.appendChild(hand);
+      const ghosts = [];
+      const center = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+      const first = center(steps[0].el);
+      const tl = global.gsap.timeline({
+        onComplete: () => { hand.remove(); ghosts.forEach((g) => g.remove()); }
+      });
+      activeAnimators.push(tl);
+      tl.set(hand, { x: first.x + 70, y: first.y + 80, autoAlpha: 0 });
+      tl.to(hand, { autoAlpha: 1, duration: 0.25, ease: 'none' });
+      steps.forEach((st) => {
+        const c = center(st.el);
+        tl.to(hand, { x: c.x - 6, y: c.y - 4, duration: 0.6, ease: 'power2.inOut' });
+        tl.to(hand, { scale: 0.88, duration: 0.12, ease: MOTION.ease, transformOrigin: '20% 10%' });
+        if (st.action === 'drag' && st.to) {
+          const ghost = document.createElement('span');
+          ghost.className = 'demo-ghost-tile';
+          ghost.textContent = '…';
+          document.body.appendChild(ghost);
+          ghosts.push(ghost);
+          const t = center(st.to);
+          tl.set(ghost, { x: c.x - 34, y: c.y - 22, autoAlpha: 0.9 });
+          tl.to([hand], { x: t.x - 6, y: t.y - 4, duration: 0.75, ease: 'power2.inOut' });
+          tl.to(ghost, { x: t.x - 34, y: t.y - 22, duration: 0.75, ease: 'power2.inOut' }, '<');
+          tl.to(ghost, { autoAlpha: 0, duration: 0.25, ease: 'none' });
+        }
+        tl.to(hand, { scale: 1, duration: 0.16, ease: MOTION.ease });
+      });
+      tl.to(hand, { autoAlpha: 0, duration: 0.3, ease: 'none' }, '+=0.15');
+      const cancel = () => { tl.progress(1); document.removeEventListener('pointerdown', cancel, true); };
+      document.addEventListener('pointerdown', cancel, true);
+    }, 900));
+  }
+
+  // =====================================================================
+  // v2 — Speaking practice (suggestion 7): record → compare with the teacher → self-check.
+  // Nothing is saved or sent. Optional "I heard…" word check only with ON-DEVICE recognition.
+  // =====================================================================
+  const speakState = { stream: null, recorder: null, chunks: [], url: null, buffers: {}, recognizer: null };
+
+  function releaseSpeaking() {
+    try { if (speakState.recorder && speakState.recorder.state !== 'inactive') speakState.recorder.stop(); } catch (e) {}
+    if (speakState.stream) speakState.stream.getTracks().forEach((t) => t.stop());
+    if (speakState.url) URL.revokeObjectURL(speakState.url);
+    try { if (speakState.recognizer) speakState.recognizer.abort(); } catch (e) {}
+    speakState.stream = null; speakState.recorder = null; speakState.url = null; speakState.recognizer = null;
+  }
+
+  function drawWave(canvas, buffer, color) {
+    if (!canvas || !buffer) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const data = buffer.getChannelData(0);
+    // trim leading/trailing silence so both shapes line up at the first sound
+    let a = 0;
+    let b = data.length - 1;
+    const thr = 0.02;
+    while (a < data.length && Math.abs(data[a]) < thr) a++;
+    while (b > a && Math.abs(data[b]) < thr) b--;
+    const span = Math.max(1, b - a);
+    const bars = 64;
+    const step = span / bars;
+    const bw = w / bars;
+    ctx.fillStyle = color;
+    for (let i = 0; i < bars; i++) {
+      let peak = 0;
+      const s0 = Math.floor(a + i * step);
+      const s1 = Math.floor(a + (i + 1) * step);
+      for (let j = s0; j < s1; j += 4) peak = Math.max(peak, Math.abs(data[j] || 0));
+      const bh = Math.max(3, Math.min(h, peak * h * 1.6));
+      const x = i * bw + bw * 0.2;
+      const y = (h - bh) / 2;
+      const rr = Math.min(bw * 0.3, bh / 2);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, bw * 0.6, bh, rr); else ctx.rect(x, y, bw * 0.6, bh);
+      ctx.fill();
+    }
+  }
+
+  async function decodeClip(url) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return null;
+    try {
+      const res = await fetch(url);
+      const buf = await res.arrayBuffer();
+      return await ctx.decodeAudioData(buf);
+    } catch (e) { return null; }
+  }
+
+  async function onDeviceRecognitionStatus() {
+    const SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+    if (!SR || typeof SR.available !== 'function') return 'unavailable';
+    try { return await SR.available({ langs: ['en-US'], processLocally: true }); } catch (e) { return 'unavailable'; }
+  }
+
+  function renderSpeak(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.speak) STATE.speak = {};
+    if (!STATE.speak[scr.id]) STATE.speak[scr.id] = { idx: 0, recorded: {}, selfChecks: {}, heard: {} };
+    const sp = STATE.speak[scr.id];
+    const item = scr.items[sp.idx];
+    const micSupported = Boolean(global.navigator && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && global.MediaRecorder);
+    const hasRec = Boolean(sp.recorded[sp.idx] && speakState.url);
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <div class="sp-wrap">
+        <div class="sp-tabs">${scr.items.map((_, i) => `<span class="qm-tab ${i === sp.idx ? 'now' : sp.selfChecks[i] ? 'past' : ''}">Sentence ${i + 1}</span>`).join('')}</div>
+        <div class="cc-strip sp-strip">
+          <img class="cc-thumb" src="${esc(item.image)}" alt="" />
+          <span class="cc-sentence" id="spSentence">${roleSentenceHtml(item.parts)}</span>
+        </div>
+        <div class="sp-grid">
+          <div class="sp-voice">
+            <button type="button" class="sp-btn sp-teacher" id="spTeacher">${speakerSvg()}<span>Teacher</span></button>
+            <canvas class="sp-wave" id="spWaveT" width="480" height="64" aria-hidden="true"></canvas>
+          </div>
+          <div class="sp-voice">
+            ${micSupported
+              ? `<button type="button" class="sp-btn sp-mic ${sp.recording ? 'is-rec' : ''}" id="spMic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${sp.recording ? 'Stop' : hasRec ? 'Record again' : 'Record me'}</span></button>`
+              : '<div class="sp-nomic">Say it aloud with the teacher!</div>'}
+            <canvas class="sp-wave" id="spWaveS" width="480" height="64" aria-hidden="true"></canvas>
+            ${hasRec ? `<button type="button" class="sp-btn sp-me" id="spMe">${speakerSvg()}<span>Me</span></button>` : ''}
+          </div>
+        </div>
+        <div class="sp-heard" id="spHeard">${sp.heard[sp.idx] ? sp.heard[sp.idx] : ''}</div>
+        <div class="sp-check ${hasRec || !micSupported ? '' : 'is-hidden'}" id="spCheck">
+          <span class="sp-check-q">Did yours sound like the teacher's?</span>
+          <button type="button" class="btn btn-secondary" id="spAgain">↺ Try again</button>
+          <button type="button" class="btn btn-accent" id="spGood">Yes, it did!</button>
+        </div>
+        <p class="sp-privacy">Your voice stays on this device. Nothing is saved or sent.</p>
+      </div>
+    `;
+
+    fitOneLine(body.querySelector('#spSentence'), body.querySelector('.sp-strip'), 40, 30, 30);
+    const words = () => Array.from(body.querySelectorAll('#spSentence .kw'));
+    body.querySelector('#spTeacher').onclick = (e) => speakWithWords(item.text, item.audio, words(), e.currentTarget);
+
+    // teacher's sound shape
+    const tKey = item.audio;
+    const drawTeacher = () => drawWave(body.querySelector('#spWaveT'), speakState.buffers[tKey], '#2a5bd7');
+    if (speakState.buffers[tKey]) drawTeacher();
+    else decodeClip('audio/' + encodeURIComponent(tKey) + '.mp3').then((b) => { if (b) { speakState.buffers[tKey] = b; drawTeacher(); } });
+    if (hasRec && speakState.buffers.__me) drawWave(body.querySelector('#spWaveS'), speakState.buffers.__me, '#e07a12');
+
+    const me = body.querySelector('#spMe');
+    if (me) me.onclick = () => { stopAllAudio(); const au = new Audio(speakState.url); au.play().catch(() => {}); sfx('tap'); };
+
+    const mic = body.querySelector('#spMic');
+    if (mic) {
+      mic.onclick = async () => {
+        if (sp.recording) { try { speakState.recorder.stop(); } catch (e) {} return; }
+        stopAllAudio();
+        try {
+          if (!speakState.stream) speakState.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        } catch (e) {
+          sp.micBlocked = true;
+          body.querySelector('#spCheck').classList.remove('is-hidden');
+          body.querySelector('#spHeard').textContent = 'The microphone is not available here — say it aloud with the teacher instead.';
+          return;
+        }
+        speakState.chunks = [];
+        const rec = new MediaRecorder(speakState.stream);
+        speakState.recorder = rec;
+        rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) speakState.chunks.push(ev.data); };
+        rec.onstop = async () => {
+          sp.recording = false;
+          const blob = new Blob(speakState.chunks, { type: rec.mimeType || 'audio/webm' });
+          if (speakState.url) URL.revokeObjectURL(speakState.url);
+          speakState.url = URL.createObjectURL(blob);
+          sp.recorded[sp.idx] = true;
+          try {
+            const ctx = ensureAudioCtx();
+            speakState.buffers.__me = await ctx.decodeAudioData(await blob.arrayBuffer());
+          } catch (e) { speakState.buffers.__me = null; }
+          telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speaking_attempt', response_payload: { sentence: item.text, stored: false }, duration_ms: elapsedMs(scr.id) });
+          renderCurrentScreen();
+        };
+        rec.start();
+        sp.recording = true;
+        sfx('tap');
+        renderCurrentScreen();
+        machineTimers.push(setTimeout(() => { try { if (rec.state === 'recording') rec.stop(); } catch (e) {} }, 7000));
+        // Optional word check: only when the browser can recognise speech ON the device.
+        onDeviceRecognitionStatus().then((status) => {
+          if (status !== 'available' || !sp.recording) return;
+          const SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+          const r = new SR();
+          r.lang = 'en-US';
+          r.processLocally = true;
+          r.interimResults = false;
+          r.maxAlternatives = 1;
+          speakState.recognizer = r;
+          r.onresult = (ev) => {
+            const said = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+            const target = item.text.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
+            const got = new Set(said.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/));
+            sp.heard[sp.idx] = 'I heard: ' + target.map((w) => `<span class="${got.has(w) ? 'sp-hit' : 'sp-miss'}">${esc(w)}</span>`).join(' ');
+            const el = document.getElementById('spHeard');
+            if (el) el.innerHTML = sp.heard[sp.idx];
+          };
+          try { r.start(); } catch (e) {}
+        });
+      };
+    }
+
+    body.querySelector('#spAgain').onclick = () => {
+      sp.recorded[sp.idx] = false;
+      sp.heard[sp.idx] = '';
+      speakState.buffers.__me = null;
+      renderCurrentScreen();
+    };
+    body.querySelector('#spGood').onclick = () => {
+      sp.selfChecks[sp.idx] = true;
+      sfx('right');
+      telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speaking_self_check', response_payload: { sentence: item.text, self_rating: 'similar' }, duration_ms: elapsedMs(scr.id) });
+      if (sp.idx < scr.items.length - 1) {
+        sp.idx += 1;
+        speakState.buffers.__me = null;
+        if (speakState.url) { URL.revokeObjectURL(speakState.url); speakState.url = null; }
+      } else {
+        sp.done = true;
+        showPraise('Great speaking!', 0, 0);
+      }
+      renderCurrentScreen();
+    };
+
+    playDemoOnce('speak_mic', () => [{ el: body.querySelector('#spTeacher'), action: 'tap' }, { el: body.querySelector('#spMic'), action: 'tap' }]);
   }
 
   // --- 4. Shared Diagnostic Single-Question MCQ ---
@@ -1754,7 +2511,8 @@
     promptRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
     const pEl = document.createElement('p');
     pEl.className = 'q-prompt-lg';
-    pEl.textContent = scr.prompt;
+    const gapHtml = blankSentenceHtml(scr.prompt, st, scr.options);
+    if (gapHtml) { pEl.innerHTML = gapHtml; pEl.classList.add('has-gap'); } else { pEl.textContent = scr.prompt; }
     promptRow.appendChild(pEl);
 
     if (scr.guideIntro || scr.audio) {
@@ -1792,7 +2550,10 @@
       btn.onclick = () => {
         if (st.locked) return;
         st.attempts += 1;
+        st.lastPick = opt;
         const usedHint = st.attempts > 1;
+        if (!scr.isMastery) sfx(opt.isCorrect ? 'right' : 'try');
+        else sfx('tap');
 
         if (opt.isCorrect) {
           st.solved = true;
@@ -1842,6 +2603,7 @@
           duration_ms: elapsedMs(scr.id)
         });
         renderCurrentScreen();
+        if (!scr.isMastery) animateSentenceFeedback(opt.isCorrect);
       };
       col.appendChild(btn);
     });
@@ -1857,538 +2619,202 @@
     if (scr.image) startMcqAnimator(scr);
   }
 
-  // --- 5. TANGIBLE 3D CONVEYOR + "3RD FORM MACHINE" SIMULATION ---
-  function gearSvgHtml(cls) {
-    return `<svg class="gear-svg ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>`;
+  // =====================================================================
+  // v2 — Sentence Stage (replaces the transformation machine)
+  // Two lines only. Each tap on "Next step" makes ONE grammar move, everything else dims.
+  // 1 the thing moves to the front · 2 is/are drops in · 3 the verb becomes V3 · 4 by + doer
+  // =====================================================================
+  function letterSwapHtml(oldText, newText) {
+    return `<span class="ls"><span class="ls-old" aria-hidden="true">${esc(oldText)}</span><span class="ls-new">${esc(newText)}</span></span>`;
   }
 
-  function renderMorphLettersHtml(morph, phase) {
-    // phase: 'idle' | 'base' | 'sparking' | 'morphing' | 'done'
-    if (phase === 'idle') {
-      return `<span style="color:#9ec2ee;font-size:0.86rem;font-weight:700;">V1 rolls onto belt → 3rd Form Chamber...</span>`;
-    }
-    const isHeat = phase === 'morphing' || phase === 'done';
-    const baseCls = phase === 'base' ? 'mch mch-teal' : phase === 'sparking' ? 'mch mch-teal' : 'mch mch-bronze';
-
+  function stageV3Html(morph) {
+    if (!morph) return '';
     if (morph.kind === 'append') {
-      const baseSpans = morph.baseLetters.map((c) => `<span class="${baseCls}">${esc(c)}</span>`).join('');
-      const addSpans = isHeat ? morph.added.map((c) => `<span class="mch mch-new">+${esc(c)}</span>`).join('') : '';
-      return baseSpans + addSpans;
+      return `${esc(morph.baseLetters.join(''))}<span class="ls-add">${esc(morph.added.join(''))}</span>`;
     }
-    if (morph.kind === 'swap_mid') {
-      const pre = morph.prefix.map((c) => `<span class="${baseCls}">${esc(c)}</span>`).join('');
-      const suf = morph.suffix.map((c) => `<span class="${baseCls}">${esc(c)}</span>`).join('');
-      if (phase === 'base') {
-        return pre + morph.oldMid.map((c) => `<span class="mch mch-teal">${esc(c)}</span>`).join('') + suf;
-      }
-      if (phase === 'sparking') {
-        return pre + morph.oldMid.map((c) => `<span class="mch mch-zap">${esc(c)}</span>`).join('') + suf;
-      }
-      const oldOut = morph.oldMid.map((c) => `<span class="mch mch-out">${esc(c)}</span>`).join('');
-      const newIn = morph.newMid.map((c) => `<span class="mch mch-new">${esc(c)}</span>`).join('');
-      return pre + oldOut + newIn + suf;
-    }
-    // swap_end (e.g. build -> built, make -> made)
-    const pre = morph.prefix.map((c) => `<span class="${baseCls}">${esc(c)}</span>`).join('');
-    if (phase === 'base') {
-      return pre + morph.oldEnd.map((c) => `<span class="mch mch-teal">${esc(c)}</span>`).join('');
-    }
-    if (phase === 'sparking') {
-      return pre + morph.oldEnd.map((c) => `<span class="mch mch-zap">${esc(c)}</span>`).join('');
-    }
-    const oldOut = morph.oldEnd.map((c) => `<span class="mch mch-out">${esc(c)}</span>`).join('');
-    const newIn = morph.newEnd.map((c) => `<span class="mch mch-new">${esc(c)}</span>`).join('');
-    return pre + oldOut + newIn;
+    return `${esc(morph.prefix.join(''))}${letterSwapHtml(morph.oldEnd.join(''), morph.newEnd.join(''))}`;
   }
 
-  function renderMachine(body, scr) {
+  function stageCaption(scr, step) {
+    const p = scr.passive;
+    const a = scr.active;
+    if (step === 0) return 'Tap “Next step” to turn the sentence around.';
+    if (step === 1) return `The thing moves to the front: ${p.object}.`;
+    if (step === 2) return scr.beTag || p.beReason;
+    if (step === 3) return `${a.verb} → ${p.v3}  (${scr.v3Tag || 'the third form'})`;
+    return 'Add “by” + who did it — only if we need to say who.';
+  }
+
+  function renderSentenceStage(body, scr) {
     startTimer(scr.id);
-    if (!STATE.machine[scr.id]) {
-      STATE.machine[scr.id] = { step: 0, morphPhase: 'idle', running: false, hideAgent: false, slowMode: false, sfxOn: false };
-    }
+    if (!STATE.machine[scr.id]) STATE.machine[scr.id] = { step: 0, running: false };
     const ms = STATE.machine[scr.id];
-    const media = scr.media || null;
+    const step = ms.step;
+    const p = scr.passive;
+    const a = scr.active;
+    const focus = { 1: ['obj'], 2: ['be'], 3: ['verb'], 4: ['subj'] }[step] || [];
+    const dim = (key) => (step > 0 && step < 4 && !focus.includes(key) ? ' ss-dim' : '');
+    const moved = (key) => step < 4 && ({ obj: 1, verb: 3, subj: 4 }[key] <= step);
+    // letter swaps exist only while that move is animating; afterwards the final word is plain text
+    const animKey = { 1: 'obj', 2: 'be', 3: 'verb', 4: 'subj' }[ms.justMoved] || '';
+    const swapOrFinal = (key, oldT, newT) => (animKey === key && !isReducedMotion() ? letterSwapHtml(oldT, newT) : esc(newT));
+    const v3Html = animKey === 'verb' && !isReducedMotion() ? stageV3Html(p.morph) : esc(p.v3);
 
-    const statusMsg = [
-      'Tap "Launch Simulation" to watch Focus Shift, Helper Choice & 3rd Form Laser!',
-      `1/4: "${scr.active.object}" moves to Slot 1 ("${scr.passive.capFrom}" → "${scr.passive.capTo}")!`,
-      `2/4: Helper "${scr.passive.be}" stamps down (${scr.passive.beReason})!`,
-      `3/4: ${scr.passive.morph.ruleLabel}`,
-      `4/4: Ready! "${ms.hideAgent ? `${scr.passive.object} ${scr.passive.be} ${scr.passive.v3}.` : scr.passive.full}"`
-    ];
-
-    const mediaHtml = media
-      ? media.type === 'video'
-        ? `<div class="machine-media-frame">
-             <video id="machineClipVid" class="machine-media-el" src="${esc(media.src)}" autoplay loop ${ms.sfxOn ? '' : 'muted'} playsinline></video>
-             <span class="machine-media-tag">${esc(media.label || '')}</span>
-             ${media.hasSfx ? `<button type="button" class="machine-sfx-btn" id="machineSfxBtn">${ms.sfxOn ? '🔊 Clip SFX' : '🔇 Clip SFX'}</button>` : ''}
-           </div>`
-        : `<div class="machine-media-frame">
-             <img src="${esc(media.src)}" alt="${esc(media.label || scr.title)}" class="machine-media-el" />
-             <span class="machine-media-tag">${esc(media.gauge || media.label || '')}</span>
-           </div>`
-      : '';
+    const objActive = a.object.replace(/\.$/, '');
+    const capFrom = p.capFrom || objActive.charAt(0);
+    const capTo = p.capTo || p.object.charAt(0);
+    const subjLowerFrom = a.subject.charAt(0);
+    const subjLowerTo = subjLowerFrom.toLowerCase();
 
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge">${esc(scr.badge)}</span>
-        <div id="machineHeadRight"></div>
+        <span class="cue-pill">${step >= 4 ? 'Listen to both sentences' : 'Tap “Next step”'}</span>
       </div>
-      <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div class="machine-studio">
-        <aside class="machine-visual-pane">
-          <div class="machine-focus-bar" id="machineFocusBar"></div>
-          ${mediaHtml}
-          <div class="machine-grammar-notes">
-            <div class="mg-note-chip">
-              <strong>Helper Reason</strong>
-              <span>${esc(scr.passive.beReason)}</span>
-            </div>
-            <div class="mg-note-chip">
-              <strong>Case Flip</strong>
-              <span>"${esc(scr.passive.capFrom)}→${esc(scr.passive.capTo)}" &bull; ${esc(scr.doerCaseNote || 'by + doer')}</span>
-            </div>
+      <h2 class="screen-title">${esc(scr.stageTitle || scr.title)}</h2>
+      <div class="ss-stage ${step >= 4 ? 'is-done' : ''}" id="ssStage">
+        <div class="ss-row" id="ssActive">
+          <span class="ss-label">Active</span>
+          <div class="ss-line">
+            <span class="ss-tok rp-agent ${moved('subj') ? 'ss-ghost' : ''}${dim('subj')}" data-k="subj">${roleWordsHtml(a.subject)}</span>
+            <span class="ss-tok ss-verb ${moved('verb') ? 'ss-ghost' : ''}${dim('verb')}" data-k="verb">${roleWordsHtml(a.verb)}</span>
+            <span class="ss-tok rp-obj ${moved('obj') ? 'ss-ghost' : ''}${dim('obj')}" data-k="obj">${roleWordsHtml(a.object)}</span>
           </div>
-        </aside>
-
-        <div class="machine-chamber" id="machineChamber">
-          <div class="machine-row-label">
-            <span>Active Track (Doer First)</span>
-            <button type="button" class="audio-btn" id="actHearBtn">🔊 Hear Active</button>
+          <button type="button" class="cc-play ss-play" id="ssHearActive" aria-label="Listen to the active sentence">${speakerSvg()}</button>
+        </div>
+        <div class="ss-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v14m0 0l-5-5m5 5l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="ss-row ss-row-passive" id="ssPassive">
+          <span class="ss-label">Passive</span>
+          <div class="ss-line" id="ssPassiveLine">
+            ${step >= 1 ? `<span class="ss-tok rp-obj${dim('obj')}" data-k="obj"><span class="kw">${swapOrFinal('obj', capFrom, capTo)}${esc(objActive.slice(1).split(' ')[0])}</span>${objActive.includes(' ') ? ' ' + roleWordsHtml(objActive.split(' ').slice(1).join(' ')) : ''}</span>` : ''}
+            ${step >= 2 ? `<span class="ss-tok rp-be${dim('be')}" data-k="be">${roleWordsHtml(p.be)}</span>` : ''}
+            ${step >= 3 ? `<span class="ss-tok rp-v3${dim('verb')}" data-k="verb"><span class="kw">${v3Html}</span></span>` : ''}
+            ${step >= 4 ? `<span class="ss-tok rp-agent" data-k="subj"><span class="kw ss-by">by</span> <span class="kw">${swapOrFinal('subj', subjLowerFrom, subjLowerTo)}${esc(a.subject.slice(1))}</span></span><span class="ss-tok ss-dot" data-k="dot">.</span>` : ''}
+            ${step === 0 ? '<span class="ss-empty">The passive sentence will appear here.</span>' : ''}
           </div>
-          <div class="machine-track">
-            <span id="actSubj" class="m-block m-subj">${esc(scr.active.subject)}<small>Doer</small></span>
-            <span id="actVerb" class="m-block m-v1-3d">${esc(scr.active.verb)}<small>Verb (V1)</small></span>
-            <span id="actObj" class="m-block m-obj">${esc(scr.active.object)}.<small>Receiver</small></span>
-          </div>
-
-          <div class="forge-assembly" id="morphForge">
-            <div class="belt-lane">
-              <span class="belt-status-tag" id="beltTagIn">V1 Input</span>
-              <div class="conveyor-belt" id="beltIn"></div>
-            </div>
-
-            <div class="forge-housing" id="forgeHousing">
-              <span class="steam-puff left">💨</span>
-              <span class="steam-puff right">💨</span>
-              <div class="forge-top-bar">
-                <span class="forge-marquee">⚙️ 3RD FORM MACHINE</span>
-                <div class="forge-leds">
-                  <span class="f-led green" id="ledGreen"></span>
-                  <span class="f-led amber" id="ledAmber"></span>
-                </div>
-              </div>
-              <div class="forge-window">
-                <div class="forge-gears-bg">
-                  ${gearSvgHtml('gear-spin-slow')}
-                  ${gearSvgHtml('gear-spin-rev')}
-                  ${gearSvgHtml('gear-spin-slow')}
-                </div>
-                <div class="forge-curtain left" id="forgeCurtainL"></div>
-                <div id="forgeLaserSlot"></div>
-                <div class="morph-letters-stage" id="morphLetters"></div>
-                <div class="forge-curtain right" id="forgeCurtainR"></div>
-              </div>
-              <div class="forge-rule-strip" id="forgeRuleStrip"></div>
-            </div>
-
-            <div class="belt-lane">
-              <span class="belt-status-tag" id="beltTagOut" style="left:auto;right:6px;">V3 Out</span>
-              <div class="conveyor-belt" id="beltOut"></div>
-            </div>
-          </div>
-
-          <div class="machine-row-label">
-            <span>Passive Output (Receiver Is Star!)</span>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <span id="toggleAgentWrap"></span>
-              <button type="button" class="audio-btn" id="pasHearBtn">🔊 Hear Passive</button>
-            </div>
-          </div>
-          <div class="machine-track">
-            <div id="pasSlot1"></div>
-            <div id="pasSlot2"></div>
-            <div id="pasSlot3"></div>
-            <div id="pasSlot4"></div>
-          </div>
-
-          <div class="machine-controls">
-            <span id="machineStatusMsg" style="font-weight:700;font-size:0.84rem;color:var(--navy);"></span>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <button type="button" class="mini-step-btn" id="slowToggleBtn" title="Toggle Slow-Motion"></button>
-              <div class="step-pills" id="stepPillsWrap">
-                ${[1, 2, 3, 4].map((n) => `<button type="button" class="mini-step-btn" data-jump="${n}">Step ${n}</button>`).join('')}
-              </div>
-              <span id="machineLaunchHandWrap"></span>
-              <button type="button" id="launchSimBtn" class="btn btn-accent"></button>
-            </div>
+          <button type="button" class="cc-play ss-play" id="ssHearPassive" aria-label="Listen to the passive sentence" ${step >= 4 ? '' : 'disabled'}>${speakerSvg()}</button>
+        </div>
+        <div class="ss-foot">
+          <p class="ss-caption" id="ssCaption">${esc(stageCaption(scr, step))}</p>
+          <div class="ss-controls">
+            <div class="ss-dots" aria-label="Step ${step} of 4">${[1, 2, 3, 4].map((n) => `<span class="ss-dot-i ${n <= step ? 'on' : ''}"></span>`).join('')}</div>
+            ${step >= 4
+              ? '<button type="button" class="btn btn-secondary" id="ssReplay">↺ Watch again</button>'
+              : `<button type="button" class="btn btn-accent btn-next-ready" id="ssNext">▶ Next step</button>`}
           </div>
         </div>
       </div>
     `;
 
-    function syncMachineDom() {
-      const st = ms.step;
-      const isForgeActive = ms.morphPhase === 'base' || ms.morphPhase === 'sparking' || ms.morphPhase === 'morphing';
-      const isSparking = ms.morphPhase === 'sparking';
-
-      const headRight = body.querySelector('#machineHeadRight');
-      if (headRight) {
-        headRight.innerHTML =
-          st === 0 && !ms.running
-            ? `<div class="how-to-bar" id="machineHowTo"><span>🧭 <strong>How:</strong> Tap <strong>Launch Simulation</strong> &bull; Watch <strong>V1 &rarr; BE + V3</strong></span></div>`
-            : `<span class="cue-pill">${esc(scr.cue)}</span>`;
-      }
-
-      const focusBar = body.querySelector('#machineFocusBar');
-      if (focusBar) {
-        const isPassive = st >= 1 || ms.running;
-        focusBar.classList.toggle('passive-lit', isPassive);
-        focusBar.innerHTML = isPassive
-          ? `<span>⭐ <strong>Passive Focus:</strong> ${esc(scr.passiveFocus || scr.passive.full)}</span>`
-          : `<span>🔦 <strong>Active Focus:</strong> ${esc(scr.activeFocus || scr.active.subject)}</span>`;
-      }
-
-      const actSubj = body.querySelector('#actSubj');
-      const actVerb = body.querySelector('#actVerb');
-      const actObj = body.querySelector('#actObj');
-      if (actSubj) actSubj.classList.toggle('m-ghost', st >= 4);
-      if (actVerb) actVerb.classList.toggle('m-ghost', st >= 3 || isForgeActive);
-      if (actObj) actObj.classList.toggle('m-ghost', st >= 1);
-
-      const activeBelt = ms.running || isForgeActive;
-      const bIn = body.querySelector('#beltIn');
-      const bOut = body.querySelector('#beltOut');
-      if (bIn) bIn.classList.toggle('rolling', activeBelt);
-      if (bOut) bOut.classList.toggle('rolling', activeBelt);
-      const tIn = body.querySelector('#beltTagIn');
-      const tOut = body.querySelector('#beltTagOut');
-      if (tIn) tIn.textContent = activeBelt ? '▶ Belt IN' : 'V1 Input';
-      if (tOut) tOut.textContent = ms.running || st >= 3 ? 'V3 Output ▶' : 'V3 Out';
-
-      const fh = body.querySelector('#forgeHousing');
-      if (fh) {
-        fh.classList.toggle('active', isForgeActive);
-        fh.classList.toggle('done', !isForgeActive && st >= 3);
-      }
-      const ledG = body.querySelector('#ledGreen');
-      const ledA = body.querySelector('#ledAmber');
-      if (ledG) ledG.classList.toggle('on', ms.running || st >= 3);
-      if (ledA) ledA.classList.toggle('on', isForgeActive);
-
-      const cL = body.querySelector('#forgeCurtainL');
-      const cR = body.querySelector('#forgeCurtainR');
-      if (cL) cL.classList.toggle('open', ms.morphPhase === 'base');
-      if (cR) cR.classList.toggle('open', ms.morphPhase === 'done');
-
-      const laserSlot = body.querySelector('#forgeLaserSlot');
-      if (laserSlot) laserSlot.innerHTML = isSparking ? '<div class="forge-laser-fx"></div>' : '';
-
-      const mLetters = body.querySelector('#morphLetters');
-      if (mLetters) mLetters.innerHTML = renderMorphLettersHtml(scr.passive.morph, ms.morphPhase);
-
-      const ruleStrip = body.querySelector('#forgeRuleStrip');
-      if (ruleStrip) {
-        ruleStrip.textContent =
-          ms.morphPhase !== 'idle' || st >= 3
-            ? scr.passive.morph.ruleLabel
-            : 'Teal V1 enters → Laser sparks change letters → Glowing Bronze V3 exits!';
-      }
-
-      const s1 = body.querySelector('#pasSlot1');
-      const s2 = body.querySelector('#pasSlot2');
-      const s3 = body.querySelector('#pasSlot3');
-      const s4 = body.querySelector('#pasSlot4');
-      if (s1) {
-        s1.innerHTML = st >= 1
-          ? `<span class="m-block m-obj">${esc(scr.passive.object)}<small>1. Receiver (${esc(scr.passive.capFrom)}→${esc(scr.passive.capTo)})</small></span>`
-          : `<span class="m-empty-slot">Slot 1: Receiver</span>`;
-      }
-      if (s2) {
-        s2.innerHTML = st >= 2
-          ? `<span class="m-block m-be ${st === 2 && ms.running ? 'be-drop-in' : ''}">${esc(scr.passive.be)}<small>2. Helper</small></span>`
-          : `<span class="m-empty-slot">Slot 2: is / are</span>`;
-      }
-      if (s3) {
-        s3.innerHTML = st >= 3
-          ? `<span class="m-block m-v3">${esc(scr.passive.v3)}<small>3. Forged V3</small></span>`
-          : `<span class="m-empty-slot">Slot 3: Forged V3</span>`;
-      }
-      if (s4) {
-        s4.style.display = ms.hideAgent ? 'none' : '';
-        s4.innerHTML = st >= 4
-          ? `<span class="m-block m-agent">${esc(scr.passive.agent)}.<small>4. Optional "by"</small></span>`
-          : `<span class="m-empty-slot">Slot 4: by ...</span>`;
-      }
-
-      const tWrap = body.querySelector('#toggleAgentWrap');
-      if (tWrap) {
-        if (st >= 4) {
-          tWrap.innerHTML = `<button type="button" class="mini-step-btn" id="toggleAgentBtn">${ms.hideAgent ? 'Show "by ..."' : 'Hide "by ..."'}</button>`;
-          tWrap.querySelector('#toggleAgentBtn').onclick = () => {
-            ms.hideAgent = !ms.hideAgent;
-            syncMachineDom();
-          };
-        } else {
-          tWrap.innerHTML = '';
-        }
-      }
-
-      const msgEl = body.querySelector('#machineStatusMsg');
-      if (msgEl) msgEl.textContent = '✨ ' + (statusMsg[st] || statusMsg[0]);
-
-      const slowBtn = body.querySelector('#slowToggleBtn');
-      if (slowBtn) {
-        slowBtn.classList.toggle('active', ms.slowMode);
-        slowBtn.textContent = ms.slowMode ? '🐢 Slow-Mo On' : '🐢 Slow-Mo';
-      }
-
-      body.querySelectorAll('#stepPillsWrap .mini-step-btn').forEach((b) => {
-        b.classList.toggle('active', Number(b.dataset.jump) === st);
-      });
-
-      const handWrap = body.querySelector('#machineLaunchHandWrap');
-      if (handWrap) {
-        handWrap.innerHTML = st < 4 && !ms.running ? modernPointerHtml('machineLaunchHand', 'right', 'guide-hand inline-hand') : '';
-      }
-
-      const lBtn = body.querySelector('#launchSimBtn');
-      if (lBtn) {
-        lBtn.disabled = ms.running && !ms.paused;
-        lBtn.textContent = ms.paused ? '▶ Next Step' : ms.running ? '⏳ Watch…' : st === 4 ? '↺ Replay Animation' : '⚡ Launch Simulation';
-        lBtn.classList.toggle('btn-next-ready', Boolean(ms.paused));
-      }
-
-      // v1.5 spotlight (PEDAGOGY A4: one focus at a time): dim every block except the ones in the current move.
-      const chamber = body.querySelector('#machineChamber');
-      if (chamber) {
-        const focusBeat = ms.running ? (ms.paused ? st : st + 1) : 0;
-        const FOCUS = {
-          1: ['#actObj', '#pasSlot1'],
-          2: ['#pasSlot2'],
-          3: ['#actVerb', '#morphForge', '#pasSlot3'],
-          4: ['#actSubj', '#pasSlot4']
-        };
-        chamber.classList.toggle('spotlight', focusBeat > 0);
-        chamber.querySelectorAll('.is-focus').forEach((el) => el.classList.remove('is-focus'));
-        (FOCUS[focusBeat] || []).forEach((sel) => {
-          const el = chamber.querySelector(sel);
-          if (!el) return;
-          el.classList.add('is-focus');
-          el.querySelectorAll('.m-block').forEach((b) => b.classList.add('is-focus'));
-        });
-      }
+    const stageEl = body.querySelector('#ssStage');
+    const fitLines = () => {
+      let fs = Math.min(42, Math.max(28, Math.round(global.innerWidth * 0.031)));
+      const lineEls = Array.from(body.querySelectorAll('.ss-line'));
+      const over = () => lineEls.some((l) => l.scrollWidth > l.clientWidth + 1);
+      stageEl.style.setProperty('--ss-font', fs + 'px');
+      while (fs > 24 && over()) { fs -= 1; stageEl.style.setProperty('--ss-font', fs + 'px'); }
+    };
+    // measure the finished passive sentence width so the size never jumps between steps
+    fitLines();
+    if (step < 4) {
+      const probe = document.createElement('div');
+      probe.className = 'ss-line';
+      probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0;width:auto;';
+      probe.style.fontSize = getComputedStyle(body.querySelector('.ss-line')).fontSize;
+      probe.textContent = `${p.object} ${p.be} ${p.v3} by ${a.subject.toLowerCase()}.`;
+      body.querySelector('#ssPassiveLine').parentElement.appendChild(probe);
+      const avail = body.querySelector('#ssPassiveLine').clientWidth;
+      let fs2 = parseFloat(probe.style.fontSize);
+      while (fs2 > 24 && probe.scrollWidth > avail - 2) { fs2 -= 1; probe.style.fontSize = fs2 + 'px'; }
+      probe.remove();
+      const cur = parseFloat(getComputedStyle(body.querySelector('.ss-line')).fontSize);
+      if (fs2 < cur) stageEl.style.setProperty('--ss-font', fs2 + 'px');
     }
-
-    syncMachineDom();
-
-    const sfxBtn = body.querySelector('#machineSfxBtn');
-    const clipVid = body.querySelector('#machineClipVid');
-    if (sfxBtn && clipVid) {
-      sfxBtn.onclick = () => {
-        ms.sfxOn = !ms.sfxOn;
-        clipVid.muted = !ms.sfxOn;
-        sfxBtn.textContent = ms.sfxOn ? '🔊 Clip SFX' : '🔇 Clip SFX';
-      };
-    }
-
-    body.querySelector('#actHearBtn').onclick = (e) =>
-      speakText(`${scr.active.subject} ${scr.active.verb} ${scr.active.object}.`, scr.active.audio, e.currentTarget);
-    body.querySelector('#pasHearBtn').onclick = (e) =>
-      speakText(ms.hideAgent ? `${scr.passive.object} ${scr.passive.be} ${scr.passive.v3}.` : scr.passive.full, scr.passive.audio, e.currentTarget);
-
-    body.querySelector('#slowToggleBtn').onclick = () => {
-      ms.slowMode = !ms.slowMode;
-      const scale = ms.slowMode ? 0.58 : 1;
-      if (activeMachineTl && ms.running) activeMachineTl.timeScale(scale);
-      if (activeFlightTl && ms.running) activeFlightTl.timeScale(scale);
-      syncMachineDom();
+    const activeWords = Array.from(body.querySelectorAll('#ssActive .kw'));
+    body.querySelector('#ssHearActive').onclick = (e) => speakWithWords(`${a.subject} ${a.verb} ${a.object}`, a.audio, activeWords, e.currentTarget);
+    const hp = body.querySelector('#ssHearPassive');
+    hp.onclick = (e) => {
+      if (step < 4) return;
+      speakWithWords(p.full, p.audio, Array.from(body.querySelectorAll('#ssPassive .kw')), e.currentTarget);
     };
 
-    body.querySelectorAll('.mini-step-btn[data-jump]').forEach((b) => {
-      b.onclick = () => {
-        clearAsyncVisuals();
-        const n = Number(b.dataset.jump);
-        ms.running = false;
-        ms.paused = false;
-        ms.step = n;
-        ms.morphPhase = n >= 3 ? 'done' : 'idle';
-        if (n === 4) speakText(scr.passive.full, scr.passive.audio);
-        syncMachineDom();
-        refreshFooterNextCue(scr);
+    const next = body.querySelector('#ssNext');
+    if (next) {
+      next.onclick = () => {
+        sfx('step');
+        ms.step = Math.min(4, ms.step + 1);
+        ms.justMoved = ms.step;
+        telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id, action_type: 'discovery_step_viewed', response_payload: { step: ms.step }, duration_ms: elapsedMs(scr.id) });
+        renderCurrentScreen();
       };
+    }
+    if (step === 0) playDemoOnce('stage_next', () => [{ el: body.querySelector('#ssNext'), action: 'tap' }]);
+    const replay = body.querySelector('#ssReplay');
+    if (replay) replay.onclick = () => { ms.step = 0; ms.justMoved = 0; renderCurrentScreen(); };
+
+    // Animate only the move that just happened.
+    const k = ms.justMoved;
+    ms.justMoved = 0;
+    if (!k) return;
+    const key = { 1: 'obj', 2: 'be', 3: 'verb', 4: 'subj' }[k];
+    const landed = body.querySelector(`#ssPassiveLine .ss-tok[data-k="${key}"]`);
+    if (!landed) return;
+    const done = () => {
+      // collapse the letter-swap scaffolding so the finished word has natural spacing
+      landed.querySelectorAll('.ls').forEach((ls) => ls.replaceWith(document.createTextNode(ls.querySelector('.ls-new').textContent)));
+      landed.querySelectorAll('.ls-add').forEach((el) => el.replaceWith(document.createTextNode(el.textContent)));
+      landed.querySelectorAll('.kw').forEach((el) => el.normalize());
+      sfx(k === 4 ? 'done' : 'place');
+      if (k === 4) {
+        if (global.gsap && !isReducedMotion()) {
+          global.gsap.fromTo(body.querySelector('#ssPassiveLine'), { scale: 1 }, { scale: 1.03, duration: 0.18, yoyo: true, repeat: 1, ease: MOTION.ease, transformOrigin: '0% 50%' });
+        }
+        machineTimers.push(setTimeout(() => hp.click(), 380));
+      }
+    };
+    if (!global.gsap || isReducedMotion()) {
+      body.querySelectorAll('.ls-old').forEach((el) => { el.style.display = 'none'; });
+      done();
+      return;
+    }
+    const tl = global.gsap.timeline({ onComplete: done });
+    activeAnimators.push(tl);
+    if (key === 'be') {
+      tl.fromTo(landed, { y: -38, autoAlpha: 0, scale: 0.92 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.55, ease: MOTION.pop });
+    } else {
+      const source = body.querySelector(`#ssActive .ss-tok[data-k="${key}"]`);
+      const r0 = source.getBoundingClientRect();
+      const r1 = landed.getBoundingClientRect();
+      const dx = r0.left - r1.left;
+      const dy = r0.top - r1.top;
+      // x and y use different curves, so the word travels on a gentle arc instead of a straight line
+      tl.fromTo(landed, { x: dx }, { x: 0, duration: 0.75, ease: 'power2.inOut' }, 0);
+      tl.fromTo(landed, { y: dy }, { y: 0, duration: 0.75, ease: 'power3.inOut' }, 0);
+      tl.fromTo(source, { autoAlpha: 1 }, { autoAlpha: 0.22, duration: 0.3, ease: 'none' }, 0);
+      tl.set(source, { clearProps: 'opacity,visibility' }, 0.76);
+    }
+    if (key === 'subj') {
+      tl.fromTo(landed.querySelector('.ss-by'), { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: MOTION.base, ease: MOTION.ease }, 0.75);
+      tl.fromTo(body.querySelector('#ssPassiveLine .ss-dot'), { autoAlpha: 0 }, { autoAlpha: 1, duration: MOTION.fast, ease: 'none' }, 0.95);
+    }
+    // letter changes happen after the word has landed
+    const swaps = landed.querySelectorAll('.ls');
+    swaps.forEach((ls) => {
+      tl.set(ls.querySelector('.ls-old'), { autoAlpha: 1, y: 0 }, 0);
+      tl.set(ls.querySelector('.ls-new'), { autoAlpha: 0, y: 12 }, 0);
+      tl.to(ls.querySelector('.ls-old'), { autoAlpha: 0, y: -12, duration: 0.28, ease: MOTION.ease }, key === 'be' ? 0.3 : 0.8);
+      tl.to(ls.querySelector('.ls-new'), { autoAlpha: 1, y: 0, duration: 0.32, ease: MOTION.pop }, key === 'be' ? 0.36 : 0.86);
     });
-
-    function finishMachineSequence() {
-      ms.step = 4;
-      ms.running = false;
-      ms.paused = false;
-      activeMachineTl = null;
-      speakText('Look at that! ' + scr.passive.full + ' Tap Continue when ready!', scr.passive.audio, null, { mode: 'user', role: 'narrator' });
-      showPraise('3rd Form Forged!', 1, 1);
-      telemetry.track({
-        stage_id: scr.stage_id,
-        activity_id: scr.id,
-        objective_id: scr.objective_id,
-        action_type: 'discovery_machine_completed',
-        response_payload: { passive: scr.passive.full, slow_mode: ms.slowMode },
-        duration_ms: elapsedMs(scr.id)
-      });
-      syncMachineDom();
-      refreshFooterNextCue(scr);
+    const add = landed.querySelector('.ls-add');
+    if (add) {
+      tl.set(add, { autoAlpha: 0, x: 14 }, 0);
+      tl.to(add, { autoAlpha: 1, x: 0, duration: 0.34, ease: MOTION.pop }, 0.82);
     }
+  }
 
-    body.querySelector('#launchSimBtn').onclick = () => {
-      // v1.5 segmenting: the learner moves the simulation on, one grammar move at a time.
-      if (ms.running && ms.paused && activeMachineTl) {
-        ms.paused = false;
-        syncMachineDom();
-        activeMachineTl.resume();
-        return;
-      }
-      stopAllAudio();
-      clearAsyncVisuals();
-      ms.step = 0;
-      ms.morphPhase = 'idle';
-      ms.running = true;
-      ms.paused = false;
-      syncMachineDom();
-      refreshFooterNextCue(scr);
-      if (clipVid) {
-        try { clipVid.currentTime = 0; clipVid.play().catch(() => {}); } catch (e) {}
-      }
-
-      if (!global.gsap || isReducedMotion()) {
-        ms.step = 4;
-        ms.morphPhase = 'done';
-        finishMachineSequence();
-        return;
-      }
-
-      const tl = global.gsap.timeline();
-      tl.timeScale(ms.slowMode ? 0.58 : 1);
-      activeMachineTl = tl;
-
-      // Beat 1: Receiver arches smoothly to Slot 1 & visibly flips capitalization mid-flight
-      tl.addLabel('beat1_receiver');
-      const flight1 = flyCapsule(
-        document.getElementById('actObj'),
-        document.getElementById('pasSlot1'),
-        'm-obj',
-        `${esc(scr.active.object)}<small>1. Moving to Front...</small>`,
-        `<span class="cap-flip-tag">${esc(scr.passive.capFrom)} &rarr; <strong>${esc(scr.passive.capTo)}</strong></span> ${esc(scr.passive.object)}<small>Capitalized Star!</small>`,
-        () => {
-          ms.step = 1;
-          syncMachineDom();
-          const b1 = document.querySelector('#pasSlot1 .m-block');
-          if (b1) {
-            b1.classList.add('cap-flipped');
-            global.gsap.fromTo(b1, { scale: 0.92, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.24, ease: MOTION.pop, clearProps: 'transform,opacity' });
-          }
-        },
-        0.78
-      );
-      if (flight1) tl.add(flight1, 'beat1_receiver');
-
-      // Beat 2: Helper BE stamps into Slot 2 with visible helper reason
-      tl.addLabel('beat2_helper', '+=0.38');
-      tl.call(() => {
-        ms.step = 2;
-        syncMachineDom();
-        const b2 = document.querySelector('#pasSlot2 .m-block');
-        if (b2) global.gsap.fromTo(b2, { y: -18, scale: 1.12, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.28, ease: MOTION.pop, clearProps: 'transform,opacity' });
-      }, null, 'beat2_helper');
-
-      // Beat 3A: 3D Teal V1 flies into the 3rd Form Machine on conveyor
-      tl.addLabel('beat3_enter', '+=0.42');
-      tl.call(() => {
-        const f3in = flyCapsule(
-          document.getElementById('actVerb'),
-          document.getElementById('morphLetters'),
-          'm-v1-3d',
-          `${esc(scr.active.verb)}<small>Entering Forge Belt...</small>`,
-          `${esc(scr.active.verb)}<small>Aligning Letters...</small>`,
-          () => {
-            ms.morphPhase = 'base';
-            syncMachineDom();
-          },
-          0.62
-        );
-        if (f3in && activeMachineTl === tl) {
-          f3in.timeScale(tl.timeScale());
-        }
-      }, null, 'beat3_enter');
-
-      // Beat 3B: Curtains shut, gears spin fast, plasma laser sparks hit target letters
-      tl.addLabel('beat3_spark', '+=0.92');
-      tl.call(() => {
-        ms.morphPhase = 'sparking';
-        syncMachineDom();
-      }, null, 'beat3_spark');
-
-      // Beat 3C: Old letter ejects & molten bronze V3 locks into place
-      tl.addLabel('beat3_morph', '+=0.68');
-      tl.call(() => {
-        ms.morphPhase = 'morphing';
-        syncMachineDom();
-        const newChs = document.querySelectorAll('#morphLetters .mch-new');
-        if (newChs.length) {
-          global.gsap.fromTo(newChs, { y: -8, scale: 0.9, autoAlpha: 0 }, { y: 0, scale: 1.14, autoAlpha: 1, duration: 0.26, stagger: 0.05, ease: MOTION.pop, clearProps: 'opacity' });
-        }
-      }, null, 'beat3_morph');
-
-      // Beat 3D: Newly forged molten-bronze V3 exits to Slot 3
-      tl.addLabel('beat3_exit', '+=0.78');
-      tl.call(() => {
-        const f3out = flyCapsule(
-          document.getElementById('morphLetters'),
-          document.getElementById('pasSlot3'),
-          'm-v3',
-          `${esc(scr.passive.v3)}<small>Transformed V3!</small>`,
-          `${esc(scr.passive.v3)}<small>Locking into Slot 3</small>`,
-          () => {
-            ms.step = 3;
-            ms.morphPhase = 'done';
-            syncMachineDom();
-            const b3 = document.querySelector('#pasSlot3 .m-block');
-            if (b3) global.gsap.fromTo(b3, { scale: 0.92, autoAlpha: 0.7 }, { scale: 1, autoAlpha: 1, duration: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' });
-          },
-          0.64
-        );
-        if (f3out && activeMachineTl === tl) {
-          f3out.timeScale(tl.timeScale());
-        }
-      }, null, 'beat3_exit');
-
-      // Beat 4: Doer glides in arc to Slot 4 & attaches "by ..." in lowercase
-      tl.addLabel('beat4_agent', '+=0.86');
-      tl.call(() => {
-        const f4 = flyCapsule(
-          document.getElementById('actSubj'),
-          document.getElementById('pasSlot4'),
-          'm-agent',
-          `${esc(scr.active.subject)}<small>Doer Moving...</small>`,
-          `<strong>by</strong> ${esc(scr.active.subject.toLowerCase())}.<small>Lowercase + "by"</small>`,
-          finishMachineSequence,
-          0.72
-        );
-        if (f4 && activeMachineTl === tl) {
-          f4.timeScale(tl.timeScale());
-        }
-      }, null, 'beat4_agent');
-
-      // Pause before beats 2, 3 and 4 so each move can be seen, read and discussed (Mayer: segmenting).
-      const pauseHere = () => {
-        if (activeMachineTl !== tl) return;
-        ms.paused = true;
-        syncMachineDom();
-      };
-      // Pause just BEFORE each beat label so the previous move is finished and the next has not started.
-      tl.addPause('beat2_helper-=0.02', pauseHere);
-      tl.addPause('beat3_enter-=0.02', pauseHere);
-      tl.addPause('beat4_agent-=0.02', pauseHere);
-    };
+  function roleWordsHtml(text) {
+    return String(text).split(/\s+/).filter(Boolean).map((w) => `<span class="kw">${esc(w)}</span>`).join(' ');
   }
 
   // --- 6. Interactive Rule Anchor (Order 4 Building Blocks + Synced Demo + 6 Verbs) ---
@@ -2416,8 +2842,8 @@
               <button type="button" class="formula-slot-box ${f ? 'filled' : ''} ${glow}" id="fSlot_${i}" data-slot="${i}" ${rf.solved || rf.demoing ? 'disabled' : ''}>
                 ${
                   f
-                    ? `<span class="m-block ${esc(f.cls)}" style="padding:5px 10px;font-size:0.84rem;">${esc(f.part)}<small>${esc(f.role)}</small></span>`
-                    : `<span style="font-size:0.78rem;font-weight:800;color:var(--muted);">Step ${i + 1}: Tap card</span>`
+                    ? `<span class="m-block fslot-block ${esc(f.cls)}">${esc(f.part)}<small>${esc(f.role)}</small></span>`
+                    : `<span class="fslot-ph">${i + 1}</span>`
                 }
               </button>`;
           }).join('')}
@@ -2439,19 +2865,19 @@
             : ''
         }
         <div class="formula-live-demo">
-          <span style="font-size:0.8rem;font-weight:800;color:var(--muted);">Model: <em>${esc((scr.demoSentence && scr.demoSentence.active) || 'Engineers design bridges.')}</em> &rarr;</span>
+          <span class="fmodel-label"><span class="fmodel-tag">Active</span> <span class="fmodel-en">${esc((scr.demoSentence && scr.demoSentence.active) || 'Engineers design bridges.')}</span> <span aria-hidden="true">&rarr;</span></span>
           <div class="formula-demo-words">
             ${[0, 1, 2, 3].map((i) => {
               const fid = rf.slots[i];
               const lit = rf.solved || (rf.demoing && rf.activeSlotIdx >= i);
               const f = fid ? byId[fid] : scr.formula[i];
-              return `<span id="fDemoWord_${i}" class="${lit ? esc(f.cls) : ''}" style="padding:3px 9px;border-radius:8px;font-weight:800;opacity:${lit ? '1' : '0.32'};">${esc(demoWords[i] || f.sample)}</span>`;
+              return `<span id="fDemoWord_${i}" class="fdemo-w ${lit ? esc(f.cls) : ''}" style="opacity:${lit ? '1' : '0.32'};">${esc(demoWords[i] || f.sample)}</span>`;
             }).join('')}
           </div>
         </div>
-        ${rf.msg ? `<div class="feedback-box ${esc(rf.kind || 'hint')}" style="margin-top:8px;"><span>${rf.kind === 'ok' ? '✅' : '💡'}</span><div>${esc(rf.msg)}</div></div>` : ''}
+        ${rf.msg && !rf.solved ? `<div class="feedback-box ${esc(rf.kind || 'hint')}" style="margin-top:8px;"><span>${rf.kind === 'ok' ? '✅' : '💡'}</span><div>${esc(rf.msg)}</div></div>` : ''}
       </div>
-      <div class="v3-grid-6" id="v3Grid" style="${rf.solved ? '' : 'opacity:0.45;pointer-events:none;'}"></div>
+      <div class="v3-grid-6" id="v3Grid" ${rf.solved ? '' : 'hidden'}></div>
     `;
 
     body.querySelectorAll('#formulaTray .formula-pick-btn').forEach((btn) => {
@@ -2714,7 +3140,7 @@
           <button type="button" class="hud-btn" id="vtPlayBtn" style="padding:4px 12px;">
             ${vs.playing ? '⏸ Pause' : vs.sceneIdx >= totalScenes - 1 && vs.progress >= 0.99 ? '↺ Replay' : '▶ Play'}
           </button>
-          <span style="font-size:0.78rem;font-weight:700;">Scene ${vs.sceneIdx + 1}/${totalScenes}</span>
+          <span class="vt-meta">Scene ${vs.sceneIdx + 1}/${totalScenes}</span>
           <div class="vt-timeline">
             <div class="vt-timeline-fill" style="width:${Math.min(100, overallPct)}%;"></div>
             ${scr.scenes
@@ -2725,7 +3151,7 @@
               )
               .join('')}
           </div>
-          <span style="font-size:0.74rem;color:#a7e4bd;font-weight:700;">🎧 British Book Audio</span>
+          <span class="vt-meta" style="color:#a7e4bd;">🎧 British Book Audio</span>
         </div>
       </div>
     `;
@@ -2879,8 +3305,8 @@
         <span class="m-block m-obj" style="font-size:1.5rem;padding:12px 28px;">${esc(current.label)}</span>
       </div>
       <div class="sorter-buckets">
-        <button type="button" class="bucket-box" data-pick="is"><h4>IS</h4><span style="font-size:0.88rem;color:var(--muted);">1 singular OR uncountable</span></button>
-        <button type="button" class="bucket-box" data-pick="are"><h4>ARE</h4><span style="font-size:0.88rem;color:var(--muted);">2 or more (plural)</span></button>
+        <button type="button" class="bucket-box" data-pick="is"><h4>IS</h4><span class="bucket-note">1 singular OR uncountable</span></button>
+        <button type="button" class="bucket-box" data-pick="are"><h4>ARE</h4><span class="bucket-note">2 or more (plural)</span></button>
       </div>
       <div id="sorterFb"></div>
     `;
@@ -3014,6 +3440,12 @@
     startTimer(scr.id);
     const lit = (n) => Object.values(STATE.tunnel.matched).includes(n);
     const count = Object.keys(STATE.tunnel.matched).length;
+    // v2.1: two parts of three pairs, so every sentence can be shown at a readable size (≥ 24 px)
+    const PER = 3;
+    const rounds = Math.ceil(scr.items.length / PER);
+    const firstOpen = scr.items.findIndex((it) => !STATE.tunnel.matched[it.id]);
+    const round = firstOpen < 0 ? rounds - 1 : Math.floor(firstOpen / PER);
+    const roundItems = scr.items.slice(round * PER, round * PER + PER);
 
     body.innerHTML = `
       <div class="screen-head">
@@ -3035,14 +3467,17 @@
             .join('')}
         </div>
         <div>
+          ${count < scr.items.length ? `
+          <div class="tun-round">Part ${round + 1} of ${rounds}</div>
           <div class="tun-col-hdr">
-            <div class="tun-col-label"><span>1. Beginning</span>${!STATE.tunnel.selectedLeft && count < scr.items.length ? modernPointerHtml('tunHandLeft', 'down', 'guide-hand inline-hand') : ''}</div>
-            <div class="tun-col-label"><span>2. Ending</span>${STATE.tunnel.selectedLeft && count < scr.items.length ? modernPointerHtml('tunHandRight', 'down', 'guide-hand inline-hand') : ''}</div>
+            <div class="tun-col-label"><span>Beginning</span>${!STATE.tunnel.selectedLeft ? modernPointerHtml('tunHandLeft', 'down', 'guide-hand inline-hand') : ''}</div>
+            <div class="tun-col-label"><span>Ending</span>${STATE.tunnel.selectedLeft ? modernPointerHtml('tunHandRight', 'down', 'guide-hand inline-hand') : ''}</div>
           </div>
           <div class="match-grid">
             <div class="match-col" id="tunLeft"></div>
             <div class="match-col" id="tunRight"></div>
-          </div>
+          </div>` : `
+          <ol class="tun-done-list">${scr.items.map((it) => `<li>${esc(it.full)}</li>`).join('')}</ol>`}
           <div id="tunFb"></div>
         </div>
       </div>
@@ -3050,9 +3485,9 @@
 
     const lCol = body.querySelector('#tunLeft');
     const rCol = body.querySelector('#tunRight');
-    const rSorted = [...scr.items].sort((a, b) => a.rightId.localeCompare(b.rightId));
+    const rSorted = [...roundItems].sort((a, b) => a.rightId.localeCompare(b.rightId));
 
-    scr.items.forEach((it) => {
+    if (lCol) roundItems.forEach((it) => {
       const m = Boolean(STATE.tunnel.matched[it.id]);
       const b = document.createElement('button');
       b.type = 'button';
@@ -3063,7 +3498,7 @@
       lCol.appendChild(b);
     });
 
-    rSorted.forEach((rit) => {
+    if (rCol) rSorted.forEach((rit) => {
       const m = Boolean(STATE.tunnel.matched[rit.id]);
       const b = document.createElement('button');
       b.type = 'button';
@@ -3116,10 +3551,10 @@
       rCol.appendChild(b);
     });
 
-    if (STATE.tunnel.msg) {
+    if (STATE.tunnel.msg && Object.keys(STATE.tunnel.matched).length < scr.items.length) {
       body.querySelector('#tunFb').innerHTML = `<div class="feedback-box ${STATE.tunnel.kind}"><span>${
         STATE.tunnel.kind === 'ok' ? '✅' : '💡'
-      }</span><div>${esc(STATE.tunnel.msg)}</div></div>`;
+      }</span><div class="${STATE.tunnel.kind === 'ok' ? 'fb-en' : ''}">${esc(STATE.tunnel.msg)}</div></div>`;
     }
 
     startTunnelLabAnimator();
@@ -3165,7 +3600,7 @@
       <div id="tileFb"></div>
     `;
     const dz = body.querySelector('#tileDrop');
-    if (ts.chosen.length === 0) dz.innerHTML = '<span style="color:var(--muted);font-weight:600;">Tap tiles below in passive structure order...</span>';
+    if (ts.chosen.length === 0) dz.innerHTML = '<span class="tile-placeholder">Tap the tiles in order…</span>';
     else {
       ts.chosen.forEach((idx, pos) => {
         const ch = document.createElement('button');
@@ -3310,9 +3745,7 @@
         <span class="stage-badge">${esc(scr.badge)}</span>
         <span class="cue-pill">${qs.aSolved ? 'Completed ✓' : qs.qSolved ? 'Step 2 of 2' : 'Step 1 of 2'}</span>
       </div>
-      <div style="display:inline-block;background:#fff4df;border:1px solid #f0c276;color:#844903;font-weight:800;padding:5px 12px;border-radius:9px;margin-bottom:10px;width:fit-content;">
-        Clue: ${esc(scr.clue)}
-      </div>
+      <div class="q-clue-box"><span class="q-clue-label">Clue</span> <span class="q-clue">${esc(scr.clue)}</span></div>
       <div id="qaBody"></div>
     `;
     const qBody = body.querySelector('#qaBody');
@@ -3475,6 +3908,9 @@
     const perfTier = getPerformanceTier();
     const isSolved = Boolean(cs.solvedMissions[m.id]);
 
+    // v2.1: one step at a time, so every choice can be large (≥ 24 px)
+    const STEP_TITLES = ['Which thing comes first?', 'is or are?', 'Which verb form (V3)?', 'Keep "by …" or leave it out?'];
+    const stepNow = !sd.recv ? 0 : !sd.be ? 1 : !sd.v3 ? 2 : !sd.agent ? 3 : 4;
     const previewRecv = sd.recv || '___';
     const previewBe = sd.be || '___';
     const previewV3 = sd.v3 || '___';
@@ -3494,15 +3930,15 @@
             : ''
         }
         <div class="hots-active-card">
-          <div>
-            <span style="font-size:0.74rem;font-weight:800;color:var(--purple);text-transform:uppercase;">Active Situation:</span>
-            <strong style="margin-left:6px;color:var(--navy);">${esc(m.activeSentence)}</strong>
+          <div class="hots-active-line">
+            <span class="hots-active-tag">Active</span>
+            <strong class="hots-active-en">${esc(m.activeSentence)}</strong>
           </div>
           <button type="button" class="audio-btn" id="crHearInstrBtn">🔊 Instructions</button>
         </div>
 
         <div class="create-preview">
-          <div>
+          <div class="create-preview-en">
             <span class="hl-obj">${esc(previewRecv)}</span>
             <span class="hl-be" style="margin:0 4px;">${esc(previewBe)}</span>
             <span class="hl-v3">${esc(previewV3)}</span>
@@ -3511,24 +3947,11 @@
           ${isSolved ? `<button type="button" class="audio-btn" id="crSpeakBuiltBtn">🔊 Read Sentence</button>` : ''}
         </div>
 
-        <div class="hots-steps-grid">
-          <div class="hots-step-box ${sd.recv ? 'step-done' : ''}" id="hotsStep1">
-            <div class="hots-step-title">Step 1: Choose Passive Receiver</div>
-            <div class="hots-choices-row" id="hotsChoices1"></div>
-          </div>
-          <div class="hots-step-box ${sd.be ? 'step-done' : ''}" id="hotsStep2" style="${sd.recv ? '' : 'opacity:0.45;pointer-events:none;'}">
-            <div class="hots-step-title">Step 2: Choose Helper Verb (is / are)</div>
-            <div class="hots-choices-row" id="hotsChoices2"></div>
-          </div>
-          <div class="hots-step-box ${sd.v3 ? 'step-done' : ''}" id="hotsStep3" style="${sd.be ? '' : 'opacity:0.45;pointer-events:none;'}">
-            <div class="hots-step-title">Step 3: Choose True Past Participle (V3)</div>
-            <div class="hots-choices-row" id="hotsChoices3"></div>
-          </div>
-          <div class="hots-step-box ${sd.agent ? 'step-done' : ''}" id="hotsStep4" style="${sd.v3 ? '' : 'opacity:0.45;pointer-events:none;'}">
-            <div class="hots-step-title">Step 4: Keep or Omit "by..."?</div>
-            <div class="hots-choices-row" id="hotsChoices4"></div>
-          </div>
-        </div>
+        ${stepNow < 4 ? `
+        <div class="hots-step-box hots-step-now" id="hotsStep${stepNow + 1}">
+          <div class="hots-step-title"><span class="hots-step-no">Step ${stepNow + 1} of 4</span> ${esc(STEP_TITLES[stepNow])}</div>
+          <div class="hots-choices-row" id="hotsChoices${stepNow + 1}"></div>
+        </div>` : ''}
         <div id="crFb"></div>
       </div>
     `;
@@ -3558,7 +3981,7 @@
         b.className = 'hots-chip-btn';
         if (doneVal && ch.isCorrect) b.classList.add('chosen-ok');
         else if (wrongList.includes(ch.text)) b.classList.add('chosen-wrong');
-        b.textContent = ch.text;
+        b.textContent = stepKey === 'agent' && ch.shortEnding ? ch.shortEnding : ch.text;
         b.disabled = Boolean(doneVal);
         b.onclick = () => {
           telemetry.track({
@@ -3802,7 +4225,7 @@
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="mastery-gate-card">
-        <p style="font-size:1.05rem;font-weight:700;color:var(--navy);margin:0 0 14px;">
+        <p style="font-weight:700;color:var(--navy);margin:0 0 14px;">
           You answered all the mastery questions! Press the button below to see your next step.
         </p>
         ${
@@ -3870,9 +4293,9 @@
     if (!remedialFocus.length && !missed.includes('EW5.U3.GRAM.O4')) remedialFocus.push(1, 2, 3, 4);
     const qTip = missed.includes('EW5.U3.GRAM.O4')
       ? `<div class="remedial-step-item active-step focus-step" data-rstep="5">
-           <span class="m-block m-be" style="padding:2px 8px;font-size:0.78rem;margin-right:6px;">Questions</span>
-           <strong style="color:var(--navy);font-size:0.94rem;">Question word + is / are + thing + V3 ?</strong>
-           <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">Where is bread baked? &bull; Who are bridges designed by?</div>
+           <span class="m-block m-be rs-tag">Questions</span>
+           <strong class="rs-title">Question word + is / are + thing + V3 ?</strong>
+           <div class="rs-detail">Where is bread baked? &bull; Who are bridges designed by?</div>
          </div>`
       : '';
     body.innerHTML = `
@@ -3894,9 +4317,9 @@
         <div class="remedial-steps-list">
           ${(scr.steps || []).map((st) => `
             <div class="remedial-step-item ${remedialFocus.includes(st.num) ? 'active-step focus-step' : 'calm-step'}" data-rstep="${st.num}">
-              <span class="m-block ${esc(st.cls)}" style="padding:2px 8px;font-size:0.78rem;margin-right:6px;">Step ${st.num}</span>
-              <strong style="color:var(--navy);font-size:0.94rem;">${esc(st.title)}</strong>
-              <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">${esc(st.detail)}</div>
+              <span class="m-block ${esc(st.cls)} rs-tag">Step ${st.num}</span>
+              <strong class="rs-title">${esc(st.title)}</strong>
+              <div class="rs-detail">${esc(st.detail)}</div>
             </div>
           `).join('')}
           ${qTip}
@@ -4073,8 +4496,11 @@
         chip.className = 'build-tile' + (used ? ' used' : '') + (nextCorrect === t && !used ? ' opt-glow' : '');
         chip.textContent = t;
         chip.disabled = used || st.locked;
+        if (!used && !st.locked) enableTileDrag(chip, drop, () => { st.chosen.push(t); sfx('place'); opts.rerender(); });
         chip.onclick = () => {
+          if (chip.__dragged) { chip.__dragged = false; return; }
           st.chosen.push(t);
+          sfx('place');
           opts.rerender();
           const placed = document.querySelectorAll('#buildDrop .build-tile');
           const last = placed[placed.length - 1];
@@ -4086,6 +4512,9 @@
       });
       const clr = wrap.querySelector('#buildClearBtn');
       if (clr) clr.onclick = () => { st.chosen = []; opts.rerender(); };
+      if (!st.locked && !st.chosen.length) {
+        playDemoOnce('build_tiles', () => [{ el: bank.querySelector('.build-tile:not(:disabled)'), action: 'drag', to: drop }]);
+      }
       const chk = wrap.querySelector('#buildCheckBtn');
       if (chk) {
         chk.onclick = () => {
@@ -4253,6 +4682,7 @@
           if (ok) global.gsap.fromTo(b, { scale: 1 }, { scale: 1.08, duration: MOTION.fast / 2, yoyo: true, repeat: 1, ease: MOTION.ease });
           else global.gsap.fromTo(b, { x: -6 }, { x: 0, duration: 0.35, ease: 'elastic.out(1, 0.3)', clearProps: 'transform' });
         }
+        sfx(ok ? (isFluency ? 'place' : 'right') : 'try');
         const wait = ok ? (isFluency ? 520 : 750) : (isFluency ? 1000 : 1400);
         machineTimers.push(setTimeout(() => {
           q.answered = null;
@@ -4336,7 +4766,7 @@
         const r = el.getBoundingClientRect();
         const p = prev[el.dataset.key];
         if (!p) {
-          global.gsap.from(el, { scale: 0.5, autoAlpha: 0, duration: MOTION.base, ease: MOTION.pop, clearProps: 'transform,opacity,visibility' });
+          global.gsap.from(el, { scale: 0.85, autoAlpha: 0, duration: MOTION.base, ease: MOTION.pop, clearProps: 'transform,opacity,visibility' });
           return;
         }
         const dx = p.left - r.left;
@@ -4350,7 +4780,7 @@
         global.gsap.to(el, {
           keyframes: [
             { x: dx / 2, y: dy / 2 + lift, duration: MOTION.meaning / 2, ease: 'power1.out' },
-            { x: 0, y: 0, duration: MOTION.meaning / 2, ease: 'power1.in' }
+            { x: 0, y: 0, duration: MOTION.meaning / 2, ease: 'power2.out' }
           ],
           clearProps: 'transform,zIndex'
         });
@@ -4442,6 +4872,9 @@
             ${col('3. V3', 'm-v3', scr.verbs.map((v) => v.text), 'v')}
             ${col('4. Ending', 'm-rest', scr.endings, 'e')}
           </div>
+        </div>
+        <div class="fac-bottom">
+        <div class="fac-build">
           <div class="fac-preview" id="facPreview">
             ${['r', 'b', 'v', 'e'].map((k, i) => `<span class="fac-slot ${['m-obj', 'm-be', 'm-v3', 'm-rest'][i]} ${f.pick[k] ? 'filled' : ''}">${f.pick[k] ? esc(f.pick[k]) : '…'}</span>`).join('')}
           </div>
@@ -4459,6 +4892,7 @@
           </ol>
           ${done ? '<p class="fac-done">Brilliant writing! 🎉</p>' : ''}
         </aside>
+        </div>
       </div>
     `;
     if (f.fb) {
@@ -4468,11 +4902,15 @@
       b.disabled = done;
       b.onclick = () => {
         f.pick[b.dataset.key] = b.dataset.val;
+        sfx('tap');
         f.fb = null;
         renderCurrentScreen();
       };
     });
     body.querySelector('#facClearBtn').onclick = () => { f.pick = {}; f.fb = null; renderCurrentScreen(); };
+    if (!f.built.length && !Object.keys(f.pick).length) {
+      playDemoOnce('factory_columns', () => Array.from(body.querySelectorAll('.fac-col')).map((c) => ({ el: c.querySelector('.fac-col-title'), action: 'tap' })));
+    }
     body.querySelector('#facCheckBtn').onclick = () => {
       const rule = scr.valid[recv.text];
       const needs = recv.number === 'plural' ? 'are' : 'is';
@@ -4575,7 +5013,7 @@
     `;
     if (global.gsap && !isReducedMotion()) {
       global.gsap.from(body.querySelectorAll('.mission-recap li'), { x: -20, autoAlpha: 0, duration: MOTION.base, stagger: 0.12, ease: MOTION.ease, clearProps: 'transform,opacity,visibility' });
-      global.gsap.from(body.querySelector('.mission-trophy'), { scale: 0, rotation: -30, duration: 0.5, ease: MOTION.pop, clearProps: 'transform' });
+      global.gsap.from(body.querySelector('.mission-trophy'), { scale: 0.6, autoAlpha: 0, rotation: -20, duration: 0.5, ease: MOTION.pop, clearProps: 'transform' });
     }
     telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'mission_completed', response_payload: { mission: 1 }, duration_ms: elapsedMs(scr.id) });
   }
@@ -4716,7 +5154,7 @@
       startFinaleCelebration();
       const stars = body.querySelectorAll('.finale-stars span');
       if (global.gsap && !isReducedMotion() && stars.length) {
-        global.gsap.from(stars, { scale: 0, rotation: -40, opacity: 0, duration: 0.5, stagger: 0.18, ease: MOTION.pop, clearProps: 'transform,opacity' });
+        global.gsap.from(stars, { scale: 0.6, rotation: -30, opacity: 0, duration: 0.5, stagger: 0.18, ease: MOTION.pop, clearProps: 'transform,opacity' });
       }
     }
   }
@@ -4724,7 +5162,7 @@
   function isScreenReadyForNext(scr) {
     if (!scr) return false;
     if (scr.type === 'situation_sign') return Boolean(STATE.signHeard);
-    if (scr.type === 'machine') return Boolean(STATE.machine[scr.id] && STATE.machine[scr.id].step >= 4 && !STATE.machine[scr.id].running);
+    if (scr.type === 'machine') return Boolean(STATE.machine[scr.id] && STATE.machine[scr.id].step >= 4);
     if (scr.type === 'mcq') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
     if (scr.type === 'rule_anchor') return Boolean(STATE.ruleFormula.solved && STATE.v3Heard);
     if (scr.type === 'interactive_video') return Boolean(STATE.ytSpot.solved || Object.keys(STATE.video.solvedCps).length >= 3);
@@ -4740,6 +5178,8 @@
     if (scr.type === 'mastery_remedial') return Boolean(STATE.mastery.remedialReviewed);
     if (scr.type === 'mastery_recheck') return Boolean(STATE.mastery.recheckAttempted);
     if (scr.type === 'check') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
+    if (scr.type === 'concept') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
+    if (scr.type === 'speak') return Boolean(STATE.speak && STATE.speak[scr.id] && (STATE.speak[scr.id].done || STATE.speak[scr.id].micBlocked));
     if (scr.type === 'quick_round') return Boolean(STATE.quick[scr.id] && STATE.quick[scr.id].done);
     if (scr.type === 'question_morph') return Boolean(STATE.qmorph[scr.id] && STATE.qmorph[scr.id].ccq.locked);
     if (scr.type === 'factory') return Boolean(STATE.factory && STATE.factory.built.length >= scr.goal);
@@ -4776,6 +5216,7 @@
   function navigate(delta) {
     stopAllAudio();
     clearAsyncVisuals();
+    releaseSpeaking();
     STATE.video.playing = false;
     STATE.cursor = Math.max(0, Math.min(STATE.queue.length - 1, STATE.cursor + delta));
     const scr = getScreenDef(STATE.queue[STATE.cursor]);
@@ -4867,6 +5308,82 @@
     document.getElementById('tdSnapshotJson').textContent = JSON.stringify(snap, null, 2);
   }
 
+  // v2 mission map (suggestion 5): four stops instead of "Step x / N" — progress without numbers.
+  const MAP_STOPS = [
+    { label: 'Discover', start: 'scr_situation_1' },
+    { label: 'Practise', start: 'scr_rule_anchor' },
+    { label: 'Use', start: 'scr_factory' },
+    { label: 'Check', start: 'scr_mast_1' }
+  ];
+  function updateMissionMap(idx, pct) {
+    const strip = document.querySelector('.progress-inner');
+    if (!strip) return;
+    let map = document.getElementById('missionMap');
+    if (!map) {
+      strip.querySelectorAll('.progress-bar-bg').forEach((el) => { el.hidden = true; });
+      map = document.createElement('div');
+      map.id = 'missionMap';
+      map.className = 'mmap';
+      map.innerHTML = `<div class="mmap-track"><div class="mmap-fill" id="mmapFill"></div></div>` +
+        MAP_STOPS.map((st, i) => `<div class="mmap-stop" data-i="${i}" style="left:${(i / (MAP_STOPS.length - 1)) * 100}%"><span class="mmap-dot"></span><span class="mmap-label">${esc(st.label)}</span></div>`).join('');
+      const label = document.getElementById('progressLabel');
+      label.insertAdjacentElement('afterend', map);
+    }
+    const starts = MAP_STOPS.map((st) => STATE.queue.indexOf(st.start));
+    let cur = 0;
+    starts.forEach((sIdx, i) => { if (sIdx >= 0 && idx >= sIdx) cur = i; });
+    const segStart = starts[cur];
+    const segEnd = cur < starts.length - 1 ? starts[cur + 1] : STATE.queue.length - 1;
+    const within = segEnd > segStart ? Math.min(1, (idx - segStart) / (segEnd - segStart)) : 1;
+    const frac = (cur + within) / (MAP_STOPS.length - 1);
+    document.getElementById('mmapFill').style.transform = `scaleX(${Math.min(1, frac).toFixed(4)})`;
+    map.querySelectorAll('.mmap-stop').forEach((el, i) => {
+      el.classList.toggle('is-done', i < cur || (i === cur && idx === STATE.queue.length - 1));
+      el.classList.toggle('is-now', i === cur);
+    });
+    const breakIdx = STATE.queue.indexOf('scr_mission_break');
+    document.getElementById('progressLabel').textContent = breakIdx >= 0 && idx > breakIdx ? 'Mission 2' : 'Mission 1';
+    map.setAttribute('aria-label', `${document.getElementById('progressLabel').textContent}: ${MAP_STOPS[cur].label}`);
+    void pct;
+  }
+
+  // v2.1 intro handoff: while the portal plays, everything around the first picture waits (opacity 0).
+  // The portal reveals the picture in its own place, then fades away, and the rest of the screen settles in.
+  let introHidden = [];
+  function introSurroundings() {
+    const img = document.querySelector('[data-intro-target]');
+    const els = [];
+    let node = img;
+    while (node && node !== document.body) {
+      const parent = node.parentElement;
+      if (!parent) break;
+      Array.from(parent.children).forEach((sib) => {
+        if (sib === node || /^(SCRIPT|STYLE|IFRAME|TEMPLATE)$/.test(sib.tagName) || sib.id === 'fsToggleBtn') return;
+        els.push(sib);
+      });
+      node = parent;
+    }
+    return els.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  }
+  function holdForIntro() {
+    const f = document.getElementById('introF');
+    if (STATE.introDone || !f || f.hidden) return;
+    introHidden.forEach((el) => { el.style.opacity = ''; });
+    introHidden = introSurroundings();
+    introHidden.forEach((el) => { el.style.opacity = '0'; });
+  }
+  function releaseIntroHold(delaySec) {
+    const els = introHidden.filter((el) => el.isConnected);
+    introHidden = [];
+    if (!els.length) return;
+    if (!global.gsap || isReducedMotion()) {
+      setTimeout(() => els.forEach((el) => { el.style.transition = 'opacity 240ms ease'; el.style.opacity = ''; }), delaySec * 1000);
+      setTimeout(() => els.forEach((el) => { el.style.transition = ''; }), delaySec * 1000 + 300);
+      return;
+    }
+    global.gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out', stagger: 0.06, delay: delaySec, clearProps: 'opacity' });
+  }
+
   function renderCurrentScreen() {
     updateHud();
     const total = STATE.queue.length;
@@ -4874,13 +5391,7 @@
     const scr = getScreenDef(STATE.queue[idx]);
     const pct = Math.round(((idx + 1) / total) * 100);
 
-    const breakIdx = STATE.queue.indexOf('scr_mission_break');
-    document.getElementById('progressLabel').textContent = breakIdx < 0
-      ? `Step ${idx + 1} / ${total}`
-      : idx <= breakIdx
-        ? `Mission 1 • Step ${idx + 1} / ${breakIdx + 1}`
-        : `Mission 2 • Step ${idx - breakIdx} / ${total - breakIdx - 1}`;
-    document.getElementById('progressFill').style.width = pct + '%';
+    updateMissionMap(idx, pct);
 
     const card = document.getElementById('screenCard');
     const pathType = scr.pathType || (scr.isHots ? 'challenge' : scr.isMastery ? 'mastery' : 'core');
@@ -4896,7 +5407,7 @@
     if (scr.type === 'hero') renderHero(body, scr);
     else if (scr.type === 'situation_trip') renderSituationTrip(body, scr);
     else if (scr.type === 'situation_sign') renderSituationSign(body, scr);
-    else if (scr.type === 'machine') renderMachine(body, scr);
+    else if (scr.type === 'machine') renderSentenceStage(body, scr);
     else if (scr.type === 'mcq') renderMcqScreen(body, scr);
     else if (scr.type === 'rule_anchor') renderRuleAnchor(body, scr);
     else if (scr.type === 'interactive_video') renderInteractiveVideo(body, scr);
@@ -4913,6 +5424,8 @@
     else if (scr.type === 'mastery_recheck') renderMasteryRecheck(body, scr);
     else if (scr.type === 'finale') renderFinale(body, scr);
     else if (scr.type === 'check') renderCheckScreen(body, scr);
+    else if (scr.type === 'concept') renderConceptCard(body, scr);
+    else if (scr.type === 'speak') renderSpeak(body, scr);
     else if (scr.type === 'quick_round') renderQuickRound(body, scr);
     else if (scr.type === 'question_morph') renderQuestionMorph(body, scr);
     else if (scr.type === 'factory') renderFactory(body, scr);
@@ -4953,6 +5466,19 @@
       prev.onclick = () => navigate(-1);
       footer.appendChild(prev);
 
+      // v2.1: a fixed slide number (its place in the lesson file), for teachers to point to a slide.
+      const boosterIds = Object.keys(DATA.adaptiveBoosters || {});
+      const baseNo = DATA.screens.findIndex((d) => d.id === scr.id) + 1;
+      const slideNo = baseNo > 0 ? baseNo : (boosterIds.indexOf(scr.id) >= 0 ? DATA.screens.length + boosterIds.indexOf(scr.id) + 1 : 0);
+      if (slideNo > 0) {
+        const no = document.createElement('span');
+        no.className = 'slide-no';
+        no.textContent = String(slideNo);
+        no.title = 'Slide ' + slideNo;
+        no.setAttribute('aria-label', 'Slide ' + slideNo);
+        footer.appendChild(no);
+      }
+
       if (idx < total - 1) {
         const readyNext = isScreenReadyForNext(scr);
         const nextWrap = document.createElement('div');
@@ -4980,6 +5506,7 @@
 
     renderTelemetryDrawer();
     choreographFirstEntrance(scr, body);
+    holdForIntro();
     triggerScreenGuide(scr, false);
   }
 
@@ -5000,6 +5527,8 @@
   }
 
   function init() {
+    const fsBtnInit = document.getElementById('fsToggleBtn');
+    if (fsBtnInit) fsBtnInit.onclick = () => { if (fsElement()) exitFullscreen(); else enterFullscreen(); };
     // PEDAGOGY A6: results, telemetry drawer and DB report are for the teacher only (open with ?teacher=1).
     try {
       if (new URLSearchParams(global.location.search).get('teacher') === '1') document.body.classList.add('teacher-mode');
@@ -5028,6 +5557,7 @@
         STATE.sitAutoPlayed = false;
         f.hidden = false;
         f.classList.remove('fade-out');
+        holdForIntro();
         try { f.contentWindow.postMessage({ ajyalIntroCmd: 'replay' }, '*'); } catch (e) {}
       };
     }
@@ -5040,6 +5570,8 @@
       STATE.sitAutoPlayed = false;
       STATE.guidedScreens = {};
       STATE.signHeard = false;
+      STATE.signZoomed = false;
+      STATE.signLinesHeard = {};
       STATE.v3Heard = false;
       STATE.heroPin = null;
       STATE.mcq = {};
@@ -5081,10 +5613,20 @@
     global.addEventListener('message', (e) => {
       if (!e || !e.data || e.data.ajyalIntro !== 'start') return;
       STATE.introDone = true;
+      const fsBtn = document.getElementById('fsToggleBtn');
+      const hudGroup = document.querySelector('.hud-group');
+      if (fsBtn && hudGroup && !fsBtn.classList.contains('in-hud')) {
+        fsBtn.classList.add('hud-btn', 'in-hud');
+        hudGroup.insertBefore(fsBtn, hudGroup.firstChild);
+      }
+      syncFsToggle();
       const f = document.getElementById('introF');
       if (f && !f.hidden) {
         f.classList.add('fade-out');
         setTimeout(() => { f.hidden = true; }, 540);
+        releaseIntroHold(0.36);
+      } else {
+        releaseIntroHold(0);
       }
       telemetry.track({ stage_id: 'stage_1_hook', activity_id: 'portal_intro', action_type: 'intro_completed' });
       maybeOfferResume();

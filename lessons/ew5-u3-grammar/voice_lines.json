@@ -53,5 +53,25 @@
     "n": 11,
     "id": "finale_keep_practising",
     "say": "You worked hard today. Your teacher will practise this with you, and you will get there!"
+  },
+  {
+    "n": 12,
+    "id": "guide_scr_stage_1",
+    "say": "Here is an active sentence. Tap Next step to see how it becomes passive, one move at a time."
+  },
+  {
+    "n": 13,
+    "id": "guide_scr_stage_2",
+    "say": "Now an irregular verb. Tap Next step and watch build become built."
+  },
+  {
+    "n": 14,
+    "id": "guide_scr_stage_3",
+    "say": "Watch out for uncountable nouns like bread. Tap Next step to see whether it takes is or are."
+  },
+  {
+    "n": 15,
+    "id": "guide_scr_speak",
+    "say": "Now it is your turn to speak! Listen to the teacher, record yourself, then compare the two."
   }
 ]

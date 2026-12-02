@@ -2,7 +2,7 @@
 
 ## School Official Name (English & Arabic)
 - **Arabic Name**: `مدارس أجيال المواهب` (Strictly **without** any Tashkeel / diacritics: never `مَدَارِسُ أَجْيَالِ الْمَوَاهِبِ`).
-- **English Name**: `Ajyal Almawaheb Schools` (Written as single word `Almawaheb`, never with a hyphen like `Al-Mawaheb` or `Al-Mawahib`).
+- **English Name**: `Ajyal Al-Mawaheb Schools` (with the hyphen, as approved by the school on 2026-12-01; never `Almawaheb` or `Al-Mawahib`).
 
 ## Brand Colors
 - **Ajyal Navy**: `#0a1544` (Headers, titles, primary borders)
