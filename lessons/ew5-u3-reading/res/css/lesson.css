@@ -291,9 +291,26 @@ body {
 .stage-badge.badge-core { background: var(--blue-soft); color: var(--blue); }
 
 .cue-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: clamp(0.78rem, 0.95vw, 0.94rem);
-  font-weight: 700;
-  color: var(--muted);
+  font-weight: 800;
+  color: var(--navy);
+  background: linear-gradient(135deg, #fff8dc 0%, #ffefc7 100%);
+  border: 1.5px solid #f0b429;
+  border-radius: 999px;
+  padding: 3px 12px;
+  box-shadow: 0 2px 8px rgba(230, 138, 30, 0.14);
+}
+.cue-pill:empty { display: none; }
+.cue-pill::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e68a1e;
+  flex-shrink: 0;
 }
 
 .screen-title {
@@ -1597,20 +1614,20 @@ body {
 .guide-hand .ptr-img,
 .hand-cue .ptr-img {
   display: block;
-  width: 34px;
-  height: 23px;
+  width: 44px;
+  height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 3px 6px rgba(10, 21, 68, 0.32));
+  filter: drop-shadow(0 3px 6px rgba(10, 21, 68, 0.28));
 }
 
 .guide-hand.inline-hand .ptr-img {
-  width: 26px;
-  height: 18px;
+  width: 34px;
+  height: auto;
 }
 
 .hand-cue .ptr-img {
-  width: 44px;
-  height: 30px;
+  width: 56px;
+  height: auto;
 }
 
 .tile-slot-guide {
@@ -1698,31 +1715,96 @@ body {
   box-shadow: 0 4px 12px rgba(18, 41, 82, 0.2);
 }
 
+@keyframes guideEqPulse {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
 .guide-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: #fff8e6;
-  color: #844500;
-  border: 1.5px solid #ecc26c;
+  gap: 8px;
+  background: linear-gradient(135deg, #0a1544 0%, #152b73 100%);
+  color: #ffffff;
+  border: 2px solid #ffd91a;
   border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 0.76rem;
+  padding: 2px 13px 2px 3px;
+  font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  transition: transform 130ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  box-shadow: 0 3px 10px rgba(10, 21, 68, 0.2);
+  transition: transform 150ms var(--ease-out), background 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
+.guide-avatar-wrap {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fff9db 0%, #ffe680 100%);
+  border: 1.5px solid #ffd91a;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.guide-avatar-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: translateY(1px);
+}
+.guide-char-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.guide-char-live { display: none; }
+.guide-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.guide-eq i {
+  display: block;
+  width: 2.5px;
+  height: 11px;
+  border-radius: 999px;
+  background: #ffd91a;
+  transform: scaleY(0.5);
+}
+.guide-eq i:nth-child(2) { transform: scaleY(0.95); }
+.guide-eq i:nth-child(3) { transform: scaleY(0.65); }
 
 @media (hover: hover) and (pointer: fine) {
-  .guide-pill-btn:hover { background: #ffefc4; border-color: var(--amber); }
+  .guide-pill-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(10, 21, 68, 0.28); }
 }
 .guide-pill-btn:active { transform: scale(0.97); }
 .guide-pill-btn.playing,
 .guide-pill-btn.speaking-now {
-  background: #e6f7ef;
-  color: #0e6f49;
-  border-color: var(--emerald);
-  box-shadow: 0 0 0 3px rgba(19, 138, 91, 0.2);
+  background: linear-gradient(135deg, #0b5a39 0%, #138a5b 100%);
+  color: #ffffff;
+  border-color: #86efac;
+  box-shadow: 0 0 0 3px rgba(19, 138, 91, 0.25);
+}
+.guide-pill-btn.playing .guide-char-idle,
+.guide-pill-btn.speaking-now .guide-char-idle { display: none; }
+.guide-pill-btn.playing .guide-char-live,
+.guide-pill-btn.speaking-now .guide-char-live { display: inline; }
+.guide-pill-btn.playing .guide-eq i,
+.guide-pill-btn.speaking-now .guide-eq i {
+  background: #ffffff;
+  animation: guideEqPulse 0.65s ease-in-out infinite;
+}
+.guide-pill-btn.playing .guide-eq i:nth-child(2),
+.guide-pill-btn.speaking-now .guide-eq i:nth-child(2) { animation-delay: 0.14s; }
+.guide-pill-btn.playing .guide-eq i:nth-child(3),
+.guide-pill-btn.speaking-now .guide-eq i:nth-child(3) { animation-delay: 0.28s; }
+@media (prefers-reduced-motion: reduce) {
+  .guide-pill-btn.playing .guide-eq i,
+  .guide-pill-btn.speaking-now .guide-eq i { animation: none; transform: scaleY(0.85); }
 }
 
 .tun-col-hdr {

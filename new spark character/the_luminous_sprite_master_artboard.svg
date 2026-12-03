@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1180" width="1920" height="1180">
+  <title>THE LUMINOUS SPRITE — FULL 10-STATE DESIGN SYSTEM</title>
+  
+  <defs>
+    <radialGradient id="ceramic-body" cx="38%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="62%" stop-color="#F1F3F6"/>
+      <stop offset="100%" stop-color="#D7DDE6"/>
+    </radialGradient>
+    <linearGradient id="visor-glass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#204D84"/>
+      <stop offset="48%" stop-color="#14355E"/>
+      <stop offset="100%" stop-color="#0B203B"/>
+    </linearGradient>
+    <filter id="eye-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#184478" flood-opacity="0.14"/>
+    </filter>
+    <radialGradient id="floor-shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#184478" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#184478" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1920" height="1180" fill="#F6F7FA"/>
+
+  <text x="80" y="72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="27" font-weight="600" letter-spacing="1.2" fill="#184478">THE LUMINOUS SPRITE — FULL 10-STATE DESIGN SYSTEM</text>
+  <text x="1840" y="70" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="12.5" font-weight="500" letter-spacing="0.9" fill="#64748B">LOCKED SILHOUETTE · EXACT TRACED BAYAN LEAF VECTORS · FIGMA / RIVE READY</text>
+
+  <g id="ten-state-grid">
+    <g id="cell-01_parked" transform="translate(80,118)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(1.08,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(200,214) rotate(0)" filter="url(#soft-shadow)">
+    
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(0,-18)" filter="url(#eye-glow)">
+        <path d="M -28,2 Q -18,11 -8,2" fill="none" stroke="#5EF2DF" stroke-width="4.5" stroke-linecap="round"/><path d="M 8,2 Q 18,11 28,2" fill="none" stroke="#5EF2DF" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+
+    <g id="leaf-left-turquoise" transform="translate(-44,72) rotate(-16) scale(0.88)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(44,72) rotate(16) scale(-0.88,0.88)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">01 / PARKED</text>
+    </g>
+
+    <g id="cell-02_idle" transform="translate(432,118)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(0.95,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(200,198) rotate(0)" filter="url(#soft-shadow)">
+    <g id="leaf-left-turquoise" transform="translate(-56,26) rotate(-34) scale(0.92)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(56,26) rotate(34) scale(-0.92,0.92)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(0,-18)" filter="url(#eye-glow)">
+        <ellipse cx="-18" cy="0" rx="8" ry="9.5" fill="#5EF2DF"/><ellipse cx="18" cy="0" rx="8" ry="9.5" fill="#5EF2DF"/>
+      </g>
+
+    
+    
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">02 / IDLE</text>
+    </g>
+
+    <g id="cell-03_directing" transform="translate(784,118)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(0.94,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(196,196) rotate(14)" filter="url(#soft-shadow)">
+    
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(10,-18)" filter="url(#eye-glow)">
+        <ellipse cx="-18" cy="0" rx="8" ry="9.5" fill="#5EF2DF"/><ellipse cx="18" cy="0" rx="8" ry="9.5" fill="#5EF2DF"/>
+      </g>
+
+    <g id="leaf-left-turquoise" transform="translate(-48,36) rotate(-68) scale(0.88)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(54,18) rotate(72) scale(-0.95,0.95)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">03 / DIRECTING</text>
+    </g>
+
+    <g id="cell-04_thinking" transform="translate(1136,118)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(0.92,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(200,194) rotate(-8)" filter="url(#soft-shadow)">
+    <g id="leaf-left-turquoise" transform="translate(-52,54) rotate(-142) scale(0.90)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(56,24) rotate(58) scale(-0.90,0.90)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(5,-23)" filter="url(#eye-glow)">
+        <ellipse cx="-18" cy="0" rx="8" ry="9.5" fill="#5EF2DF"/><ellipse cx="18" cy="0" rx="8" ry="9.5" fill="#5EF2DF"/>
+      </g>
+
+    
+    <g id="spark-accent" transform="translate(48,-64)"><circle r="11" fill="#F5D076" opacity="0.35"/><circle r="5.5" fill="#D4B46C"/></g>
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">04 / THINKING</text>
+    </g>
+
+    <g id="cell-05_mastery" transform="translate(1488,118)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(0.78,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(200,172) rotate(0)" filter="url(#soft-shadow)">
+    <g id="leaf-left-turquoise" transform="translate(-58,12) rotate(-24) scale(1.05)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(58,12) rotate(24) scale(-1.05,1.05)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(0,-18)" filter="url(#eye-glow)">
+        <path d="M -28,5 Q -18,-8 -8,5" fill="none" stroke="#5EF2DF" stroke-width="4.8" stroke-linecap="round"/><path d="M 8,5 Q 18,-8 28,5" fill="none" stroke="#5EF2DF" stroke-width="4.8" stroke-linecap="round"/>
+      </g>
+
+    
+    
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">05 / MASTERY</text>
+    </g>
+
+    <g id="cell-06_gentle_nudge" transform="translate(80,548)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(0.98,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(200,202) rotate(11)" filter="url(#soft-shadow)">
+    <g id="leaf-left-turquoise" transform="translate(-54,48) rotate(-120) scale(0.88)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(54,48) rotate(120) scale(-0.88,0.88)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(2,-16)" filter="url(#eye-glow)">
+        <ellipse cx="-18" cy="1" rx="8.5" ry="7" transform="rotate(-10 -18 1)" fill="#5EF2DF"/><ellipse cx="18" cy="1" rx="8.5" ry="7" transform="rotate(10 18 1)" fill="#5EF2DF"/>
+      </g>
+
+    
+    
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">06 / GENTLE NUDGE</text>
+    </g>
+
+    <g id="cell-07_listening" transform="translate(432,548)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(0.92,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(200,194) rotate(-4)" filter="url(#soft-shadow)">
+    <g id="leaf-left-turquoise" transform="translate(-54,10) rotate(-14) scale(0.94)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(54,10) rotate(14) scale(-0.94,0.94)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(0,-20)" filter="url(#eye-glow)">
+        <ellipse cx="-18" cy="0" rx="9" ry="11.5" fill="#5EF2DF"/><ellipse cx="18" cy="0" rx="9" ry="11.5" fill="#5EF2DF"/>
+      </g>
+
+    
+    
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">07 / LISTENING</text>
+    </g>
+
+    <g id="cell-08_insight" transform="translate(784,548)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(0.82,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(200,178) rotate(0)" filter="url(#soft-shadow)">
+    <g id="leaf-left-turquoise" transform="translate(-56,14) rotate(-18) scale(0.98)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(56,14) rotate(18) scale(-0.98,0.98)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(0,-21)" filter="url(#eye-glow)">
+        <ellipse cx="-18" cy="0" rx="9" ry="11.5" fill="#5EF2DF"/><ellipse cx="18" cy="0" rx="9" ry="11.5" fill="#5EF2DF"/>
+      </g>
+
+    
+    <g id="spark-accent" transform="translate(0,-96)"><circle r="11" fill="#F5D076" opacity="0.35"/><circle r="5.5" fill="#D4B46C"/></g>
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">08 / INSIGHT</text>
+    </g>
+
+    <g id="cell-09_loading" transform="translate(1136,548)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(0.94,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(200,196) rotate(0)" filter="url(#soft-shadow)">
+    <g id="leaf-left-turquoise" transform="translate(-60,22) rotate(-46) scale(0.90)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(60,22) rotate(46) scale(-0.90,0.90)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(0,-18)" filter="url(#eye-glow)">
+        <circle cx="-22" cy="1" r="5" fill="#5EF2DF" opacity="0.5"/><circle cx="0" cy="1" r="6" fill="#5EF2DF"/><circle cx="22" cy="1" r="5" fill="#5EF2DF" opacity="0.5"/>
+      </g>
+
+    
+    
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">09 / LOADING</text>
+    </g>
+
+    <g id="cell-10_welcome" transform="translate(1488,548)">
+      <rect width="352" height="430" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+      <g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="16" x2="22" y2="16"/><line x1="16" y1="10" x2="16" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="16" x2="342" y2="16"/><line x1="336" y1="10" x2="336" y2="22"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="10" y1="414" x2="22" y2="414"/><line x1="16" y1="408" x2="16" y2="420"/></g><g stroke="#E1E6EE" stroke-width="1"><line x1="330" y1="414" x2="342" y2="414"/><line x1="336" y1="408" x2="336" y2="420"/></g>
+      <g transform="translate(-14, 10) scale(0.95)">
+  <g id="ground-shadow" transform="translate(200,328) scale(0.88,1)">
+    <ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#floor-shadow)"/>
+  </g>
+  <g id="sprite-rig" transform="translate(200,188) rotate(-6)" filter="url(#soft-shadow)">
+    <g id="leaf-left-turquoise" transform="translate(-54,34) rotate(-42) scale(0.92)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#40B4B4"/></g>
+<g id="leaf-right-gold" transform="translate(56,-4) rotate(18) scale(-1.00,1.00)"><path d="M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z" fill="#D4B46C"/></g>
+    
+      <g id="body-ceramic">
+        <!-- Smooth Sculptural Teardrop Capsule -->
+        <path d="M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z"
+              fill="url(#ceramic-body)" stroke="#DCE2EA" stroke-width="1"/>
+      </g>
+      <g id="visor-glass">
+        <path d="M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z"
+              fill="url(#visor-glass)"/>
+        <!-- Subtle Top Glass Highlight -->
+        <path d="M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z" fill="#FFFFFF" opacity="0.22"/>
+      </g>
+      <g id="visor-eyes" transform="translate(0,-18)" filter="url(#eye-glow)">
+        <path d="M -28,5 Q -18,-8 -8,5" fill="none" stroke="#5EF2DF" stroke-width="4.8" stroke-linecap="round"/><path d="M 8,5 Q 18,-8 28,5" fill="none" stroke="#5EF2DF" stroke-width="4.8" stroke-linecap="round"/>
+      </g>
+
+    
+    
+  </g>
+</g>
+      <text x="20" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            font-size="12" font-weight="600" letter-spacing="0.8" fill="#184478">10 / WELCOME</text>
+    </g>
+</g>
+
+  <rect x="80" y="1008" width="1760" height="134" fill="#FFFFFF" stroke="#E1E6EE" stroke-width="1"/>
+  <line x1="1048" y1="1008" x2="1048" y2="1142" stroke="#E1E6EE" stroke-width="1"/>
+  <text x="104" y="1038" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+        font-size="11.5" font-weight="700" letter-spacing="1.0" fill="#64748B">EXACT BRAND COLOR TOKENS</text>
+  
+    <g transform="translate(104, 1054)">
+      <rect width="160" height="36" rx="5" fill="#184478" stroke="#E1E6EE" stroke-width="1"/>
+      <text x="0" y="54" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5" fill="#184478">BAYAN NAVY VISOR</text>
+      <text x="0" y="69" font-family="'SFMono-Regular', Consolas, monospace" font-size="10.5" fill="#64748B">#184478</text>
+    </g>
+
+    <g transform="translate(288, 1054)">
+      <rect width="160" height="36" rx="5" fill="#40B4B4" stroke="#E1E6EE" stroke-width="1"/>
+      <text x="0" y="54" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5" fill="#184478">BAYAN TURQUOISE</text>
+      <text x="0" y="69" font-family="'SFMono-Regular', Consolas, monospace" font-size="10.5" fill="#64748B">#40B4B4</text>
+    </g>
+
+    <g transform="translate(472, 1054)">
+      <rect width="160" height="36" rx="5" fill="#D4B46C" stroke="#E1E6EE" stroke-width="1"/>
+      <text x="0" y="54" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5" fill="#184478">BAYAN SAND GOLD</text>
+      <text x="0" y="69" font-family="'SFMono-Regular', Consolas, monospace" font-size="10.5" fill="#64748B">#D4B46C</text>
+    </g>
+
+    <g transform="translate(656, 1054)">
+      <rect width="160" height="36" rx="5" fill="#5EF2DF" stroke="#E1E6EE" stroke-width="1"/>
+      <text x="0" y="54" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5" fill="#184478">LUMINOUS EYES</text>
+      <text x="0" y="69" font-family="'SFMono-Regular', Consolas, monospace" font-size="10.5" fill="#64748B">#5EF2DF</text>
+    </g>
+
+    <g transform="translate(840, 1054)">
+      <rect width="160" height="36" rx="5" fill="#F2F4F7" stroke="#E1E6EE" stroke-width="1"/>
+      <text x="0" y="54" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.5" fill="#184478">MATTE CERAMIC</text>
+      <text x="0" y="69" font-family="'SFMono-Regular', Consolas, monospace" font-size="10.5" fill="#64748B">#F2F4F7</text>
+    </g>
+
+
+  <g transform="translate(1078, 1038)">
+    <text x="0" y="0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.0" fill="#64748B">RIG LAYERS &amp; MOTION SPEC</text>
+    <text x="0" y="28" font-family="'SFMono-Regular', Consolas, monospace" font-size="11.5" fill="#184478">LAYERS: #body-ceramic · #visor-glass · #visor-eyes · #leaf-left-turquoise · #leaf-right-gold</text>
+    <text x="0" y="52" font-family="'SFMono-Regular', Consolas, monospace" font-size="11.5" fill="#64748B">PRIMARY EASING: cubic-bezier(0.22, 1.0, 0.36, 1.0) · 300ms | LEAF FOLLOW-THROUGH: +60ms</text>
+    <text x="0" y="76" font-family="'SFMono-Regular', Consolas, monospace" font-size="11.5" fill="#64748B">RTL ARABIC: mirror eye_dx &amp; body_rot on Directing/Welcome; keep turquoise-left/gold-right invariant</text>
+  </g>
+</svg>
