@@ -1,77 +1,102 @@
 [
   {
     "n": 1,
-    "id": "guide_scr_mission_break",
-    "say": "Mission one complete! You discovered how passive sentences are built. Take a short break, or continue to mission two."
-  },
-  {
-    "n": 2,
-    "id": "guide_scr_retrieval",
-    "say": "Welcome to mission two! Let us remember what you learned. Tap the right answer."
-  },
-  {
-    "n": 3,
-    "id": "guide_scr_q_morph",
-    "say": "Watch how a passive sentence turns into a question. Tap Next step to see each move."
-  },
-  {
-    "n": 4,
-    "id": "qm_bread_q",
-    "say": "Where is bread baked?"
-  },
-  {
-    "n": 5,
-    "id": "qm_stones_q",
-    "say": "Who are large stones cut by?"
-  },
-  {
-    "n": 6,
-    "id": "guide_scr_factory",
-    "say": "Welcome to the Passive Sentence Factory! Choose a thing, is or are, a verb and an ending. Build three different sentences that make sense."
-  },
-  {
-    "n": 7,
-    "id": "guide_scr_fluency",
-    "say": "Speed round! Answer as fast as you can. Do not worry about mistakes, just keep going."
-  },
-  {
-    "n": 8,
-    "id": "guide_scr_mast_v3",
-    "say": "Mastery check three! Type the third form of grow: Vegetables are... on farms."
-  },
-  {
-    "n": 9,
-    "id": "guide_scr_mast_build",
-    "say": "Mastery check four! Build the passive sentence. Be careful, there are extra tiles!"
-  },
-  {
-    "n": 10,
-    "id": "guide_recheck_intro",
-    "say": "One more check! Use the steps you just reviewed."
-  },
-  {
-    "n": 11,
-    "id": "finale_keep_practising",
-    "say": "You worked hard today. Your teacher will practise this with you, and you will get there!"
-  },
-  {
-    "n": 12,
     "id": "guide_scr_stage_1",
     "say": "Here is an active sentence. Tap Next step to see how it becomes passive, one move at a time."
   },
   {
-    "n": 13,
+    "n": 2,
     "id": "guide_scr_stage_2",
     "say": "Now an irregular verb. Tap Next step and watch build become built."
   },
   {
-    "n": 14,
+    "n": 3,
     "id": "guide_scr_stage_3",
     "say": "Watch out for uncountable nouns like bread. Tap Next step to see whether it takes is or are."
   },
   {
-    "n": 15,
+    "n": 4,
+    "id": "guide_scr_mission_break",
+    "say": "Mission one complete! You discovered how passive sentences are built. Take a short break, or continue to mission two."
+  },
+  {
+    "n": 5,
+    "id": "guide_scr_retrieval",
+    "say": "Welcome to mission two! Let's remember what you learned. Tap the right answer."
+  },
+  {
+    "n": 6,
+    "id": "guide_scr_q_morph",
+    "say": "Watch how a passive sentence turns into a question. Tap Next step to see each move."
+  },
+  {
+    "n": 7,
+    "id": "guide_scr_factory",
+    "say": "Welcome to the Passive Sentence Factory! Choose a thing, is or are, a verb and an ending. Build three different sentences that make sense."
+  },
+  {
+    "n": 8,
+    "id": "guide_scr_fluency",
+    "say": "Speed round! Answer as fast as you can. Don't worry about mistakes, just keep going."
+  },
+  {
+    "n": 9,
     "id": "guide_scr_speak",
-    "say": "Now it is your turn to speak! Listen to the teacher, record yourself, then compare the two."
+    "say": "Now it's your turn to speak! Listen to the teacher, record yourself, then compare the two."
+  },
+  {
+    "n": 10,
+    "id": "guide_scr_mast_v3",
+    "say": "Type the third form of grow: Vegetables are… on farms."
+  },
+  {
+    "n": 11,
+    "id": "guide_scr_mast_build",
+    "say": "Build the passive sentence. Be careful: some tiles are extra."
+  },
+  {
+    "n": 12,
+    "id": "guide_recheck_intro",
+    "say": "One more check! Use the steps you just reviewed."
+  },
+  {
+    "n": 13,
+    "id": "guide_scr_mastery_remedial",
+    "say": "Watch closely! Receiver first, then is or are, then V3, and by the doer. Look how it builds our sentence!"
+  },
+  {
+    "n": 14,
+    "id": "qm_bread_q",
+    "say": "Where is bread baked?"
+  },
+  {
+    "n": 15,
+    "id": "qm_stones_q",
+    "say": "Who are large stones cut by?"
+  },
+  {
+    "n": 16,
+    "id": "finale_keep_practising",
+    "say": "You worked hard today. Your teacher will practise this with you, and you will get there!"
+  },
+  {
+    "n": 17,
+    "id": "guide_scr_warmup_ccq",
+    "say": "Let's think. In the sentence This bridge is made of stone, what matters most? Choose a card."
+  },
+  {
+    "n": 18,
+    "id": "guide_scr_tunnel_seq",
+    "say": "Let's build the tunnel! Tap a numbered beginning on the left, then tap the ending that matches it."
+  },
+  {
+    "n": 19,
+    "id": "guide_scr_tile_builder",
+    "say": "Put the word tiles in order to build the passive sentence, then tap Check sentence."
+  },
+  {
+    "n": 20,
+    "id": "mast_gate_prompt",
+    "say": "Final checkpoint! Tap Check my mastery to see your next step."
   }
 ]

@@ -1,0 +1,73 @@
+"""Copy the shared lesson files (single source of truth) into every lesson that uses them:
+the Guide Spark (js + css), the SCORM bridge (js/scorm.js) and the Lesson Kit (js + css).
+
+Usage (from the repository root):
+  python scripts/sync_shared.py            copy the sources into each lesson that loads them; report what changed
+  python scripts/sync_shared.py --check    change nothing; exit 1 if any lesson copy differs from its source (drift)
+  python scripts/sync_shared.py --lesson ew5-u3-grammar    only that lesson
+
+A lesson "uses" a shared file when its res/index.html references it (script src / link href).
+Never edit these copies inside a lesson: edit the source under .agents/skills/…, then run this script.
+SCORM packages must be self-contained, so each lesson keeps its own copy — this script keeps them identical.
+"""
+import argparse, glob, os, re, sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+SHARED = [
+    # (source in the repo, path inside a lesson's res/ folder)
+    ('.agents/skills/lab-module-skill/assets/guide-spark/guide-spark.js', 'js/guide-spark.js'),
+    ('.agents/skills/lab-module-skill/assets/guide-spark/guide-spark.css', 'css/guide-spark.css'),
+    ('.agents/skills/lab-module-skill/scripts/scorm.js', 'js/scorm.js'),   # SCORM bridge v2 (ARCHITECTURE §4.14)
+    ('.agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js', 'js/lesson-kit.js'),     # option order, task line, slots (§4.13)
+    ('.agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css', 'css/lesson-kit.css'),
+]
+
+
+def version_of(data):
+    m = re.search(rb'(?:@version|v)\s*(\d+\.\d+\.\d+)', data[:600])
+    return m.group(1).decode() if m else '?'
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument('--check', action='store_true', help='report drift and exit 1; change nothing')
+    ap.add_argument('--lesson', help='only this lesson folder name')
+    a = ap.parse_args()
+
+    lessons = sorted(glob.glob(os.path.join(ROOT, 'lessons', a.lesson or '*', 'res', 'index.html')))
+    if not lessons:
+        sys.exit('no lessons found')
+    drift, copied, checked = [], [], 0
+    for src_rel, dest_rel in SHARED:
+        src = os.path.join(ROOT, src_rel)
+        if not os.path.isfile(src):
+            sys.exit(f'missing source: {src_rel}')
+        data = open(src, 'rb').read()
+        for index in lessons:
+            res = os.path.dirname(index)
+            lesson = os.path.basename(os.path.dirname(res))
+            html = open(index, 'rb').read().decode('utf-8', 'replace')
+            if dest_rel not in html:
+                continue  # this lesson does not use the file
+            checked += 1
+            dest = os.path.join(res, dest_rel)
+            current = open(dest, 'rb').read() if os.path.isfile(dest) else None
+            if current == data:
+                continue
+            label = f'{lesson}/res/{dest_rel}: ' + ('missing' if current is None else f'v{version_of(current)} differs from source v{version_of(data)}')
+            if a.check:
+                drift.append(label)
+            else:
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                open(dest, 'wb').write(data)
+                copied.append(label + ' → updated')
+    for line in drift + copied:
+        print(line)
+    if a.check:
+        print(f'checked {checked} lesson copies: ' + ('no drift' if not drift else f'{len(drift)} out of date — run python scripts/sync_shared.py'))
+        sys.exit(1 if drift else 0)
+    print(f'checked {checked} lesson copies, updated {len(copied)}')
+
+
+if __name__ == '__main__':
+    main()

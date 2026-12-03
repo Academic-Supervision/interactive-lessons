@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "lesson_id": "EW5.U3.GRAM.P43",
+ "title": "Present Simple Passive",
+ "lang": "en",
+ "score": "first-try final check, 0-100; 100 + passed = mastered first try; under 100 + passed = mastered after extra practice",
+ "bands": [
+  {
+   "band": "achieved",
+   "colour": "green",
+   "min": 85,
+   "status": "passed",
+   "label": "Achieved"
+  },
+  {
+   "band": "developing",
+   "colour": "amber",
+   "min": 45,
+   "status": "incomplete",
+   "label": "Developing"
+  },
+  {
+   "band": "needs-support",
+   "colour": "red",
+   "min": 0,
+   "status": "failed",
+   "label": "Needs support"
+  },
+  {
+   "band": "skipped",
+   "colour": "grey",
+   "status": "not attempted",
+   "label": "Skipped"
+  },
+  {
+   "band": "done",
+   "colour": "green",
+   "status": "completed",
+   "label": "Done",
+   "for": "affective objectives (no score)"
+  }
+ ],
+ "order": "show objectives that are not green first",
+ "objectives": [
+  {
+   "id": "O1",
+   "full_id": "EW5.U3.GRAM.O1",
+   "type": "cognitive",
+   "title": "Choose \"is\" (singular / uncountable) vs. \"are\" (plural) accurately"
+  },
+  {
+   "id": "O2",
+   "full_id": "EW5.U3.GRAM.O2",
+   "type": "skill",
+   "title": "Use the correct Past Participle (V3) in passive sentences"
+  },
+  {
+   "id": "O3",
+   "full_id": "EW5.U3.GRAM.O3",
+   "type": "skill",
+   "title": "Construct and sequence passive statements about real processes"
+  },
+  {
+   "id": "O4",
+   "full_id": "EW5.U3.GRAM.O4",
+   "type": "skill",
+   "title": "Form and answer Wh- questions in Present Simple Passive"
+  },
+  {
+   "id": "A1",
+   "full_id": "EW5.U3.GRAM.A1",
+   "type": "affective",
+   "title": "Value engineering precision, safety honesty, and teamwork"
+  }
+ ]
+}

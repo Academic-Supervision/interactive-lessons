@@ -3,13 +3,13 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.2.0",
+  "version": "2.6.0",
   "last_updated": "2026-12-02",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
-    "title": "EW5 Unit 3 Grammar — Present Simple Passive (v2.1, two missions)",
+    "title": "EW5 Unit 3 Grammar — Present Simple Passive (v2.4: A8–A9 words, task line, Lesson Kit, LMS report)",
     "gsap_version": "3.15.1",
     "verified_screens": 38,
     "verified_paths": [
@@ -21,7 +21,9 @@
       "fullscreen enter/exit + intro emerge",
       "speaking record/compare (nothing stored)",
       "one-tap sign move",
-      "type audit 0 problems (1366 + 1024)"
+      "type audit 0 problems (1366 + 1024)",
+      "lesson_check --browser: 0 errors outside voice clips (13 G5 errors, 16 G3 warnings)",
+      "fake-LMS browser flow: report + save point + 4 contact points"
     ]
   },
   "skills_count": 36,
@@ -101,18 +103,12 @@
       "Phonics & Pronunciation"
     ],
     "motivation_rule": "No scores/stars/counters on screen during the lesson; celebration stars at the end only when the final check is completed with mastery",
-    "technical_conventions": "ARCHITECTURE.md §4"
+    "technical_conventions": "ARCHITECTURE.md §4",
+    "instruction_rules": "PEDAGOGY A8 (task line under the title, guide line, feedback, titles, buttons) and A9 (questions and options)",
+    "teacher_report": "PEDAGOGY A6: sent once at the end; first-try final-check score; passed/completed; objectives colour-banded green 85+, amber 45-84, red <45, grey skipped"
   },
   "pending": [
-    "lessons/ew5-u3-grammar: generate 15 clips (VOICE_SCRIPT.md) with the approved voice tools and listen to challenge_unlock_praise + mast_gate_prompt; then run scripts/audio_timings.py",
-    "lessons/ew5-u3-grammar: teacher to confirm the tile-builder sentence is not a Workbook p.30 item, and that vegetables/cakes/bakery fit the book level",
-    "lessons/ew5-u3-grammar: shorten on-screen instructions to key-word labels once all clips are recorded (PEDAGOGY A4)",
-    "Test the v2.0 SCORM package inside the real LMS: suspend_data resume, full screen and microphone (iframe allow=\"fullscreen; microphone\")",
-    "lessons/ew5-u3-grammar: fix spoken feedback on concept cards (e.g. 'This bridge is made of stone') with matching recordings — on hold by teacher's request",
-    "lessons/ew5-u3-grammar: remove unused old machine/sign CSS from lesson.css",
-    "Set up video-explainer once on the Windows machine (WSL: Node 22+, ffmpeg, Python 3.10+, setup.sh --voice) and make a first trial clip (ARCHITECTURE.md §4.11)",
-    "Install Parakeet (npx -y hyperframes@0.9.79 models install parakeet), run scripts/audio_timings.py on ew5-u3-grammar, and listen-check word lighting",
-    "Delete video-explainer-main.zip from the repository root (already unpacked into .agents/skills/video-explainer/)"
+    "See ROADMAP.md for every open item (Phases 2-4 and housekeeping)."
   ],
   "skills_added_2026_12_01": {
     "emilkowalski/skills": [
@@ -130,7 +126,15 @@
   "school_identity_en": "Ajyal Al-Mawaheb Schools",
   "tools": [
     "scripts/type_audit.py (Playwright; type floor + no-scroll check)",
-    "scripts/audio_timings.py (res/js/audio-timings.js: AUDIO_ENV envelope + AUDIO_WORDS Parakeet word times)"
+    "scripts/audio_timings.py (res/js/audio-timings.js: AUDIO_ENV envelope + AUDIO_WORDS Parakeet word times)",
+    "scripts/spark_audit.py (Playwright; Guide Spark perch overlap, pointer handover, leftovers, reduced motion)",
+    "scripts/sync_shared.py (copies shared files — Guide Spark js/css, SCORM bridge — into every lesson that loads them; --check fails on drift)",
+    "scripts/lesson_check.py (one check before delivery; four QA layers; --browser adds the Playwright audits; --out writes a fix list)",
+    "scripts/instruction_lint.py (PEDAGOGY A8-A9 rule ids T1-T6, H1, G1-G5, Q1-Q12, L1-L2)",
+    "scripts/report_map.py (res/report-map.json for the LMS template; --check)",
+    "scripts/scorm_bridge_test.js (node; js/scorm.js against a strict fake SCORM 1.2 LMS)",
+    "scripts/type_audit.py --a11y (adds line height, line length and 200 % zoom checks)",
+    ".agents/skills/lab-module-skill/scripts/make_scorm.py (checks first; keeps the lesson identifier; --check)"
   ],
   "skills_added_2026_12_02": {
     "petergyang/video-explainer": {
@@ -147,5 +151,62 @@
   },
   "presets": [
     ".agents/presets/video-explainer/ajyal-lesson.json (Lexend, Ajyal navy, 64 px captions)"
-  ]
+  ],
+  "guide_character": {
+    "name": "Guide Spark",
+    "design": "Figma 'Ajyal Guide Spark' v1 (https://www.figma.com/design/701Opa3cOv6RqI5La85Bwx), page 'Guide Spark'",
+    "module": ".agents/skills/lab-module-skill/assets/guide-spark/",
+    "spec": "ARCHITECTURE.md §4.12",
+    "pedagogy": "PEDAGOGY.md A7",
+    "used_in": [
+      "lessons/ew5-u3-grammar"
+    ],
+    "version": "1.1.0",
+    "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)"
+  },
+  "shared_files": {
+    "rule": "Never edit inside a lesson; edit the source and run scripts/sync_shared.py; --check must report no drift",
+    "files": {
+      ".agents/skills/lab-module-skill/assets/guide-spark/guide-spark.js": "res/js/guide-spark.js",
+      ".agents/skills/lab-module-skill/assets/guide-spark/guide-spark.css": "res/css/guide-spark.css",
+      ".agents/skills/lab-module-skill/scripts/scorm.js": "res/js/scorm.js",
+      ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js": "res/js/lesson-kit.js",
+      ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css": "res/css/lesson-kit.css"
+    },
+    "stage_2_planned": "move the generic player core (audio, pointers, guide, navigation, footer) into a shared file so each lesson keeps only its data and special screens"
+  },
+  "roadmap": {
+    "file": "ROADMAP.md",
+    "phase": "Phase 2 in progress: ew5-u3-grammar code and words done; voice clips next (VOICE_SCRIPT.md)"
+  },
+  "scorm": {
+    "bridge": "v2.0.1",
+    "contract": "ARCHITECTURE.md §4.14",
+    "contact_points": [
+      "start",
+      "save point",
+      "final report",
+      "exit"
+    ],
+    "report": "score.raw = first-try final check; lesson_status passed|completed; cmi.objectives.n (code, score, status by band)",
+    "lms": "custom WordPress template; SCORM plugin not yet identified (ROADMAP Phase 4)"
+  },
+  "decisions_2026_12_02": [
+    "task line under the title, one place only",
+    "progress slots instead of counters",
+    "options shuffled with anti-streak",
+    "one language per lesson; Arabic remedial hints in English lessons only with teacher approval",
+    "LMS report once at the end, passed/completed, colour bands",
+    "four LMS contact points; no timers"
+  ],
+  "lesson_kit": {
+    "version": "1.0.0",
+    "path": ".agents/skills/lab-module-skill/assets/lesson-kit/",
+    "does": [
+      "LessonKit.order (anti-streak option order)",
+      "placeTaskLine / watchTaskLines",
+      "slotsHtml"
+    ],
+    "spec": "ARCHITECTURE.md §4.13"
+  }
 }

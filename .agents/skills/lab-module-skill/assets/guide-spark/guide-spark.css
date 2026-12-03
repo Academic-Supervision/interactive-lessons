@@ -1,0 +1,99 @@
+/* =====================================================================
+   Guide Spark v1.1.0 — SHARED FILE.
+   Source: .agents/skills/lab-module-skill/assets/guide-spark/guide-spark.css
+   Do not edit the copy inside a lesson: edit the source, then run `python scripts/sync_shared.py`.
+   Load it after the lesson stylesheet (it sets the pointer sizes). Spec: ARCHITECTURE.md §4.12.
+   ===================================================================== */
+
+/* Palette: deep aqua on light surfaces (edge 5.3:1 on white); light aqua on dark surfaces. */
+:root {
+  --gs-f1: #c9f6ec; --gs-f2: #8fe9d7; --gs-f3: #4fd6bd; --gs-f4: #1fb497;
+  --gs-e: #027a60; --gs-ew: 1.6px;
+}
+[data-surface="dark"], .sz-board, .top-bar {
+  --gs-f1: #e3fcf7; --gs-f2: #a8f2e5; --gs-f3: #6ee7d3; --gs-f4: #2cc3a8;
+  --gs-e: #039a79;
+}
+.gs-f1 { fill: var(--gs-f1); }
+.gs-f2 { fill: var(--gs-f2); }
+.gs-f3 { fill: var(--gs-f3); }
+.gs-f4 { fill: var(--gs-f4); }
+.gs-e { stroke: var(--gs-e); stroke-width: var(--gs-ew); }
+
+@keyframes gsPulse { from { transform: scale(1); } to { transform: scale(1.14); } }
+@keyframes gsSnap { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes gsRipple { from { transform: translate(-50%, -50%) scale(0.35); opacity: 0.75; } to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+
+/* Home: the spark is the "Hear the guide again" button in the screen header. */
+.gs-home {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 52px;
+  margin: -12px 0 -12px -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gs-home-art { display: block; width: 100%; height: 100%; transform-origin: 50% 50%; }
+.gs-home .gs-svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 50%; filter: drop-shadow(0 2px 3px rgba(10, 21, 68, 0.28)); }
+.gs-home:focus-visible { outline: 3px solid var(--gs-e); outline-offset: 2px; }
+.gs-home.is-speaking::before {
+  content: "";
+  position: absolute;
+  inset: 4px 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(79, 214, 189, 0.28), rgba(79, 214, 189, 0) 70%);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gs-home:hover .gs-home-art { filter: brightness(1.06) saturate(1.1); }
+}
+.gs-home:active .gs-home-art { transform: scale(0.94); }
+
+/* Pointers: the hand's slots, one size up; three soft pulses, then still. */
+.guide-hand .ptr-spark, .hand-cue .ptr-spark { display: block; overflow: visible; filter: drop-shadow(0 2px 3px rgba(10, 21, 68, 0.32)); }
+.guide-hand .ptr-spark { width: 44px; height: 30px; }
+.guide-hand.inline-hand .ptr-spark { width: 34px; height: 23px; }
+.hand-cue .ptr-spark { width: 56px; height: 38px; }
+.gs-holding #screenCard .guide-hand,
+.gs-holding #screenCard .hand-cue { visibility: hidden; animation: none; }
+.guide-hand.gs-arrive,
+.hand-cue.gs-arrive { animation: gsSnap 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both, gsPulse 0.42s ease-in-out 0.2s 6 alternate; }
+.guide-hand.gs-nudge,
+.hand-cue.gs-nudge { animation: gsPulse 0.36s ease-in-out 2 alternate; }
+.gs-ripple {
+  position: fixed;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  border-radius: 50%;
+  border: 3px solid var(--gs-f4);
+  z-index: 59;
+  pointer-events: none;
+  animation: gsRipple 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Perch (only when a lesson has no home button) and the dart. */
+.gs-perch { position: fixed; left: 0; top: 0; width: 64px; height: 51.2px; z-index: 60; pointer-events: none; }
+.gs-body { width: 100%; height: 100%; transform-origin: 50% 50%; }
+.gs-perch .gs-svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 50%; filter: drop-shadow(0 2px 3px rgba(10, 21, 68, 0.28)); }
+.gs-dart { position: fixed; left: 0; top: 0; width: 46px; height: 28.3px; z-index: 61; pointer-events: none; transform-origin: 50% 50%; }
+.gs-dart svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 3px rgba(10, 21, 68, 0.28)); }
+
+/* Tap / drag demos. */
+.demo-hand.gs-demo { width: 42px; height: 42px; }
+.gs-demo-svg { position: absolute; left: 0; top: 7px; width: 42px; height: 28px; overflow: visible; transform-origin: 50% 50%; filter: drop-shadow(0 4px 6px rgba(10, 21, 68, 0.3)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-hand, .hand-cue,
+  .guide-hand.gs-arrive, .hand-cue.gs-arrive,
+  .guide-hand.gs-nudge, .hand-cue.gs-nudge { animation: none; }
+  .gs-ripple { display: none; }
+}

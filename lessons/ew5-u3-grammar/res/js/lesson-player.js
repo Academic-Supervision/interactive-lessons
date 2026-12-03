@@ -113,6 +113,7 @@
   let activeAnimators = [];
   function clearAsyncVisuals() {
     chatToken += 1;
+    if (global.GuideSpark) global.GuideSpark.cancel();
     stopKaraoke();
     activeAnimators.forEach((a) => { try { a.kill(); } catch (e) {} });
     activeAnimators = [];
@@ -1113,7 +1114,11 @@
   }
   initStudioBadge();
 
-  function stopAllAudio() {
+  function stopAllAudio(keepSpark) {
+    if (global.GuideSpark) {
+      if (keepSpark) global.GuideSpark.interrupt();
+      else global.GuideSpark.cancel();
+    }
     if (audioQueueTimer) { clearTimeout(audioQueueTimer); audioQueueTimer = null; }
     if (currentAudio) {
       try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {}
@@ -1209,7 +1214,11 @@
     const tf =
       dir === 'left' ? 'scaleX(-1)' : dir === 'down' ? 'rotate(90deg)' : dir === 'up' ? 'rotate(-90deg)' : 'none';
     const styleStr = styleAttr ? ` style="${esc(styleAttr)}"` : '';
-    return `<span class="${esc(cls)}" id="${esc(id)}"${styleStr} aria-hidden="true"><img class="ptr-img" style="transform:${tf}" src="assets/pointing_hand.png" alt="" /></span>`;
+    // v2.2: the Guide Spark pointer (folded aqua sheet, ARCHITECTURE §4.12) replaces pointing_hand.png.
+    const ptr = global.GuideSpark
+      ? global.GuideSpark.pointerSvg('ptr-img ptr-spark', `transform:${tf}`)
+      : `<img class="ptr-img" style="transform:${tf}" src="assets/pointing_hand.png" alt="" />`;
+    return `<span class="${esc(cls)}" id="${esc(id)}"${styleStr} aria-hidden="true">${ptr}</span>`;
   }
 
   const STUDIO_AUDIO_IDS = new Set([
@@ -1245,7 +1254,7 @@
     'guide_scr_stage_1', 'guide_scr_stage_2', 'guide_scr_stage_3', 'guide_scr_speak',
     'guide_scr_mission_break', 'guide_scr_retrieval', 'guide_scr_q_morph', 'qm_bread_q', 'qm_stones_q',
     'guide_scr_factory', 'guide_scr_fluency', 'guide_scr_mast_v3', 'guide_scr_mast_build',
-    'guide_recheck_intro', 'finale_keep_practising'
+    'guide_recheck_intro', 'finale_keep_practising', 'guide_scr_mastery_remedial'
   ];
   void PENDING_STUDIO_AUDIO;
 
@@ -1256,17 +1265,20 @@
     }
   }
 
-  function playMp3(audioId, btnEl, onEnded, onStart) {
+  function playMp3(audioId, btnEl, onEnded, onStart, spark) {
     if (!audioId) {
       if (onEnded) onEnded();
       return;
     }
-    stopAllAudio();
+    const GS = spark && global.GuideSpark && STATE.introDone ? global.GuideSpark : null;
+    stopAllAudio(Boolean(GS));
+    if (GS) GS.hold();
     let done = false;
-    const finish = () => {
+    const finish = (ended) => {
       if (done) return;
       done = true;
       clearSpeakerGlow();
+      if (GS) { if (ended === true) GS.done(); else GS.cancel(); }
       if (onEnded) onEnded();
     };
     try {
@@ -1274,8 +1286,9 @@
       currentAudio = audio;
       activeAudioBtn = btnEl || null;
       if (activeAudioBtn) activeAudioBtn.classList.add('playing', 'speaking-now');
-      audio.addEventListener('ended', finish);
-      audio.addEventListener('error', finish);
+      audio.addEventListener('ended', () => finish(true));
+      audio.addEventListener('error', () => finish(false));
+      if (GS) audio.addEventListener('playing', () => { if (currentAudio === audio) GS.say({ form: spark.form, audio, clipId: audioId }); }, { once: true });
       if (typeof onStart === 'function') audio.addEventListener('playing', () => onStart(audio), { once: true });
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
@@ -1284,6 +1297,14 @@
     } catch (e) {
       finish();
     }
+  }
+
+  // Guide Spark: one form, one job (ARCHITECTURE §4.12). Rules live in the shared module; lesson data can
+  // override a line (`guideForm` on a screen, or LESSON_DATA.guideForms = { clipId: form }).
+  function sparkFormFor(audioId, text, override) {
+    const scr = getScreenDef(STATE.queue[STATE.cursor]);
+    const forms = (DATA && DATA.guideForms) || {};
+    return global.GuideSpark.formFor(audioId, text, { screenType: scr && scr.type, override: override || forms[audioId] });
   }
 
   function speakText(text, studioAudioId, btnEl, optsOrMode = 'user') {
@@ -1302,16 +1323,20 @@
     }
     if (audioQueueTimer) { clearTimeout(audioQueueTimer); audioQueueTimer = null; }
 
+    const willPlay = Boolean(studioAudioId && (STUDIO_AUDIO_IDS.has(studioAudioId) || studioAudioId.startsWith('off_')));
+    const spark = willPlay && opts.role === 'narrator' && global.GuideSpark ? { form: sparkFormFor(studioAudioId, text, opts.sparkForm) } : null;
     const run = () => {
       if (isStale()) return;
-      if (studioAudioId && (STUDIO_AUDIO_IDS.has(studioAudioId) || studioAudioId.startsWith('off_'))) {
-        playMp3(studioAudioId, btnEl, onEnd, opts.onStart);
+      if (willPlay) {
+        playMp3(studioAudioId, btnEl, onEnd, opts.onStart, spark);
       } else if (onEnd && !isStale()) {
         onEnd();
       }
     };
 
     if (mode === 'auto') {
+      // Hold the screen's pointers now (same frame as the render) so they do not flash before the spark brings them.
+      if (spark && global.GuideSpark && STATE.introDone) global.GuideSpark.hold();
       audioQueueTimer = setTimeout(run, 320);
     } else {
       run();
@@ -1773,7 +1798,7 @@
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-core">${esc(scr.badge)}</span>
-        <span class="cue-pill" id="szCue">${zoomed ? 'Tap a line to hear it' : 'Tap the sign to walk closer'}</span>
+        <span class="cue-pill" id="szCue">${zoomed ? 'Tap a line to hear it.' : 'Tap the sign to walk closer.'}</span>
       </div>
       <h2 class="screen-title" id="szTitle">${zoomed ? 'Which words come first?' : esc(scr.title)}</h2>
       <div class="sz-stage" id="szStage">
@@ -1860,7 +1885,7 @@
         board.classList.add('is-live');
         board.removeAttribute('aria-hidden');
         body.querySelector('#szTitle').textContent = 'Which words come first?';
-        body.querySelector('#szCue').textContent = 'Tap a line to hear it';
+        body.querySelector('#szCue').textContent = 'Tap a line to hear it.';
         refreshFooterNextCue(scr);
         if (global.gsap && !isReducedMotion()) {
           global.gsap.from(lines.querySelectorAll('.sz-play'), { scale: 0.85, autoAlpha: 0, duration: MOTION.fast, stagger: 0.05, ease: MOTION.ease, clearProps: 'transform,opacity,visibility' });
@@ -1900,7 +1925,7 @@
       if (hot) hot.hidden = true;
       telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'sign_zoomed', duration_ms: elapsedMs(scr.id) });
       body.querySelector('#szTitle').textContent = 'Which words come first?';
-      body.querySelector('#szCue').textContent = 'Tap a line to hear it';
+      body.querySelector('#szCue').textContent = 'Tap a line to hear it.';
       const gg = layout();
       const sr = stage.getBoundingClientRect();
       const F2 = { x: sr.left, y: sr.top, w: sr.width, h: sr.height };
@@ -2018,7 +2043,7 @@
     }
 
     const host = body.querySelector('#ccOptions');
-    scr.options.forEach((opt) => {
+    orderedOptions(scr.id, scr.options, scr).forEach((opt) => {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'cc-card';
@@ -2085,6 +2110,15 @@
   }
 
   // Blank-gap sentences in practice MCQs: show the learner's pick inside the sentence.
+  // v2.4 (PEDAGOGY A9): answer options appear in a per-learner order with the anti-streak rule (LessonKit.order).
+  // The order is fixed for the page, so a re-render never moves an option. `fixedOrder: true` keeps the data order.
+  function orderedOptions(prefix, list, owner, isCorrect) {
+    if (!Array.isArray(list)) return [];
+    if (!global.LessonKit) return list.slice();
+    const key = prefix + '|' + list.map((o) => (o && typeof o === 'object' ? o.text : o)).join('|');
+    return global.LessonKit.order(key, list, { fixed: Boolean(owner && owner.fixedOrder), isCorrect });
+  }
+
   function blankSentenceHtml(prompt, st, options) {
     const m = String(prompt).match(/^(.*?)(_{3,})(.*)$/);
     if (!m) return null;
@@ -2208,10 +2242,18 @@
       const steps = buildSteps().filter((s) => s && s.el && s.el.isConnected);
       if (!steps.length) return;
       markDemo(key);
-      const hand = document.createElement('img');
-      hand.src = 'assets/pointing_hand.png';
-      hand.alt = '';
-      hand.className = 'demo-hand';
+      let hand;
+      let tip = { x: 6, y: 4 };
+      if (global.GuideSpark) {
+        const dp = global.GuideSpark.demoPointer();
+        hand = dp.el;
+        tip = dp.tip;
+      } else {
+        hand = document.createElement('img');
+        hand.src = 'assets/pointing_hand.png';
+        hand.alt = '';
+        hand.className = 'demo-hand';
+      }
       document.body.appendChild(hand);
       const ghosts = [];
       const center = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
@@ -2224,8 +2266,8 @@
       tl.to(hand, { autoAlpha: 1, duration: 0.25, ease: 'none' });
       steps.forEach((st) => {
         const c = center(st.el);
-        tl.to(hand, { x: c.x - 6, y: c.y - 4, duration: 0.6, ease: 'power2.inOut' });
-        tl.to(hand, { scale: 0.88, duration: 0.12, ease: MOTION.ease, transformOrigin: '20% 10%' });
+        tl.to(hand, { x: c.x - tip.x, y: c.y - tip.y, duration: 0.6, ease: 'power2.inOut' });
+        tl.to(hand, { scale: 0.88, duration: 0.12, ease: MOTION.ease, transformOrigin: `${tip.x}px ${tip.y}px` });
         if (st.action === 'drag' && st.to) {
           const ghost = document.createElement('span');
           ghost.className = 'demo-ghost-tile';
@@ -2234,7 +2276,7 @@
           ghosts.push(ghost);
           const t = center(st.to);
           tl.set(ghost, { x: c.x - 34, y: c.y - 22, autoAlpha: 0.9 });
-          tl.to([hand], { x: t.x - 6, y: t.y - 4, duration: 0.75, ease: 'power2.inOut' });
+          tl.to([hand], { x: t.x - tip.x, y: t.y - tip.y, duration: 0.75, ease: 'power2.inOut' });
           tl.to(ghost, { x: t.x - 34, y: t.y - 22, duration: 0.75, ease: 'power2.inOut' }, '<');
           tl.to(ghost, { autoAlpha: 0, duration: 0.25, ease: 'none' });
         }
@@ -2534,7 +2576,7 @@
 
     const col = document.createElement('div');
     col.className = 'options-col';
-    scr.options.forEach((opt) => {
+    orderedOptions(scr.id, scr.options, scr).forEach((opt) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'opt-btn';
@@ -2642,7 +2684,7 @@
   function stageCaption(scr, step) {
     const p = scr.passive;
     const a = scr.active;
-    if (step === 0) return 'Tap “Next step” to turn the sentence around.';
+    if (step === 0) return 'Here is the active sentence.';
     if (step === 1) return `The thing moves to the front: ${p.object}.`;
     if (step === 2) return scr.beTag || p.beReason;
     if (step === 3) return `${a.verb} → ${p.v3}  (${scr.v3Tag || 'the third form'})`;
@@ -2673,7 +2715,7 @@
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge">${esc(scr.badge)}</span>
-        <span class="cue-pill">${step >= 4 ? 'Listen to both sentences' : 'Tap “Next step”'}</span>
+        <span class="cue-pill">${step >= 4 ? 'Listen to both sentences.' : esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.stageTitle || scr.title)}</h2>
       <div class="ss-stage ${step >= 4 ? 'is-done' : ''}" id="ssStage">
@@ -3022,7 +3064,7 @@
       body.innerHTML = `
         <div class="screen-head">
           <span class="stage-badge">${esc(scr.badge)}</span>
-          ${modeTabsHtml}
+          ${modeTabsHtml}<span class="cue-pill">${esc(scr.cue)}</span>
         </div>
         <h2 class="screen-title">${esc(scr.title)}</h2>
         <div class="yt-split">
@@ -3061,7 +3103,7 @@
       body.querySelector('#ytHearBtn').onclick = (e) => speakText(yt.question + ' ' + yt.prompt.replace(/_+/g, 'blank'), yt.audio || null, e.currentTarget, { mode: 'user', role: 'narrator' });
 
       const col = body.querySelector('#ytSpotOpts');
-      yt.options.forEach((opt) => {
+      orderedOptions(scr.id + ':yt', yt.options, yt).forEach((opt) => {
         const b = document.createElement('button');
         b.type = 'button';
         const wrong = yst.wrongTexts.includes(opt.text);
@@ -3114,7 +3156,7 @@
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-core">${esc(scr.badge)}</span>
-        ${modeTabsHtml || `<span class="cue-pill">${esc(scr.cue)}</span>`}
+        ${modeTabsHtml}<span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="video-theater" id="videoTheater" data-anim-scene="${vs.sceneIdx}" data-anim-playing="${vs.playing ? '1' : '0'}">
@@ -3161,7 +3203,7 @@
 
     if (showCpOverlay) {
       const optsEl = body.querySelector('#vtCpOpts');
-      sc.checkpoint.options.forEach((opt) => {
+      orderedOptions(scr.id + ':cp', sc.checkpoint.options, sc.checkpoint).forEach((opt) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'opt-btn';
@@ -3453,7 +3495,8 @@
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge">${esc(scr.badge)}</span>
-        <span class="cue-pill">${count} / ${scr.items.length} built</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+        ${global.LessonKit ? global.LessonKit.slotsHtml(count, scr.items.length, 'Tunnel steps built') : ''}
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="tunnel-lab-grid">
@@ -3574,7 +3617,7 @@
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge">${esc(scr.badge)}</span>
-        <span class="cue-pill">${ts.solved && hasV3Step ? (ts.v3Found ? 'Structure + V3 Mastered ✓' : 'Step 2 of 2: Spot V3') : esc(scr.cue)}</span>
+        <span class="cue-pill">${ts.solved && hasV3Step ? (ts.v3Found ? 'Tap Continue to go on.' : 'Tap the V3 verb in your sentence.') : esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="tile-slot-guide" aria-label="Passive sentence structure guide">
@@ -3685,7 +3728,7 @@
       const chk = document.createElement('button');
       chk.type = 'button';
       chk.className = 'btn btn-primary';
-      chk.textContent = 'Check Sentence';
+      chk.textContent = 'Check sentence';
       chk.disabled = ts.chosen.length !== scr.shuffled.length;
       chk.onclick = () => {
         ts.attempts += 1;
@@ -3746,16 +3789,16 @@
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge">${esc(scr.badge)}</span>
-        <span class="cue-pill">${qs.aSolved ? 'Completed ✓' : qs.qSolved ? 'Step 2 of 2' : 'Step 1 of 2'}</span>
+        <span class="cue-pill">${qs.aSolved ? 'Tap each bubble to hear the dialogue.' : qs.qSolved ? 'Choose the answer that matches the question.' : esc(scr.cue)}</span>
       </div>
       <div class="q-clue-box"><span class="q-clue-label">Clue</span> <span class="q-clue">${esc(scr.clue)}</span></div>
       <div id="qaBody"></div>
     `;
     const qBody = body.querySelector('#qaBody');
     if (!qs.qSolved) {
-      qBody.innerHTML = `<p class="q-prompt-lg">Step 1: Pick the correct passive question</p><div class="options-col" id="qaOpts"></div>`;
+      qBody.innerHTML = `<div class="options-col" id="qaOpts"></div>`;
       const col = qBody.querySelector('#qaOpts');
-      scr.questionOptions.forEach((opt) => {
+      orderedOptions(scr.id + ':q', scr.questionOptions, scr).forEach((opt) => {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'opt-btn' + (qs.qWrong.includes(opt.text) ? ' wrong' : '');
         b.textContent = opt.text; b.disabled = qs.qWrong.includes(opt.text);
@@ -3779,7 +3822,7 @@
         col.appendChild(b);
       });
     } else if (!qs.aSolved) {
-      qBody.innerHTML = `<p class="q-prompt-lg">Step 2: "${esc(qText)}" — Pick the matching answer phrase:</p><div class="word-bank" id="qaBox"></div>`;
+      qBody.innerHTML = `<p class="q-prompt-lg">${esc(qText)}</p><div class="word-bank" id="qaBox"></div>`;
       const box = qBody.querySelector('#qaBox');
       scr.answerBox.forEach((ph) => {
         const b = document.createElement('button');
@@ -3848,7 +3891,7 @@
     `;
 
     const optsEl = body.querySelector('#chOpts');
-    cur.options.forEach((opt) => {
+    orderedOptions(scr.id + ':' + cur.id, cur.options, cur).forEach((opt) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'opt-btn';
@@ -3922,7 +3965,7 @@
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-challenge">${esc(scr.badge)}</span>
-        <span class="cue-pill">${perfTier === 'challenge' ? '👑 Expert Writer Path • ' : ''}${esc(scr.cue)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="hots-studio-wrap">
@@ -3959,7 +4002,7 @@
       </div>
     `;
 
-    body.querySelector('#crHearInstrBtn').onclick = (e) => speakText(scr.guideIntro, scr.audio || 'hots_create_instr', e.currentTarget);
+    body.querySelector('#crHearInstrBtn').onclick = (e) => speakText(scr.guideIntro, scr.audio || 'hots_create_instr', e.currentTarget, { mode: 'user', role: 'narrator' });
     const speakBuilt = body.querySelector('#crSpeakBuiltBtn');
     if (speakBuilt) speakBuilt.onclick = (e) => speakText(m.full, 'praise_great_job', e.currentTarget);
 
@@ -4233,7 +4276,7 @@
         </p>
         ${
           !ms.checked
-            ? `<button type="button" class="btn btn-accent" id="checkMasteryBtn" style="font-size:1.08rem;padding:12px 24px;">🎯 Check My Mastery</button>`
+            ? `<button type="button" class="btn btn-accent" id="checkMasteryBtn" style="font-size:1.08rem;padding:12px 24px;">🎯 Check my mastery</button>`
             : ms.passedInitial
               ? `<div class="feedback-box ok" style="justify-content:center;font-size:1rem;">
                    <span>🏆</span>
@@ -4327,7 +4370,7 @@
           `).join('')}
           ${qTip}
           <button type="button" class="btn btn-primary" id="remedialReadyBtn" style="margin-top:4px;">
-            ${ms.remedialReviewed ? '✓ Ready! Click Continue for Rematch →' : '✓ I Reviewed the 4 Steps — Ready for Check #2!'}
+            ${ms.remedialReviewed ? '✓ Ready' : '✓ I\'m ready'}
           </button>
         </div>
       </div>
@@ -4335,7 +4378,7 @@
 
     body.querySelector('#remedialHearGuideBtn').onclick = (e) => {
       ms.remedialReviewed = true;
-      speakText(scr.guideIntro, scr.audio || 'formula_arrange_demo', e.currentTarget);
+      speakText(scr.guideIntro, scr.audio || 'formula_arrange_demo', e.currentTarget, { mode: 'user', role: 'narrator' });
       refreshFooterNextCue(scr);
     };
     body.querySelectorAll('.remedial-step-item').forEach((el) => {
@@ -4531,7 +4574,7 @@
       wrap.innerHTML = `<p class="q-prompt-lg">${esc(item.prompt)}</p><div class="options-col"></div>`;
       const col = wrap.querySelector('.options-col');
       st.wrongTexts = st.wrongTexts || [];
-      item.options.forEach((opt) => {
+      orderedOptions('item:' + (item.objective_id || ''), item.options, item).forEach((opt) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'opt-btn';
@@ -4654,7 +4697,7 @@
       <div class="quick-card" id="quickCard">
         <p class="quick-prompt">${esc(item.prompt)}</p>
         <div class="quick-opts">
-          ${item.options.map((o) => `<button type="button" class="quick-opt" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}
+          ${orderedOptions('quick:' + item.prompt, item.options, item, (o) => o === item.answer).map((o) => `<button type="button" class="quick-opt" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}
         </div>
       </div>`;
     const card = stage.querySelector('#quickCard');
@@ -4742,7 +4785,7 @@
         <div class="qm-controls">
           ${qm.step === 0 && ex.statementAudio ? '<button type="button" class="audio-btn" id="qmHearStmt">🔊 Hear Sentence</button>' : ''}
           ${qm.step === 4 && ex.questionAudio ? '<button type="button" class="audio-btn" id="qmHearQ">🔊 Hear Question</button>' : ''}
-          ${qm.step < 4 ? '<button type="button" class="btn btn-accent btn-next-ready" id="qmNextBtn">▶ Next Step</button>' : ''}
+          ${qm.step < 4 ? '<button type="button" class="btn btn-accent btn-next-ready" id="qmNextBtn">▶ Next step</button>' : ''}
           ${qm.step === 4 ? '<button type="button" class="btn btn-secondary" id="qmReplayBtn">↺ Replay</button>' : ''}
           ${qm.step === 4 && !lastEx ? '<button type="button" class="btn btn-accent btn-next-ready" id="qmNextExBtn">Next Example →</button>' : ''}
         </div>
@@ -4979,9 +5022,22 @@
 
   // --- Mission save point (SCORM suspend_data, localStorage fallback) ---
   const PROGRESS_KEY = 'ajyal_progress_' + (DATA.meta && DATA.meta.id ? DATA.meta.id : 'lesson');
+  // v2.4 (ARCHITECTURE §4.14): the save point also carries each objective's best item scores, so the final
+  // report covers both missions. The bridge refuses (never cuts) text over 4,096 characters; then the smaller form is saved.
   function saveProgress(obj) {
-    const str = JSON.stringify(obj);
-    try { if (global.SCORM && global.SCORM.saveProgress) global.SCORM.saveProgress(str, obj.at || ''); } catch (e) {}
+    if (obj.mission === 2 && !obj.completed && telemetry.itemScores) obj = Object.assign({}, obj, { best: telemetry.itemScores() });
+    let str = JSON.stringify(obj);
+    try {
+      // once the report is sent the lesson is finished: later saves stay on the device (four LMS contact points)
+      if (global.SCORM && global.SCORM.saveProgress && !(global.SCORM.done && global.SCORM.done())) {
+        const ok = global.SCORM.saveProgress(str, obj.at || '');
+        if (ok === false && obj.best && global.SCORM.active && global.SCORM.active()) {
+          const small = Object.assign({}, obj); delete small.best;
+          str = JSON.stringify(small);
+          global.SCORM.saveProgress(str, obj.at || '');
+        }
+      }
+    } catch (e) {}
     try { global.localStorage.setItem(PROGRESS_KEY, str); } catch (e) {}
   }
   function loadProgress() {
@@ -5024,6 +5080,7 @@
   function maybeOfferResume() {
     const pr = loadProgress();
     if (!pr || pr.mission !== 2 || pr.completed || STATE.cursor !== 0) return;
+    if (global.SCORM && global.SCORM.done && global.SCORM.done()) return;
     if (document.getElementById('resumeBanner')) return;
     const bar = document.createElement('div');
     bar.id = 'resumeBanner';
@@ -5035,6 +5092,7 @@
     document.body.appendChild(bar);
     bar.querySelector('#resumeGoBtn').onclick = () => {
       bar.remove();
+      if (pr.best && telemetry.restoreItemScores) telemetry.restoreItemScores(pr.best);
       telemetry.track({ stage_id: 'stage_4_practice', activity_id: 'mission_resume', action_type: 'mission_resumed', response_payload: { mission: 2 } });
       jumpToScreen(DATA.mission2Start);
     };
@@ -5212,7 +5270,19 @@
     const msg = cleanSpeechPrompt(scr);
     if (!msg) return;
     const guideAudioId = scr.guideAudio || (STUDIO_AUDIO_IDS.has('guide_' + scr.id) ? ('guide_' + scr.id) : null);
-    speakText(msg, guideAudioId, btn, { mode: force ? 'user' : 'auto', role: 'narrator' });
+    speakText(msg, guideAudioId, btn, { mode: force ? 'user' : 'auto', role: 'narrator', sparkForm: scr.guideForm });
+  }
+
+  // v2.3: the Guide Spark home button appears only where the screen has a recorded guide line.
+  function screenHasGuideLine(scr) {
+    if (!scr || scr.id === 'scr_situation_1') return false;
+    if (scr.type === 'finale') {
+      const mr = telemetry.getSnapshot().final_mastery_report;
+      const mastered = Boolean(mr && (mr.status === 'mastered_first_try' || mr.status === 'mastered_after_remedial'));
+      return STUDIO_AUDIO_IDS.has(mastered ? 'mast_pass_praise' : 'finale_keep_practising');
+    }
+    const id = scr.guideAudio || ('guide_' + scr.id);
+    return Boolean(cleanSpeechPrompt(scr)) && (STUDIO_AUDIO_IDS.has(id) || id.startsWith('off_'));
   }
 
   // --- Navigation & Shell ---
@@ -5232,7 +5302,11 @@
       response_payload: { screen_index: STATE.cursor + 1, total_screens: STATE.queue.length }
     });
     if (scr.type === 'finale') {
-      if (global.SCORM) global.SCORM.ev('cert');
+      // v2.4 (PEDAGOGY A6, ARCHITECTURE §4.14): the teacher report goes to the LMS once, here.
+      if (global.SCORM) {
+        if (global.SCORM.report && global.SCORM.buildReport) global.SCORM.report(global.SCORM.buildReport(telemetry.getSnapshot()));
+        else global.SCORM.ev('cert');
+      }
       telemetry.track({ stage_id: scr.stage_id, activity_id: 'lesson_complete', action_type: 'lesson_completed', response_payload: telemetry.getSnapshot() });
     }
     renderCurrentScreen();
@@ -5294,7 +5368,7 @@
         (o) => `
       <div class="td-obj-row">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <strong>${esc(o.code)}: ${esc(o.title_ar)}</strong>
+          <strong>${esc(o.code)}: ${esc(o.title || o.title_en)}</strong>
           <span class="status-badge st-${esc(o.status)}">${esc(statusAr[o.status] || o.status)} (${o.mastery_pct}%)</span>
         </div>
         <div style="font-size:0.73rem;color:#b8c7e4;margin-top:2px;">
@@ -5434,6 +5508,9 @@
     else if (scr.type === 'factory') renderFactory(body, scr);
     else if (scr.type === 'mission_break') renderMissionBreak(body, scr);
 
+    // v2.4 (PEDAGOGY A8): the one written instruction sits directly under the title (LessonKit moves it after every render).
+    if (global.LessonKit) { global.LessonKit.placeTaskLine(body); global.LessonKit.watchTaskLines(card); }
+
     const headBadge = body.querySelector('.screen-head .stage-badge');
     if (headBadge) {
       headBadge.classList.add('badge-' + pathType);
@@ -5449,12 +5526,20 @@
         leftWrap.appendChild(badgeEl);
         const gBtn = document.createElement('button');
         gBtn.type = 'button';
-        gBtn.className = 'guide-pill-btn';
         gBtn.id = 'guideReplayBtn';
-        gBtn.title = 'Hear tutor instructions & question';
-        gBtn.innerHTML = '🧑‍🏫 Guide';
         gBtn.onclick = () => triggerScreenGuide(scr, true);
-        leftWrap.appendChild(gBtn);
+        if (global.GuideSpark) {
+          // v2.3: the Guide Spark lives here — tap it to hear the guide again (replaces the Guide pill).
+          if (screenHasGuideLine(scr)) {
+            leftWrap.appendChild(gBtn);
+            global.GuideSpark.attachHome(gBtn);
+          }
+        } else {
+          gBtn.className = 'guide-pill-btn';
+          gBtn.title = 'Hear tutor instructions & question';
+          gBtn.innerHTML = '🧑‍🏫 Guide';
+          leftWrap.appendChild(gBtn);
+        }
       }
     }
 
@@ -5645,6 +5730,9 @@
     renderCurrentScreen();
     if (STATE.introDone) maybeOfferResume();
   }
+
+  // v2.4 (ARCHITECTURE §4.13): test hook for the audits, only with ?test=1 in the address.
+  if (/[?&]test=1\b/.test(global.location.search)) global.__T = { STATE, DATA, renderCurrentScreen };
 
   document.addEventListener('DOMContentLoaded', init);
 })(window);

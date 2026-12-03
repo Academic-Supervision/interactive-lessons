@@ -133,6 +133,7 @@
       <file href="res/audio/val_quote.mp3"/>
       <file href="res/audio/yt_bridges_q.mp3"/>
       <file href="res/css/lesson.css"/>
+      <file href="res/css/guide-spark.css"/>
       <file href="res/index.html"/>
       <file href="res/intro/ajyal_portal.mp4"/>
       <file href="res/intro/intro.html"/>
@@ -144,6 +145,10 @@
       <file href="res/js/vendor/Flip.min.js"/>
       <file href="res/js/vendor/SplitText.min.js"/>
       <file href="res/js/audio-timings.js"/>
+      <file href="res/js/guide-spark.js"/>
+      <file href="res/js/lesson-kit.js"/>
+      <file href="res/css/lesson-kit.css"/>
+      <file href="res/report-map.json"/>
       <file href="res/fonts/lexend-latin-wght.woff2"/>
       <file href="res/fonts/OFL-Lexend.txt"/>
   </resource></resources>

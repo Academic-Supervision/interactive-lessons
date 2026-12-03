@@ -19,7 +19,7 @@ interactive-lessons/
 │   ├── presets/
 │   │   └── video-explainer/  # ajyal-lesson.json style + Lexend for lesson video clips
 │   └── skills/               # 36 canonical interactive-lessons skills (1-level deep)
-│       ├── lab-module-skill/ # Technical SCORM 1.2, single-HTML, intro iframe & voice scripts
+│       ├── lab-module-skill/ # Technical SCORM 1.2, single-HTML, intro iframe, voice scripts & Guide Spark (assets/guide-spark/ — shared source)
 │       ├── video-explainer/  # Code-rendered explainer clips for video screens (upstream, unmodified)
 │       ├── ui-ux-pro-max/    # Design intelligence + Python BM25 search
 │       ├── emil-design-eng/  # UI polish & micro-interaction craft
@@ -37,6 +37,12 @@ interactive-lessons/
     ├── setup-links.ps1       # Recreates project & optional global NTFS junctions
     ├── export-web-bundle.ps1 # Generates dist/INTERACTIVE_LESSONS_BUNDLE.md for web chats
     ├── type_audit.py         # Type floor + no-scroll check (Playwright)
+    ├── spark_audit.py        # Guide Spark check: overlap, home button, replay, reminder, pointer handover (Playwright)
+    ├── sync_shared.py        # Copies shared files (Guide Spark, SCORM bridge) into every lesson; --check fails on drift
+    ├── lesson_check.py       # One check before delivery: runs everything below, sorted into four QA layers
+    ├── instruction_lint.py   # Task lines, titles, guide lines, questions, options, language (PEDAGOGY A8–A9, §4.13)
+    ├── report_map.py         # Writes / checks res/report-map.json, the key the LMS template reads (§4.14)
+    ├── scorm_bridge_test.js  # Tests js/scorm.js against a strict fake SCORM 1.2 LMS (node)
     └── audio_timings.py      # Builds res/js/audio-timings.js (loudness envelope + Parakeet word times)
 ```
 
@@ -50,6 +56,9 @@ interactive-lessons/
 
 ### Stage A: Technical Packaging, Intro Bridge & Voice Utilities (`lab-module-skill`)
 - Follow [INSTRUCTIONS.md](./.agents/skills/lab-module-skill/INSTRUCTIONS.md) for viewport contracts, Three.js camera docking, `window.INTRO` / `postMessage` bridge (`assets/intro/`), SCORM 1.2 (`make_scorm.py`, `scorm.js`), offline single HTML (`bundle_single_html.py`), and batch audio scripts (`process_voice.py`, `openrouter_tts_runner.js`, `voice_review_template.html`).
+- Guide character: `assets/guide-spark/` (module, CSS, SVG forms, wiring steps) — §4.12. **Shared source:** lessons hold copies made by `scripts/sync_shared.py`; never edit a copy inside a lesson.
+- SCORM bridge: `scripts/scorm.js` (v2, §4.14) is a shared source too; lessons get `res/js/scorm.js` from `sync_shared.py`. `make_scorm.py` checks the lesson before it packages it.
+- Lesson Kit: `assets/lesson-kit/` (`lesson-kit.js` + `lesson-kit.css`, §4.13) — option order with the anti-streak rule, the task line under the title, progress slots. Shared source; load after the lesson's own CSS / after `guide-spark.js`.
 
 ### Stage B: UI Design, RTL & Motion Libraries
 - **Design System & Palettes:** Use `ui-ux-pro-max` (`python .agents/skills/ui-ux-pro-max/scripts/search.py ... --rtl` for Arabic lessons) alongside `.agents/rules/school-identity.md` and `.agents/rules/arabic-rtl-direction.md`.
@@ -66,7 +75,12 @@ interactive-lessons/
 - **Word timings:** `python scripts/audio_timings.py lessons/<lesson>/res` after any clip is added or replaced (§4.6).
 
 ### Stage E: Automated Verification Stack
-- Headless Playwright suite using HTTP/1.1 local static serving + `window.API` SCORM mock + reduced-motion parity checks across `1366x768` and `1024x768`.
+- **One command before delivery:** `python scripts/lesson_check.py lessons/<lesson> --browser --out report.md`. It runs every check and sorts the findings into four QA layers; deliver only at **0 errors**, and read every warning.
+  - *Functional:* shared files in sync (`sync_shared.py --check`), the SCORM bridge against a strict fake LMS (`scorm_bridge_test.js`), the package check (`make_scorm.py --check`), the report map (`report_map.py --check`), the player sends the final report, nothing but `js/scorm.js` talks to the LMS, guide clips exist, test hook present.
+  - *Instructional:* `instruction_lint.py` question and option rules (Q, PEDAGOGY A9).
+  - *Editorial:* `instruction_lint.py` task line, title, guide line and language rules (T, H, G, L, PEDAGOGY A8 / A7).
+  - *Accessibility (`--browser`):* `type_audit.py --a11y` (type floor, no scrolling at 1366 and 1024, line height ≥ 1.4 and ≤ 75 characters a line for text of two or more lines, no sideways scrolling at 200 % zoom) and `spark_audit.py`.
+- Browser audits need `window.__T = { STATE, DATA, renderCurrentScreen }` behind `?test=1` (§4.13); until a lesson has it, `lesson_check.py` adds it to a throwaway copy.
 - Contact sheet + fresh eyes (borrowed from `video-explainer`): tile one screenshot per screen into a single image and give it, with only the lesson title, to a reviewer that did not build the lesson (a fresh subagent, or the author if none). Ask: does any screen read as a static slide where the learner only presses *Next*? Does any motion or picture decorate rather than carry meaning? Fix every yes.
 
 ---
@@ -111,7 +125,7 @@ interactive-lessons/
 
 ### 4.5 Screen components
 - Viewports: no scrolling or horizontal overflow at `1366x768` and `1024x768`; phones in portrait show a rotate-device message.
-- Pointer: `pointing_hand.png` sprite, oriented `right` / `down` / `left` (mirrored) / `up` beside the trigger or Next button, never covering a click target.
+- Pointer: the Guide Spark pointer (folded aqua arrow, inline SVG from `GuideSpark.pointerSvg()`, §4.12; 44 / 34 inline / 56 cue px), oriented `right` / `down` / `left` (mirrored) / `up` beside the trigger or Next button, never covering a click target. Three soft pulses, then still; one reminder pulse after 8 s idle (max two). `pointing_hand.png` is only a fallback when the module is missing.
 - Answer options use meaning-matched inline SVG icons, not emoji.
 - Every question has a 🔊 replay button.
 - Item widget `mountItem()` kinds: `choose`, `type` (typed V3 with misconception codes V1 / V2 / -ed / -ing / spelling), `build` (tiles with trap tiles). Used by practice, final check and second check.
@@ -128,7 +142,8 @@ interactive-lessons/
 - During the lesson the UI shows **no** stars, likes, streaks, scores or counters. `scr_finale` shows celebration stars only for `mastered_first_try` / `mastered_after_remedial`; `not_mastered` gets encouragement only.
 - `AjyalTelemetry` records per-objective mastery %, misconception codes, and the final status (`mastered_first_try`, `mastered_after_remedial`, `not_mastered`), persisted to SCORM state for the teacher.
 - Final check = every `isMastery` screen (`MASTERY_IDS`); mastered only if all are correct. Missed objectives go to `final_mastery_report.missed_objectives`; the second check draws one item per missed objective from `recheckBank`.
-- Mission save point: `SCORM.saveProgress()` writes `cmi.suspend_data` + `cmi.core.lesson_location` (localStorage fallback) and sets `cmi.core.exit = suspend` on early exit; a returning learner sees **▶ Continue Mission 2**.
+- Mission save point: `SCORM.saveProgress(obj, screenId)` writes `cmi.suspend_data` + `cmi.core.lesson_location` (localStorage fallback) and `cmi.core.exit = suspend` on early exit; a returning learner sees **▶ Continue Mission 2**. The save point also carries each objective's best item scores, so the final report covers both missions when they are done on different days (§4.14).
+- The final report and the four LMS contact points: §4.14.
 - Clips not yet recorded stay in `PENDING_STUDIO_AUDIO`; those screens are silent (text only) until the clip is added to `STUDIO_AUDIO_IDS` and `imsmanifest.xml`.
 - Learner name: read `cmi.core.student_name`, reorder `"Last, First"`; fallback `Junior Engineer` / `عالِم المستقبل`. No name-entry screen when SCORM is active.
 
@@ -165,7 +180,39 @@ interactive-lessons/
 - **Checks:** `qa.py` 10/10 on the render (before re-normalising), the skill's fresh-eyes slide check, then the lesson's Playwright suite and `type_audit.py`.
 - **Not used without approval:** `Mode: illustrated` / `3d` (6–7× the tokens), Gemini API voices or Lyria music, web clips without a clear licence.
 
+### 4.12 Guide Spark — the guide character (v1.1, 2026-12-02)
+- **What:** one folded aqua sheet (Figma "Ajyal Guide Spark" v1). **Shared source** `.agents/skills/lab-module-skill/assets/guide-spark/` (`guide-spark.js` = `window.GuideSpark`, `guide-spark.css`, SVG forms, README). Each lesson holds copies at `res/js/guide-spark.js` and `res/css/guide-spark.css` (loaded after `lesson.css`), made by `python scripts/sync_shared.py`; `--check` fails on drift. Pedagogy: PEDAGOGY A7.
+- **Home:** the spark is the screen-header button `#guideReplayBtn.gs-home` ("Hear the guide again", 64 × 52 px tap area, keyboard focus ring), next to the stage badge — it replaces the old Guide pill and replays the screen's guide line. Shown only where the screen has a recorded guide line (`screenHasGuideLine`). The player calls `GuideSpark.attachHome(btn)` after every render. Lessons without a home button fall back to a perch beside the card.
+- **When it speaks:** only lines spoken with `role: 'narrator'` (`speakText` → `playMp3(…, spark)`): not story characters (`kid`, `dad`), not model sentences, not 🔊 replays of target language. No voice (sound off, clip not recorded) → it stays at rest.
+- **Forms (`GuideSpark.formFor`):** lesson data first — `guideForm` on a screen (its guide line) or `LESSON_DATA.guideForms = { clipId: form }`; then the rules: `mastery` on the finale with `mast_pass_praise` (an override of `mastery` anywhere else becomes `praise`) · `encourage` for `hint_*` / `formula_arrange_demo` · `praise` for praise clips or lines opening *Great, Well done, Yes, Right, Spot on, Exactly…* · `question` for CCQ clips or lines ending in "?" · `insight` for stage / question-morph clips or lines with *notice, look closely, watch how, watch out* · otherwise `speaking`.
+- **Look:** colours come from CSS variables. On light surfaces (default): facets `#c9f6ec / #8fe9d7 / #4fd6bd / #1fb497`, edge `#027a60` (5.3:1 on white, 1.6 px non-scaling). On dark surfaces (`[data-surface="dark"]`, `.sz-board`, `.top-bar`): facets `#e3fcf7 / #a8f2e5 / #6ee7d3 / #2cc3a8`, edge `#039a79`. Eyes Ajyal Navy. Eyes only on speaking forms; pointer and dart are clean paper.
+- **Pointer sizes:** `.guide-hand` 44 px · `.inline-hand` 34 px · `.hand-cue` 56 px (one size up from the hand).
+- **Motion (`MOTION` tokens):** change form = fold flat 0.12 s + unfold 0.18 s `back.out(1.7)`; speaking = the sheet's fold deepens with the clip's loudness (`AUDIO_ENV`), other forms breathe ±4.5 %. When the line ends: the eyes glance at the target, the spark folds a dart off itself (and rests at home), the dart flies 0.7 s on a soft arc, the pointer snaps in with a ripple ring and pulses three times. No pointer → it rests. Idle reminder: no tap or key for 8 s → one pulse + ripple, at most twice per screen. Praise: pinwheel turns once (0.6 s). Reduced motion: no flex, flight, pulses, ripples or reminders; pointers stay visible.
+- **Pointer handover:** `GuideSpark.hold()` hides the screen's pointers in the same frame the line is queued; `done()` delivers them, `cancel()` (navigation, another clip, error) shows them at once; `interrupt()` keeps them held when the next guide line follows straight away.
+- **Check:** `python scripts/spark_audit.py lessons/<lesson>/res` → `problems: 0` (1366, 1024, reduced motion; spark covering text or controls, home label, old pill, pointers left hidden, leftovers after leaving mid-line, old hand images, console errors; once: tap-to-replay and the idle reminder).
+
+### 4.13 Instruction system (implements PEDAGOGY A8–A9, 2026-12-02)
+- **Data fields per screen:** `title` · `cue` = the task line · `guideIntro` = the guide line, with its clip `guideAudio` (default `guide_<screen id>`) · `prompt` / `question` = the stem · `options[]` with `text`, `isCorrect`, `misconception`, `hint` (wrong options), `feedback` (right option). `noTask: true` on a screen where the learner only watches; `noGuide: "<reason>"` on a screen with no guide line by design; `fixedOrder: true` on an item whose option order carries meaning. `meta.lang` is `en` or `ar`. Objective titles go in `title`, in the lesson language.
+- **Rendering:** the task line renders once, as `.task-line` directly under `.screen-title` (or at the top of the card when a screen has no title). It is never repeated in a pill, a badge or inside the card. Older players still write `<span class="cue-pill">` in `.screen-head`; `LessonKit.placeTaskLine(body)` after each render plus `LessonKit.watchTaskLines(card)` move that same element (ids kept) under the title. Task lines built by the player (state-dependent ones) follow the same rules.
+- **Options:** every place that draws choose options calls `LessonKit.order(key, options, { fixed, isCorrect })`: shuffled once per page load (a re-render never moves an option), the right answer never in the same place three items in a row, and its places balanced per option count. `fixedOrder: true` keeps the data order.
+- **Blanks:** written `___` in the data; the player draws the gap.
+- **Progress inside a task:** `LessonKit.slotsHtml(done, total, label)` — slots that fill (six on the tunnel screen), never "0 / 6". Stage badges carry no "n of m" either.
+- **Test hook:** every lesson sets `window.__T = { STATE, DATA, renderCurrentScreen }` when the URL has `?test=1`, and only then.
+- **Lint:** `scripts/instruction_lint.py lessons/<lesson>` checks the rules by id — T1–T6 task line, H1 title, G1–G5 guide line and clip, Q1–Q12 questions and options, L1–L2 language. Errors block delivery; warnings ask a person to look.
+
+### 4.14 LMS report and contact points (SCORM 1.2, bridge v2, 2026-12-02)
+- **Four contact points only**, all inside `js/scorm.js`: (1) start — `LMSInitialize`, `lesson_status = incomplete` unless already completed or passed; (2) the mission save point — `suspend_data` + `lesson_location`; (3) the final report, once, at the end; (4) exit — `session_time`, `exit = suspend` if the learner leaves before the end, `LMSFinish`. Each ends with one `LMSCommit`. No timers, no commit per question, no other file calls the LMS. In `review` / `browse` mode nothing is written.
+- **Save guard:** `saveProgress` measures the text first. Over 4,096 characters it writes nothing and returns `false` (the player then saves a smaller form); it never cuts the text, because a cut JSON cannot be read back.
+- **Final report:** `SCORM.report(SCORM.buildReport(telemetry.getSnapshot()))` on the finale screen. `buildReport` maps the `AjyalTelemetry` snapshot to:
+  - `cmi.core.score.raw` (min 0, max 100) = first-try final check: `initial_score / initial_total × 100`, rounded.
+  - `cmi.core.lesson_status` = `passed` for `mastered_first_try` / `mastered_after_remedial`, otherwise `completed` (never `failed`).
+  - For each objective, in data order: `cmi.objectives.n.id` = its code (`O1`… `A1`); `score.raw` = the objective's lesson-wide `mastery_pct`; `status` from the band: ≥ 85 `passed` (green) · 45–84 `incomplete` (amber) · < 45 `failed` (red) · nothing attempted `not attempted` (grey, no score). An affective objective sends `completed` or `not attempted`, without a score.
+  - About 300 characters in all; no free-text comments and no per-question interactions are sent.
+- **`res/report-map.json`** (`scripts/report_map.py`) ships in the package: lesson id, title, language, the five bands with their colours and labels in the lesson language, and each objective's code, type and title. The LMS template reads it once to name and colour the report; nothing extra travels while the student works.
+- **Package:** `make_scorm.py` keeps the identifier from the lesson's own `imsmanifest.xml` (so a re-upload updates the same course), sets no `masteryscore` (the lesson sets the status), checks the lesson first and re-reads the zip after writing.
+- **The LMS side** (custom WordPress template; its SCORM plugin is not yet identified): it must keep `cmi.objectives` and show the bands from `report-map.json`. If the plugin drops objectives, a small companion plugin stores them, one row per student per lesson, updated in place (ROADMAP Phase 4).
+
 ### 4.8 Pre-delivery verification
 Ambient canvas scenes run at ≤30 fps and freeze under reduced motion (`sceneFrameDue`). Short landscape screens (`max-height: 820px`) use tighter card padding so no screen scrolls.
 
-Automated Playwright runs must confirm: full audio-clip coverage; zero broken assets and zero console/HTTP errors; SCORM `incomplete → completed` lifecycle (`window.API` mock); reduced-motion parity; zero overflow; and both the **mastered** path and the **remedial → recheck → report** path.
+Automated Playwright runs must confirm: full audio-clip coverage; zero broken assets and zero console/HTTP errors; SCORM `incomplete → passed / completed` lifecycle with the final report (`window.API` mock, §4.14); reduced-motion parity; zero overflow; and both the **mastered** path and the **remedial → recheck → report** path. Then `scripts/lesson_check.py --browser` must report 0 errors (Stage E).

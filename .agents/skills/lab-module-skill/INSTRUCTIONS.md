@@ -31,6 +31,9 @@
    - **`scripts/voice_review_template.html`**: Replace `__ROWS__` with `<tr id="rN"><td class="n">N</td><td>text</td><td><audio controls src="audio/..."></audio></td></tr>` for teacher QA review.
    - **`scripts/openrouter_tts_runner.js`**: Chrome Console batch helper (`keyBox()`, `window.__STY`, `window.__VL`, `start()`, `zipAll()`). Never share or store API keys in chat or Git.
 
+3. **Guide Spark (guide character):** wire `assets/guide-spark/` as its `README.md` describes — the home button (`GuideSpark.attachHome`), pointers via `GuideSpark.pointerSvg()`, and `hold()` / `say()` / `done()` / `cancel()` around every guide (narrator) clip. The lesson's copies come from `python scripts/sync_shared.py` — never edit them in the lesson. Forms and rules: `ARCHITECTURE.md` §4.12, `PEDAGOGY.md` A7.
+4. **Lesson Kit:** load `css/lesson-kit.css` after the lesson CSS and `js/lesson-kit.js` after `guide-spark.js`. Draw every choose item's options through `LessonKit.order()`, call `LessonKit.placeTaskLine(body)` after each render (and `watchTaskLines(card)` once), and show task progress with `LessonKit.slotsHtml()`. Expose `window.__T = { STATE, DATA, renderCurrentScreen }` only behind `?test=1`.
+
 ---
 
 ## 3. SCORM 1.2 & Standalone Packaging
@@ -38,8 +41,9 @@
 1. **Ajyal LMS SCORM 1.2 Contract:**
    - The LMS loads **`res/index.html`** inside an iframe. Place all module HTML/CSS/JS/media assets inside `res/` and keep `imsmanifest.xml` at the zip root with `<resource ... href="res/index.html">`. Putting `index.html` at the zip root breaks platform loading.
    - Every referenced asset, audio file, image, video, font, and vendor library inside `res/` must have a matching `<file href="res/..."/>` entry in `imsmanifest.xml`.
-   - Load `res/js/scorm.js` first in `<head>`: initialize `LMSInitialize()`, track `cmi.core.lesson_status` (`incomplete` → `completed` upon reaching finale/report), set `cmi.core.session_time`, and read `SCORM.name()`. Every SCORM call must degrade silently when `window.API` is absent.
-   - Packaging command: `python scripts/make_scorm.py <site_dir> <out.zip> "<title>"`.
+   - Load `res/js/scorm.js` (bridge v2, a shared file: edit `scripts/scorm.js` here, then run `python scripts/sync_shared.py`) first in `<head>`. It talks to the LMS at four points only — start, save point, final report, exit — and degrades silently without an LMS. On the finale screen call `SCORM.report(SCORM.buildReport(telemetry.getSnapshot()))` once; `SCORM.saveProgress(obj, screenId)` returns `false` instead of cutting text over 4,096 characters. Full contract: `ARCHITECTURE.md` §4.14.
+   - Run `python scripts/report_map.py lessons/<lesson>` so `res/report-map.json` (objective titles and colour bands for the LMS template) ships in the package.
+   - Packaging command: `python .agents/skills/lab-module-skill/scripts/make_scorm.py lessons/<lesson> <out.zip>`. It checks the lesson first, keeps the identifier from the lesson's own `imsmanifest.xml`, and re-reads the zip after writing.
    - If LMS asset extraction misbehaves, upload a small probe zip containing nested HTML/JS/CSS/image/audio/video files and inspect live resolved paths.
 2. **Offline Single-HTML Bundle (`scripts/bundle_single_html.py`):**
    - `python scripts/bundle_single_html.py <site_dir> <out.html>` base64-encodes assets, intro iframe, and audio into blob URLs; verify the resulting single `.html` cleanly from an isolated directory.
@@ -54,3 +58,5 @@ Run automated headless Playwright checks against the served module (using HTTP/1
 - Zero horizontal overflow at `1366x768` and `1024x768`.
 - Interruptibility verification on timeline/GSAP animations (no orphan DOM elements after mid-flight navigation or slow-mo jumps).
 - Full mock SCORM playthrough logging `LMSInitialize` → `incomplete` → `completed`, reflecting `cmi.core.student_name` and verifying all adaptive branches cleanly before delivery.
+- `python scripts/sync_shared.py --check` → no drift; `python scripts/spark_audit.py lessons/<lesson>/res` → `problems: 0` (Guide Spark perch never covers text or controls; pointers delivered; nothing left behind mid-line; reduced motion).
+- Last: `python scripts/lesson_check.py lessons/<lesson> --browser --out report.md` → 0 errors in all four layers (functional, instructional, editorial, accessibility). It runs the checks above plus the instruction lint, the SCORM bridge test and the package check.

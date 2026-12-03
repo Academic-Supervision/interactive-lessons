@@ -1,0 +1,168 @@
+"""One check before delivery (ARCHITECTURE Stage E). Runs every lesson check and sorts the findings into the four
+QA layers: functional, instructional, editorial, accessibility. Exit 1 if any layer has a problem.
+
+Usage (from the repository root):
+  python scripts/lesson_check.py lessons/<lesson>               fast checks (no browser), about 5 seconds
+  python scripts/lesson_check.py lessons/<lesson> --browser     also the browser audits (type floor, reading comfort,
+                                                                200 % zoom, Guide Spark), a few minutes
+  python scripts/lesson_check.py lessons/<lesson> --out report.md   also write the findings as a Markdown fix list
+
+What runs:
+  functional     shared files in sync · SCORM bridge test (strict fake LMS) · package check · report map ·
+                 the player sends the final report · nothing but js/scorm.js talks to the LMS · test hook present
+  instructional  instruction_lint Q rules (questions and options)
+  editorial      instruction_lint T, H, G, L rules (task lines, titles, guide lines, language)
+  accessibility  (--browser) type_audit --a11y, spark_audit
+Needs: python 3, node; for --browser: pip install playwright (set CHROME to a Chrome / Chromium if needed).
+"""
+import argparse, json, os, re, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SKILL = os.path.join(ROOT, '.agents', 'skills', 'lab-module-skill', 'scripts')
+HOOK = "if (/[?&]test=1\\b/.test(location.search)) global.__T = { STATE, DATA, renderCurrentScreen };\n"
+
+
+def run(cmd, cwd=ROOT, timeout=900):
+    try:
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        return p.returncode, (p.stdout or '') + (p.stderr or '')
+    except FileNotFoundError as e:
+        return 127, str(e)
+    except subprocess.TimeoutExpired:
+        return 124, 'timed out'
+
+
+def tail(text, n=12):
+    lines = [l for l in text.strip().splitlines() if l.strip()]
+    return lines[-n:]
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Run every lesson check (four QA layers)')
+    ap.add_argument('lesson')
+    ap.add_argument('--browser', action='store_true')
+    ap.add_argument('--out')
+    a = ap.parse_args()
+    lesson = os.path.abspath(a.lesson)
+    name = os.path.basename(lesson)
+    res = os.path.join(lesson, 'res')
+    layers = {k: [] for k in ('functional', 'instructional', 'editorial', 'accessibility')}
+    ok_lines = []
+
+    def finding(layer, level, check, msg):
+        layers[layer].append({'level': level, 'check': check, 'msg': msg})
+
+    py = sys.executable
+    # ---- functional
+    code, out = run([py, os.path.join(HERE, 'sync_shared.py'), '--check', '--lesson', name])
+    if code:
+        for l in out.splitlines():
+            if ': ' in l and 'checked' not in l:
+                finding('functional', 'error', 'shared files', l.strip())
+    else:
+        ok_lines.append('shared files in sync')
+    bridge = os.path.join(res, 'js', 'scorm.js')
+    code, out = run(['node', os.path.join(HERE, 'scorm_bridge_test.js'), bridge])
+    if code:
+        fails = [l[5:] for l in out.splitlines() if l.startswith('FAIL ')]
+        finding('functional', 'error', 'SCORM bridge', f'{len(fails)} bridge tests fail (e.g. {"; ".join(fails[:3])})')
+    else:
+        ok_lines.append(tail(out, 1)[0])
+    code, out = run([py, os.path.join(SKILL, 'make_scorm.py'), lesson, '--check'])
+    for l in out.splitlines():
+        if l.startswith('PROBLEM:'):
+            finding('functional', 'error', 'package', l[9:])
+        elif l.startswith('note:') and 'data:,' not in l:
+            finding('functional', 'warn', 'package', l[6:])
+    if not code:
+        ok_lines.append(tail(out, 1)[0])
+    code, out = run([py, os.path.join(HERE, 'report_map.py'), lesson, '--check'])
+    if code:
+        finding('functional', 'error', 'report map', tail(out, 1)[0])
+    player = os.path.join(res, 'js', 'lesson-player.js')
+    src = open(player, encoding='utf-8', errors='replace').read() if os.path.isfile(player) else ''
+    if 'SCORM.report(' not in src:
+        finding('functional', 'error', 'LMS report', 'the player never calls SCORM.report(SCORM.buildReport(telemetry.getSnapshot())) at the end')
+    for f in sorted(os.listdir(os.path.join(res, 'js'))) if os.path.isdir(os.path.join(res, 'js')) else []:
+        if f.endswith('.js') and f != 'scorm.js' and os.path.isfile(os.path.join(res, 'js', f)):
+            body = open(os.path.join(res, 'js', f), encoding='utf-8', errors='replace').read()
+            if re.search(r'LMS(SetValue|Commit|GetValue|Initialize|Finish)\s*\(', body):
+                finding('functional', 'error', 'LMS contacts', f'{f} talks to the LMS directly; only js/scorm.js may (four contact points)')
+    if re.search(r'setInterval\([^)]*(saveProgress|SCORM\.)', src):
+        finding('functional', 'error', 'LMS contacts', 'the player saves to the LMS on a timer')
+    has_hook = 'test=1' in src and '__T' in src
+    if not has_hook:
+        finding('functional', 'warn', 'test hook', 'no window.__T behind ?test=1; browser audits run on a copy with the hook added')
+    # ---- instructional + editorial
+    code, out = run([py, os.path.join(HERE, 'instruction_lint.py'), lesson, '--json'])
+    try:
+        lint = json.loads(out[out.index('{'):])
+    except ValueError:
+        lint = None
+        finding('editorial', 'error', 'instruction lint', 'could not run: ' + ' '.join(tail(out, 2)))
+    if lint:
+        for f in lint['findings']:
+            layer = 'instructional' if f['rule'].startswith('Q') else ('functional' if f['rule'] == 'G5' else 'editorial')
+            finding(layer, f['level'], f['rule'], f"{f['screen']}: {f['msg']}")
+    # ---- accessibility (browser)
+    if a.browser:
+        tmp = None
+        target = res
+        if not has_hook:
+            tmp = tempfile.mkdtemp(prefix='lesson_check_')
+            target = os.path.join(tmp, 'res')
+            shutil.copytree(res, target)
+            p = os.path.join(target, 'js', 'lesson-player.js')
+            body = open(p, encoding='utf-8', errors='replace').read()
+            anchor = "document.addEventListener('DOMContentLoaded', init);"
+            if anchor in body:
+                body = body.replace(anchor, HOOK.replace('if (/[?&]test=1\\b/.test(location.search)) ', '') + anchor, 1)
+                open(p, 'w', encoding='utf-8').write(body)
+            else:
+                finding('accessibility', 'error', 'test hook', 'could not add the test hook to a copy (init anchor not found)')
+        for script, args, label in (('type_audit.py', ['--a11y'], 'type and reading'), ('spark_audit.py', [], 'Guide Spark')):
+            code, out = run([py, os.path.join(HERE, script), target] + args, timeout=1800)
+            m = re.search(r'problems:\s*(\d+)', out)
+            n = int(m.group(1)) if m else -1
+            if n != 0:
+                for l in out.splitlines():
+                    if l.strip() and not l.startswith(('problems:', 'reading-comfort')) and not l.startswith(('COMFORT', 'ZOOM200')):
+                        finding('accessibility', 'error', label, l.strip()[:300])
+                if n < 0:
+                    finding('accessibility', 'error', label, 'did not finish: ' + ' '.join(tail(out, 2)))
+            else:
+                ok_lines.append(f'{label}: 0 problems')
+            for l in out.splitlines():
+                if l.startswith(('COMFORT', 'ZOOM200')):
+                    finding('accessibility', 'warn', 'reading comfort', l.strip()[:300])
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+    else:
+        ok_lines.append('browser audits skipped (add --browser)')
+
+    # ---- report
+    errors = sum(f['level'] == 'error' for L in layers.values() for f in L)
+    warns = sum(f['level'] == 'warn' for L in layers.values() for f in L)
+    md = [f'# Lesson check — {name}', '', '| Layer | Errors | Warnings |', '|---|---|---|']
+    for k, L in layers.items():
+        md.append(f"| {k} | {sum(f['level'] == 'error' for f in L)} | {sum(f['level'] == 'warn' for f in L)} |")
+    md += ['', 'Passed: ' + '; '.join(ok_lines), '']
+    for k, L in layers.items():
+        if not L:
+            continue
+        md += [f'## {k.capitalize()}', '']
+        for f in sorted(L, key=lambda x: (x['level'] != 'error', x['check'])):
+            md.append(f"- **{f['level']}** `{f['check']}` {f['msg']}")
+        md.append('')
+    text = '\n'.join(md)
+    if a.out:
+        with open(a.out, 'w', encoding='utf-8', newline='\n') as fh:
+            fh.write(text + '\n')
+    print('\n'.join(md[:4 + len(layers)] + ['', md[5 + len(layers)]]))
+    print(f'\n{errors} errors, {warns} warnings' + (f' — full list in {a.out}' if a.out else ' — add --out report.md for the full list'))
+    sys.exit(1 if errors else 0)
+
+
+if __name__ == '__main__':
+    main()

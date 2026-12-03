@@ -137,6 +137,34 @@
       this.notify();
     }
 
+    // v2.4: best score per item, by objective, for the mission save point: { objective_id: { activity_id: 1 | 0.65 | 0 | 'a' } }
+    itemScores() {
+      const out = {};
+      this.events.forEach((ev) => {
+        if (!ev.objective_id) return;
+        const o = (out[ev.objective_id] = out[ev.objective_id] || {});
+        if (ev.action_type === 'affective_reflection_submitted') { o[ev.activity_id] = 'a'; return; }
+        if (ev.action_type !== 'attempt_submitted') return;
+        const sc = ev.is_correct ? (ev.attempt_number === 1 && !ev.used_hint ? 1 : 0.65) : 0;
+        if (o[ev.activity_id] === undefined || sc > o[ev.activity_id]) o[ev.activity_id] = sc;
+      });
+      return out;
+    }
+
+    // v2.4: put saved item scores back (resumed mission), so getSnapshot() and the LMS report cover the whole lesson.
+    restoreItemScores(map) {
+      Object.keys(map || {}).forEach((objId) => {
+        Object.keys(map[objId] || {}).forEach((act) => {
+          const v = map[objId][act];
+          this.events.push(v === 'a'
+            ? { objective_id: objId, activity_id: act, action_type: 'affective_reflection_submitted', restored: true, duration_ms: 0 }
+            : { objective_id: objId, activity_id: act, action_type: 'attempt_submitted', attempt_number: v === 1 ? 1 : 2,
+                used_hint: v !== 1, is_correct: v > 0, restored: true, duration_ms: 0 });
+        });
+      });
+      this.notify();
+    }
+
     track(payload) {
       const evt = {
         event_id: uuid(),
