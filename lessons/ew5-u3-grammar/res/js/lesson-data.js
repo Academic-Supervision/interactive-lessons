@@ -479,6 +479,42 @@
         ]
       },
 
+      // 9c. Say the marker sentences (Meaning → PRONUNCIATION → Form; knowledge/standards/grammar-teaching-principles.md §4)
+      // Listen 3 times → record → on-device pronunciation match (SpeechEngineRouter, ARCHITECTURE §4.15).
+      // keyWords = the target form that must be said clearly (be + V3), so "design" never passes for "designed".
+      {
+        id: 'scr_say_marker',
+        type: 'speak',
+        stage_id: 'stage_2_discovery',
+        pathType: 'core',
+        badge: 'Say It • Marker Sentences',
+        title: 'Say the bridge sentences',
+        cue: 'Listen three times, then record the sentence.',
+        guideIntro: 'Listen to the teacher three times. Notice how are and by are short and light. Then tap Record me and say it.',
+        guideAudio: 'guide_scr_say_marker',
+        retryAudio: 'hint_say_again',
+        listenTimes: 3,
+        autoCheck: true,
+        items: [
+          { text: 'Large bridges are designed by engineers.', audio: 'lab_pas_1', image: 'assets/suspension_bridge.jpg',
+            keyWords: ['are', 'designed'],
+            stressTip: 'Say "are" and "by" short and light. Finish "designed" with a clear d.',
+            stressWords: [
+              { text: 'Large', strong: true }, { text: 'BRIDges', strong: true }, { text: 'are', strong: false },
+              { text: 'deSIGNED', strong: true }, { text: 'by', strong: false }, { text: 'engiNEERS.', strong: true }
+            ],
+            parts: [{ text: 'Large bridges', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'designed', role: 'v3' }, { text: 'by engineers.', role: 'agent' }] },
+          { text: 'This bridge is made of stone.', audio: 'pb_model_1', image: 'assets/hero_stone_bridge.jpg',
+            keyWords: ['is', 'made'],
+            stressTip: 'Say "is" and "of" short and light. Stress BRIDGE, MADE and STONE.',
+            stressWords: [
+              { text: 'This', strong: false }, { text: 'BRIDGE', strong: true }, { text: 'is', strong: false },
+              { text: 'MADE', strong: true }, { text: 'of', strong: false }, { text: 'STONE.', strong: true }
+            ],
+            parts: [{ text: 'This bridge', role: 'obj' }, { text: 'is', role: 'be' }, { text: 'made', role: 'v3' }, { text: 'of stone.', role: 'rest' }] }
+        ]
+      },
+
       // 10. Interactive Grammar Rule Builder (Arrange 4 blocks first + Live Simulation + 6 Verbs)
       {
         id: 'scr_rule_anchor',
@@ -807,7 +843,7 @@
             text: 'by',
             isCorrect: false,
             misconception: 'ERR_BY_INSTEAD_OF_WITH',
-            hint: 'Bulldozers are the doer ("by bulldozers"). Use "with" for the material!'
+            hint: 'Bulldozers are the doer ("by bulldozers"). Which small word goes before a tool or material?'
           },
           {
             text: 'from',
@@ -1364,8 +1400,11 @@
         cue: 'Listen, record yourself, then compare.',
         guideIntro: 'Now it\'s your turn to speak! Listen to the teacher, record yourself, then compare the two.',
         guideAudio: 'guide_scr_speak',
+        retryAudio: 'hint_say_again',
+        autoCheck: true,
         items: [
           { text: 'Large stones are cut by workers.', audio: 'pb_stone_cut', image: 'assets/hero_stone_bridge.jpg',
+            keyWords: ['are', 'cut'],
             stressTip: 'Keep "are" and "by" light and quick — stress the bold words.',
             stressWords: [
               { text: 'Large', strong: true }, { text: 'STONES', strong: true }, { text: 'are', strong: false },
@@ -1373,6 +1412,7 @@
             ],
             parts: [{ text: 'Large stones', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'cut', role: 'v3' }, { text: 'by workers.', role: 'agent' }] },
           { text: 'Large bridges are designed by engineers.', audio: 'lab_pas_1', image: 'assets/suspension_bridge.jpg',
+            keyWords: ['are', 'designed'],
             stressTip: 'Keep "are" and "by" light and quick — stress the bold words.',
             stressWords: [
               { text: 'Large', strong: true }, { text: 'BRIDges', strong: true }, { text: 'are', strong: false },
@@ -1380,6 +1420,7 @@
             ],
             parts: [{ text: 'Large bridges', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'designed', role: 'v3' }, { text: 'by engineers.', role: 'agent' }] },
           { text: 'Bread is made by bakers.', audio: 'lab_pas_3', image: 'assets/scene_bread_basket.jpg',
+            keyWords: ['is', 'made'],
             stressTip: 'Keep "is" and "by" light and quick — stress the bold words.',
             stressWords: [
               { text: 'BREAD', strong: true }, { text: 'is', strong: false }, { text: 'MADE', strong: true },
@@ -1397,8 +1438,9 @@
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O2',
         badge: '🎮 Mission 1 Game • Past Participle Diamonds',
-        title: "Noro's Luminous Quest",
-        cue: 'Collect third-form diamonds and dodge Smogblot.',
+        title: "Noro's luminous quest",
+        cue: 'Find the third-form diamonds and dodge Smogblot.',
+        noGuide: 'embedded game: its rules are shown inside the game frame (guide line to add with the next voice batch)',
         gameId: 'past-participle-quest',
         gameSrc: 'games/past-participle-quest.html'
       },
@@ -1411,8 +1453,9 @@
         pathType: 'core',
         objective_id: 'EW5.U3.GRAM.O2',
         badge: '🎮 Mission 2 Fluency Game • Verb-Gate Runner',
-        title: "Noro's Verb-Gate Runner",
+        title: "Noro's verb-gate runner",
         cue: 'Tap each third-form gate and collect passive orbs.',
+        noGuide: 'embedded game: its rules are shown inside the game frame (guide line to add with the next voice batch)',
         gameId: 'verb-gate-runner',
         gameSrc: 'games/verb-gate-runner.html'
       },
@@ -1464,7 +1507,7 @@
       // Mission 1 — Discover & Practise
       'scr_situation_1', 'scr_warmup_ccq',
       'scr_machine_1', 'scr_ccq_1', 'scr_machine_2', 'scr_ccq_2', 'scr_machine_3', 'scr_ccq_3',
-      'scr_interpret_1', 'scr_rule_anchor', 'scr_game_diamonds', 'scr_p1', 'scr_p2', 'scr_p3', 'scr_p4', 'scr_tile_builder',
+      'scr_interpret_1', 'scr_say_marker', 'scr_rule_anchor', 'scr_game_diamonds', 'scr_p1', 'scr_p2', 'scr_p3', 'scr_p4', 'scr_tile_builder',
       'scr_mission_break',
       // Mission 2 — Apply & Master
       'scr_retrieval', 'scr_interactive_video', 'scr_tunnel_seq', 'scr_by_with',

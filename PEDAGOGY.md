@@ -102,8 +102,9 @@ Every screen where the learner acts gives one instruction, in two forms that agr
 ## Part B — Strand-Specific Rules
 
 ### B1. Grammar  *(guided discovery)*
-- **Meaning → form → use.** The target first appears in a sentence from the story.
+- **Meaning → pronunciation → form → use.** The target first appears in a sentence from the story.
 - **Discovery:** 2–3 contrasting cases; words visibly move, attach or change; a CCQ after each case.
+- **Say the marker sentence(s)** — after the meaning CCQs and before the rule: the learner listens to the teacher's model **three times** (weak forms and endings shown on a stress bar), then records it. The lesson matches the recording on the device (ARCHITECTURE §4.15): word chips show what was clear, and the target form (*be* + V3) must be said clearly to pass. Two tries without a pass still let the learner move on; with no microphone the learner taps *I said it aloud*. Nothing is stored or sent (B5).
 - **Rule:** the learner builds the formula; if wrong, a demo shows the correct order, then the reference table unlocks.
 - **Practice order:** recognise → choose → order → produce → freer use.
 - **HOTS:** find and fix errors, choose the form that fits the purpose. Distractors are real learner errors (e.g. V2 for V3).

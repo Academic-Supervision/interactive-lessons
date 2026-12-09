@@ -1257,7 +1257,8 @@
     'guide_scr_stage_1', 'guide_scr_stage_2', 'guide_scr_stage_3', 'guide_scr_speak',
     'guide_scr_mission_break', 'guide_scr_retrieval', 'guide_scr_q_morph', 'qm_bread_q', 'qm_stones_q',
     'guide_scr_factory', 'guide_scr_fluency', 'guide_scr_mast_v3', 'guide_scr_mast_build',
-    'guide_recheck_intro', 'finale_keep_practising', 'guide_scr_mastery_remedial'
+    'guide_recheck_intro', 'finale_keep_practising', 'guide_scr_mastery_remedial',
+    'guide_scr_say_marker', 'hint_say_again'
   ];
   void PENDING_STUDIO_AUDIO;
 
@@ -2625,6 +2626,7 @@
     if (speakState.stream) speakState.stream.getTracks().forEach((t) => t.stop());
     if (speakState.url) URL.revokeObjectURL(speakState.url);
     try { if (speakState.recognizer) speakState.recognizer.abort(); } catch (e) {}
+    try { if (typeof speechEngine !== 'undefined' && speechEngine.router) speechEngine.router.stop(); } catch (e) {}
     speakState.stream = null; speakState.recorder = null; speakState.url = null; speakState.recognizer = null;
   }
 
@@ -2671,20 +2673,135 @@
     } catch (e) { return null; }
   }
 
-  async function onDeviceRecognitionStatus() {
-    const SR = global.SpeechRecognition || global.webkitSpeechRecognition;
-    if (!SR || typeof SR.available !== 'function') return 'unavailable';
-    try { return await SR.available({ langs: ['en-US'], processLocally: true }); } catch (e) { return 'unavailable'; }
+  // v2.6 — pronunciation matching through the shared SpeechEngineRouter (assets/speech-engine, ARCHITECTURE §4.15).
+  // On-device only (PEDAGOGY B5): built-in recognition when it runs locally, otherwise the local Whisper model
+  // after the learner agrees to a one-time download, otherwise the self-check path. Audio never leaves the device.
+  const speechEngine = { router: null, engine: null, pending: null };
+
+  function speechRouter() {
+    if (!global.SpeechEngineRouter) return null;
+    if (!speechEngine.router) {
+      speechEngine.router = new global.SpeechEngineRouter({
+        lang: 'en-GB',
+        privacy: 'on-device',
+        passThreshold: 75,
+        maxRecordMs: 7000,
+        onConsentRequest: ({ sizeLabel }) => askVoiceCheckConsent(sizeLabel),
+        onStatusChange: (s) => { speechEngine.status = s && s.code; },
+        onDownloadProgress: (pct) => {
+          const el = document.getElementById('spConsentProgress');
+          if (el) el.style.setProperty('--p', Math.max(0, Math.min(100, pct)) + '%');
+        },
+        onFallback: ({ reason }) => {
+          telemetry.track({ stage_id: 'speech_engine', activity_id: 'speech_engine', action_type: 'speech_engine_fallback', response_payload: { reason } });
+        }
+      });
+    }
+    return speechEngine.router;
+  }
+
+  // English-only consent card (one language per lesson, A8). Resolves true / false.
+  function askVoiceCheckConsent(sizeLabel) {
+    return new Promise((resolve) => {
+      const old = document.getElementById('spConsent');
+      if (old) old.remove();
+      const card = document.createElement('div');
+      card.id = 'spConsent';
+      card.className = 'sp-consent';
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-modal', 'true');
+      card.setAttribute('aria-labelledby', 'spConsentTitle');
+      const mb = String(sizeLabel || '').replace(/[^\d~]/g, '') || '40';
+      card.innerHTML = `
+        <div class="sp-consent-box">
+          <h3 id="spConsentTitle">Turn on the voice checker?</h3>
+          <p>It listens to your voice on this computer only. It downloads once (about ${esc(mb.replace('~', ''))} MB) and then works in every lesson.</p>
+          <div class="sp-consent-bar" id="spConsentProgress" aria-hidden="true"></div>
+          <div class="sp-consent-actions">
+            <button type="button" class="btn btn-secondary" data-ans="no">Not now</button>
+            <button type="button" class="btn btn-accent" data-ans="yes">Download</button>
+          </div>
+        </div>`;
+      const done = (ans) => {
+        if (!ans) { card.remove(); resolve(false); return; }
+        card.classList.add('is-loading');
+        card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+        resolve(true);
+      };
+      card.querySelector('[data-ans="yes"]').onclick = () => done(true);
+      card.querySelector('[data-ans="no"]').onclick = () => done(false);
+      document.body.appendChild(card);
+      card.querySelector('[data-ans="yes"]').focus();
+    });
+  }
+
+  async function ensureSpeechEngine() {
+    const r = speechRouter();
+    if (!r) return 'fallback';
+    if (speechEngine.engine) return speechEngine.engine;
+    if (!speechEngine.pending) {
+      speechEngine.pending = r.init().then((eng) => {
+        speechEngine.engine = eng;
+        const c = document.getElementById('spConsent');
+        if (c) c.remove();
+        return eng;
+      }).catch(() => { speechEngine.engine = 'fallback'; return 'fallback'; });
+    }
+    return speechEngine.pending;
+  }
+
+  // Word chips after a match: green = clear, amber = nearly, grey = not heard. No numbers on screen (A6).
+  function matchChipsHtml(item, res) {
+    const shown = String(item.text).split(/\s+/).filter(Boolean);
+    const words = (res && res.words) || [];
+    return shown.map((w, i) => {
+      const m = words[i] || { status: 'miss' };
+      return `<span class="sp-chip is-${esc(m.status)}${m.key ? ' is-key' : ''}">${esc(w)}</span>`;
+    }).join(' ');
+  }
+
+  function matchMessage(item, res) {
+    if (!res) return '';
+    if (res.passed) return 'Clear and correct.';
+    const shown = String(item.text).split(/\s+/);
+    const badKey = (res.words || []).findIndex((w) => w.key && w.status !== 'ok');
+    if (badKey !== -1) return `Listen to the end of ${shown[badKey].replace(/[^A-Za-z'-]/g, '')}, then say it again.`;
+    if (!res.spokenText) return 'I didn’t hear you. Tap Record me and say the sentence.';
+    return 'Listen to the grey words, then record again.';
   }
 
   function renderSpeak(body, scr) {
     startTimer(scr.id);
     if (!STATE.speak) STATE.speak = {};
-    if (!STATE.speak[scr.id]) STATE.speak[scr.id] = { idx: 0, recorded: {}, selfChecks: {}, heard: {} };
+    if (!STATE.speak[scr.id]) STATE.speak[scr.id] = { idx: 0, recorded: {}, selfChecks: {}, heard: {}, listens: {}, match: {}, tries: {} };
     const sp = STATE.speak[scr.id];
+    ['listens', 'match', 'tries'].forEach((k) => { if (!sp[k]) sp[k] = {}; });
     const item = scr.items[sp.idx];
     const micSupported = Boolean(global.navigator && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && global.MediaRecorder);
     const hasRec = Boolean(sp.recorded[sp.idx] && speakState.url);
+    const listenNeed = scr.listenTimes || 0;
+    const listened = Math.min(listenNeed, sp.listens[sp.idx] || 0);
+    const micLocked = listened < listenNeed;
+    const autoCheck = scr.autoCheck !== false && Boolean(global.SpeechEngineRouter) && micSupported;
+    const res = sp.match[sp.idx] || null;
+    const tries = sp.tries[sp.idx] || 0;
+    const engineOff = speechEngine.engine === 'fallback';
+    const last = sp.idx >= scr.items.length - 1;
+    const nextLabel = last ? 'Finish' : 'Next sentence';
+
+    // what the check row offers (never a dead end: after two misses the learner may move on)
+    let checkHtml = '';
+    if (sp.micBlocked || !micSupported) {
+      checkHtml = `<span class="sp-check-q">Say it aloud with the teacher.</span><button type="button" class="btn btn-accent" id="spGood">I said it aloud</button>`;
+    } else if (sp.checking) {
+      checkHtml = '<span class="sp-check-q">Checking your sentence…</span>';
+    } else if (autoCheck && !engineOff && res) {
+      checkHtml = `<span class="sp-check-q">${esc(matchMessage(item, res))}</span>`
+        + (res.passed ? `<button type="button" class="btn btn-accent" id="spGood">${nextLabel}</button>`
+          : `<button type="button" class="btn btn-secondary" id="spAgain">↺ Try again</button>${tries >= 2 ? `<button type="button" class="btn btn-accent" id="spGood">${nextLabel}</button>` : ''}`);
+    } else if (hasRec) {
+      checkHtml = `<span class="sp-check-q">Did yours sound like the teacher's?</span><button type="button" class="btn btn-secondary" id="spAgain">↺ Try again</button><button type="button" class="btn btn-accent" id="spGood">Yes, it did!</button>`;
+    }
 
     body.innerHTML = `
       <div class="screen-head">
@@ -2693,45 +2810,53 @@
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="sp-wrap">
-        <div class="sp-tabs">${scr.items.map((_, i) => `<span class="qm-tab ${i === sp.idx ? 'now' : sp.selfChecks[i] ? 'past' : ''}">Sentence ${i + 1}</span>`).join('')}</div>
+        ${scr.items.length > 1 ? `<div class="sp-tabs">${scr.items.map((_, i) => `<span class="qm-tab ${i === sp.idx ? 'now' : sp.selfChecks[i] ? 'past' : ''}">Sentence ${i + 1}</span>`).join('')}</div>` : ''}
         <div class="cc-strip sp-strip">
           <img class="cc-thumb" src="${esc(item.image)}" alt="" />
           <span class="cc-sentence" id="spSentence">${roleSentenceHtml(item.parts)}</span>
         </div>
-        ${Array.isArray(item.stressWords) ? `
-          <div class="sp-stress-bar" aria-label="Sentence rhythm and stress guide">
+        ${res && autoCheck && !engineOff ? `<div class="sp-heard" id="spHeard" aria-live="polite">${matchChipsHtml(item, res)}</div>` : Array.isArray(item.stressWords) ? `
+          <div class="sp-stress-bar" role="img" aria-label="Sentence rhythm and stress guide${item.stressTip ? '. ' + esc(item.stressTip) : ''}">
             <div class="sp-stress-tokens">
               ${item.stressWords.map((w) => `<span class="sp-st-tok ${w.strong ? 'is-strong' : 'is-weak'}"><span class="sp-st-dot" aria-hidden="true">${w.strong ? '●' : '•'}</span>${esc(w.text)}</span>`).join('')}
             </div>
-            ${item.stressTip ? `<span class="sp-stress-tip">${esc(item.stressTip)}</span>` : ''}
           </div>
         ` : ''}
         <div class="sp-grid">
           <div class="sp-voice">
             <button type="button" class="sp-btn sp-teacher" id="spTeacher">${speakerSvg()}<span>Teacher</span></button>
             <canvas class="sp-wave" id="spWaveT" width="480" height="64" aria-hidden="true"></canvas>
+            ${listenNeed && global.LessonKit ? `<span class="sp-listen" id="spListen">${global.LessonKit.slotsHtml(listened, listenNeed, 'Times you listened')}</span>` : ''}
           </div>
           <div class="sp-voice">
-            ${micSupported
-              ? `<button type="button" class="sp-btn sp-mic ${sp.recording ? 'is-rec' : ''}" id="spMic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${sp.recording ? 'Stop' : hasRec ? 'Record again' : 'Record me'}</span></button>`
+            ${micSupported && !sp.micBlocked
+              ? `<button type="button" class="sp-btn sp-mic ${sp.recording ? 'is-rec' : ''}" id="spMic" ${micLocked ? 'disabled aria-disabled="true"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>${sp.recording ? 'Stop' : hasRec ? 'Record again' : 'Record me'}</span></button>`
               : '<div class="sp-nomic">Say it aloud with the teacher!</div>'}
             <canvas class="sp-wave" id="spWaveS" width="480" height="64" aria-hidden="true"></canvas>
             ${hasRec ? `<button type="button" class="sp-btn sp-me" id="spMe">${speakerSvg()}<span>Me</span></button>` : ''}
           </div>
         </div>
-        <div class="sp-heard" id="spHeard">${sp.heard[sp.idx] ? sp.heard[sp.idx] : ''}</div>
-        <div class="sp-check ${hasRec || !micSupported ? '' : 'is-hidden'}" id="spCheck">
-          <span class="sp-check-q">Did yours sound like the teacher's?</span>
-          <button type="button" class="btn btn-secondary" id="spAgain">↺ Try again</button>
-          <button type="button" class="btn btn-accent" id="spGood">Yes, it did!</button>
-        </div>
+        <div class="sp-check ${checkHtml ? '' : 'is-hidden'}" id="spCheck">${checkHtml}</div>
         <p class="sp-privacy">Your voice stays on this device. Nothing is saved or sent.</p>
       </div>
     `;
 
     fitOneLine(body.querySelector('#spSentence'), body.querySelector('.sp-strip'), 40, 30, 30);
     const words = () => Array.from(body.querySelectorAll('#spSentence .kw'));
-    body.querySelector('#spTeacher').onclick = (e) => speakWithWords(item.text, item.audio, words(), e.currentTarget);
+    body.querySelector('#spTeacher').onclick = (e) => {
+      speakWithWords(item.text, item.audio, words(), e.currentTarget, () => {
+        if (!listenNeed || (sp.listens[sp.idx] || 0) >= listenNeed) return;
+        sp.listens[sp.idx] = (sp.listens[sp.idx] || 0) + 1;
+        const slots = document.getElementById('spListen');
+        if (slots && global.LessonKit) slots.innerHTML = global.LessonKit.slotsHtml(sp.listens[sp.idx], listenNeed, 'Times you listened');
+        const micBtn = document.getElementById('spMic');
+        if (micBtn && sp.listens[sp.idx] >= listenNeed) {
+          micBtn.disabled = false;
+          micBtn.removeAttribute('aria-disabled');
+          telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'listen_gate_open', response_payload: { sentence: item.text, listens: listenNeed }, duration_ms: elapsedMs(scr.id) });
+        }
+      });
+    };
 
     // teacher's sound shape
     const tKey = item.audio;
@@ -2743,20 +2868,39 @@
     const me = body.querySelector('#spMe');
     if (me) me.onclick = () => { stopAllAudio(); const au = new Audio(speakState.url); au.play().catch(() => {}); sfx('tap'); };
 
+    const finishMatch = (result) => {
+      sp.checking = false;
+      if (!result || result.fallback) { renderCurrentScreen(); return; }
+      sp.match[sp.idx] = result;
+      sp.tries[sp.idx] = (sp.tries[sp.idx] || 0) + 1;
+      telemetry.track({
+        stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id, action_type: 'pronunciation_match',
+        response_payload: { sentence: item.text, engine: result.engine, passed: result.passed, match_score: result.score, key_words_ok: result.keysOk !== false, words: (result.words || []).map((w) => w.word + ':' + w.status), try: sp.tries[sp.idx], stored: false },
+        duration_ms: elapsedMs(scr.id)
+      });
+      if (result.passed) { sfx('right'); speakText('Great job!', 'praise_great_job', null, { mode: 'user', role: 'narrator' }); }
+      else speakText(matchMessage(item, result), scr.retryAudio || 'hint_say_again', null, { mode: 'user', role: 'narrator' });
+      renderCurrentScreen();
+    };
+
     const mic = body.querySelector('#spMic');
     if (mic) {
       mic.onclick = async () => {
-        if (sp.recording) { try { speakState.recorder.stop(); } catch (e) {} return; }
+        if (mic.disabled) return;
+        if (sp.recording) { try { speakState.recorder.stop(); } catch (e) {} try { if (speechEngine.router) speechEngine.router.stop(); } catch (e) {} return; }
         stopAllAudio();
+        // choose the matching engine first (may show the one-time download card)
+        const engine = autoCheck ? await ensureSpeechEngine() : 'fallback';
         try {
           if (!speakState.stream) speakState.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
         } catch (e) {
           sp.micBlocked = true;
-          body.querySelector('#spCheck').classList.remove('is-hidden');
-          body.querySelector('#spHeard').textContent = 'The microphone is not available here — say it aloud with the teacher instead.';
+          telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speaking_mic_blocked', response_payload: { sentence: item.text } });
+          renderCurrentScreen();
           return;
         }
         speakState.chunks = [];
+        sp.match[sp.idx] = null;
         const rec = new MediaRecorder(speakState.stream);
         speakState.recorder = rec;
         rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) speakState.chunks.push(ev.data); };
@@ -2771,6 +2915,15 @@
             speakState.buffers.__me = await ctx.decodeAudioData(await blob.arrayBuffer());
           } catch (e) { speakState.buffers.__me = null; }
           telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speaking_attempt', response_payload: { sentence: item.text, stored: false }, duration_ms: elapsedMs(scr.id) });
+          if (engine === 'whisper' && speakState.buffers.__me) {
+            sp.checking = true;
+            renderCurrentScreen();
+            const b = speakState.buffers.__me;
+            speechEngine.router.evaluateAudio(item.text, b.getChannelData(0), b.sampleRate, { keyWords: item.keyWords })
+              .then(finishMatch).catch(() => finishMatch(null));
+            return;
+          }
+          if (engine === 'webspeech' && sp.webPending) { sp.checking = true; }
           renderCurrentScreen();
         };
         rec.start();
@@ -2778,39 +2931,34 @@
         sfx('tap');
         renderCurrentScreen();
         machineTimers.push(setTimeout(() => { try { if (rec.state === 'recording') rec.stop(); } catch (e) {} }, 7000));
-        // Optional word check: only when the browser can recognise speech ON the device.
-        onDeviceRecognitionStatus().then((status) => {
-          if (status !== 'available' || !sp.recording) return;
-          const SR = global.SpeechRecognition || global.webkitSpeechRecognition;
-          const r = new SR();
-          r.lang = 'en-US';
-          r.processLocally = true;
-          r.interimResults = false;
-          r.maxAlternatives = 1;
-          speakState.recognizer = r;
-          r.onresult = (ev) => {
-            const said = (ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
-            const target = item.text.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(Boolean);
-            const got = new Set(said.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/));
-            sp.heard[sp.idx] = 'I heard: ' + target.map((w) => `<span class="${got.has(w) ? 'sp-hit' : 'sp-miss'}">${esc(w)}</span>`).join(' ');
-            const el = document.getElementById('spHeard');
-            if (el) el.innerHTML = sp.heard[sp.idx];
-          };
-          try { r.start(); } catch (e) {}
-        });
+        if (engine === 'webspeech') {
+          sp.webPending = true;
+          speechEngine.router.listenAndEvaluate(item.text, { keyWords: item.keyWords })
+            .then((r) => {
+              sp.webPending = false;
+              try { if (rec.state === 'recording') rec.stop(); } catch (e) {}
+              // wait for the recorder to finish so "Me" playback exists, then show the match
+              const show = () => (sp.recording ? machineTimers.push(setTimeout(show, 80)) : finishMatch(r));
+              show();
+            })
+            .catch(() => { sp.webPending = false; finishMatch(null); });
+        }
       };
     }
 
-    body.querySelector('#spAgain').onclick = () => {
+    const again = body.querySelector('#spAgain');
+    if (again) again.onclick = () => {
       sp.recorded[sp.idx] = false;
-      sp.heard[sp.idx] = '';
+      sp.match[sp.idx] = null;
       speakState.buffers.__me = null;
       renderCurrentScreen();
     };
-    body.querySelector('#spGood').onclick = () => {
+    const good = body.querySelector('#spGood');
+    if (good) good.onclick = () => {
       sp.selfChecks[sp.idx] = true;
       sfx('right');
-      telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speaking_self_check', response_payload: { sentence: item.text, self_rating: 'similar' }, duration_ms: elapsedMs(scr.id) });
+      const auto = sp.match[sp.idx];
+      telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speaking_self_check', response_payload: { sentence: item.text, self_rating: auto ? (auto.passed ? 'matched' : 'moved_on_after_tries') : (sp.micBlocked ? 'said_aloud' : 'similar') }, duration_ms: elapsedMs(scr.id) });
       if (sp.idx < scr.items.length - 1) {
         sp.idx += 1;
         speakState.buffers.__me = null;
@@ -5711,7 +5859,7 @@
     if (scr.type === 'mastery_recheck') return Boolean(STATE.mastery.recheckAttempted);
     if (scr.type === 'check') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
     if (scr.type === 'concept') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
-    if (scr.type === 'speak') return Boolean(STATE.speak && STATE.speak[scr.id] && (STATE.speak[scr.id].done || STATE.speak[scr.id].micBlocked));
+    if (scr.type === 'speak') return Boolean(STATE.speak && STATE.speak[scr.id] && STATE.speak[scr.id].done);
     if (scr.type === 'quick_round') return Boolean(STATE.quick[scr.id] && STATE.quick[scr.id].done);
     if (scr.type === 'question_morph') return Boolean(STATE.qmorph[scr.id] && STATE.qmorph[scr.id].ccq.locked);
     if (scr.type === 'factory') return Boolean(STATE.factory && STATE.factory.built.length >= scr.goal);

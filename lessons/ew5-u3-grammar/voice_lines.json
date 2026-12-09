@@ -98,5 +98,15 @@
     "n": 20,
     "id": "mast_gate_prompt",
     "say": "Final checkpoint! Tap Check my mastery to see your next step."
+  },
+  {
+    "n": 21,
+    "id": "guide_scr_say_marker",
+    "say": "Listen to the teacher three times. Notice how are and by are short and light. Then tap Record me and say it."
+  },
+  {
+    "n": 22,
+    "id": "hint_say_again",
+    "say": "Nearly! Listen to the teacher once more, then say the whole sentence again."
   }
 ]

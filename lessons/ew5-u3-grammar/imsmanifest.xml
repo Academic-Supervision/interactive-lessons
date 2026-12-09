@@ -180,6 +180,7 @@
       <file href="res/js/vendor/compa.scorm.js"/>
       <file href="res/js/guide-spark.js"/>
       <file href="res/js/lesson-kit.js"/>
+      <file href="res/js/speech-engine-router.js"/>
       <file href="res/css/lesson-kit.css"/>
       <file href="res/report-map.json"/>
       <file href="res/fonts/lexend-latin-wght.woff2"/>

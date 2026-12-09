@@ -1,6 +1,14 @@
 /**
- * speech-engine-router.js
+ * speech-engine-router.js — @version 1.1.0
+ * المصدر الوحيد: .agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js
+ * لا تُعدَّل نسخة الدرس (res/js/speech-engine-router.js) — عدّل هنا ثم شغّل: python scripts/sync_shared.py
  * ---------------------------------------------------------------------------
+ * سجل التغييرات:
+ *   1.1.0 (2026-12-09, Claude) — وضع الخصوصية on-device افتراضياً (PEDAGOGY B5: لا يغادر صوت الطالب جهازه):
+ *         لا يُستعمل Web Speech إلا إذا كانت المعالجة محلية (processLocally)، وإلا يُعرض Whisper المحلي.
+ *         اللغة الافتراضية en-GB (صوت Sulafat). دالة evaluateAudio() لمطابقة تسجيل جاهز عبر Whisper
+ *         دون فتح الميكروفون مرة ثانية. probe() لمعرفة المحرك دون طلب موافقة. تطبيع الاختصارات في المطابقة.
+ *   1.0.0 — النسخة الأولى (ثلاث طبقات: Web Speech ← Whisper ← مسار بديل).
  * وحدة JavaScript مستقلة لإدارة التعرف على النطق داخل الدروس التفاعلية (SCORM 1.2 / HTML).
  *
  * تسلسل الطبقات الثلاث (Progressive Enhancement):
@@ -13,7 +21,7 @@
  * مثال الاستخدام داخل الدرس التفاعلي:
  * ---------------------------------------------------------------------------
  * const router = new window.SpeechEngineRouter({
- *   lang: 'en-US',
+ *   lang: 'en-GB',
  *   passThreshold: 75,
  *   // في بيئة الإنتاج المدرسية يُفضّل استضافة ملفات النموذج على خادمك الخاص:
  *   // modelBaseUrl: 'https://cdn.your-school-platform.edu/models/',
@@ -36,8 +44,11 @@
   'use strict';
 
   const DEFAULT_CONFIG = {
-    lang: 'en-US',
+    lang: 'en-GB',
     passThreshold: 75,
+    // 'on-device' (الافتراضي): لا يُرسل صوت الطالب إلى أي خادم؛ Web Speech فقط إذا كان محلياً.
+    // 'cloud-ok': يسمح بـ Web Speech السحابي (لا يُستعمل في دروس أجيال — PEDAGOGY B5).
+    privacy: 'on-device',
     maxRecordMs: 6000,
     transformersUrl: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js',
     modelId: 'Xenova/whisper-tiny.en',
@@ -73,22 +84,20 @@
 
       // 2. الطبقة الأولى: التحقق من Web Speech API المدمج
       if (SR) {
-        // فحص دعم المعالجة المحلية إن وُجد في المتصفحات الحديثة
-        if (typeof SR.available === 'function') {
-          try {
-            const avail = await SR.available({ langs: [this.config.lang], processLocally: true });
-            if (avail === 'available') {
-              this.activeEngine = 'webspeech';
-              this._emitStatus('ready', 'محرك النطق المدمج (محلي) جاهز.');
-              return 'webspeech';
-            }
-          } catch (_) {
-            // نتابع بالوضع القياسي لـ Web Speech API
-          }
+        const local = await SpeechEngineRouter._localWebSpeech(SR, this.config.lang);
+        if (local) {
+          this.activeEngine = 'webspeech';
+          this._webSpeechLocal = true;
+          this._emitStatus('ready', 'محرك النطق المدمج (محلي) جاهز.');
+          return 'webspeech';
         }
-        this.activeEngine = 'webspeech';
-        this._emitStatus('ready', 'محرك النطق السريع (Web Speech API) جاهز.');
-        return 'webspeech';
+        if (this.config.privacy === 'cloud-ok') {
+          this.activeEngine = 'webspeech';
+          this._webSpeechLocal = false;
+          this._emitStatus('ready', 'محرك النطق السريع (Web Speech API) جاهز.');
+          return 'webspeech';
+        }
+        // وضع on-device: المحرك المدمج سحابي هنا، فلا نستعمله وننتقل إلى Whisper المحلي.
       }
 
       // 3. الطبقة الثانية: المتصفح لا يدعم Web Speech API -> نطلب موافقة الطالب لتنزيل Whisper
@@ -96,13 +105,52 @@
         return this._triggerFallback('no_mic_api', 'المتصفح أو الإطار الحالي لا يتيح الوصول إلى الميكروفون.');
       }
 
-      return this._offerWhisperUpgrade('المتصفح الحالي لا يحتوي على محرك نطق مدمج.');
+      return this._offerWhisperUpgrade('المتصفح الحالي لا يحتوي على محرك نطق مدمج يعمل على الجهاز.');
+    }
+
+    /**
+     * يعرف المحرك المتاح دون طلب موافقة ودون تنزيل شيء (لتجهيز الواجهة مسبقاً).
+     * @returns {Promise<'webspeech'|'whisper-cached'|'whisper'|'fallback'>}
+     */
+    async probe() {
+      const SR = global.SpeechRecognition || global.webkitSpeechRecognition;
+      if (SR && await SpeechEngineRouter._localWebSpeech(SR, this.config.lang)) return 'webspeech';
+      if (SR && this.config.privacy === 'cloud-ok') return 'webspeech';
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return 'fallback';
+      if (this.whisperPipe) return 'whisper';
+      try {
+        if (global.caches) {
+          const names = await caches.keys();
+          if (names.some((n) => /transformers/i.test(n))) return 'whisper-cached';
+        }
+      } catch (_) {}
+      return 'whisper';
+    }
+
+    /**
+     * يطابق تسجيلاً جاهزاً (مثلاً من MediaRecorder بعد فكّ ترميزه) مع النص المستهدف عبر Whisper المحلي.
+     * لا يُستعمل مع Web Speech لأنه يستمع مباشرة فقط.
+     * @param {string} targetText
+     * @param {Float32Array} pcm قناة واحدة
+     * @param {number} sampleRate
+     */
+    async evaluateAudio(targetText, pcm, sampleRate, options) {
+      const opts = Object.assign({ passThreshold: this.config.passThreshold }, options || {});
+      if (this.activeEngine !== 'whisper' || !this.whisperPipe) {
+        return { engine: this.activeEngine || 'fallback', passed: false, score: 0, spokenText: '', words: [], fallback: true };
+      }
+      this._emitStatus('analyzing', 'جارٍ تحليل الصوت محلياً...');
+      const audio16k = SpeechEngineRouter._resampleTo16k(pcm, sampleRate);
+      const out = await this.whisperPipe(audio16k);
+      this._emitStatus('ready', 'اكتمل التحليل.');
+      const spoken = (out && out.text ? out.text : '').trim();
+      return Object.assign({ engine: 'whisper', fallback: false }, SpeechEngineRouter.evaluatePhrase(targetText, spoken, opts.passThreshold, opts.keyWords));
     }
 
     /**
      * يلتقط نطق الطالب ويطابقه مع النص المستهدف، مع تصعيد تلقائي للطبقة التالية عند فشل الشبكة.
      * @param {string} targetText
-     * @param {object} [options]
+     * @param {object} [options] { passThreshold, keyWords }
      * @returns {Promise<object>}
      */
     async listenAndEvaluate(targetText, options) {
@@ -129,7 +177,7 @@
         } else if (this.activeEngine === 'whisper') {
           spokenText = await this._listenWithWhisper();
         }
-        const evalRes = SpeechEngineRouter.evaluatePhrase(targetText, spokenText, opts.passThreshold);
+        const evalRes = SpeechEngineRouter.evaluatePhrase(targetText, spokenText, opts.passThreshold, opts.keyWords);
         return Object.assign({ engine: this.activeEngine, fallback: false }, evalRes);
       } catch (err) {
         const code = err && err.code ? err.code : 'unknown';
@@ -290,6 +338,7 @@
 
         const rec = new SR();
         rec.lang = this.config.lang;
+        if (this._webSpeechLocal) rec.processLocally = true; // يبقى الصوت على الجهاز
         rec.interimResults = false;
         rec.continuous = false;
         rec.maxAlternatives = 1;
@@ -427,10 +476,18 @@
     // =========================================================================
     // أدوات المطابقة النصية وإعادة التشكيل (16kHz)
     // =========================================================================
-    static evaluatePhrase(targetText, spokenText, passThreshold) {
+    /**
+     * @param {string[]} [keyWords] كلمات الهدف اللغوي (مثل V3: designed) — يجب أن تُنطق بدقة (ok) لينجح الطالب،
+     *   حتى لا تمرّ "design" مكان "designed" بسبب التشابه الحرفي.
+     */
+    static evaluatePhrase(targetText, spokenText, passThreshold, keyWords) {
       const threshold = typeof passThreshold === 'number' ? passThreshold : 75;
+      const keys = (keyWords || []).map((k) => String(k).toLowerCase().replace(/[^a-z0-9']/g, ''));
+      const CONTRACTIONS = { "it's": 'it is', "that's": 'that is', "what's": 'what is', "where's": 'where is', "isn't": 'is not', "aren't": 'are not', "don't": 'do not', "doesn't": 'does not', "can't": 'can not', "cannot": 'can not', "they're": 'they are', "we're": 'we are', "you're": 'you are', "i'm": 'i am' };
       const normalize = (t) => (t || '')
         .toLowerCase()
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[a-z]+'[a-z]+/g, (w) => CONTRACTIONS[w] || w)
         .replace(/[^a-z0-9'\u0600-\u06FF\s]/g, ' ')
         .trim()
         .split(/\s+/)
@@ -474,12 +531,25 @@
 
       const extraPenalty = Math.max(0, spokenWords.length - targetWords.length) * 0.15;
       const score = Math.round(Math.max(0, Math.min(100, ((sumSim / targetWords.length) - extraPenalty) * 100)));
+      words.forEach((w) => { if (keys.indexOf(w.word) !== -1) w.key = true; });
+      const keysOk = words.every((w) => !w.key || w.status === 'ok');
       return {
-        passed: score >= threshold,
+        passed: score >= threshold && keysOk,
         score,
+        keysOk,
         spokenText: spokenText || '',
         words
       };
+    }
+
+    static async _localWebSpeech(SR, lang) {
+      if (!SR || typeof SR.available !== 'function') return false;
+      try {
+        const avail = await SR.available({ langs: [lang], processLocally: true });
+        return avail === 'available';
+      } catch (_) {
+        return false;
+      }
     }
 
     static _levenshtein(a, b) {

@@ -3520,3 +3520,38 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .sp-st-tok.is-weak { font-weight: 500; color: #64748b; font-size: 0.88rem; }
 .sp-st-tok.is-weak .sp-st-dot { color: #94a3b8; font-size: 0.72rem; }
 .sp-stress-tip { font-size: 0.82rem; font-weight: 600; color: #0369a1; }
+
+/* v2.6 — pronunciation matching (SpeechEngineRouter) — word chips, listen slots, voice-checker consent */
+.sp-listen { display: flex; justify-content: center; margin-top: 2px; }
+.sp-mic[disabled] { opacity: 0.45; cursor: not-allowed; animation: none; }
+.sp-heard { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.sp-chip { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 1.05rem; border: 2px solid transparent; }
+.sp-chip.is-ok { background: #e3f6ec; color: #11734b; }
+.sp-chip.is-near { background: #fff3d6; color: #9a5b00; }
+.sp-chip.is-miss { background: #eef1f6; color: #7a879c; }
+.sp-chip.is-key { border-color: currentColor; }
+.sp-consent { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 41, 66, 0.45); }
+.sp-consent-box { max-width: 440px; width: 100%; background: #fff; border-radius: 16px; padding: 22px 24px; box-shadow: 0 20px 50px rgba(15, 41, 66, 0.25); }
+.sp-consent-box h3 { margin: 0 0 8px; font-size: 1.2rem; color: var(--navy); }
+.sp-consent-box p { margin: 0 0 14px; font-size: 1rem; line-height: 1.5; color: #334155; }
+.sp-consent-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.sp-consent-bar { height: 6px; border-radius: 999px; background: #e3eaf5; margin-bottom: 14px; overflow: hidden; display: none; }
+.sp-consent-bar::after { content: ''; display: block; height: 100%; width: var(--p, 0%); background: var(--blue); transition: width 200ms linear; }
+.sp-consent.is-loading .sp-consent-bar { display: block; }
+.sp-consent.is-loading .sp-consent-actions { opacity: 0.5; }
+/* keep the speaking screens inside 1366×768 and 1024×768 with the footer visible (ARCHITECTURE Stage E) */
+.sp-wrap { gap: 8px; }
+.sp-strip .cc-thumb { max-height: 84px; width: auto; }
+.sp-voice { padding: 8px 12px; }
+.sp-btn { min-height: 64px; }
+.sp-wave { height: 44px; }
+.sp-heard { min-height: 52px; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; }
+.sp-check.is-hidden { display: none; }
+/* stress guide at the reading floor (type_audit: English ≥24px, labels ≥18px) — weak words stay lighter, not smaller */
+.sp-stress-bar { padding: 6px 14px; }
+.sp-stress-tokens { gap: 14px; }
+.sp-st-tok.is-strong, .sp-st-tok.is-weak { font-size: 24px; line-height: 1.1; }
+.sp-st-tok.is-weak { font-weight: 400; color: #64748b; }
+.sp-stress-tip { font-size: 18px; }
+.sp-chip { font-size: 24px; padding: 2px 12px; }
+.sp-check-q { font-size: 18px; }

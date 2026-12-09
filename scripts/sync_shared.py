@@ -1,5 +1,6 @@
 """Copy the shared lesson files (single source of truth) into every lesson that uses them:
-the Guide Spark (js + css), the SCORM bridge (js/scorm.js) and the Lesson Kit (js + css).
+the Guide Spark (js + css), the SCORM bridge (js/scorm.js), the Lesson Kit (js + css) and the
+Speech Engine Router (js/speech-engine-router.js).
 
 Usage (from the repository root):
   python scripts/sync_shared.py            copy the sources into each lesson that loads them; report what changed
@@ -20,6 +21,7 @@ SHARED = [
     ('.agents/skills/lab-module-skill/scripts/scorm.js', 'js/scorm.js'),   # SCORM bridge v2 (ARCHITECTURE §4.14)
     ('.agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js', 'js/lesson-kit.js'),     # option order, task line, slots (§4.13)
     ('.agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css', 'css/lesson-kit.css'),
+    ('.agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js', 'js/speech-engine-router.js'),  # on-device pronunciation match (§4.15)
 ]
 
 
