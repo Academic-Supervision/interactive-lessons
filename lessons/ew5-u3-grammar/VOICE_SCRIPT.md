@@ -41,6 +41,15 @@
 
 Sixteen recorded guide lines do not use their task line's verb (for example the task says *Choose* and the guide says *pick* or asks a question). They are correct and can stay; re-generate them only when convenient. `python scripts/instruction_lint.py lessons/ew5-u3-grammar --rule G3` lists them.
 
+## E. New in v2.6 — marker-sentence speaking step (2)
+
+| # | Clip id | Line | Where |
+|---|---|---|---|
+| 21 | `guide_scr_say_marker` | Listen to the teacher three times. Notice how are and by are short and light. Then tap Record me and say it. | `scr_say_marker` guide line |
+| 22 | `hint_say_again` | Nearly! Listen to the teacher once more, then say the whole sentence again. | spoken after a pronunciation match that did not pass (both speaking screens) |
+
+Until they are recorded the screen stays silent and the task line carries the instruction (G5 lists them).
+
 ## After generating
 
 1. Save the WAVs as `lab_001.wav` … `lab_020.wav` (numbers as above) and run:

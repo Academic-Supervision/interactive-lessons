@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "lesson_id": "EW5.U3.READ.P40",
+ "title": "Building for Travel",
+ "lang": "en",
+ "score": "first-try final check, 0-100; 100 + passed = mastered first try; under 100 + passed = mastered after extra practice",
+ "bands": [
+  {
+   "band": "achieved",
+   "colour": "green",
+   "min": 85,
+   "status": "passed",
+   "label": "Achieved"
+  },
+  {
+   "band": "developing",
+   "colour": "amber",
+   "min": 45,
+   "status": "incomplete",
+   "label": "Developing"
+  },
+  {
+   "band": "needs-support",
+   "colour": "red",
+   "min": 0,
+   "status": "failed",
+   "label": "Needs support"
+  },
+  {
+   "band": "skipped",
+   "colour": "grey",
+   "status": "not attempted",
+   "label": "Skipped"
+  },
+  {
+   "band": "done",
+   "colour": "green",
+   "status": "completed",
+   "label": "Done",
+   "for": "affective objectives (no score)"
+  }
+ ],
+ "order": "show objectives that are not green first",
+ "objectives": [
+  {
+   "id": "O1",
+   "full_id": "EW5.U3.READ.O1",
+   "type": "cognitive",
+   "title": "Identify explanation purpose and diagram features (diagram, labels, caption)"
+  },
+  {
+   "id": "O2",
+   "full_id": "EW5.U3.READ.O2",
+   "type": "cognitive",
+   "title": "Understand and use blocking travel engineering words (enormous, bore, piers, arch, cables)"
+  },
+  {
+   "id": "O3",
+   "full_id": "EW5.U3.READ.O3",
+   "type": "skill",
+   "title": "Locate sequenced facts about tunnels, TBMs, and bridges with read-along support"
+  },
+  {
+   "id": "O4",
+   "full_id": "EW5.U3.READ.O4",
+   "type": "cognitive",
+   "title": "Evaluate crossing designs for real geography using text evidence"
+  },
+  {
+   "id": "A1",
+   "full_id": "EW5.U3.READ.A1",
+   "type": "affective",
+   "title": "Appreciate engineering care, safety, and lasting cultural craftsmanship"
+  }
+ ]
+}

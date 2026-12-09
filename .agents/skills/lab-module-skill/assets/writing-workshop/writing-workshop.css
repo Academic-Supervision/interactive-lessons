@@ -1,0 +1,242 @@
+/* Ajyal Writing Workshop v1.0 — Shared Editorial & Revision UI */
+.ww-shell {
+  font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+  color: #0f1d3d;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+.ww-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.ww-step-btn {
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: all 0.16s ease;
+}
+.ww-step-btn:hover:not(:disabled) { border-color: #60a5fa; background: #eff6ff; color: #1d4ed8; }
+.ww-step-btn.is-active {
+  background: #10254a; border-color: #10254a; color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 37, 74, 0.22);
+}
+.ww-step-btn.is-done {
+  background: #ecfdf5; border-color: #10b981; color: #065f46;
+}
+.ww-step-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+.ww-badge-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(15, 29, 61, 0.12);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800;
+}
+.ww-step-btn.is-active .ww-badge-num { background: #fde047; color: #10254a; }
+.ww-step-btn.is-done .ww-badge-num { background: #10b981; color: #fff; }
+
+.ww-panel {
+  background: #fffdf8;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ww-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 860px) { .ww-grid-2 { grid-template-columns: 1fr; } }
+
+/* Step 1: Fact Planner */
+.ww-fact-pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; }
+.ww-fact-chip {
+  background: #ffffff; border: 2px solid #cbd5e1; color: #0f1d3d;
+  font-family: inherit; font-weight: 600; font-size: 13.5px;
+  padding: 7px 12px; border-radius: 10px; cursor: pointer;
+  transition: all 0.15s ease; text-align: left;
+}
+.ww-fact-chip:hover { border-color: #3b82f6; background: #eff6ff; }
+.ww-fact-chip.is-selected {
+  border-color: #1d5bd6; background: #dbeafe;
+  box-shadow: 0 0 0 3px rgba(29, 91, 214, 0.18);
+}
+.ww-plan-col {
+  background: #ffffff; border: 2px dashed #cbd5e1; border-radius: 14px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  cursor: pointer; transition: all 0.16s ease; min-height: 150px;
+}
+.ww-plan-col:hover { border-color: #3b82f6; background: #f8fbff; }
+.ww-plan-col h4 { margin: 0; font-size: 14.5px; color: #10254a; display: flex; align-items: center; justify-content: space-between; }
+.ww-plan-item {
+  background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
+  padding: 6px 10px; border-radius: 9px; font-size: 13px; font-weight: 600;
+}
+
+/* Step 2: Guided Draft */
+.ww-meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ww-headline-chip {
+  border: 1.5px solid #cbd5e1; background: #fff; color: #1e293b;
+  font-family: inherit; font-size: 13px; font-weight: 700;
+  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+}
+.ww-headline-chip.is-active { background: #10254a; border-color: #10254a; color: #fde047; }
+.ww-input {
+  border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 7px 11px;
+  font-family: inherit; font-size: 14px; color: #0f1d3d; background: #fff;
+}
+.ww-draft-box {
+  background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.ww-draft-box h4 { margin: 0; font-size: 14.5px; color: #10254a; }
+.ww-starters { display: flex; flex-wrap: wrap; gap: 6px; }
+.ww-starter-btn {
+  border: 1px solid #bfdbfe; background: #eff6ff; color: #1e40af;
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px; cursor: pointer;
+}
+.ww-starter-btn:hover { background: #dbeafe; }
+.ww-textarea {
+  width: 100%; min-height: 112px; resize: vertical;
+  border: 1.5px solid #cbd5e1; border-radius: 10px;
+  padding: 10px 12px; font-family: inherit; font-size: 15.5px; line-height: 1.55;
+  color: #0f1d3d; background: #fffdf8;
+}
+.ww-textarea:focus { outline: none; border-color: #1d5bd6; box-shadow: 0 0 0 3px rgba(29, 91, 214, 0.14); }
+
+/* Step 3: Revise & Edit with Inline Automatic Highlights */
+.ww-praise-bar {
+  background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
+  border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+}
+.ww-legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12.5px; font-weight: 700; }
+.ww-code-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; color: #fff; font-size: 11.5px; font-weight: 800;
+}
+.ww-code-sp  { background: #dc2626; }
+.ww-code-p   { background: #d97706; }
+.ww-code-t   { background: #7c3aed; }
+.ww-code-wo  { background: #2563eb; }
+.ww-code-reg { background: #0f766e; }
+
+.ww-annotated {
+  background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 12px;
+  padding: 12px 14px; font-size: 16px; line-height: 1.85; color: #0f1d3d;
+  min-height: 92px;
+}
+.ww-mark {
+  border: 0; background: #fef3c7; border-bottom: 2.5px solid #d97706;
+  border-radius: 5px; padding: 1px 4px; margin: 0 1px;
+  font-family: inherit; font-size: inherit; color: #0f1d3d; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; vertical-align: baseline;
+}
+.ww-mark.is-sp { background: #fee2e2; border-bottom-color: #dc2626; }
+.ww-mark.is-t  { background: #ede9fe; border-bottom-color: #7c3aed; }
+.ww-mark.is-wo { background: #dbeafe; border-bottom-color: #2563eb; }
+.ww-mark.is-active { box-shadow: 0 0 0 3px rgba(16, 37, 74, 0.22); }
+.ww-mark-tag {
+  font-size: 10.5px; font-weight: 800; color: #fff; padding: 0 5px; border-radius: 4px;
+  line-height: 1.5;
+}
+.ww-hint-card {
+  background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 12px;
+  padding: 11px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.ww-hint-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; color: #92400e; }
+.ww-sugg-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.ww-sugg-btn {
+  border: 1.5px solid #10254a; background: #fff; color: #10254a;
+  font-family: inherit; font-size: 13px; font-weight: 700;
+  padding: 4px 11px; border-radius: 999px; cursor: pointer;
+}
+.ww-sugg-btn:hover { background: #10254a; color: #fff; }
+.ww-check-list { display: flex; flex-direction: column; gap: 7px; }
+.ww-check-item {
+  display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600;
+  background: #fff; border: 1.5px solid #e2e8f0; padding: 8px 12px; border-radius: 10px;
+  cursor: pointer;
+}
+.ww-check-item input { width: 17px; height: 17px; accent-color: #10b981; }
+
+/* Step 4: Compare & Publish */
+.ww-mag-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fffdf8 100%);
+  border: 2px solid #10254a; border-radius: 16px; padding: 18px 20px;
+  box-shadow: 0 10px 26px rgba(16, 37, 74, 0.10);
+}
+.ww-mag-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #1d5bd6; }
+.ww-mag-title { margin: 4px 0 2px; font-size: 21px; font-weight: 800; color: #10254a; }
+.ww-mag-by { font-size: 12.5px; color: #64748b; font-weight: 600; margin-bottom: 10px; }
+.ww-mag-p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: #1e293b; }
+.ww-model-card {
+  background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 16px; padding: 18px 20px;
+}
+.ww-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.ww-btn {
+  border: 1.5px solid #cbd5e1; background: #fff; color: #0f1d3d;
+  font-family: inherit; font-weight: 700; font-size: 14px;
+  padding: 9px 16px; border-radius: 11px; cursor: pointer;
+}
+.ww-btn.primary { background: #10254a; border-color: #10254a; color: #fff; }
+.ww-btn.primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
+.ww-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ww-fb { border-radius: 10px; padding: 9px 12px; font-size: 13.5px; font-weight: 600; }
+.ww-fb.ok { background: #ecfdf5; color: #065f46; border: 1.5px solid #6ee7b7; }
+.ww-fb.hint { background: #fffbeb; color: #92400e; border: 1.5px solid #fcd34d; }
+
+
+.ww-code-SP  { background: #dc2626; }
+.ww-code-P   { background: #d97706; }
+.ww-code-G   { background: #7c3aed; }
+.ww-code-REG { background: #0f766e; }
+.ww-mark.is-SP { background: #fee2e2; border-bottom-color: #dc2626; }
+.ww-mark.is-P  { background: #fef3c7; border-bottom-color: #d97706; }
+.ww-mark.is-G  { background: #ede9fe; border-bottom-color: #7c3aed; }
+.ww-check-item.is-blocked { opacity: 0.58; cursor: not-allowed; background: #f8fafc; }
+.ww-gate-nudge {
+  background: #fffbeb; border: 1.5px solid #f59e0b; color: #92400e;
+  border-radius: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 700;
+}
+
+
+/* Writing Workshop v1.3 — Nonsense Gate & 5-Metric Student-vs-Model Comparison Dashboard */
+.ww-nonsense-gate {
+  background: #fef2f2; border: 2px solid #dc2626; color: #991b1b;
+  border-radius: 14px; padding: 12px 16px; font-size: 14.5px; font-weight: 700;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.ww-metrics-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+}
+@media (max-width: 920px) { .ww-metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+.ww-metric-card {
+  background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.ww-metric-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b; }
+.ww-metric-val { font-size: 18px; font-weight: 800; color: #10254a; }
+.ww-metric-sub { font-size: 11.5px; color: #475569; font-weight: 600; }
+.ww-topic-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ww-topic-chip {
+  font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+  border: 1.5px solid #cbd5e1; background: #f8fafc; color: #475569;
+}
+.ww-topic-chip.is-hit { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+.ww-topic-chip.is-miss { background: #fffbeb; border-color: #f59e0b; color: #92400e; }

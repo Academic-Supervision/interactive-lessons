@@ -1,0 +1,80 @@
+[
+  {
+    "id": "audience_purpose",
+    "screen": "scr_audience_check",
+    "voice": "Sulafat (en-GB)",
+    "say": "Choose who will read your Channel Tunnel feature so you pick the right style and accurate facts."
+  },
+  {
+    "id": "para_guide",
+    "screen": "scr_para_architect",
+    "voice": "Sulafat (en-GB)",
+    "say": "Order these four sentences from the Seikan Tunnel feature into two logical paragraphs, then label each job."
+  },
+  {
+    "id": "passive_guide",
+    "screen": "scr_passive_micro",
+    "voice": "Sulafat (en-GB)",
+    "say": "Choose the sentence that uses Present Simple Passive with are and the past participle."
+  },
+  {
+    "id": "punct_guide",
+    "screen": "scr_punct_lab",
+    "voice": "Sulafat (en-GB)",
+    "say": "Tap the underlined words and clause breaks to fix capitals, full stops, and linkers."
+  },
+  {
+    "id": "red_pen_guide",
+    "screen": "scr_red_pen",
+    "voice": "Sulafat (en-GB)",
+    "say": "Find each highlighted mistake for punctuation, spelling, or grammar, then choose the clean fix."
+  },
+  {
+    "id": "mast_1_guide",
+    "screen": "scr_mast_1",
+    "voice": "Sulafat (en-GB)",
+    "say": "Choose carefully without hints: which fact fits paragraph two rather than paragraph one?"
+  },
+  {
+    "id": "mast_2_guide",
+    "screen": "scr_mast_2",
+    "voice": "Sulafat (en-GB)",
+    "say": "Tap the word tiles in order to build one accurate passive sentence without hints."
+  },
+  {
+    "id": "mast_3_guide",
+    "screen": "scr_mast_3",
+    "voice": "Sulafat (en-GB)",
+    "say": "Choose the clean sentence that repairs every capital, plural, and passive mistake."
+  },
+  {
+    "id": "mast_4_guide",
+    "screen": "scr_mast_4",
+    "voice": "Sulafat (en-GB)",
+    "say": "Type one clean corrected sentence about the Channel Tunnel with capitals and a full stop."
+  },
+  {
+    "id": "mast_gate_guide",
+    "screen": "scr_mastery_gate",
+    "voice": "Sulafat (en-GB)",
+    "say": "Tap the button below to verify your four writing checks and unlock your next step."
+  },
+  {
+    "id": "gate_pass",
+    "screen": "scr_mastery_gate",
+    "voice": "Sulafat (en-GB)",
+    "say": "Mastery verified! Tap Continue for your celebration and Workbook step."
+  },
+  {
+    "id": "gate_remedial",
+    "screen": "scr_mastery_remedial",
+    "voice": "Sulafat (en-GB)",
+    "say": "Review these four writing keys closely, then tap below for one quick rematch check."
+  },
+  {
+    "id": "recheck_guide",
+    "screen": "scr_mastery_recheck",
+    "voice": "Sulafat (en-GB)",
+    "say": "Choose the best answer carefully using the four writing keys."
+  }
+]

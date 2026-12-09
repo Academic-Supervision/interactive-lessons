@@ -1,0 +1,3444 @@
+{
+  "schema_version": "1.0.0",
+  "wave": "Wave 1 + Wave 2 (Full Mechanics & Prompt Banks)",
+  "card_count": 91,
+  "categories": {
+    "l1-arabic": 1,
+    "grammar": 30,
+    "mechanics": 42,
+    "prompts": 4,
+    "standards": 14
+  },
+  "cards": [
+    {
+      "id": "arabic-l1-error-bank",
+      "title": "Arabic-L1 Interference & Diagnostic Feedback Bank",
+      "category": "l1-arabic",
+      "path": "l1-arabic/arabic-l1-error-bank.md",
+      "topics": [
+        "arabic-l1",
+        "diagnostic-feedback",
+        "distractors",
+        "phonology",
+        "grammar",
+        "morphology",
+        "syntax"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "pronunciation",
+        "reading",
+        "writing",
+        "listening"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "core",
+      "sources": [
+        "Learner English (2nd ed.), Swan & Smith — Arabic Speakers chapter by Bernard Smith (pp. 195-213)",
+        "Teaching Tenses, Rosemary Aitken (1992)"
+      ],
+      "summary": "Master reference of predictable Arabic-L1 transfer errors across grammar, phonology, and vocabulary, mapped directly to interactive lesson distractors and Noro diagnostic feedback.",
+      "sections": [
+        "1. Copula *to be* Omission",
+        "2. Missing *do* Auxiliary in Questions & Negatives",
+        "3. Present Simple vs. Present Continuous Collapse",
+        "4. Past Simple vs. Present Perfect & Past Progressive/Perfect",
+        "5. Future Time Markers Only",
+        "6. Active & Passive Voice Traps",
+        "7. Modal Verbs & *that*-Clause Overuse",
+        "8. Non-Finite Forms (Gerunds & Infinitives)",
+        "9. Articles (*a/an/the*) & Genitives (*'s*)",
+        "10. Pronouns, Resumptive Pronouns & Relative Clauses",
+        "11. Word Order, Adjectives, Adverbs & Plurals",
+        "12. Prepositions, Phrasal Verbs & *it* vs. *there*",
+        "13. Conditionals",
+        "14. Phonology & Audio Considerations (For Sulafat & Listening Slides)"
+      ]
+    },
+    {
+      "id": "grammar-adjectives-adverbs-word-order",
+      "title": "Adjectives, Adverbs & English Word Order (SVO + Place/Time)",
+      "category": "grammar",
+      "path": "grammar/adjectives-adverbs-word-order.md",
+      "topics": [
+        "adjectives",
+        "adverbs",
+        "word-order",
+        "svopt",
+        "adverbs-of-frequency"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "How to Teach Grammar, Thornbury (pp. 44-46)",
+        "Learner English, Swan & Smith (pp. 201, 206)",
+        "700 Classroom Activities, Seymour & Popova (p. 66)"
+      ],
+      "summary": "English SVO + Place-before-Time word order, adjective-before-noun placement, adjective vs. adverb (-ly), and frequency-adverb positioning.",
+      "sections": [
+        "Core Rules (Thornbury p. 44)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-articles-and-genitives",
+      "title": "Articles (a/an, the, zero) & Possessive 's",
+      "category": "grammar",
+      "path": "grammar/articles-and-genitives.md",
+      "topics": [
+        "articles",
+        "definite-article",
+        "indefinite-article",
+        "zero-article",
+        "possessive-s",
+        "genitives"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "writing",
+        "reading"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Learner English, Swan & Smith (pp. 205-206)",
+        "How to Teach Grammar, Thornbury (pp. 41-43)",
+        "700 Classroom Activities, Seymour & Popova (pp. 67-68)"
+      ],
+      "summary": "Essential article and possessive 's patterns targeting the highest-frequency Arabic-L1 interference errors (missing a/an, overused the, reversed genitives).",
+      "sections": [
+        "Core Pedagogic Rules (Thornbury pp. 11, 41–42)",
+        "High-Yield Interactive Contexts (700 Classroom Activities pp. 67–68)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback (CRITICAL)"
+      ]
+    },
+    {
+      "id": "grammar-by-vs-until",
+      "title": "By vs. Until (Deadlines vs. Continuous Duration)",
+      "category": "grammar",
+      "path": "grammar/by-vs-until.md",
+      "topics": [
+        "by",
+        "until",
+        "time-prepositions",
+        "deadlines"
+      ],
+      "cefr": [
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "medium",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT25, OHT26)"
+      ],
+      "summary": "High-contrast timeline distinction between 'by' (deadline: at or before) and 'until' (action continues up to a stop point).",
+      "sections": [
+        "Core Meaning & Visual Timeline Spec (Workman OHT25–26)",
+        "Concept Checking Questions (Workman OHT25–26)",
+        "Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-causative-have-something-done",
+      "title": "Causative (Have / Get Something Done)",
+      "category": "grammar",
+      "path": "grammar/causative-have-something-done.md",
+      "topics": [
+        "causative",
+        "have-something-done",
+        "passive-related",
+        "services"
+      ],
+      "cefr": [
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "medium",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT34)",
+        "700 Classroom Activities, Seymour & Popova (p. 84)"
+      ],
+      "summary": "Arranging for someone else to perform a service ('I had my car repaired') with Workman CCQs and word-order drills.",
+      "sections": [
+        "Core Form & Meaning (Workman OHT34)",
+        "Concept Checking Questions (Workman OHT34)",
+        "High-Yield Interactive Contexts",
+        "Common Errors & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-comparatives-and-superlatives",
+      "title": "Comparatives, Superlatives, as...as & too/enough",
+      "category": "grammar",
+      "path": "grammar/comparatives-and-superlatives.md",
+      "topics": [
+        "comparatives",
+        "superlatives",
+        "as-as",
+        "too-enough",
+        "adjectives"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "medium",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (pp. 69-72, 117)",
+        "How to Teach Grammar, Thornbury (p. 9)"
+      ],
+      "summary": "Short vs. long adjective morphology (-er/-est vs more/most), irregulars, equality (as...as), and too/enough placement.",
+      "sections": [
+        "Core Rules",
+        "High-Yield Interactive Contexts",
+        "Common Errors & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-conditionals",
+      "title": "Conditionals (Zero, First, Second & Third)",
+      "category": "grammar",
+      "path": "grammar/conditionals.md",
+      "topics": [
+        "conditionals",
+        "zero-conditional",
+        "first-conditional",
+        "second-conditional",
+        "third-conditional",
+        "if-clauses"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing",
+        "speaking"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT50-OHT53)",
+        "Teaching Tenses, Aitken (pp. 95-117)",
+        "Learner English, Swan & Smith (p. 208)"
+      ],
+      "summary": "Complete 4-conditional guide with probability spectrum, Workman CCQs, interactive contexts, and Arabic past-in-both-clauses interference traps.",
+      "sections": [
+        "Probability & Time Matrix (Aitken p. 95; Workman OHT50–53)",
+        "Concept Checking Questions (Workman OHT50–53)",
+        "High-Yield Interactive Contexts (Aitken pp. 98, 104, 108)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-conjunctions-and-linkers",
+      "title": "Conjunctions & Linkers (and, but, because, so, although/despite/however, time & purpose)",
+      "category": "grammar",
+      "path": "grammar/conjunctions-and-linkers.md",
+      "topics": [
+        "conjunctions",
+        "linkers",
+        "coordinating-conjunctions",
+        "subordinating-conjunctions",
+        "although-despite",
+        "because-so",
+        "time-clauses",
+        "purpose-clauses"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "writing",
+        "reading",
+        "speaking"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (pp. 77-78)",
+        "Learner English, Swan & Smith (pp. 207-208)",
+        "Teaching Tenses, Aitken (pp. 19-20, 25)",
+        "How to Teach Grammar, Thornbury (Ch. 7: Cohesive Devices)"
+      ],
+      "summary": "Coordinating, contrast, cause/result, purpose, and future time conjunctions with interactive transformation patterns and Arabic double-conjunction / purpose traps.",
+      "sections": [
+        "1. Core Conjunction Families (700 Classroom Activities pp. 77–78)",
+        "2. Concept Checking Questions",
+        "3. High-Yield Interactive Contexts (700 Classroom Activities pp. 77–78)",
+        "4. Arabic-L1 Traps & Noro Diagnostic Feedback (HIGH PRIORITY)"
+      ]
+    },
+    {
+      "id": "grammar-countable-uncountable-quantifiers",
+      "title": "Countable & Uncountable Nouns and Quantifiers (some/any, much/many)",
+      "category": "grammar",
+      "path": "grammar/countable-uncountable-quantifiers.md",
+      "topics": [
+        "countable",
+        "uncountable",
+        "quantifiers",
+        "some-any",
+        "much-many",
+        "plurals"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "speaking"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "How to Teach Grammar, Thornbury (pp. 11-12, 59, 95)",
+        "Learner English, Swan & Smith (pp. 205-206)",
+        "700 Classroom Activities, Seymour & Popova (pp. 105-106)"
+      ],
+      "summary": "Countable vs. uncountable nouns, pedagogic rules for some/any and how much/how many, and Arabic plural/article interference traps.",
+      "sections": [
+        "Core Pedagogic Rules (Thornbury pp. 11–12)",
+        "High-Yield Interactive Contexts (Thornbury p. 59)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-future-forms",
+      "title": "Future Forms (Going to, Will/Shall, Diary Future, Future Continuous & Perfect)",
+      "category": "grammar",
+      "path": "grammar/future-forms.md",
+      "topics": [
+        "future",
+        "going-to",
+        "will",
+        "diary-future",
+        "timetable-future",
+        "future-continuous",
+        "future-perfect"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT4-OHT11)",
+        "Teaching Tenses, Aitken (pp. 62-93)",
+        "Learner English, Swan & Smith (p. 203)"
+      ],
+      "summary": "Decision-time matrix distinguishing English future forms (timetable, diary arrangement, prior intention/evidence, spontaneous will), with CCQs and Arabic-L1 traps.",
+      "sections": [
+        "Visual Timeline Specs (Workman OHT5–OHT11)",
+        "Concept Checking Questions (Workman OHT5–OHT7)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-its-time-and-in-case",
+      "title": "High-Value Structures (It's time + Past, in case & Emphatic do/did)",
+      "category": "grammar",
+      "path": "grammar/its-time-and-in-case.md",
+      "topics": [
+        "its-time",
+        "in-case",
+        "emphatic-tenses",
+        "do-emphasis",
+        "preparedness"
+      ],
+      "cefr": [
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "reading"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "low",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT39, OHT44)",
+        "Teaching Tenses, Aitken (pp. 16, 159-160)"
+      ],
+      "summary": "Compact reference for three upper-level meaning nuances: 'It's time we left', 'in case' (preparedness vs if), and emphatic 'do/does/did'.",
+      "sections": [
+        "1. *It's time + Past Simple* (Workman OHT39)",
+        "2. *in case* vs. *if* (Workman OHT44)",
+        "3. Emphatic *do / does / did* (Aitken pp. 16, 160)"
+      ]
+    },
+    {
+      "id": "grammar-modals-obligation-deduction",
+      "title": "Modal Verbs (Obligation, Prohibition, Deduction & Past Regret)",
+      "category": "grammar",
+      "path": "grammar/modals-obligation-deduction.md",
+      "topics": [
+        "modals",
+        "have-to",
+        "mustnt",
+        "deduction",
+        "must-be",
+        "cant-be",
+        "should-have",
+        "ability"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "reading"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT35-OHT38, OHT40, OHT45)",
+        "How to Teach Grammar, Thornbury (pp. 59-62)",
+        "Learner English, Swan & Smith (pp. 203-204)"
+      ],
+      "summary": "High-contrast modal pairs (don't have to vs mustn't, must be vs can't be, should have done) with Workman CCQs and Arabic non-modal interference fixes.",
+      "sections": [
+        "High-Contrast Meaning Pairs (Workman OHT35–38, OHT40)",
+        "Concept Checking Questions (Workman OHT35–38)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-passive-voice",
+      "title": "Passive Voice (Present Simple, Past Simple & Continuous Passive)",
+      "category": "grammar",
+      "path": "grammar/passive-voice.md",
+      "topics": [
+        "passive-voice",
+        "present-simple-passive",
+        "past-simple-passive",
+        "past-participle",
+        "by-agent"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Teaching Tenses, Aitken (pp. 142-146)",
+        "Learner English, Swan & Smith (pp. 204-205)",
+        "How to Teach Grammar, Thornbury (pp. 76-78, 103)"
+      ],
+      "summary": "Active-to-passive transformation, process/news contexts, CCQs, and high-priority Arabic-L1 error diagnostics (missing be, active-for-passive, by vs with).",
+      "sections": [
+        "Core Meaning & Functions (Aitken pp. 142–144)",
+        "Concept Checking Questions (Adapted from Workman / Thornbury)",
+        "High-Yield Interactive Contexts (Aitken pp. 143–144; Thornbury p. 103)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback (HIGH PRIORITY)"
+      ]
+    },
+    {
+      "id": "grammar-past-continuous",
+      "title": "Past Continuous & Interrupted Past",
+      "category": "grammar",
+      "path": "grammar/past-continuous.md",
+      "topics": [
+        "past-continuous",
+        "interrupted-past",
+        "when-while",
+        "background-action"
+      ],
+      "cefr": [
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT20, OHT21)",
+        "Teaching Tenses, Aitken (pp. 39-44)",
+        "Learner English, Swan & Smith (p. 202)"
+      ],
+      "summary": "Actions in progress at a past moment or interrupted by a past simple event, with Workman dual-track timelines and Arabic 'was + base verb' traps.",
+      "sections": [
+        "Core Meaning & Functions (Aitken pp. 40–41)",
+        "Visual Timeline Spec (Workman OHT20 & OHT21)",
+        "Concept Checking Questions (Workman OHT20 & OHT21)",
+        "High-Yield Interactive Contexts (Aitken p. 42)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-past-perfect",
+      "title": "Past Perfect Simple & Continuous (Sequencing Two Past Events)",
+      "category": "grammar",
+      "path": "grammar/past-perfect.md",
+      "topics": [
+        "past-perfect",
+        "past-perfect-continuous",
+        "sequencing",
+        "before-after",
+        "reported-speech"
+      ],
+      "cefr": [
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT22, OHT23)",
+        "Teaching Tenses, Aitken (pp. 45-54)",
+        "Learner English, Swan & Smith (p. 202)"
+      ],
+      "summary": "Clarifying which of two past actions happened first ('past before the past'), with Workman two-point timelines and Arabic 'was + past' error traps.",
+      "sections": [
+        "Core Meaning & Functions (Workman OHT22–23; Aitken pp. 47–48)",
+        "Visual Timeline Spec (Workman OHT22–23)",
+        "Concept Checking Questions (Workman OHT22)",
+        "High-Yield Interactive Contexts (Aitken p. 49)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-past-simple",
+      "title": "Past Simple (Completed Past Actions)",
+      "category": "grammar",
+      "path": "grammar/past-simple.md",
+      "topics": [
+        "past-simple",
+        "regular-verbs",
+        "irregular-verbs",
+        "did-auxiliary",
+        "ed-pronunciation"
+      ],
+      "cefr": [
+        "A1",
+        "A2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing",
+        "listening"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT12)",
+        "Teaching Tenses, Aitken (pp. 34-38)",
+        "Learner English, Swan & Smith (pp. 201-202)"
+      ],
+      "summary": "Finished single or repeated past actions disconnected from now, with Workman CCQs, -ed phonetic rules for Sulafat audio, and Arabic auxiliary traps.",
+      "sections": [
+        "Core Meaning & Functions (Aitken p. 36)",
+        "Visual Timeline Spec (Workman OHT12)",
+        "Concept Checking Questions (Workman OHT12)",
+        "High-Yield Interactive Contexts & Prompts (Aitken pp. 34, 37)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-prepositions-and-phrasal-verbs",
+      "title": "Prepositions & Phrasal Verbs (Arabic-L1 Mismatch Guide)",
+      "category": "grammar",
+      "path": "grammar/prepositions-and-phrasal-verbs.md",
+      "topics": [
+        "prepositions",
+        "phrasal-verbs",
+        "collocations",
+        "particles"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "core",
+      "sources": [
+        "Learner English, Swan & Smith (pp. 206-207)",
+        "Teaching Tenses, Aitken (Appendices: Prepositional and Phrasal Verbs)"
+      ],
+      "summary": "High-frequency preposition collocations and phrasal verbs specifically targeting direct Arabic-to-English preposition mismatches.",
+      "sections": [
+        "High-Priority Arabic-L1 Preposition Mismatches (Learner English pp. 206–207)",
+        "Phrasal Verbs (No Equivalent in Arabic)",
+        "Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-present-continuous",
+      "title": "Present Continuous (Happening Now & Diary Future)",
+      "category": "grammar",
+      "path": "grammar/present-continuous.md",
+      "topics": [
+        "present-continuous",
+        "progressive",
+        "stative-verbs",
+        "diary-future"
+      ],
+      "cefr": [
+        "A1",
+        "A2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "listening"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT3, OHT4)",
+        "Teaching Tenses, Aitken (pp. 10-15, 65-68)",
+        "Learner English, Swan & Smith (pp. 201-203)"
+      ],
+      "summary": "Temporary actions in progress at or around now, plus definite future arrangements ('diary future'), with stative-verb guardrails and Arabic copula traps.",
+      "sections": [
+        "Core Meaning & Functions (Aitken pp. 12–13)",
+        "Visual Timeline Spec (Workman OHT3 & OHT4)",
+        "Concept Checking Questions (Workman OHT3 & OHT4)",
+        "High-Yield Interactive Contexts & Prompts (Aitken pp. 10, 14)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-present-perfect-continuous",
+      "title": "Present Perfect Continuous (Duration & Recent Activity Result)",
+      "category": "grammar",
+      "path": "grammar/present-perfect-continuous.md",
+      "topics": [
+        "present-perfect-continuous",
+        "duration",
+        "recent-activity",
+        "stative-verbs"
+      ],
+      "cefr": [
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "medium",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT18, OHT19)",
+        "Teaching Tenses, Aitken (pp. 28-32)"
+      ],
+      "summary": "Ongoing activity from past to now and visible evidence of a recently stopped activity, with Workman wavy timelines and Arabic past-simple substitution traps.",
+      "sections": [
+        "Core Meaning & Functions (Workman OHT18–19; Aitken pp. 29–30)",
+        "Visual Timeline Spec (Workman OHT18–19)",
+        "Concept Checking Questions (Workman OHT18–19)",
+        "High-Yield Interactive Contexts (Aitken p. 30)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-present-perfect-simple",
+      "title": "Present Perfect Simple (Experience, Result, Unfinished Past, for/since, already/yet)",
+      "category": "grammar",
+      "path": "grammar/present-perfect-simple.md",
+      "topics": [
+        "present-perfect",
+        "for-since",
+        "already-yet",
+        "ever-never",
+        "past-participle"
+      ],
+      "cefr": [
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing",
+        "speaking"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT13-OHT17, OHT41, OHT42)",
+        "Teaching Tenses, Aitken (pp. 22-27)",
+        "Learner English, Swan & Smith (pp. 202-203)"
+      ],
+      "summary": "Bridging past actions to present relevance (experience, result, unfinished time, duration), with Workman elastic/pin timelines and Arabic-L1 traps.",
+      "sections": [
+        "Core Meaning & Functions (Workman OHT13–17; Aitken pp. 23–25)",
+        "Visual Timeline Spec (Workman OHT13–17; Aitken p. 25)",
+        "Concept Checking Questions (Workman OHT13–17, OHT41–42)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-present-simple",
+      "title": "Present Simple (Habits, Truths & Timetable Future)",
+      "category": "grammar",
+      "path": "grammar/present-simple.md",
+      "topics": [
+        "present-simple",
+        "routines",
+        "habits",
+        "truths",
+        "timetable-future",
+        "third-person-s"
+      ],
+      "cefr": [
+        "A1",
+        "A2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT1, OHT2)",
+        "Teaching Tenses, Aitken (pp. 16-21)",
+        "Learner English, Swan & Smith (pp. 201-203)"
+      ],
+      "summary": "Timeless verb form for routines, general/scientific truths, and scheduled timetables, with Workman CCQs, timeline specs, and Arabic-L1 traps.",
+      "sections": [
+        "Core Meaning & Functions (Aitken pp. 18–19)",
+        "Visual Timeline Spec (Workman OHT1 & OHT2)",
+        "Concept Checking Questions (Workman OHT1 & OHT2)",
+        "High-Yield Interactive Contexts & Prompts (Aitken pp. 16, 19)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-pronouns-and-reflexives",
+      "title": "Pronouns (Subject, Object, Possessive & Reflexive)",
+      "category": "grammar",
+      "path": "grammar/pronouns-and-reflexives.md",
+      "topics": [
+        "pronouns",
+        "subject-pronouns",
+        "object-pronouns",
+        "reflexive-pronouns",
+        "gender-number"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "How to Teach Grammar, Thornbury (p. 31)",
+        "Learner English, Swan & Smith (pp. 202, 206)",
+        "Teaching Tenses, Aitken (p. 142)"
+      ],
+      "summary": "Subject/object/reflexive pronoun grid addressing Arabic double-subject repetition and non-human plural 'she/her' transfer.",
+      "sections": [
+        "Core Grid (Thornbury p. 31)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-question-formation",
+      "title": "Question Formation (Inversion, do/does/did & Subject vs. Object Questions)",
+      "category": "grammar",
+      "path": "grammar/question-formation.md",
+      "topics": [
+        "questions",
+        "question-formation",
+        "subject-questions",
+        "object-questions",
+        "inversion",
+        "do-auxiliary"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "How to Teach Grammar, Thornbury (pp. 9-10, 33-37)",
+        "Learner English, Swan & Smith (p. 201)"
+      ],
+      "summary": "One-step vs. two-step English question inversion, subject vs. object questions, and Arabic missing-auxiliary / where-vs-when traps.",
+      "sections": [
+        "Core Patterns (Thornbury pp. 9–10, 34–35)",
+        "Concept Checking Questions",
+        "High-Yield Interactive Contexts (Thornbury p. 36)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-question-tags",
+      "title": "Question Tags & Short Answers",
+      "category": "grammar",
+      "path": "grammar/question-tags.md",
+      "topics": [
+        "question-tags",
+        "short-answers",
+        "polarity",
+        "intonation"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "listening",
+        "speaking"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Teaching Tenses, Aitken (pp. 10, 16, 22, 34, 65)",
+        "Learner English, Swan & Smith (p. 208)"
+      ],
+      "summary": "Polarity-flipping English question tags, irregular 'aren't I?', intonation meaning shifts, and Arabic invariant-tag interference.",
+      "sections": [
+        "Core Rules (Aitken)",
+        "Concept Checking Questions",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-relative-clauses",
+      "title": "Relative Clauses (who, which, that, where & whose)",
+      "category": "grammar",
+      "path": "grammar/relative-clauses.md",
+      "topics": [
+        "relative-clauses",
+        "relative-pronouns",
+        "who-which-that",
+        "resumptive-pronouns"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Learner English, Swan & Smith (pp. 207-208)",
+        "700 Classroom Activities, Seymour & Popova (Index: Relative clauses)"
+      ],
+      "summary": "Defining and non-defining relative clauses with targeted fixes for the #1 Arabic-L1 error: keeping a redundant resumptive object pronoun.",
+      "sections": [
+        "Core Rules",
+        "High-Yield Interactive Contexts",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback (CRITICAL)"
+      ]
+    },
+    {
+      "id": "grammar-reported-speech",
+      "title": "Reported Speech (Tense Backshift, Pronouns & say vs. tell)",
+      "category": "grammar",
+      "path": "grammar/reported-speech.md",
+      "topics": [
+        "reported-speech",
+        "indirect-speech",
+        "tense-backshift",
+        "say-vs-tell"
+      ],
+      "cefr": [
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Learner English, Swan & Smith (p. 202)",
+        "Teaching Tenses, Aitken (pp. 48, 53)",
+        "How to Teach Grammar, Thornbury (pp. 51, 86)"
+      ],
+      "summary": "Reporting statements and questions with tense backshift, pronoun/time-marker shifts, and Arabic direct-speech/say-me interference fixes.",
+      "sections": [
+        "Core Backshift Map",
+        "High-Yield Interactive Contexts (Thornbury p. 51)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-there-is-are-vs-it-is",
+      "title": "There is / There are vs. It is (Existential vs. Identification)",
+      "category": "grammar",
+      "path": "grammar/there-is-are-vs-it-is.md",
+      "topics": [
+        "there-is-there-are",
+        "it-is",
+        "existential",
+        "location"
+      ],
+      "cefr": [
+        "A1",
+        "A2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "core",
+      "sources": [
+        "Learner English, Swan & Smith (pp. 207-208)"
+      ],
+      "summary": "Grounding the distinction between existential 'There is/are' and identifying 'It is' to fix a persistent Arabic-L1 transfer error.",
+      "sections": [
+        "Core Meaning Distinction",
+        "Concept Checking Questions",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback (CRITICAL)"
+      ]
+    },
+    {
+      "id": "grammar-used-to",
+      "title": "Used to (Discontinued Past Habits & States) vs. Be/Get Used to",
+      "category": "grammar",
+      "path": "grammar/used-to.md",
+      "topics": [
+        "used-to",
+        "be-used-to",
+        "get-used-to",
+        "past-habits"
+      ],
+      "cefr": [
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "medium",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT24, OHT48, OHT49)",
+        "Teaching Tenses, Aitken (pp. 55-58)",
+        "How to Teach Grammar, Thornbury (pp. 38-40)"
+      ],
+      "summary": "Contrasting discontinued past habits/states (used to + base verb) with present familiarity (be/get used to + -ing), with Workman CCQs and garden-path traps.",
+      "sections": [
+        "Core Meaning & Functions",
+        "Visual Timeline Spec (Workman OHT24)",
+        "Concept Checking Questions (Workman OHT24, OHT48)",
+        "High-Yield Interactive Contexts (Aitken p. 57)",
+        "Common Errors & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-verb-patterns-gerund-infinitive",
+      "title": "Verb Patterns (Gerund -ing vs. Infinitive to + V)",
+      "category": "grammar",
+      "path": "grammar/verb-patterns-gerund-infinitive.md",
+      "topics": [
+        "gerunds",
+        "infinitives",
+        "verb-patterns",
+        "remember-to-doing",
+        "stop-to-doing",
+        "try-to-doing",
+        "purpose"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT27-OHT30, OHT46, OHT47)",
+        "How to Teach Grammar, Thornbury (pp. 65-67)",
+        "Learner English, Swan & Smith (pp. 204, 207-208)"
+      ],
+      "summary": "High-contrast gerund vs. infinitive meaning shifts (remember/stop/try) with Workman sequence timelines, CCQs, and Arabic finite-clause traps.",
+      "sections": [
+        "Meaning-Changing Verb Pairs (Workman OHT27–30, OHT46; Thornbury p. 67)",
+        "Visual Timeline Spec (Thornbury p. 67; Workman OHT27–28)",
+        "Concept Checking Questions (Workman OHT27–30)",
+        "Arabic-L1 Traps & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-was-going-to",
+      "title": "Was / Were Going to (Future in the Past & Abandoned Plans)",
+      "category": "grammar",
+      "path": "grammar/was-going-to.md",
+      "topics": [
+        "was-going-to",
+        "future-in-the-past",
+        "abandoned-plans"
+      ],
+      "cefr": [
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "medium",
+      "sources": [
+        "Teaching Tenses, Aitken (pp. 59-62)"
+      ],
+      "summary": "Expressing past intentions that were changed, interrupted, or politely deferred, with Aitken contexts and omission traps.",
+      "sections": [
+        "Core Meaning & Functions (Aitken pp. 60–61)",
+        "Concept Checking Questions",
+        "High-Yield Interactive Contexts (Aitken p. 61)",
+        "Common Errors & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "grammar-wish-and-regret",
+      "title": "Wish (+ Past Simple, + Past Perfect, + would/wouldn't)",
+      "category": "grammar",
+      "path": "grammar/wish-and-regret.md",
+      "topics": [
+        "wish",
+        "if-only",
+        "regret",
+        "dissatisfaction",
+        "annoyance"
+      ],
+      "cefr": [
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "medium",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (OHT31, OHT32, OHT33)",
+        "700 Classroom Activities, Seymour & Popova (pp. 75-76)"
+      ],
+      "summary": "The three time-shifted 'wish' structures (present dissatisfaction, past regret, future annoyance) with exact Workman CCQs.",
+      "sections": [
+        "Three Core Patterns (Workman OHT31–33)",
+        "Concept Checking Questions (Workman OHT31–33)",
+        "Common Errors & Noro Diagnostic Feedback"
+      ]
+    },
+    {
+      "id": "mechanic-minimal-pair-contrast",
+      "title": "Minimal Grammar Pair Contrast",
+      "category": "mechanics",
+      "path": "mechanics/01-minimal-pair-contrast.md",
+      "topics": [
+        "contrast",
+        "noticing",
+        "guided-discovery",
+        "grammar"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading"
+      ],
+      "mechanic_type": "comparison-toggle",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Thornbury (pp. 37, 63-65)"
+      ],
+      "summary": "Side-by-side two-sentence contrast differing in only one grammatical feature, paired with a quick meaning/picture match to trigger instant noticing.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-timeline-match-and-pin",
+      "title": "Interactive Timeline Match & Pin",
+      "category": "mechanics",
+      "path": "mechanics/02-timeline-match-and-pin.md",
+      "topics": [
+        "timelines",
+        "tenses",
+        "visual-grammar",
+        "comprehension"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading"
+      ],
+      "mechanic_type": "drag-and-pin",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (pp. 2-5)",
+        "Teaching Tenses, Aitken (p. 25)"
+      ],
+      "summary": "Learners match sentences to animated SVG timelines or drag event pins (X, wavy line, NOW anchor) onto a PAST–NOW–FUTURE track.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-ccq-concept-gate",
+      "title": "2-Tap CCQ Concept Gate",
+      "category": "mechanics",
+      "path": "mechanics/03-ccq-concept-gate.md",
+      "topics": [
+        "ccq",
+        "concept-checking",
+        "comprehension",
+        "feedback"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "listening"
+      ],
+      "mechanic_type": "rapid-binary-check",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Concept Questions and Time Lines, Workman (pp. 6-7)"
+      ],
+      "summary": "A fast 2–3 question Yes/No or binary-choice gate right after a contextualized model sentence—replacing passive 'Do you understand?' slides.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-garden-path-trap",
+      "title": "Garden-Path Rule Refiner",
+      "category": "mechanics",
+      "path": "mechanics/04-garden-path-trap.md",
+      "topics": [
+        "guided-discovery",
+        "overgeneralisation",
+        "diagnostic-feedback",
+        "error-correction"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading"
+      ],
+      "mechanic_type": "progressive-choice",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Thornbury (pp. 39-40, 52)"
+      ],
+      "summary": "A 5-item sequence where items 1–2 confirm a simple rule and items 3–5 deliberately trigger a predictable overgeneralisation so learners refine the rule's boundary.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-sentence-chain-builder",
+      "title": "Locked-Production Word-Tile Assembler",
+      "category": "mechanics",
+      "path": "mechanics/05-sentence-chain-builder.md",
+      "topics": [
+        "syntax",
+        "word-order",
+        "production",
+        "sentence-building"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "writing"
+      ],
+      "mechanic_type": "tile-assembly",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Thornbury (pp. 2, 35, 46)",
+        "Ajyal Pedagogical Convention (locked production)"
+      ],
+      "summary": "Slot-and-chain sentence builder where target answers stay locked until learners actively assemble tiles—optionally including 1–2 Arabic-L1 distractor tiles.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-spot-and-fix-error-clinic",
+      "title": "Spot-and-Fix Error Clinic",
+      "category": "mechanics",
+      "path": "mechanics/06-spot-and-fix-error-clinic.md",
+      "topics": [
+        "error-correction",
+        "proofreading",
+        "l1-arabic",
+        "accuracy"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "writing",
+        "reading"
+      ],
+      "mechanic_type": "tap-to-repair",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Thornbury (pp. 45, 113-122)",
+        "Concept Questions and Time Lines, Workman (p. 75)"
+      ],
+      "summary": "Learners inspect realistic student sentences (seeded with Arabic-L1 errors), tap the buggy word, and pick the repair.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-process-flowchart-passive",
+      "title": "Interactive Process Flowchart",
+      "category": "mechanics",
+      "path": "mechanics/07-process-flowchart-passive.md",
+      "topics": [
+        "passive-voice",
+        "sequencing",
+        "processes",
+        "instructions"
+      ],
+      "cefr": [
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "step-sequencer",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Teaching Tenses, Aitken (pp. 143-144)"
+      ],
+      "summary": "Visual 4-step factory or nature flowchart where learners complete each stage with the right passive verb phrase or active-to-passive flip.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-noro-info-gap-diary",
+      "title": "Simulated Info-Gap with Noro",
+      "category": "mechanics",
+      "path": "mechanics/08-noro-info-gap-diary.md",
+      "topics": [
+        "information-gap",
+        "communicative-practice",
+        "diary-future",
+        "questions"
+      ],
+      "cefr": [
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "listening",
+        "reading"
+      ],
+      "mechanic_type": "simulated-dialogue",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Teaching Tenses, Aitken (pp. 14, 25, 67, 82)",
+        "How to Teach Grammar, Thornbury (pp. 43, 98)"
+      ],
+      "summary": "Converts classic classroom pair-work info-gaps into self-paced interactive dialogues where Noro holds the missing half of a schedule, map, or checklist.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-frequency-and-scale-slider",
+      "title": "Visual Spectrum & Scale Slider",
+      "category": "mechanics",
+      "path": "mechanics/09-frequency-and-scale-slider.md",
+      "topics": [
+        "adverbs-of-frequency",
+        "modals",
+        "certainty",
+        "probability",
+        "gradable-language"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary"
+      ],
+      "mechanic_type": "interactive-slider",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (p. 66)",
+        "Concept Questions and Time Lines, Workman (OHT36)"
+      ],
+      "summary": "Interactive 0%–100% slider or rung ladder for placing adverbs of frequency, modal certainty, or conditional likelihood.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-evidence-prediction-freeze",
+      "title": "Freeze-Frame Clue & Prediction",
+      "category": "mechanics",
+      "path": "mechanics/10-evidence-prediction-freeze.md",
+      "topics": [
+        "going-to",
+        "present-perfect-continuous",
+        "deduction",
+        "visual-context"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "listening",
+        "reading"
+      ],
+      "mechanic_type": "freeze-frame-reveal",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Teaching Tenses, Aitken (pp. 14, 30, 71)"
+      ],
+      "summary": "Animated scene pauses at a climax or clue-rich moment; learners predict what is going to happen (or deduce what just happened), then watch the reveal.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-guided-discovery-sort",
+      "title": "Pattern-Discovery Card Sort",
+      "category": "mechanics",
+      "path": "mechanics/11-guided-discovery-sort.md",
+      "topics": [
+        "inductive-learning",
+        "guided-discovery",
+        "classification",
+        "morphology"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary"
+      ],
+      "mechanic_type": "bucket-sort",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Thornbury (pp. 52-54, 66-67)",
+        "700 Classroom Activities, Seymour & Popova (p. 67)"
+      ],
+      "summary": "Learners sort 6–8 short example cards into 2–3 labeled buckets to discover a grammar pattern before unlocking the concise rule summary.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-discrimination-audio-click",
+      "title": "Sulafat Audio Discrimination & Grammar Interpretation",
+      "category": "mechanics",
+      "path": "mechanics/12-discrimination-audio-click.md",
+      "topics": [
+        "listening",
+        "pronunciation",
+        "contractions",
+        "receptive-grammar",
+        "sulafat-audio"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "listening",
+        "pronunciation",
+        "grammar"
+      ],
+      "mechanic_type": "audio-interpretation",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Thornbury (pp. 103-105)",
+        "Teaching Tenses, Aitken (pp. 15, 20, 35)",
+        "700 Classroom Activities, Seymour & Popova (p. 67)"
+      ],
+      "summary": "Receptive listening task using Sulafat audio where learners distinguish subtle grammar cues (contractions, -ed/-s endings, active vs passive) by tapping the matching meaning.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-pelmanism-memory-flip",
+      "title": "Pelmanism Memory-Flip Match",
+      "category": "mechanics",
+      "path": "mechanics/13-pelmanism-memory-flip.md",
+      "topics": [
+        "vocabulary",
+        "memorising",
+        "matching",
+        "irregular-verbs",
+        "collocations"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "grammar",
+        "reading",
+        "listening"
+      ],
+      "mechanic_type": "memory-grid",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Elementary Vocabulary Games, Jill Hadfield (Introduction pp. 4-5)"
+      ],
+      "summary": "Classic face-down card-flip grid adapted for word-to-picture, base-to-past-participle, or audio-to-spelling matching (Hadfield Stage 1: Memorising).",
+      "sections": []
+    },
+    {
+      "id": "mechanic-domino-chain-connect",
+      "title": "Interactive Domino Chain Builder",
+      "category": "mechanics",
+      "path": "mechanics/14-domino-chain-connect.md",
+      "topics": [
+        "collocations",
+        "conditionals",
+        "story-sequencing",
+        "verb-patterns",
+        "dominoes"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "reading"
+      ],
+      "mechanic_type": "chain-dominoes",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Intermediate Communication Games, Jill Hadfield (#9 Sci-fi/Fairytale Dominoes)",
+        "Reward Intermediate Resource Pack, Susan Kay (Progress Check 6-10 Dominoes)"
+      ],
+      "summary": "Two-sided domino tiles where the right half of each tile must grammatically or lexically snap to the left half of the next tile to complete a full loop.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-rapid-snap-reflex",
+      "title": "Snap! Rapid Match Reflex Game",
+      "category": "mechanics",
+      "path": "mechanics/15-rapid-snap-reflex.md",
+      "topics": [
+        "fluency",
+        "automaticity",
+        "future-clauses",
+        "lexical-sets",
+        "snap"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "grammar",
+        "listening"
+      ],
+      "mechanic_type": "timed-reflex-match",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Intermediate Communication Games, Jill Hadfield (#14 Future Snap)",
+        "Elementary Vocabulary Games, Jill Hadfield (p. 5)"
+      ],
+      "summary": "Two-deck reveal game where learners tap SNAP! the instant a pair shares a target category, tense compatibility, or lexical match.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-spot-the-difference-scene",
+      "title": "Interactive Spot-the-Difference Scene",
+      "category": "mechanics",
+      "path": "mechanics/16-spot-the-difference-scene.md",
+      "topics": [
+        "there-is-there-are",
+        "prepositions",
+        "present-continuous",
+        "used-to",
+        "describing-scenes"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "visual-comparison-hotspots",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Elementary Communication Games, Jill Hadfield (#36 Nosy Neighbours, #37 Put It Together)",
+        "Elementary Vocabulary Games, Jill Hadfield (Rooms, Furniture, Town)"
+      ],
+      "summary": "Side-by-side illustrated scenes with clickable difference hotspots that unlock targeted grammar captions (There is/are, Present Continuous, Used to).",
+      "sections": []
+    },
+    {
+      "id": "mechanic-jigsaw-mystery-board",
+      "title": "Jigsaw Clue & Mystery Solver",
+      "category": "mechanics",
+      "path": "mechanics/17-jigsaw-mystery-board.md",
+      "topics": [
+        "jigsaw",
+        "deduction",
+        "modals",
+        "past-continuous",
+        "problem-solving"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "reading",
+        "listening",
+        "grammar"
+      ],
+      "mechanic_type": "clue-board-deduction",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Keep Talking, Friederike Klippel (§2.4 Jigsaw Tasks, §3.5 Problem-Solving)",
+        "Intermediate Communication Games, Jill Hadfield (#22 It Wasn't Me, Officer)"
+      ],
+      "summary": "Multi-clue detective board where learners inspect 4–5 character cards or witness audio clips and piece together who/where/when to crack a mystery.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-twenty-questions-deduction",
+      "title": "Noro Mystery Grid (Binary Narrowing)",
+      "category": "mechanics",
+      "path": "mechanics/18-twenty-questions-deduction.md",
+      "topics": [
+        "questions",
+        "guessing-games",
+        "describing-people",
+        "vocabulary",
+        "yes-no-questions"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "listening"
+      ],
+      "mechanic_type": "binary-elimination-grid",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Elementary Vocabulary Games, Jill Hadfield (Faces, Jobs, Animals, Clothes)",
+        "Keep Talking, Friederike Klippel (§2.3 Guessing Games)"
+      ],
+      "summary": "Digital 'Guess Who / 20 Questions' where Noro picks a secret item on a 9-card board and the learner selects targeted questions to eliminate non-matches.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-map-route-navigator",
+      "title": "Interactive Town Map & Route Navigator",
+      "category": "mechanics",
+      "path": "mechanics/19-map-route-navigator.md",
+      "topics": [
+        "directions",
+        "prepositions-of-place",
+        "imperatives",
+        "town-features",
+        "listening"
+      ],
+      "cefr": [
+        "A1",
+        "A2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "listening",
+        "vocabulary",
+        "grammar"
+      ],
+      "mechanic_type": "interactive-map",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Elementary Communication Games, Jill Hadfield (p. 4: drawing a route on a map)",
+        "Elementary Vocabulary Games, Jill Hadfield (#27 Town Features, #28 Street Features)"
+      ],
+      "summary": "Clickable SVG town map where learners follow Sulafat audio directions or preposition clues to move a marker and locate the target building.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-barter-and-set-collector",
+      "title": "Swap & Collect Set Builder",
+      "category": "mechanics",
+      "path": "mechanics/20-barter-and-set-collector.md",
+      "topics": [
+        "requests",
+        "offers",
+        "countable-uncountable",
+        "lexical-sets",
+        "polite-modals"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "grammar",
+        "speaking"
+      ],
+      "mechanic_type": "card-exchange",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Elementary Vocabulary Games, Jill Hadfield (p. 5: Exchanging & Collecting Games)",
+        "Elementary Communication Games, Jill Hadfield (#3 Seven Families, #30 Do Me a Favour)"
+      ],
+      "summary": "Learners trade cards with Noro or virtual shopkeepers using polite requests/offers to complete a 4-item shopping list or lexical family.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-board-game-quest-path",
+      "title": "Interactive Quest Path (Digital Board Game)",
+      "category": "mechanics",
+      "path": "mechanics/21-board-game-quest-path.md",
+      "topics": [
+        "review",
+        "mastery-check",
+        "gamification",
+        "mixed-grammar",
+        "board-game"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "reading"
+      ],
+      "mechanic_type": "path-board-game",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Reward Intermediate Resource Pack, Susan Kay (#4 Half a Minute, #11 Round the World)",
+        "Elementary Vocabulary Games, Jill Hadfield (Board Games)"
+      ],
+      "summary": "A 6–10 tile illustrated adventure path where Noro advances one space per solved micro-challenge (mixing CCQs, error fixes, and tile assembly).",
+      "sections": []
+    },
+    {
+      "id": "mechanic-ranking-and-priority-ladder",
+      "title": "Priority Ranking & Justification Ladder",
+      "category": "mechanics",
+      "path": "mechanics/22-ranking-and-priority-ladder.md",
+      "topics": [
+        "ranking",
+        "comparatives",
+        "modals",
+        "opinions",
+        "critical-thinking"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "drag-rank-justify",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Keep Talking, Friederike Klippel (§3.1 Ranking Exercises, §3.3 Values Clarification)"
+      ],
+      "summary": "Learners drag 4–5 items into a priority ladder (e.g., Desert Island survival kit) and build a target-structure justification for their #1 choice.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-describe-and-build-avatar",
+      "title": "Listen-and-Build Character / Room Studio",
+      "category": "mechanics",
+      "path": "mechanics/23-describe-and-build-avatar.md",
+      "topics": [
+        "listening",
+        "adjectives",
+        "clothes",
+        "body-parts",
+        "furniture",
+        "have-got"
+      ],
+      "cefr": [
+        "A1",
+        "A2"
+      ],
+      "age_bands": [
+        "Young (6-11)"
+      ],
+      "skills": [
+        "listening",
+        "vocabulary",
+        "grammar"
+      ],
+      "mechanic_type": "visual-builder",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Elementary Vocabulary Games, Jill Hadfield (#5 Parts of the Body, #6 Faces, #7 Clothes, #9 Furniture)"
+      ],
+      "summary": "Learners listen to Sulafat describe a character, monster, or room and click SVG attribute toggles to assemble the exact visual match.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-personalise-my-card",
+      "title": "Personalised \"About Me\" Summary Card",
+      "category": "mechanics",
+      "path": "mechanics/24-personalise-my-card.md",
+      "topics": [
+        "personalisation",
+        "vocabulary-retention",
+        "habits",
+        "experiences",
+        "affective-engagement"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "grammar",
+        "writing"
+      ],
+      "mechanic_type": "personalisation-builder",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Elementary Vocabulary Games, Jill Hadfield (p. 5: Stage 2 Personalising)",
+        "How to Teach Grammar, Thornbury (p. 100: Personalisation Task)"
+      ],
+      "summary": "Implements Hadfield's Stage 2 (Personalising): learners choose or customize 3–4 true statements about their own life to anchor new words/grammar in personal memory.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-word-stress-and-phonics-tap",
+      "title": "Syllable-Stress & Minimal-Pair Audio Tap",
+      "category": "mechanics",
+      "path": "mechanics/25-word-stress-and-phonics-tap.md",
+      "topics": [
+        "pronunciation",
+        "word-stress",
+        "minimal-pairs",
+        "schwa",
+        "sulafat-audio",
+        "spelling"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "pronunciation",
+        "listening",
+        "vocabulary"
+      ],
+      "mechanic_type": "audio-stress-tap",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Teaching English Pronunciation, Joanne Kenworthy (Ch. 3-5, Part Two: Arabic)"
+      ],
+      "summary": "Audio-first pronunciation & spelling mechanic where learners tap the stressed syllable bubble or pick the heard minimal-pair word (/p/-/b/, /ɪ/-/e/, /ɔː/-/əʊ/).",
+      "sections": []
+    },
+    {
+      "id": "mechanic-dictogloss-audio-rebuild",
+      "title": "Dictogloss Audio Reconstruction",
+      "category": "mechanics",
+      "path": "mechanics/26-dictogloss-audio-rebuild.md",
+      "topics": [
+        "dictogloss",
+        "listening",
+        "grammar-reconstruction",
+        "sulafat-audio",
+        "cohesion"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "listening",
+        "grammar",
+        "writing"
+      ],
+      "mechanic_type": "audio-reconstruction",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Thornbury (Ch. 5: Dictogloss)",
+        "700 Classroom Activities, Seymour & Popova (p. 67 Dictation)"
+      ],
+      "summary": "Learners listen to a short 3-sentence Sulafat passage twice, collect key content words, and reconstruct the exact grammatical sentences before comparing against the original.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-vanishing-dialogue-recall",
+      "title": "Vanishing-Text Progressive Recall",
+      "category": "mechanics",
+      "path": "mechanics/27-vanishing-dialogue-recall.md",
+      "topics": [
+        "memory",
+        "fluency",
+        "dialogues",
+        "functional-chunks",
+        "recall"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "reading",
+        "speaking",
+        "grammar",
+        "vocabulary"
+      ],
+      "mechanic_type": "progressive-fade-cloze",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Thornbury (p. 36: progressively erasing from board)",
+        "700 Classroom Activities, Seymour & Popova (Functions)"
+      ],
+      "summary": "A short 4-line dialogue or model paragraph where progressively more words vanish across 3 quick passes until learners reconstruct target chunks from memory.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-branching-functional-roleplay",
+      "title": "Branching Functional Role-Play with Noro",
+      "category": "mechanics",
+      "path": "mechanics/28-branching-functional-roleplay.md",
+      "topics": [
+        "functions",
+        "role-play",
+        "register",
+        "politeness",
+        "complaints",
+        "advice",
+        "requests"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "speaking",
+        "reading",
+        "listening",
+        "grammar"
+      ],
+      "mechanic_type": "branching-dialogue",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (Functions pp. 42-64: Advice, Buying & Selling, Complaining, Offers & Requests, Telephoning)"
+      ],
+      "summary": "Interactive 3–4 turn conversation tree where Noro plays a shopkeeper, receptionist, or friend and reacts dynamically to the learner's choice of register and phrasing.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-odd-one-out-with-reason",
+      "title": "Odd-One-Out + Justification Selector",
+      "category": "mechanics",
+      "path": "mechanics/29-odd-one-out-with-reason.md",
+      "topics": [
+        "odd-one-out",
+        "categorization",
+        "vocabulary",
+        "grammar-analysis",
+        "critical-thinking"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "grammar",
+        "reading"
+      ],
+      "mechanic_type": "outlier-plus-reason",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (Vocabulary p. 131 Odd One Out, p. 122 Categories)"
+      ],
+      "summary": "Learners spot which of 4 words, sounds, or sentences does not belong AND tap the matching rule/reason—eliminating lucky guessing.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-word-family-affix-lab",
+      "title": "Word-Family & Affix Magnet Lab",
+      "category": "mechanics",
+      "path": "mechanics/30-word-family-affix-lab.md",
+      "topics": [
+        "morphology",
+        "prefixes",
+        "suffixes",
+        "compound-nouns",
+        "word-formation",
+        "arabic-l1"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "grammar",
+        "writing"
+      ],
+      "mechanic_type": "affix-magnet-builder",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (Vocabulary pp. 142-143 Compound Nouns)",
+        "Learner English, Swan & Smith (p. 201: Arabic learners grasp English affix regularity readily)",
+        "Teaching English Pronunciation, Kenworthy (p. 95: Affixes & Spelling)"
+      ],
+      "summary": "Modular word-building workbench where learners snap prefixes, suffixes, or compound halves onto a root word to fit a target sentence slot.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-collocation-and-phrasal-web",
+      "title": "Collocation & Phrasal-Verb Hub Web",
+      "category": "mechanics",
+      "path": "mechanics/31-collocation-and-phrasal-web.md",
+      "topics": [
+        "collocations",
+        "phrasal-verbs",
+        "make-do",
+        "verb-particles",
+        "vocabulary"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "grammar"
+      ],
+      "mechanic_type": "hub-spoke-connector",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (pp. 139-141 Phrasal Verbs, p. 151 Collocations & Word Association)"
+      ],
+      "summary": "Interactive radial hub where learners connect a central verb (make/do/take/look) to its valid noun collocations or particle partners.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-bluff-and-two-truths",
+      "title": "Two Truths & a Bluff (Lie Detector)",
+      "category": "mechanics",
+      "path": "mechanics/32-bluff-and-two-truths.md",
+      "topics": [
+        "bluff",
+        "definitions",
+        "present-perfect",
+        "relative-clauses",
+        "reading-comprehension"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "reading",
+        "listening",
+        "vocabulary",
+        "grammar"
+      ],
+      "mechanic_type": "bluff-detector",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (p. 53 Tell the Truth, p. 109 Bluff Words)"
+      ],
+      "summary": "Noro presents 3 statements or 3 definitions for an unusual word/fact—learners use context, grammar, or logic clues to call BLUFF on the fake one.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-missing-vowels-and-word-ladder",
+      "title": "Missing-Vowels & Word-Ladder Spelling Forge",
+      "category": "mechanics",
+      "path": "mechanics/33-missing-vowels-and-word-ladder.md",
+      "topics": [
+        "spelling",
+        "vowels",
+        "spelling-bee",
+        "arabic-l1",
+        "word-ladder",
+        "phonics"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "writing",
+        "pronunciation"
+      ],
+      "mechanic_type": "spelling-puzzle",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (pp. 143-145 Missing Vowels, Add a Letter, Word Track, Spellbound)",
+        "Teaching English Pronunciation, Kenworthy (p. 94: Arabic learners omit unwritten vowels)"
+      ],
+      "summary": "Targeted spelling puzzles—restoring stripped vowels (p_pl_ → people) or climbing 1-letter-change word ladders—tailored to Arabic vowel-spelling blind spots.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-headline-and-note-expander",
+      "title": "Telegraphic Headline & Note Expander",
+      "category": "mechanics",
+      "path": "mechanics/34-headline-and-note-expander.md",
+      "topics": [
+        "articles",
+        "auxiliaries",
+        "passive-voice",
+        "past-simple",
+        "sentence-expansion"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "writing"
+      ],
+      "mechanic_type": "telegraphic-expander",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Thornbury (p. 46: Expansion Tasks)",
+        "Teaching Tenses, Aitken (pp. 18, 37, 144: Headlines & Diary Notes)"
+      ],
+      "summary": "Learners turn stripped-down news headlines or diary notes ('BRIDGE BUILT 1995' / '4pm — see doctor') into complete, grammatically accurate sentences.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-comic-panel-sequencer",
+      "title": "Comic-Panel Sequencer & Narrative Captioner",
+      "category": "mechanics",
+      "path": "mechanics/35-comic-panel-sequencer.md",
+      "topics": [
+        "narrative-tenses",
+        "sequencing",
+        "past-perfect",
+        "conjunctions",
+        "storytelling"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "storyboard-sequencer",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Teaching Tenses, Aitken (pp. 37, 49: Picture Story Reordering)",
+        "700 Classroom Activities, Seymour & Popova (p. 78 Life Plans Sequence)"
+      ],
+      "summary": "Learners drag 4 shuffled comic frames into logical chronological order and snap tense/linker captions underneath each frame.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-two-by-two-matrix-classifier",
+      "title": "2×2 Matrix & Venn Classifier",
+      "category": "mechanics",
+      "path": "mechanics/36-two-by-two-matrix-classifier.md",
+      "topics": [
+        "classification",
+        "register",
+        "adjectives",
+        "countable-uncountable",
+        "contrast"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "grammar",
+        "reading"
+      ],
+      "mechanic_type": "matrix-grid-sort",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (p. 128 Quiet/Loud × Pleasant/Unpleasant, p. 131 Edible/Inedible)"
+      ],
+      "summary": "Two-dimensional 2×2 quadrant or overlapping Venn board for sorting words or expressions across two simultaneous criteria.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-paraphrase-and-register-flipper",
+      "title": "Structure & Register Transformation Flipper",
+      "category": "mechanics",
+      "path": "mechanics/37-paraphrase-and-register-flipper.md",
+      "topics": [
+        "transformations",
+        "paraphrase",
+        "conjunctions",
+        "passive-voice",
+        "reported-speech",
+        "register"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "writing"
+      ],
+      "mechanic_type": "transformation-flipper",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (p. 64 Transformations, p. 77 Despite/Although/However)",
+        "How to Teach Grammar, Thornbury (p. 46: Transformation Tasks)"
+      ],
+      "summary": "Interactive sentence-flipper card where learners rewrite a source sentence into an equivalent target structure with instant color-coded diff highlighting.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-lateral-thinking-enigma",
+      "title": "Lateral-Thinking Enigma & Deduction Clinic",
+      "category": "mechanics",
+      "path": "mechanics/38-lateral-thinking-enigma.md",
+      "topics": [
+        "deduction",
+        "modals-past",
+        "past-perfect",
+        "curiosity",
+        "problem-solving"
+      ],
+      "cefr": [
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "reading",
+        "grammar",
+        "listening"
+      ],
+      "mechanic_type": "enigma-clue-reveal",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (Functions pp. 47-49: Enigma, Classroom Detectives, Lateral Thinking, Tell Me Why)"
+      ],
+      "summary": "Presents a strange 2-line situation ('A man walked into a restaurant, drank one glass of water, and smiled')—learners unlock clues and build logical deductions.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-paragraph-architect-sequencer",
+      "title": "Paragraph Architect & Function Sequencer",
+      "category": "mechanics",
+      "path": "mechanics/39-paragraph-architect-sequencer.md",
+      "topics": [
+        "writing",
+        "paragraph-structure",
+        "cohesion",
+        "organization",
+        "topic-sentence",
+        "linkers"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "writing",
+        "reading"
+      ],
+      "mechanic_type": "drag-sequence-and-tag",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Teach English as a Foreign Language, David Riddell — Unit 14: Writing (jumbled paragraphs & paragraph functions)",
+        "Learning Teaching, Jim Scrivener — Writing chapter (model analysis & structuring)"
+      ],
+      "summary": "Drag-and-drop writing blueprint where learners re-order jumbled sentences or paragraphs into a coherent text and tag each block's communicative role.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-sentence-combiner-and-punctuation-lab",
+      "title": "Sentence Combiner & Punctuation Repair Lab",
+      "category": "mechanics",
+      "path": "mechanics/40-sentence-combiner-and-punctuation-lab.md",
+      "topics": [
+        "writing",
+        "punctuation",
+        "capitalization",
+        "conjunctions",
+        "run-on-sentences",
+        "arabic-l1"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "writing",
+        "grammar"
+      ],
+      "mechanic_type": "inline-token-editor",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Learner English (2nd ed.), Swan & Smith — Arabic Speakers chapter (punctuation & over-coordination)",
+        "Learning Teaching, Jim Scrivener — Writing chapter (Level 2 controlled exercises)",
+        "Teach English as a Foreign Language, David Riddell — Unit 14: Writing"
+      ],
+      "summary": "Interactive sentence workbench where learners break Arabic-L1 run-on 'and' chains, toggle capitals/periods, and combine choppy clauses with target linkers.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-red-pen-detective-error-clinic",
+      "title": "Red-Pen Detective (Selective Error-Code Clinic)",
+      "category": "mechanics",
+      "path": "mechanics/41-red-pen-detective-error-clinic.md",
+      "topics": [
+        "writing",
+        "proofreading",
+        "error-correction-code",
+        "selective-feedback",
+        "spelling",
+        "punctuation",
+        "register"
+      ],
+      "cefr": [
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "writing",
+        "grammar",
+        "spelling"
+      ],
+      "mechanic_type": "hotspot-code-repair",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Teach English as a Foreign Language, David Riddell — Unit 16: Correction (depersonalized class correction & symbols)",
+        "Practical Techniques for Language Teaching, Michael Lewis & Jimmie Hill — Chapter 8.11-8.12: Written correction codes",
+        "Learning Teaching, Jim Scrivener — Writing chapter (selective marking)"
+      ],
+      "summary": "Depersonalized proofreading game where learners hunt 3-5 targeted errors in a sample draft, tag them with standard codes (sp, p, t, wo, reg), and pick the clean fix.",
+      "sections": []
+    },
+    {
+      "id": "mechanic-guided-frame-to-model-builder",
+      "title": "Guided Frame-to-Model Writing Workbench",
+      "category": "mechanics",
+      "path": "mechanics/42-guided-frame-to-model-builder.md",
+      "topics": [
+        "writing",
+        "guided-writing",
+        "process-writing",
+        "scaffolding",
+        "self-check-rubric",
+        "reformulation"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "writing"
+      ],
+      "mechanic_type": "scaffolded-draft-and-rubric",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Learning Teaching, Jim Scrivener — Writing chapter (Levels 3-4 guided & process writing, reformulation)",
+        "Teach English as a Foreign Language, David Riddell — Unit 14: Writing (parallel texts & guided writing)"
+      ],
+      "summary": "3-step SCORM writing workbench moving from idea-chip planning to a scaffolded writing frame, ending with a selective self-check rubric and locked-until-submitted model reveal.",
+      "sections": []
+    },
+    {
+      "id": "prompts-functions-scenarios",
+      "title": "Functional Communication Scenarios Bank (700 Classroom Activities)",
+      "category": "prompts",
+      "path": "prompts/functions-scenarios.md",
+      "topics": [
+        "functions",
+        "advice",
+        "complaints",
+        "requests",
+        "directions",
+        "deductions",
+        "instructions",
+        "telephoning",
+        "job-interview"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "speaking",
+        "listening",
+        "reading",
+        "writing",
+        "grammar"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (Functions, pp. 42-64)"
+      ],
+      "summary": "Ready-made real-world functional scenarios (advice, complaints, directions, deductions, instructions, polite requests, telephoning) ready to plug into any digital mechanic.",
+      "sections": [
+        "1. Advice & Past Mistakes (pp. 42–45)",
+        "2. Buying, Selling & Letters of Complaint (pp. 45–47)",
+        "3. Deductions, Classroom Detectives & Lateral Thinking (pp. 47–49)",
+        "4. Describing Places, Location & Directions (pp. 50–53)",
+        "5. Instructions & \"Know-How\" (pp. 54–56)",
+        "6. Offers, Requests & Telephoning (pp. 60–64)"
+      ]
+    },
+    {
+      "id": "prompts-grammar-context-prompts",
+      "title": "Contextualized Grammar Scenario Prompts Bank",
+      "category": "prompts",
+      "path": "prompts/grammar-context-prompts.md",
+      "topics": [
+        "grammar",
+        "scenarios",
+        "prompts",
+        "tenses",
+        "conditionals",
+        "passive",
+        "quantifiers",
+        "relative-clauses"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "writing",
+        "reading",
+        "speaking"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (Grammar, pp. 65-119)",
+        "Teaching Tenses, Rosemary Aitken (Suggested Contexts)"
+      ],
+      "summary": "High-engagement real-world contexts and sentence stems mapped directly to specific grammar targets for fast lesson storyboarding.",
+      "sections": []
+    },
+    {
+      "id": "prompts-vocabulary-sets-and-wordplay",
+      "title": "Vocabulary Lexical Sets & Spelling-Wordplay Bank",
+      "category": "prompts",
+      "path": "prompts/vocabulary-sets-and-wordplay.md",
+      "topics": [
+        "vocabulary",
+        "lexical-sets",
+        "spelling-bee",
+        "compound-nouns",
+        "collocations",
+        "phrasal-verbs",
+        "odd-one-out"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "reading",
+        "writing",
+        "pronunciation"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (Vocabulary, pp. 120-151)",
+        "Elementary Vocabulary Games, Jill Hadfield (pp. 3, 30 Topics)"
+      ],
+      "summary": "Curated K-12 lexical sets, odd-one-out themes, compound-noun pairs, collocations, and missing-vowel/word-ladder seeds ready for digital games.",
+      "sections": [
+        "1. Core K–12 Lexical Sets (Hadfield 30 Topics + 700 Activities pp. 120–150)",
+        "2. Ready-Made Wordplay & Spelling-Bee Seeds (pp. 126, 142–145, 150–151)"
+      ]
+    },
+    {
+      "id": "prompts-warmers-and-mystery-riddles",
+      "title": "Lesson Hooks, Warmers & Mystery Riddles Bank",
+      "category": "prompts",
+      "path": "prompts/warmers-and-mystery-riddles.md",
+      "topics": [
+        "warmers",
+        "hooks",
+        "riddles",
+        "mysteries",
+        "engagement",
+        "slide-1"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "reading",
+        "listening",
+        "grammar",
+        "vocabulary"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "700 Classroom Activities, Seymour & Popova (pp. 47-49, 53, 109)",
+        "Keep Talking, Friederike Klippel (§2.1 Warming Up, §2.3 Guessing, §3.5 Problem Solving)",
+        "How to Teach Grammar, Thornbury (p. 57: Lost Bag Realia)"
+      ],
+      "summary": "Curiosity-driven Slide 1–2 lesson openers (lost bag detective, freeze-frame clues, enigmas, and quick warmers) tailored for Noro introductions.",
+      "sections": []
+    },
+    {
+      "id": "standard-arabic-learner-pedagogy-notes",
+      "title": "Pedagogical & Cultural Calibration for Arabic-Speaking Learners",
+      "category": "standards",
+      "path": "standards/arabic-learner-pedagogy-notes.md",
+      "topics": [
+        "arabic-l1",
+        "culture",
+        "vocabulary-load",
+        "scaffolding",
+        "literacy"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "reading",
+        "writing",
+        "vocabulary",
+        "grammar"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "core",
+      "sources": [
+        "Learner English (2nd ed.), Swan & Smith — Arabic Speakers chapter by Bernard Smith (pp. 195-213)"
+      ],
+      "summary": "Instructional design calibration for Saudi/Arab K-12 learners covering lexical load, morphology scaffolding, script/orthography, and tone.",
+      "sections": []
+    },
+    {
+      "id": "standard-arabic-pronunciation-and-spelling-profile",
+      "title": "Arabic-L1 Pronunciation & Spelling Diagnostic Profile",
+      "category": "standards",
+      "path": "standards/arabic-pronunciation-and-spelling-profile.md",
+      "topics": [
+        "arabic-l1",
+        "pronunciation",
+        "word-stress",
+        "consonant-clusters",
+        "vowels",
+        "spelling"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "pronunciation",
+        "listening",
+        "reading",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "core",
+      "sources": [
+        "Teaching English Pronunciation, Joanne Kenworthy (Part Two: Arabic, pp. 123-126)",
+        "Learner English, Swan & Smith (pp. 195-200)"
+      ],
+      "summary": "Targeted pronunciation and spelling checklist for Arabic-speaking learners covering word-stress transfer, weak forms, clusters, vowels, and consonants.",
+      "sections": [
+        "1. Rhythm, Weak Forms & Sentence Stress (High Priority)",
+        "2. Predictable Word-Stress Transfer Traps (High Priority)",
+        "3. Consonant Clusters & Linkage (High Priority)",
+        "4. High-Priority Vowel & Consonant Contrasts"
+      ]
+    },
+    {
+      "id": "standard-cassial-lesson-planning",
+      "title": "CASSIAL Tense-Planning Framework & Audio Guardrails",
+      "category": "standards",
+      "path": "standards/cassial-lesson-planning.md",
+      "topics": [
+        "lesson-planning",
+        "cassial",
+        "sequencing",
+        "phonetics",
+        "sulafat-audio"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "listening",
+        "pronunciation"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Teaching Tenses, Rosemary Aitken (1992, pp. 4-8)"
+      ],
+      "summary": "Aitken's 7-step CASSIAL pre-build checklist for grammar modules plus spoken-form and phonetic rules for Sulafat voice scripts.",
+      "sections": [
+        "Sulafat Audio & Contraction Guardrails (Aitken pp. 11–15, 35)"
+      ]
+    },
+    {
+      "id": "standard-ccq-and-timeline-design",
+      "title": "CCQ & Visual Timeline Design Standard",
+      "category": "standards",
+      "path": "standards/ccq-and-timeline-design.md",
+      "topics": [
+        "ccq",
+        "timelines",
+        "concept-checking",
+        "visual-design",
+        "pedagogy"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "reading"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Concept Questions and Time Lines, Graham Workman (pp. 1-14)"
+      ],
+      "summary": "Actionable rules for writing effective Concept Checking Questions and drawing consistent SVG timelines in Ajyal Al-Mawaheb interactive lessons.",
+      "sections": [
+        "1. Purpose & Placement (Workman p. 1)",
+        "2. Standard SVG Timeline Notation (Workman pp. 2–3)",
+        "3. The 10 Rules for Writing CCQs (Workman p. 7)"
+      ]
+    },
+    {
+      "id": "standard-grammar-teaching-principles",
+      "title": "Core Grammar Pedagogy & Rule-Writing Standards",
+      "category": "standards",
+      "path": "standards/grammar-teaching-principles.md",
+      "topics": [
+        "pedagogy",
+        "rule-writing",
+        "practice-staging",
+        "error-feedback",
+        "e-factor",
+        "a-factor"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "How to Teach Grammar, Scott Thornbury (1999, Chapters 2, 3, 6, 7, 10)"
+      ],
+      "summary": "Thornbury's 6 Rules of Thumb, E-Factor/A-Factor, Swan's 6 criteria for learner-friendly rules, and practice/feedback principles for PEDAGOGY.md.",
+      "sections": [
+        "1. Thornbury's 6 Rules of Thumb (Ch. 10, p. 153)",
+        "2. Swan's 6 Criteria for Learner-Friendly Rules (Ch. 3, p. 32)",
+        "3. Practice Staging & Error Feedback (Ch. 6 & 7)",
+        "4. Mandatory Grammar Pronunciation Stage (`PEDAGOGY.md` B1)"
+      ]
+    },
+    {
+      "id": "standard-lesson-staging-esa-and-ttt",
+      "title": "Lesson Staging Architecture — ESA, Test-Teach-Test & Age Calibration",
+      "category": "standards",
+      "path": "standards/lesson-staging-esa-and-ttt.md",
+      "topics": [
+        "lesson-staging",
+        "esa",
+        "engage-study-activate",
+        "test-teach-test",
+        "ppp",
+        "tbl",
+        "age-calibration",
+        "instructions",
+        "monitoring"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "grammar",
+        "vocabulary",
+        "reading",
+        "listening",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "How to Teach English, Jeremy Harmer — Chapter 4: How to Describe Learning and Teaching (ESA, pp. 24-33) & Chapter 6 (pp. 52-67)",
+        "Teach English as a Foreign Language, David Riddell — Unit 6: Teaching Grammar via Test Teach Test",
+        "Teaching Practice Handbook, Roger Gower, Diane Phillips & Steve Walters — Chapter 2 (Controlled/Guided/Free & Instructions)",
+        "The Practice of English Language Teaching (3rd ed.), Jeremy Harmer — Chapter 3: Describing Learners (Age, pp. 37-40)"
+      ],
+      "summary": "Master lesson-staging selector comparing Harmer's ESA sequences (Straight Arrows, Boomerang, Patchwork), Riddell's Test-Teach-Test, Gower's Controlled-to-Free progression, and Young vs. Teen design calibration.",
+      "sections": [
+        "1. Harmer's ESA Framework (*How to Teach English*, Ch. 4)",
+        "2. Test–Teach–Test (TTT) for Interactive Diagnostics (Riddell, Unit 6)",
+        "3. Practice Progression & Instruction Hygiene (Gower et al., Ch. 2)",
+        "4. Young (6–11) vs. Teen (12–18) Calibration (Harmer, *Practice of ELT*, Ch. 3)"
+      ]
+    },
+    {
+      "id": "standard-listening-methodology",
+      "title": "Receptive Skills Methodology — Listening & Sulafat Audio Staging",
+      "category": "standards",
+      "path": "standards/listening-methodology.md",
+      "topics": [
+        "listening",
+        "receptive-skills",
+        "gist",
+        "specific-information",
+        "audio-staging",
+        "sulafat-audio",
+        "minimal-pairs",
+        "pre-teaching-vocabulary",
+        "flip-card"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "listening",
+        "pronunciation"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Teach English as a Foreign Language, David Riddell — Unit 12: Receptive Skills 2: Listening",
+        "Practical Techniques for Language Teaching, Michael Lewis & Jimmie Hill — Chapter 5: Techniques — Listening",
+        "Teaching Practice Handbook, Roger Gower, Diane Phillips & Steve Walters — Chapter 2"
+      ],
+      "summary": "Staged listening methodology tailored to Sulafat RP audio: Single-Slide MPF Flip-Card pre-teach for 3-5 blocking words, pre-listening prediction, short audio chunks, gist-before-detail replay loops, sound discrimination, and delayed transcript reveal.",
+      "sections": [
+        "1. Listening Sub-Skills to Target Explicitly",
+        "2. The 5-Stage Listening Sequence",
+        "3. SCORM & Sulafat Audio Design Guardrails"
+      ]
+    },
+    {
+      "id": "standard-pronunciation-and-sulafat-audio-standards",
+      "title": "Pronunciation, Intelligibility & Sulafat Audio Design Standard",
+      "category": "standards",
+      "path": "standards/pronunciation-and-sulafat-audio-standards.md",
+      "topics": [
+        "pronunciation",
+        "intelligibility",
+        "word-stress",
+        "weak-forms",
+        "spelling-rules",
+        "sulafat-audio"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "pronunciation",
+        "listening",
+        "vocabulary"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Teaching English Pronunciation, Joanne Kenworthy (1987, Chapters 1-6)"
+      ],
+      "summary": "Kenworthy's intelligibility-first hierarchy (stress, rhythm, weak forms, key contrasts) and English sound-to-spelling rules for Sulafat audio & Spelling Bee.",
+      "sections": [
+        "1. Intelligibility First (Kenworthy Ch. 1–2)",
+        "2. Practical Rules to Teach Visually on Slides (Kenworthy Ch. 4–5)",
+        "3. Sulafat Audio Script Rules"
+      ]
+    },
+    {
+      "id": "standard-reading-methodology",
+      "title": "Receptive Skills Methodology — Reading (SCORM & Interactive Lessons)",
+      "category": "standards",
+      "path": "standards/reading-methodology.md",
+      "topics": [
+        "reading",
+        "receptive-skills",
+        "skimming",
+        "scanning",
+        "intensive-reading",
+        "pre-teaching-vocabulary",
+        "flip-card",
+        "scaffolding"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "reading",
+        "vocabulary"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Teach English as a Foreign Language, David Riddell — Unit 11: Receptive Skills 1: Reading",
+        "Practical Techniques for Language Teaching, Michael Lewis & Jimmie Hill — Chapter 10: Techniques — Texts",
+        "How to Teach English, Jeremy Harmer — Chapter 7: How to Teach Reading"
+      ],
+      "summary": "5-stage receptive reading methodology (Single-Slide MPF Flip-Card pre-teach for 3-5 blocking words, schema lead-in, task-before-text gist/scan, intensive detail/inference, post-reading response) adapted for self-paced SCORM 1.2 modules.",
+      "sections": [
+        "1. The 5-Stage Reading Sequence",
+        "2. Core Guardrails for Interactive SCORM Slides"
+      ]
+    },
+    {
+      "id": "standard-speaking-methodology",
+      "title": "Productive Skills Methodology — Speaking (Fluency vs. Accuracy & Solo SCORM Adaptation)",
+      "category": "standards",
+      "path": "standards/speaking-methodology.md",
+      "topics": [
+        "speaking",
+        "productive-skills",
+        "fluency",
+        "accuracy",
+        "role-play",
+        "shadowing",
+        "error-correction"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "speaking",
+        "pronunciation"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Teach English as a Foreign Language, David Riddell — Unit 13: Productive Skills 1: Speaking",
+        "Practical Techniques for Language Teaching, Michael Lewis & Jimmie Hill — Chapter 6: Speechwork, Chapter 8: Correction, Chapter 11: Conversation",
+        "Teaching Practice Handbook, Roger Gower, Diane Phillips & Steve Walters — Chapter 2"
+      ],
+      "summary": "Fluency vs. accuracy separation, 3-stage speaking setup (before/during/after), delayed correction rules, and practical solo SCORM adaptations using Sulafat shadowing and Noro role-play turns.",
+      "sections": [
+        "1. Accuracy vs. Fluency — Never Mix Aims Without Saying So",
+        "2. The 3-Stage Speaking Framework",
+        "3. Adapting Speaking for Self-Paced SCORM 1.2 Modules"
+      ]
+    },
+    {
+      "id": "standard-vocabulary-3-stage-progression",
+      "title": "3-Stage Vocabulary & Game Design Standard",
+      "category": "standards",
+      "path": "standards/vocabulary-3-stage-progression.md",
+      "topics": [
+        "vocabulary",
+        "game-design",
+        "memorising",
+        "personalising",
+        "communicating",
+        "pedagogy"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "speaking",
+        "reading"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [
+        "Elementary Vocabulary Games, Jill Hadfield (Introduction pp. 4-5)",
+        "Elementary Communication Games, Jill Hadfield (Introduction p. 4)"
+      ],
+      "summary": "Hadfield's 3-stage vocabulary retention model (Memorising → Personalising → Communicating) and game-variety rules for interactive lessons.",
+      "sections": [
+        "1. The 3 Processes Required to Retain a New Word (Hadfield pp. 4–5)",
+        "2. Linguistic vs. Communicative Games (Hadfield p. 4)"
+      ]
+    },
+    {
+      "id": "standard-vocabulary-mpf-methodology",
+      "title": "Vocabulary Methodology — MPF Flip-Card, Lexical Chunks & Pure Vocabulary Lesson Pattern",
+      "category": "standards",
+      "path": "standards/vocabulary-mpf-methodology.md",
+      "topics": [
+        "vocabulary",
+        "mpf",
+        "flip-card",
+        "meaning-pronunciation-form",
+        "collocation",
+        "lexical-chunks",
+        "polysemy",
+        "connotation",
+        "active-passive-vocab",
+        "pre-teaching-vocabulary"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "vocabulary",
+        "pronunciation",
+        "spelling"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "core",
+      "sources": [
+        "Teach English as a Foreign Language, David Riddell — Unit 7: Teaching Vocabulary",
+        "Practical Techniques for Language Teaching, Michael Lewis & Jimmie Hill — Chapter 9: Techniques — Vocabulary",
+        "The Practice of English Language Teaching (3rd ed.), Jeremy Harmer — Chapter 2: Describing Language (Vocabulary, pp. 16-22)",
+        "Elementary Vocabulary Games, Jill Hadfield (Introduction pp. 4-5)"
+      ],
+      "summary": "Comprehensive vocabulary standard defining the Ajyal Single-Slide MPF Flip-Card UI pattern, full Pure Vocabulary Lesson arc (MPF + Memorising -> Personalising -> Communicating), lexical chunks, and active vs. passive calibration.",
+      "sections": [
+        "1. The Ajyal Single-Slide MPF Flip-Card Standard",
+        "2. Pure Vocabulary Lesson Pattern (Slide-by-Slide Arc)",
+        "3. Linguistic & Lexical-Chunk Guardrails"
+      ]
+    },
+    {
+      "id": "standard-writing-methodology",
+      "title": "Productive Skills Methodology — Writing (Process + Genre + Scaffolding for SCORM)",
+      "category": "standards",
+      "path": "standards/writing-methodology.md",
+      "topics": [
+        "writing",
+        "productive-skills",
+        "process-writing",
+        "genre-model",
+        "guided-writing",
+        "scaffolding-spectrum",
+        "paragraph-structure",
+        "register",
+        "punctuation",
+        "error-correction-code",
+        "selective-feedback"
+      ],
+      "cefr": [
+        "A1",
+        "A2",
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "writing",
+        "spelling",
+        "grammar"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "core",
+      "sources": [
+        "Teach English as a Foreign Language, David Riddell — Units 14, 15 & 16: Writing, Mistakes & Correction",
+        "Learning Teaching, Jim Scrivener — Writing chapter (5-level scaffolding spectrum, process loop, audience, selective feedback — established framework)",
+        "Practical Techniques for Language Teaching, Michael Lewis & Jimmie Hill — Chapter 8: Techniques — Correction (written codes & sentence clinics)",
+        "Learner English (2nd ed.), Swan & Smith — Arabic Speakers chapter (script, punctuation, spelling, coordination)"
+      ],
+      "summary": "Complete K-12 interactive writing standard uniting Scrivener's 5-level scaffolding spectrum and process loop with Riddell's genre/model staging, Arabic-L1 discourse/mechanics guardrails, selective feedback, and auto-checkable SCORM mechanics.",
+      "sections": [
+        "1. Scrivener's 5-Level Scaffolding Spectrum (CEFR & Age Calibration)",
+        "2. The 6-Stage Ajyal Interactive Writing Lesson Arc",
+        "3. Selective Feedback & \"Positive Mistakes\" Rules (Riddell Units 15–16, Scrivener, Lewis & Hill)",
+        "4. Arabic-L1 Writing & Discourse Guardrails (Swan & Smith; Riddell Unit 15)"
+      ]
+    },
+    {
+      "id": "writing-workshop-v1.3-guardrails",
+      "title": "Writing Workshop V1.3 Guardrails",
+      "category": "standards",
+      "path": "standards/writing-workshop-v1.3-guardrails.md",
+      "topics": [],
+      "cefr": [],
+      "age_bands": [
+        "Young (6-11)",
+        "Teen (12-18)"
+      ],
+      "skills": [],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "",
+      "sources": [],
+      "summary": "",
+      "sections": []
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+ "schema": 1,
+ "lesson_id": "EW5.U3.WRITING.P46",
+ "title": "The Channel Tunnel Feature",
+ "lang": "en",
+ "score": "first-try final check, 0-100; 100 + passed = mastered first try; under 100 + passed = mastered after extra practice",
+ "bands": [
+  {
+   "band": "achieved",
+   "colour": "green",
+   "min": 85,
+   "status": "passed",
+   "label": "Achieved"
+  },
+  {
+   "band": "developing",
+   "colour": "amber",
+   "min": 45,
+   "status": "incomplete",
+   "label": "Developing"
+  },
+  {
+   "band": "needs-support",
+   "colour": "red",
+   "min": 0,
+   "status": "failed",
+   "label": "Needs support"
+  },
+  {
+   "band": "skipped",
+   "colour": "grey",
+   "status": "not attempted",
+   "label": "Skipped"
+  },
+  {
+   "band": "done",
+   "colour": "green",
+   "status": "completed",
+   "label": "Done",
+   "for": "affective objectives (no score)"
+  }
+ ],
+ "order": "show objectives that are not green first",
+ "objectives": [
+  {
+   "id": "O1",
+   "full_id": "EW5.U3.WRIT.O1",
+   "type": "cognitive",
+   "title": "Identify 2-paragraph factual explanation structure and model features"
+  },
+  {
+   "id": "O2",
+   "full_id": "EW5.U3.WRIT.O2",
+   "type": "skill",
+   "title": "Combine clauses cleanly using capitals, full stops, linkers, and passive voice"
+  },
+  {
+   "id": "O3",
+   "full_id": "EW5.U3.WRIT.O3",
+   "type": "cognitive",
+   "title": "Spot and repair punctuation (P), spelling (SP), and grammar (G) errors"
+  },
+  {
+   "id": "O4",
+   "full_id": "EW5.U3.WRIT.O4",
+   "type": "skill",
+   "title": "Plan, draft, revise, and publish a 2-paragraph Channel Tunnel feature"
+  },
+  {
+   "id": "A1",
+   "full_id": "EW5.U3.WRIT.A1",
+   "type": "affective",
+   "title": "Practise care, accuracy, and engineering craftsmanship in writing"
+  }
+ ]
+}

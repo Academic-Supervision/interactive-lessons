@@ -171,27 +171,17 @@
         omarLine: 'Whoa, Dad! Look out the window! That stone bridge is huge! Who built all of this?',
         dadLine: 'Engineers and workers, Omar! Wait till you see how giant stone bridges are built.',
         omarAudio: 'sit_omar_1',
-        dadAudio: 'sit_dad_1'
-      },
-
-      // 2. Real-Life Situation Part 2 (Eye-level straight-on view in front of the green sign)
-      {
-        id: 'scr_situation_2',
-        type: 'situation_sign',
-        stage_id: 'stage_1_hook',
-        pathType: 'core',
-        badge: 'Roadside Discovery • Look Closer',
-        title: 'The stone bridge sign',
-        cue: 'Tap a line to hear it.',
-        guideIntro: 'Look closely at the Stone Bridge sign! Notice what comes first in every sentence. Tap any sentence to hear it!',
-        image: 'assets/bridge_sign_front.jpg',
+        dadAudio: 'sit_dad_1',
+        signBadge: 'Roadside Discovery • Look Closer',
+        signTitle: 'Which words come first?',
+        signCue: 'Tap a line to hear it.',
+        signGuideIntro: 'Look closely at the Stone Bridge sign! Notice what comes first in every sentence. Tap any sentence to hear it!',
+        signGuideAudio: 'guide_scr_situation_2',
         models: [
           {
             plain: 'This bridge is made of stone.',
             detailBadge: '🏛️ Material: Sandstone',
             detailNote: 'Focus on WHAT the bridge is made of (carved stone).',
-            pinLeft: '20%',
-            pinTop: '44%',
             parts: [
               { text: 'This bridge', role: 'obj' },
               { text: 'is', role: 'be' },
@@ -204,8 +194,6 @@
             plain: 'Large stones are cut by workers.',
             detailBadge: '🪨 Cut Masonry Blocks',
             detailNote: 'Notice "Large stones" comes first — workers cut them!',
-            pinLeft: '14%',
-            pinTop: '34%',
             parts: [
               { text: 'Large stones', role: 'obj' },
               { text: 'are', role: 'be' },
@@ -218,8 +206,6 @@
             plain: 'Large bridges are designed by engineers.',
             detailBadge: '📐 Arch Engineering',
             detailNote: 'Focus on the grand arched structure spanning the canyon.',
-            pinLeft: '78%',
-            pinTop: '38%',
             parts: [
               { text: 'Large bridges', role: 'obj' },
               { text: 'are', role: 'be' },
@@ -467,6 +453,68 @@
         ]
       },
 
+      // 9b. Receptive Grammar Interpretation Task (Thornbury Ch. 6 / passive-voice.md)
+      {
+        id: 'scr_interpret_1',
+        type: 'concept',
+        stage_id: 'stage_2_discovery',
+        pathType: 'core',
+        objective_id: 'EW5.U3.GRAM.O3',
+        badge: 'Meaning Check • Who Does It?',
+        title: 'Who does the action?',
+        cue: 'Read the passive sentence and choose what really happens.',
+        guideIntro: 'Read the passive sentence carefully. Even though large stones come first, who really does the cutting?',
+        image: 'assets/hero_stone_bridge.jpg',
+        sentence: [
+          { text: 'Large stones', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'cut', role: 'v3' }, { text: 'by workers.', role: 'agent' }
+        ],
+        sentenceAudio: 'pb_stone_cut',
+        sentencePlain: 'Large stones are cut by workers.',
+        question: 'What really happens in this sentence?',
+        audio: 'pb_stone_cut',
+        maxAttempts: 2,
+        options: [
+          { iconKey: 'workers', text: 'Workers cut the large stones.', isCorrect: true, feedback: 'Yes! The stones come first, and workers do the cutting.' },
+          { iconKey: 'bridge', text: 'Large stones cut the workers.', isCorrect: false, misconception: 'ERR_PASSIVE_AGENT_SWAP', hint: 'Look at "by workers" — who does the action, and what receives it?' }
+        ]
+      },
+
+      // 9c. Say the marker sentences (Meaning → PRONUNCIATION → Form; knowledge/standards/grammar-teaching-principles.md §4)
+      // Listen 3 times → record → on-device pronunciation match (SpeechEngineRouter, ARCHITECTURE §4.15).
+      // keyWords = the target form that must be said clearly (be + V3), so "design" never passes for "designed".
+      {
+        id: 'scr_say_marker',
+        type: 'speak',
+        stage_id: 'stage_2_discovery',
+        pathType: 'core',
+        badge: 'Say It • Marker Sentences',
+        title: 'Say the bridge sentences',
+        cue: 'Listen three times, then record the sentence.',
+        guideIntro: 'Listen to the teacher three times. Notice how are and by are short and light. Then tap Record me and say it.',
+        guideAudio: 'guide_scr_say_marker',
+        retryAudio: 'hint_say_again',
+        listenTimes: 3,
+        autoCheck: true,
+        items: [
+          { text: 'Large bridges are designed by engineers.', audio: 'lab_pas_1', image: 'assets/suspension_bridge.jpg',
+            keyWords: ['are', 'designed'],
+            stressTip: 'Say "are" and "by" short and light. Finish "designed" with a clear d.',
+            stressWords: [
+              { text: 'Large', strong: true }, { text: 'BRIDges', strong: true }, { text: 'are', strong: false },
+              { text: 'deSIGNED', strong: true }, { text: 'by', strong: false }, { text: 'engiNEERS.', strong: true }
+            ],
+            parts: [{ text: 'Large bridges', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'designed', role: 'v3' }, { text: 'by engineers.', role: 'agent' }] },
+          { text: 'This bridge is made of stone.', audio: 'pb_model_1', image: 'assets/hero_stone_bridge.jpg',
+            keyWords: ['is', 'made'],
+            stressTip: 'Say "is" and "of" short and light. Stress BRIDGE, MADE and STONE.',
+            stressWords: [
+              { text: 'This', strong: false }, { text: 'BRIDGE', strong: true }, { text: 'is', strong: false },
+              { text: 'MADE', strong: true }, { text: 'of', strong: false }, { text: 'STONE.', strong: true }
+            ],
+            parts: [{ text: 'This bridge', role: 'obj' }, { text: 'is', role: 'be' }, { text: 'made', role: 'v3' }, { text: 'of stone.', role: 'rest' }] }
+        ]
+      },
+
       // 10. Interactive Grammar Rule Builder (Arrange 4 blocks first + Live Simulation + 6 Verbs)
       {
         id: 'scr_rule_anchor',
@@ -475,7 +523,7 @@
         pathType: 'core',
         badge: 'Build the Grammar Rule',
         title: 'Build the passive recipe',
-        cue: 'Put the 4 blocks in order, then explore V3 verbs.',
+        cue: 'Order the four blocks, then explore the third forms.',
         guideIntro: 'Put the four passive building blocks in order first, then check your recipe!',
         guideAudio: 'formula_arrange_instr',
         demoAudio: 'formula_arrange_demo',
@@ -487,7 +535,7 @@
           { id: 'f_obj', part: 'Thing / Receiver', role: 'Moves First', sample: 'Bridges', cls: 'm-obj' },
           { id: 'f_be', part: 'is / are', role: 'Helper "be"', sample: 'are', cls: 'm-be' },
           { id: 'f_v3', part: 'Verb (V3)', role: 'Past Participle', sample: 'designed', cls: 'm-v3' },
-          { id: 'f_agent', part: '(by ... / place)', role: 'Optional', sample: 'by engineers.', cls: 'm-agent' }
+          { id: 'f_agent', part: '(by ... / place)', role: 'Drop "by someone"', sample: 'by engineers.', cls: 'm-agent' }
         ],
         verbs: [
           { v1: 'design', v2: 'designed', v3: 'designed', reg: true, audio: 'v3_design' },
@@ -633,10 +681,10 @@
           },
           {
             iconKey: 'gear',
-            text: 'make',
+            text: 'made',
             isCorrect: false,
             misconception: 'ERR_MISSING_BE_VERB',
-            hint: 'A bridge cannot make itself! Use is / are + V3.'
+            hint: 'The bridge receives the action — add is or are before made!'
           }
         ]
       },
@@ -706,10 +754,10 @@
             hint: '"Wood" is uncountable, like "bread". Is it one thing or many?'
           },
           {
-            text: 'using',
+            text: 'used',
             isCorrect: false,
             misconception: 'ERR_MISSING_BE_VERB',
-            hint: 'Don\'t forget the helper verb "is/are" + V3!'
+            hint: 'Passive needs two parts: add is or are before used!'
           }
         ]
       },
@@ -769,6 +817,43 @@
         ]
       },
 
+      // 17b. Arabic-L1 Preposition Trap: by (doer) vs with (material/tool)
+      {
+        id: 'scr_by_with',
+        type: 'mcq',
+        stage_id: 'stage_4_practice',
+        pathType: 'core',
+        objective_id: 'EW5.U3.GRAM.O3',
+        badge: 'Guided Practice • by vs with',
+        title: 'Doer or material?',
+        cue: 'Choose the right word before earth.',
+        guideIntro: 'Watch closely! Use by for the doer, and with for the material or tool. Choose the right word.',
+        image: 'assets/tunnel_construction.jpg',
+        prompt: 'The huge tubes are covered ___ earth by bulldozers.',
+        audio: 'off_tunnel_step3',
+        hideAudioUntilSolved: true,
+        maxAttempts: 3,
+        options: [
+          {
+            text: 'with',
+            isCorrect: true,
+            feedback: 'Spot on! Use "with" for the material (earth) and "by" for the doer (bulldozers).'
+          },
+          {
+            text: 'by',
+            isCorrect: false,
+            misconception: 'ERR_BY_INSTEAD_OF_WITH',
+            hint: 'Bulldozers are the doer ("by bulldozers"). Which small word goes before a tool or material?'
+          },
+          {
+            text: 'from',
+            isCorrect: false,
+            misconception: 'ERR_WRONG_PREPOSITION',
+            hint: 'Think of the tunnel sentence: the tubes are covered ___ earth.'
+          }
+        ]
+      },
+
       // 18. Word-Tile Sentence Builder + V3 Discovery Check
       {
         id: 'scr_tile_builder',
@@ -797,16 +882,26 @@
         objective_id: 'EW5.U3.GRAM.O4',
         badge: "Passive Questions (PB p. 43)",
         clue: 'Where – bridges – built?',
-        cue: 'Choose the right passive question.',
+        cue: 'Build the passive question from the tiles.',
+        questionTiles: ['bridges', 'are', 'Where', 'built?', 'is'],
+        questionTarget: ['Where', 'are', 'bridges', 'built?'],
+        questionTraps: {
+          is: { misconception: 'ERR_PLURAL_IS_INSTEAD_OF_ARE', hintAudio: 'hint_check_be_v3', hint: '"Bridges" is plural (more than one), so use "are" instead of "is".' }
+        },
         guideIntro: 'Site Inspector challenge! Use the clue Where, bridges, built, and pick the correct passive question.',
         questionAudio: 'qa_q1',
         answerAudio: 'qa_a1',
         questionOptions: [
           { text: 'Where are bridges built?', isCorrect: true },
-          { text: 'Where bridges are built?', isCorrect: false, misconception: 'ERR_Q_AUX_ORDER', hint: 'In a question, "are" jumps BEFORE "bridges": Where + are + bridges...?' },
-          { text: 'Where is bridges built?', isCorrect: false, misconception: 'ERR_PLURAL_IS_INSTEAD_OF_ARE', hint: '"bridges" is plural! Use "are".' }
+          { text: 'Where bridges are built?', isCorrect: false, misconception: 'ERR_Q_AUX_ORDER', hintAudio: 'hint_question_order', hint: 'In a passive question, put the helper verb ("are") BEFORE the thing ("bridges").' },
+          { text: 'Where is bridges built?', isCorrect: false, misconception: 'ERR_PLURAL_IS_INSTEAD_OF_ARE', hintAudio: 'hint_check_be_v3', hint: '"Bridges" is plural (more than one), so use "are" instead of "is".' }
         ],
         answerBox: ['across rivers', 'by engineers', 'for lifting things', 'in a bakery'],
+        answerHints: {
+          'by engineers': '"By engineers" tells WHO builds bridges, not WHERE they are built.',
+          'for lifting things': '"For lifting things" tells WHAT something is used for, not WHERE bridges are built.',
+          'in a bakery': 'That is a place, but bread is baked in a bakery — think of where bridges are built!'
+        },
         correctPhrase: 'across rivers',
         fullAnswer: 'Bridges are built across rivers.'
       },
@@ -820,16 +915,26 @@
         objective_id: 'EW5.U3.GRAM.O4',
         badge: "Passive Questions (PB p. 43)",
         clue: 'What – a crane – used for?',
-        cue: 'Choose the right passive question.',
+        cue: 'Build the passive question from the tiles.',
+        questionTiles: ['a crane', 'is', 'What', 'used', 'for?', 'are'],
+        questionTarget: ['What', 'is', 'a crane', 'used', 'for?'],
+        questionTraps: {
+          are: { misconception: 'ERR_SINGULAR_ARE_INSTEAD_OF_IS', hintAudio: 'hint_check_be_v3', hint: '"A crane" is singular (one machine), so use "is" instead of "are".' }
+        },
         guideIntro: 'Second Inspector challenge! Use What, a crane, used for to choose the right passive question.',
         questionAudio: 'qa_q3',
         answerAudio: 'qa_a3',
         questionOptions: [
           { text: 'What is a crane used for?', isCorrect: true },
-          { text: 'What are a crane used for?', isCorrect: false, misconception: 'ERR_SINGULAR_ARE_INSTEAD_OF_IS', hint: '"a crane" is ONE machine! Use "is".' },
-          { text: 'What is a crane used?', isCorrect: false, misconception: 'ERR_MISSING_PREPOSITION_BY_FOR', hint: 'Keep "for" at the end — "used for" asks the purpose!' }
+          { text: 'What are a crane used for?', isCorrect: false, misconception: 'ERR_SINGULAR_ARE_INSTEAD_OF_IS', hintAudio: 'hint_check_be_v3', hint: '"A crane" is singular (one machine), so use "is" instead of "are".' },
+          { text: 'What is a crane used?', isCorrect: false, misconception: 'ERR_MISSING_PREPOSITION_BY_FOR', hintAudio: 'hint_question_order', hint: 'Keep "for" at the end — "used for" asks about the purpose of a crane.' }
         ],
         answerBox: ['across rivers', 'by engineers', 'for lifting things', 'in a bakery'],
+        answerHints: {
+          'across rivers': '"Across rivers" tells WHERE something is, not WHAT a crane is used for.',
+          'by engineers': '"By engineers" tells WHO does it, not WHAT a crane is used for.',
+          'in a bakery': '"In a bakery" tells WHERE bread is baked, not WHAT a crane is used for.'
+        },
         correctPhrase: 'for lifting things',
         fullAnswer: 'A crane is used for lifting things.'
       },
@@ -1043,7 +1148,7 @@
         options: [
           { text: 'are found', isCorrect: true },
           { text: 'is found', isCorrect: false, misconception: 'ERR_PLURAL_IS_INSTEAD_OF_ARE' },
-          { text: 'find', isCorrect: false, misconception: 'ERR_MISSING_BE_VERB' }
+          { text: 'found', isCorrect: false, misconception: 'ERR_MISSING_BE_VERB' }
         ]
       },
       {
@@ -1065,7 +1170,7 @@
         options: [
           { text: 'is sold', isCorrect: true },
           { text: 'are sold', isCorrect: false, misconception: 'ERR_UNCOUNTABLE_ARE' },
-          { text: 'sells', isCorrect: false, misconception: 'ERR_MISSING_BE_VERB' }
+          { text: 'sold', isCorrect: false, misconception: 'ERR_MISSING_BE_VERB' }
         ]
       },
       {
@@ -1247,7 +1352,7 @@
           options: [
             { text: 'Right after the question word (Where is…)', isCorrect: true, feedback: 'Exactly! Question word + is / are + thing + V3 ?' },
             { text: 'At the end of the question', isCorrect: false, hint: 'Look again at step 3: is / are jumps near the front.' },
-            { text: 'After the V3', isCorrect: false, hint: 'The V3 stays near the end. Watch where is / are moved in step 3.' }
+            { text: 'After the 3rd form (V3)', isCorrect: false, hint: 'The 3rd form stays near the end. Watch where is / are moved in step 3.' }
           ]
         }
       },
@@ -1295,38 +1400,64 @@
         cue: 'Listen, record yourself, then compare.',
         guideIntro: 'Now it\'s your turn to speak! Listen to the teacher, record yourself, then compare the two.',
         guideAudio: 'guide_scr_speak',
+        retryAudio: 'hint_say_again',
+        autoCheck: true,
         items: [
           { text: 'Large stones are cut by workers.', audio: 'pb_stone_cut', image: 'assets/hero_stone_bridge.jpg',
+            keyWords: ['are', 'cut'],
+            stressTip: 'Keep "are" and "by" light and quick — stress the bold words.',
+            stressWords: [
+              { text: 'Large', strong: true }, { text: 'STONES', strong: true }, { text: 'are', strong: false },
+              { text: 'CUT', strong: true }, { text: 'by', strong: false }, { text: 'WORKers.', strong: true }
+            ],
             parts: [{ text: 'Large stones', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'cut', role: 'v3' }, { text: 'by workers.', role: 'agent' }] },
           { text: 'Large bridges are designed by engineers.', audio: 'lab_pas_1', image: 'assets/suspension_bridge.jpg',
+            keyWords: ['are', 'designed'],
+            stressTip: 'Keep "are" and "by" light and quick — stress the bold words.',
+            stressWords: [
+              { text: 'Large', strong: true }, { text: 'BRIDges', strong: true }, { text: 'are', strong: false },
+              { text: 'deSIGNED', strong: true }, { text: 'by', strong: false }, { text: 'engiNEERS.', strong: true }
+            ],
             parts: [{ text: 'Large bridges', role: 'obj' }, { text: 'are', role: 'be' }, { text: 'designed', role: 'v3' }, { text: 'by engineers.', role: 'agent' }] },
           { text: 'Bread is made by bakers.', audio: 'lab_pas_3', image: 'assets/scene_bread_basket.jpg',
+            keyWords: ['is', 'made'],
+            stressTip: 'Keep "is" and "by" light and quick — stress the bold words.',
+            stressWords: [
+              { text: 'BREAD', strong: true }, { text: 'is', strong: false }, { text: 'MADE', strong: true },
+              { text: 'by', strong: false }, { text: 'BAKers.', strong: true }
+            ],
             parts: [{ text: 'Bread', role: 'obj' }, { text: 'is', role: 'be' }, { text: 'made', role: 'v3' }, { text: 'by bakers.', role: 'agent' }] }
         ]
       },
 
-      // Fluency round with familiar language only (PEDAGOGY A5, Nation's fluency strand)
+      // Mission 1 Game: Noro's Luminous Quest — Past Participle Diamonds
       {
-        id: 'scr_fluency',
-        type: 'quick_round',
-        mode: 'fluency',
+        id: 'scr_game_diamonds',
+        type: 'game_embed',
         stage_id: 'stage_4_practice',
         pathType: 'core',
-        badge: 'Speed Round • Fluency',
-        title: 'Speed round',
-        cue: 'Answer fast and keep going.',
-        guideIntro: 'Speed round! Answer as fast as you can. Don\'t worry about mistakes, just keep going.',
-        guideAudio: 'guide_scr_fluency',
-        items: [
-          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Bread ___ baked.', options: ['is', 'are'], answer: 'is' },
-          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Stones ___ cut.', options: ['are', 'is'], answer: 'are' },
-          { objective_id: 'EW5.U3.GRAM.O2', prompt: 'make → V3 ?', options: ['made', 'maked'], answer: 'made' },
-          { objective_id: 'EW5.U3.GRAM.O2', prompt: 'fly → V3 ?', options: ['flew', 'flown'], answer: 'flown' },
-          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'The bridge ___ designed.', options: ['is', 'are'], answer: 'is' },
-          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Cakes ___ made.', options: ['is', 'are'], answer: 'are' },
-          { objective_id: 'EW5.U3.GRAM.O2', prompt: 'build → V3 ?', options: ['built', 'builded'], answer: 'built' },
-          { objective_id: 'EW5.U3.GRAM.O1', prompt: 'Planes ___ flown.', options: ['are', 'is'], answer: 'are' }
-        ]
+        objective_id: 'EW5.U3.GRAM.O2',
+        badge: '🎮 Mission 1 Game • Past Participle Diamonds',
+        title: "Noro's luminous quest",
+        cue: 'Find the third-form diamonds and dodge Smogblot.',
+        noGuide: 'embedded game: its rules are shown inside the game frame (guide line to add with the next voice batch)',
+        gameId: 'past-participle-quest',
+        gameSrc: 'games/past-participle-quest.html'
+      },
+
+      // Mission 2 Fluency Game: Noro's Verb-Gate Runner (Present Simple Passive Edition)
+      {
+        id: 'scr_game_runner',
+        type: 'game_embed',
+        stage_id: 'stage_4_practice',
+        pathType: 'core',
+        objective_id: 'EW5.U3.GRAM.O2',
+        badge: '🎮 Mission 2 Fluency Game • Verb-Gate Runner',
+        title: "Noro's verb-gate runner",
+        cue: 'Tap each third-form gate and collect passive orbs.',
+        noGuide: 'embedded game: its rules are shown inside the game frame (guide line to add with the next voice batch)',
+        gameId: 'verb-gate-runner',
+        gameSrc: 'games/verb-gate-runner.html'
       },
 
       // Mastery O2: typed V3 (no hints, one attempt)
@@ -1374,14 +1505,14 @@
     // v1.5: explicit lesson order (two missions). Screens not listed keep their array order after these.
     screenOrder: [
       // Mission 1 — Discover & Practise
-      'scr_situation_1', 'scr_situation_2', 'scr_warmup_ccq',
+      'scr_situation_1', 'scr_warmup_ccq',
       'scr_machine_1', 'scr_ccq_1', 'scr_machine_2', 'scr_ccq_2', 'scr_machine_3', 'scr_ccq_3',
-      'scr_rule_anchor', 'scr_p1', 'scr_p2', 'scr_p3', 'scr_p4', 'scr_tile_builder',
+      'scr_interpret_1', 'scr_say_marker', 'scr_rule_anchor', 'scr_game_diamonds', 'scr_p1', 'scr_p2', 'scr_p3', 'scr_p4', 'scr_tile_builder',
       'scr_mission_break',
       // Mission 2 — Apply & Master
-      'scr_retrieval', 'scr_interactive_video', 'scr_tunnel_seq',
+      'scr_retrieval', 'scr_interactive_video', 'scr_tunnel_seq', 'scr_by_with',
       'scr_q_morph', 'scr_qa_1', 'scr_qa_2',
-      'scr_factory', 'scr_fluency', 'scr_speak',
+      'scr_factory', 'scr_game_runner', 'scr_speak',
       'scr_hots_fix', 'scr_hots_eval', 'scr_hots_create',
       'scr_value',
       'scr_mast_1', 'scr_mast_2', 'scr_mast_v3', 'scr_mast_build', 'scr_mast_3',
