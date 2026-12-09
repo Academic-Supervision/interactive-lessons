@@ -19,7 +19,7 @@
     DATA.screens.sort((a, b) => rank(a.id) - rank(b.id));
   }
   // v1.5: one motion system (ARCHITECTURE §4.3) — fast UI moves, slower "meaning" moves, one pop ease.
-  const MOTION = { fast: 0.2, base: 0.28, meaning: 0.7, ease: 'power2.out', pop: 'back.out(1.7)', move: 'power3.inOut' };
+  const MOTION = { fast: 0.2, base: 0.28, meaning: 0.7, ease: 'power3.out', pop: 'back.out(1.7)', move: 'power3.inOut' };
   const MASTERY_IDS = DATA.screens.filter((s) => s.isMastery).map((s) => s.id);
   const telemetry = new global.AjyalTelemetry(DATA.meta, DATA.objectives);
 
@@ -64,6 +64,7 @@
     boostersInjected: new Set(),
     groupMisses: {},
     quick: {},
+    gamesDone: {},
     qmorph: {},
     factory: null,
     recheck: null
@@ -1244,7 +1245,9 @@
     'guide_scr_tile_builder', 'guide_scr_tunnel_seq', 'guide_scr_value', 'guide_scr_warmup_ccq',
     'hint_check_be_v3', 'hint_uncountable', 'hint_passive_focus', 'hint_word_order',
     'hint_find_v3', 'hint_not_v3', 'praise_v3_spotted', 'hint_question_order',
-    'hint_tun_ending', 'praise_great_job'
+    'hint_tun_ending', 'praise_great_job',
+    'finale_keep_practising', 'guide_recheck_intro', 'guide_scr_factory', 'guide_scr_fluency', 'guide_scr_mast_build', 'guide_scr_mast_v3', 'guide_scr_mastery_remedial', 'guide_scr_mission_break',
+    'guide_scr_q_morph', 'guide_scr_retrieval', 'guide_scr_speak', 'guide_scr_stage_1', 'guide_scr_stage_2', 'guide_scr_stage_3', 'qm_bread_q', 'qm_stones_q'
   ]);
 
   // v1.5 clips still to record (see lessons/ew5-u3-grammar/VOICE_SCRIPT.md). Until a clip exists the
@@ -1496,7 +1499,14 @@
 
   // --- 2. Situation Trip: Full-Slide Visual Scene -> Sign Hotspot -> Smooth Gradual Zoom ---
   function renderSituationTrip(body, scr) {
+    startTimer(scr.id);
     let zooming = false;
+    let isZoomed = Boolean(STATE.signZoomed);
+    if (!STATE.signLinesHeard) STATE.signLinesHeard = {};
+    const heard = STATE.signLinesHeard;
+    const models = scr.models || [];
+    const allHeard = models.length > 0 && models.every((_, i) => heard[i]);
+
     const turns = scr.dialogue && scr.dialogue.length
       ? scr.dialogue
       : [
@@ -1506,50 +1516,248 @@
 
     body.innerHTML = `
       <div class="screen-head">
-        <span class="stage-badge badge-core">${esc(scr.badge)}</span>
+        <span class="stage-badge badge-core" id="tripBadge">${esc(isZoomed ? (scr.signBadge || 'Roadside Discovery • Look Closer') : scr.badge)}</span>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="cue-pill">${esc(scr.cue)}</span>
-          <button type="button" class="mini-step-btn" id="replayChatBtn">🔊 Replay Story</button>
+          <span class="cue-pill" id="tripCue">${esc(isZoomed ? (scr.signCue || 'Tap a line to hear it.') : scr.cue)}</span>
+          <button type="button" class="mini-step-btn" id="replayChatBtn">${isZoomed ? '🚗 Back to Car' : '🔊 Replay Story'}</button>
         </div>
       </div>
-      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <h2 class="screen-title" id="tripTitle">${esc(isZoomed ? (scr.signTitle || 'Which words come first?') : scr.title)}</h2>
       <div class="situation-full-stage">
         <div class="scene-frame" id="tripSceneFrame">
-          <img src="${esc(scr.image)}" id="tripSceneImg" data-intro-target alt="Omar and Dad approaching the stone bridge and green roadside sign" class="scene-img" />
-          <button type="button" class="sign-hotspot" id="tapSignBtn" title="Click the green Stone Bridge sign ahead">
-            <span>🔍 Read Sign</span>
-          </button>
-          ${modernPointerHtml('tripHandCue', 'right', 'hand-cue', 'left:74.5%;top:37.5%;')}
-          <div class="situation-float-bar" id="signActionBanner">
+          <div class="trip-camera-rig" id="tripCameraRig" data-intro-target>
+            <div class="trip-suspension" id="tripSuspension">
+              <img src="assets/story_omar_dad.jpg" id="tripSceneImg" alt="Omar and Dad approaching the stone bridge and green roadside sign" class="scene-img" />
+              <div class="trip-sun-sweep" aria-hidden="true"></div>
+              <span class="trip-river-glint" aria-hidden="true" style="left:36.5%;top:41.5%;animation-delay:0s;"></span>
+              <span class="trip-river-glint" aria-hidden="true" style="left:41.8%;top:43.2%;animation-delay:0.75s;"></span>
+              <span class="trip-river-glint" aria-hidden="true" style="left:38.8%;top:45.6%;animation-delay:1.45s;"></span>
+              <span class="trip-gps-dot" aria-hidden="true"></span>
+
+              <!-- Animated Character Layers (Dad head, Omar pointing arm, Omar head) -->
+              <div class="char-rig-layer char-dad-head" id="dadHeadRig" aria-hidden="true">
+                <img src="assets/anim/story_dad_head.png" alt="" />
+                <span class="char-eye-lid char-dad-lid"></span>
+                <span class="char-mouth-fx char-dad-mouth" id="dadMouthFx"></span>
+              </div>
+              <div class="char-rig-layer char-omar-arm" id="omarArmRig" aria-hidden="true">
+                <img src="assets/anim/story_omar_arm.png" alt="" />
+              </div>
+              <div class="char-rig-layer char-omar-head" id="omarHeadRig" aria-hidden="true">
+                <img src="assets/anim/story_omar_head.png" alt="" />
+                <span class="char-eye-lid char-omar-lid"></span>
+                <span class="char-mouth-fx char-omar-mouth" id="omarMouthFx"></span>
+              </div>
+
+              <button type="button" class="sign-hotspot" id="tapSignBtn" title="Click the green Stone Bridge sign ahead">
+                <span>🔍 Read Sign</span>
+              </button>
+              ${modernPointerHtml('tripHandCue', 'right', 'hand-cue', 'left:74.5%;top:37.5%;')}
+            </div>
+          </div>
+
+          <div class="situation-float-bar" id="signActionBanner" ${isZoomed ? 'hidden' : ''}>
             <div>
               <div class="situation-float-speaker" id="signFloatSpeaker">🎧 Story Audio</div>
               <div class="situation-float-line" id="signBannerText">Listen to Omar &amp; Dad as they drive toward the stone bridge...</div>
             </div>
             <span id="signBannerIcon" style="font-size:1.35rem;flex-shrink:0;">🎧</span>
           </div>
+
+          <!-- Unified Single-Image Zoomed Visitor Notice Board -->
+          <div class="trip-sign-overlay ${isZoomed ? 'is-open' : ''}" id="tripSignOverlay" ${isZoomed ? '' : 'hidden aria-hidden="true"'}>
+            <div class="trip-sign-board" id="tripSignBoard">
+              <div class="trip-sign-crest">STONE BRIDGE</div>
+              <div class="trip-sign-subhead ${allHeard ? 'is-found' : ''}" id="tripSignHead">${allHeard ? 'In every line, the <b>thing</b> comes first.' : 'Visitor Notice — Tap each line to hear it'}</div>
+              <div class="trip-sign-lines" id="tripSignLines"></div>
+              <div style="text-align:center;">
+                <button type="button" class="trip-back-car-btn" id="tripBackCarBtn">← Back to Omar &amp; Dad</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     `;
 
+    const camRig = body.querySelector('#tripCameraRig');
+    const suspension = body.querySelector('#tripSuspension');
+    const dadHead = body.querySelector('#dadHeadRig');
+    const omarHead = body.querySelector('#omarHeadRig');
+    const omarArm = body.querySelector('#omarArmRig');
+    const dadMouth = body.querySelector('#dadMouthFx');
+    const omarMouth = body.querySelector('#omarMouthFx');
     const signBtn = body.querySelector('#tapSignBtn');
     const handCue = body.querySelector('#tripHandCue');
     const banner = body.querySelector('#signActionBanner');
     const speakerEl = body.querySelector('#signFloatSpeaker');
     const bannerIcon = body.querySelector('#signBannerIcon');
     const bannerText = body.querySelector('#signBannerText');
+    const replayBtn = body.querySelector('#replayChatBtn');
+    const signOverlay = body.querySelector('#tripSignOverlay');
+    const signLines = body.querySelector('#tripSignLines');
+    const signHead = body.querySelector('#tripSignHead');
+    const backCarBtn = body.querySelector('#tripBackCarBtn');
+    const sceneImg = body.querySelector('#tripSceneImg');
+    const signBoardEl = body.querySelector('#tripSignBoard');
+
+    // Atomically preload & decode the inpainted base + 3 character PNGs before swapping,
+    // so the headless inpainted background is NEVER visible for even a single frame.
+    let rigDisposed = false;
+    (function preloadCharacterRig() {
+      const urls = [
+        'assets/anim/story_omar_dad_bg.jpg',
+        'assets/anim/story_dad_head.png',
+        'assets/anim/story_omar_head.png',
+        'assets/anim/story_omar_arm.png'
+      ];
+      const loaders = urls.map((u) => new Promise((resolve) => {
+        const im = new Image();
+        im.src = u;
+        const done = () => resolve(true);
+        if (im.decode) im.decode().then(done, done);
+        else { im.onload = done; im.onerror = done; }
+      }));
+      Promise.all(loaders).then(() => {
+        if (rigDisposed || !suspension || !sceneImg || !suspension.isConnected) return;
+        requestAnimationFrame(() => {
+          if (rigDisposed || !suspension.isConnected) return;
+          sceneImg.src = 'assets/anim/story_omar_dad_bg.jpg';
+          suspension.classList.add('trip-rig-ready');
+        });
+      });
+    })();
+    activeAnimators.push({ kill() { rigDisposed = true; } });
+
+    // --- Live Character Voice-Sync & Expressive Acting ---
+    let charRaf = 0;
+    let activeSpeaker = null;
+    let activeClip = null;
+    let activeAudio = null;
+    let activeActTween = null;
+
+    function stopCharActing() {
+      if (charRaf) { cancelAnimationFrame(charRaf); charRaf = 0; }
+      if (activeActTween) { try { activeActTween.kill(); } catch (e) {} activeActTween = null; }
+      activeSpeaker = null;
+      activeClip = null;
+      activeAudio = null;
+      if (dadMouth) { dadMouth.style.opacity = '0'; dadMouth.style.transform = 'scaleY(0.15)'; }
+      if (omarMouth) { omarMouth.style.opacity = '0'; omarMouth.style.transform = 'scaleY(0.15)'; }
+      if (global.gsap && !isReducedMotion()) {
+        if (dadHead) global.gsap.to(dadHead, { rotation: 0, y: 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+        if (omarHead) global.gsap.to(omarHead, { rotation: 0, y: 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+        if (omarArm) global.gsap.to(omarArm, { rotation: 0, y: 0, duration: 0.35, ease: 'power2.out', overwrite: 'auto' });
+      }
+    }
+
+    function envLoudness(clipId, tSec) {
+      const env = global.AUDIO_ENV && global.AUDIO_ENV[clipId];
+      if (!env) return 0.45 + 0.3 * Math.sin(tSec * 12);
+      const hop = global.AUDIO_ENV_HOP || 0.02;
+      const idx = Math.max(0, Math.min(env.length - 1, Math.floor(tSec / hop)));
+      const db = env.charCodeAt(idx) - 48;
+      return Math.max(0, Math.min(1, (44 - db) / 22));
+    }
+
+    function startCharSpeaking(speaker, clipId, audioEl) {
+      stopCharActing();
+      if (isReducedMotion()) return;
+      activeSpeaker = speaker;
+      activeClip = clipId;
+      activeAudio = audioEl || null;
+
+      if (global.gsap) {
+        if (speaker === 'omar') {
+          const tl = global.gsap.timeline({ repeat: -1, yoyo: true });
+          tl.to(omarHead, { rotation: -4.2, y: -2.2, duration: 0.42, ease: 'sine.inOut' }, 0)
+            .to(omarHead, { rotation: 2.4, y: 0.8, duration: 0.46, ease: 'sine.inOut' })
+            .to(omarArm, { rotation: 5.5, y: -2.5, duration: 0.48, ease: 'sine.inOut' }, 0)
+            .to(omarArm, { rotation: -2.2, y: 0.5, duration: 0.44, ease: 'sine.inOut' })
+            .to(dadHead, { rotation: 1.8, duration: 0.75, ease: 'sine.inOut' }, 0.15);
+          activeActTween = tl;
+        } else if (speaker === 'dad') {
+          const tl = global.gsap.timeline({ repeat: -1, yoyo: true });
+          tl.to(dadHead, { rotation: 4.0, y: -1.8, duration: 0.48, ease: 'sine.inOut' }, 0)
+            .to(dadHead, { rotation: -1.6, y: 0.9, duration: 0.52, ease: 'sine.inOut' })
+            .to(omarHead, { rotation: -2.0, duration: 0.72, ease: 'sine.inOut' }, 0.1)
+            .to(omarArm, { rotation: 2.0, duration: 0.8, ease: 'sine.inOut' }, 0.1);
+          activeActTween = tl;
+        }
+      }
+
+      const tick = () => {
+        charRaf = requestAnimationFrame(tick);
+        const tSec = activeAudio && !activeAudio.paused ? (activeAudio.currentTime || 0) : (performance.now() / 1000);
+        const loud = activeAudio && activeAudio.paused ? 0 : envLoudness(activeClip, tSec);
+        const mEl = activeSpeaker === 'dad' ? dadMouth : omarMouth;
+        if (mEl) {
+          mEl.style.opacity = String((loud * 0.88).toFixed(2));
+          mEl.style.transform = `scaleY(${(0.18 + loud * 1.12).toFixed(2)})`;
+        }
+      };
+      charRaf = requestAnimationFrame(tick);
+    }
+
+    activeAnimators.push({ kill: stopCharActing });
+
+    // Subtle idle breathing on characters
+    if (global.gsap && !isReducedMotion()) {
+      const idleTl = global.gsap.timeline({ repeat: -1, yoyo: true });
+      idleTl.to(dadHead, { y: -1.2, duration: 2.3, ease: 'sine.inOut' }, 0)
+            .to(omarHead, { y: -1.4, duration: 2.0, ease: 'sine.inOut' }, 0.4)
+            .to(omarArm, { rotation: 1.6, duration: 2.2, ease: 'sine.inOut' }, 0.2);
+      activeAnimators.push(idleTl);
+    }
+
+    // Build the 3 interactive karaoke sentences inside the unified sign board
+    models.forEach((m, i) => {
+      const row = document.createElement('div');
+      row.className = 'sz-line' + (heard[i] ? ' is-heard' : '');
+      row.innerHTML = `
+        <span class="sz-text">${roleSentenceHtml(m.parts)}</span>
+        <button type="button" class="sz-play" aria-label="Listen: ${esc(m.plain)}">${speakerSvg()}</button>`;
+      row.onclick = () => {
+        if (!isZoomed) return;
+        STATE.signHeard = true;
+        heard[i] = true;
+        row.classList.add('is-heard');
+        signLines.querySelectorAll('.sz-line').forEach((r) => r.classList.toggle('is-playing', r === row));
+        refreshFooterNextCue(scr);
+        speakWithWords(m.plain, m.audio, Array.from(row.querySelectorAll('.kw')), row.querySelector('.sz-play'), () => {
+          row.classList.remove('is-playing');
+          if (models.every((_, j) => heard[j])) {
+            if (signHead && !signHead.classList.contains('is-found')) {
+              signHead.classList.add('is-found');
+              signHead.innerHTML = 'In every line, the <b>thing</b> comes first.';
+              if (global.gsap && !isReducedMotion()) {
+                global.gsap.from(signHead, { y: -8, autoAlpha: 0, duration: MOTION.base, ease: MOTION.ease, clearProps: 'transform,opacity,visibility' });
+                global.gsap.fromTo(signLines.querySelectorAll('.rp-obj'), { scale: 1 }, { scale: 1.06, duration: 0.18, yoyo: true, repeat: 1, stagger: 0.12, ease: MOTION.ease });
+              }
+              telemetry.track({ stage_id: scr.stage_id, activity_id: 'scr_situation_2', action_type: 'discovery_pattern_revealed', response_payload: { pattern: 'receiver_first' }, duration_ms: elapsedMs(scr.id) });
+            }
+          }
+        });
+      };
+      signLines.appendChild(row);
+    });
 
     function revealInstruction() {
+      stopCharActing();
       if (banner) banner.classList.add('action-ready');
       if (speakerEl) speakerEl.textContent = '👉 Your Turn';
       if (bannerIcon) bannerIcon.textContent = '👉';
       if (bannerText) bannerText.textContent = scr.signInstructionShort || scr.signInstruction || 'Tap the green STONE BRIDGE sign ahead!';
       if (signBtn) signBtn.classList.add('sign-spotlight');
       if (handCue) handCue.classList.add('cue-spotlight');
+      if (omarArm && global.gsap && !isReducedMotion()) {
+        global.gsap.to(omarArm, { rotation: 4.5, duration: 0.55, yoyo: true, repeat: 3, ease: 'sine.inOut' });
+      }
     }
 
     function playDialogueSequence() {
       clearAsyncVisuals();
       stopAllAudio();
+      stopCharActing();
       const myToken = chatToken;
       if (banner) banner.classList.remove('action-ready');
       if (signBtn) signBtn.classList.remove('sign-spotlight');
@@ -1575,68 +1783,185 @@
         if (speakerEl) speakerEl.textContent = t.label;
         if (bannerIcon) bannerIcon.textContent = '🔊';
         if (bannerText) bannerText.textContent = `"${t.line}"`;
+        if (camRig && global.gsap && !isReducedMotion()) {
+          const poses = [
+            { scale: 1.055, xPercent: -0.8, yPercent: 0.2, duration: 2.1 },
+            { scale: 1.07, xPercent: 1.0, yPercent: 0.1, duration: 2.1 },
+            { scale: 1.09, xPercent: -1.1, yPercent: -0.2, duration: 2.1 },
+            { scale: 1.12, xPercent: -2.4, yPercent: -0.5, duration: 2.2 }
+          ];
+          const pose = poses[Math.min(i, poses.length - 1)];
+          global.gsap.to(camRig, Object.assign({}, pose, { ease: 'power2.inOut', overwrite: 'auto' }));
+        }
         speakText(t.line, t.audio, banner, {
           mode: i === 0 ? 'user' : 'auto',
           role: t.role,
           token: myToken,
-          onEnd: () => nextTurn(i + 1)
+          onStart: (audioEl) => startCharSpeaking(t.speaker, t.audio, audioEl),
+          onEnd: () => {
+            stopCharActing();
+            nextTurn(i + 1);
+          }
         });
       }
       nextTurn(0);
     }
 
-    body.querySelector('#replayChatBtn').onclick = () => {
-      STATE.sitAutoPlayed = true;
-      playDialogueSequence();
-    };
-
-    // v2.1: one tap, one camera move. The car photo is lifted into a fixed layer and handed to the sign
-    // screen, which carries the same move on to the readable board (renderSituationSign → signFlyIn).
-    signBtn.onclick = () => {
-      if (zooming) return;
+    // --- ONE Natural Zoom Straight Into the Green Sign on the EXACT SAME IMAGE ---
+    function zoomIntoSign() {
+      if (zooming || isZoomed) return;
       zooming = true;
+      isZoomed = true;
+      STATE.signZoomed = true;
       clearAsyncVisuals();
       stopAllAudio();
-      const img = body.querySelector('#tripSceneImg');
-      if (!img || !global.gsap || isReducedMotion()) {
-        STATE.signZoomed = true;
-        navigate(1);
+      stopCharActing();
+      if (banner) banner.hidden = true;
+      if (signBtn) signBtn.style.opacity = '0';
+      if (handCue) handCue.style.opacity = '0';
+      if (suspension) suspension.style.animationPlayState = 'paused';
+
+      const badgeEl = body.querySelector('#tripBadge');
+      const cueEl = body.querySelector('#tripCue');
+      const titleEl = body.querySelector('#tripTitle');
+      if (badgeEl) badgeEl.textContent = scr.signBadge || 'Roadside Discovery • Look Closer';
+      if (cueEl) cueEl.textContent = scr.signCue || 'Tap a line to hear it.';
+      if (titleEl) titleEl.textContent = scr.signTitle || 'Which words come first?';
+      if (replayBtn) replayBtn.textContent = '🚗 Back to Car';
+
+      telemetry.track({ stage_id: scr.stage_id, activity_id: 'scr_situation_2', action_type: 'sign_zoomed', duration_ms: elapsedMs(scr.id) });
+
+      const finishZoom = () => {
+        zooming = false;
+        if (signOverlay) {
+          signOverlay.hidden = false;
+          signOverlay.classList.add('is-open');
+          signOverlay.removeAttribute('aria-hidden');
+          signOverlay.style.opacity = '1';
+        }
+        refreshFooterNextCue(scr);
+        if (scr.signGuideIntro && scr.signGuideAudio) {
+          speakText(scr.signGuideIntro, scr.signGuideAudio, document.getElementById('guideReplayBtn'), { mode: 'auto', role: 'narrator' });
+        }
+      };
+
+      if (!global.gsap || isReducedMotion() || !camRig) {
+        if (camRig) camRig.style.transform = 'scale(5.8)';
+        finishZoom();
         return;
       }
-      const fr = img.getBoundingClientRect();
-      const sr = signBtn.getBoundingClientRect();
-      const frameCs = getComputedStyle(img.parentElement);
-      const radius = Math.max(0, parseFloat(frameCs.borderTopLeftRadius) - parseFloat(frameCs.borderTopWidth || '0'));
-      const ov = document.createElement('div');
-      ov.className = 'sign-fly';
-      Object.assign(ov.style, { left: fr.left + 'px', top: fr.top + 'px', width: fr.width + 'px', height: fr.height + 'px', borderRadius: radius + 'px' });
-      const im = document.createElement('img');
-      im.src = img.currentSrc || img.src;
-      im.alt = '';
-      im.className = 'sign-fly-img';
-      Object.assign(im.style, { width: fr.width + 'px', height: fr.height + 'px' });
-      ov.appendChild(im);
-      document.body.appendChild(ov);
-      STATE.signFly = {
-        F1: { x: fr.left, y: fr.top, w: fr.width, h: fr.height },
-        S1: { x: sr.left, y: sr.top, w: sr.width, h: sr.height },
-        radius, ov, im
-      };
-      navigate(1);
-    };
 
-    onSituationIntroDone = () => {
-      if (STATE.queue[STATE.cursor] === scr.id) {
+      // Zoom directly into the exact green STONE BRIDGE sign center (89.4%, 39.8%) on this single image
+      global.gsap.set(camRig, { transformOrigin: '89.4% 39.8%' });
+      const tl = global.gsap.timeline({ onComplete: finishZoom });
+      tl.to(camRig, {
+        scale: 5.9,
+        xPercent: 0,
+        yPercent: 0,
+        duration: 1.35,
+        ease: 'power3.inOut'
+      }, 0);
+      if (signOverlay && signBoardEl) {
+        tl.call(() => {
+          signOverlay.hidden = false;
+          signOverlay.classList.add('is-open');
+          signOverlay.removeAttribute('aria-hidden');
+        }, null, 0.72);
+        tl.fromTo(signOverlay, { opacity: 0 }, { opacity: 1, duration: 0.48, ease: 'power2.out' }, 0.72);
+        tl.fromTo(signBoardEl, { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.52, ease: 'power3.out', clearProps: 'transform,opacity' }, 0.74);
+      }
+      activeAnimators.push(tl);
+    }
+
+    function zoomBackToCar() {
+      if (zooming || !isZoomed) return;
+      zooming = true;
+      isZoomed = false;
+      STATE.signZoomed = false;
+      stopAllAudio();
+      if (signOverlay) {
+        signOverlay.classList.remove('is-open');
+        signOverlay.setAttribute('aria-hidden', 'true');
+        if (global.gsap && !isReducedMotion()) {
+          global.gsap.to(signOverlay, { opacity: 0, duration: 0.24, ease: 'power2.out', onComplete: () => { signOverlay.hidden = true; } });
+        } else {
+          signOverlay.hidden = true;
+        }
+      }
+
+      const badgeEl = body.querySelector('#tripBadge');
+      const cueEl = body.querySelector('#tripCue');
+      const titleEl = body.querySelector('#tripTitle');
+      if (badgeEl) badgeEl.textContent = scr.badge;
+      if (cueEl) cueEl.textContent = scr.cue;
+      if (titleEl) titleEl.textContent = scr.title;
+      if (replayBtn) replayBtn.textContent = '🔊 Replay Story';
+
+      const finishBack = () => {
+        zooming = false;
+        if (banner) banner.hidden = false;
+        if (signBtn) signBtn.style.opacity = '';
+        if (handCue) handCue.style.opacity = '';
+        if (suspension) suspension.style.animationPlayState = 'running';
+        revealInstruction();
+      };
+
+      if (!global.gsap || isReducedMotion() || !camRig) {
+        if (camRig) camRig.style.transform = '';
+        finishBack();
+        return;
+      }
+
+      const tl = global.gsap.timeline({ onComplete: finishBack });
+      tl.to(camRig, {
+        scale: 1.035,
+        xPercent: 0,
+        yPercent: 0,
+        duration: 1.15,
+        ease: 'power3.inOut'
+      }, 0);
+      activeAnimators.push(tl);
+    }
+
+    // Initial camera state
+    if (camRig && global.gsap && !isReducedMotion()) {
+      if (isZoomed) {
+        global.gsap.set(camRig, { transformOrigin: '89.4% 39.8%', scale: 5.9, xPercent: 0, yPercent: 0 });
+        if (suspension) suspension.style.animationPlayState = 'paused';
+        if (signBtn) signBtn.style.opacity = '0';
+        if (handCue) handCue.style.opacity = '0';
+      } else {
+        global.gsap.set(camRig, { transformOrigin: '50% 50%', scale: 1.035, xPercent: 0, yPercent: 0 });
+      }
+    }
+
+    signBtn.onclick = zoomIntoSign;
+    if (backCarBtn) backCarBtn.onclick = zoomBackToCar;
+    STATE.launchTripToSign = zoomIntoSign;
+
+    replayBtn.onclick = () => {
+      if (isZoomed) {
+        zoomBackToCar();
+      } else {
         STATE.sitAutoPlayed = true;
         playDialogueSequence();
       }
     };
 
-    if (STATE.introDone && !STATE.sitAutoPlayed) {
-      STATE.sitAutoPlayed = true;
-      machineTimers.push(setTimeout(() => playDialogueSequence(), 220));
-    } else if (STATE.sitAutoPlayed) {
-      revealInstruction();
+    onSituationIntroDone = () => {
+      if (STATE.queue[STATE.cursor] === scr.id && !isZoomed) {
+        STATE.sitAutoPlayed = true;
+        playDialogueSequence();
+      }
+    };
+
+    if (!isZoomed) {
+      if (STATE.introDone && !STATE.sitAutoPlayed) {
+        STATE.sitAutoPlayed = true;
+        machineTimers.push(setTimeout(() => playDialogueSequence(), 220));
+      } else if (STATE.sitAutoPlayed) {
+        revealInstruction();
+      }
     }
   }
 
@@ -1933,7 +2258,8 @@
       const S1c = { x: f.S1.x + f.S1.w / 2, y: f.S1.y + f.S1.h / 2 };
       const endC = { x: F2.x + gg.T.x + gg.Z * B0c.x, y: F2.y + gg.T.y + gg.Z * B0c.y };
       const endW = gg.Z * gg.B0.w;
-      const s1c = { x: S1c.x - f.F1.x, y: S1c.y - f.F1.y };
+      const imgRect = f.I1 || f.F1;
+      const s1c = { x: S1c.x - imgRect.x, y: S1c.y - imgRect.y };
       const r2 = parseFloat(getComputedStyle(stage).borderTopLeftRadius) || 20;
       const lerp = (a, b, t) => a + (b - a) * t;
       const ramp = (e, a, b) => Math.min(1, Math.max(0, (e - a) / (b - a)));
@@ -1951,7 +2277,7 @@
         // keep the car photo covering its frame (no empty edges while the frame widens)
         let ix = c.x - k * s1c.x - C.x;
         let iy = c.y - k * s1c.y - C.y;
-        const iw = k * f.F1.w, ih = k * f.F1.h;
+        const iw = k * imgRect.w, ih = k * imgRect.h;
         if (iw >= C.w) ix = Math.min(0, Math.max(C.w - iw, ix));
         if (ih >= C.h) iy = Math.min(0, Math.max(C.h - ih, iy));
         f.im.style.transform = `translate(${ix.toFixed(2)}px, ${iy.toFixed(2)}px) scale(${k.toFixed(4)})`;
@@ -1984,7 +2310,7 @@
       };
       apply(0);
       const prog = { e: 0 };
-      const tw = global.gsap.to(prog, { e: 1, duration: 2.1, ease: 'power2.inOut', onUpdate: () => apply(prog.e), onComplete: done });
+      const tw = global.gsap.to(prog, { e: 1, duration: 1.85, ease: 'power3.inOut', onUpdate: () => apply(prog.e), onComplete: done });
       activeAnimators.push({ kill() { tw.kill(); if (f.ov) f.ov.remove(); stage.style.clipPath = ''; } });
     }
   }
@@ -2372,6 +2698,14 @@
           <img class="cc-thumb" src="${esc(item.image)}" alt="" />
           <span class="cc-sentence" id="spSentence">${roleSentenceHtml(item.parts)}</span>
         </div>
+        ${Array.isArray(item.stressWords) ? `
+          <div class="sp-stress-bar" aria-label="Sentence rhythm and stress guide">
+            <div class="sp-stress-tokens">
+              ${item.stressWords.map((w) => `<span class="sp-st-tok ${w.strong ? 'is-strong' : 'is-weak'}"><span class="sp-st-dot" aria-hidden="true">${w.strong ? '●' : '•'}</span>${esc(w.text)}</span>`).join('')}
+            </div>
+            ${item.stressTip ? `<span class="sp-stress-tip">${esc(item.stressTip)}</span>` : ''}
+          </div>
+        ` : ''}
         <div class="sp-grid">
           <div class="sp-voice">
             <button type="button" class="sp-btn sp-teacher" id="spTeacher">${speakerSvg()}<span>Teacher</span></button>
@@ -3796,31 +4130,102 @@
     `;
     const qBody = body.querySelector('#qaBody');
     if (!qs.qSolved) {
-      qBody.innerHTML = `<div class="options-col" id="qaOpts"></div>`;
-      const col = qBody.querySelector('#qaOpts');
-      orderedOptions(scr.id + ':q', scr.questionOptions, scr).forEach((opt) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'opt-btn' + (qs.qWrong.includes(opt.text) ? ' wrong' : '');
-        b.textContent = opt.text; b.disabled = qs.qWrong.includes(opt.text);
-        b.onclick = () => {
+      if (Array.isArray(scr.questionTiles) && Array.isArray(scr.questionTarget)) {
+        if (!Array.isArray(qs.built)) qs.built = [];
+        qBody.innerHTML = `
+          <div class="qa-build-tray" id="qaTray">
+            ${qs.built.length
+              ? qs.built.map((tok, i) => `<button type="button" class="word-chip qa-tray-chip" data-rm="${i}">${esc(tok)}</button>`).join('')
+              : '<span class="qa-tray-placeholder">Tap the tiles below in order to build the question…</span>'}
+          </div>
+          <div class="word-bank" id="qaTileBank"></div>
+          <div class="qa-build-actions">
+            <button type="button" class="btn btn-secondary" id="qaClearBtn" ${qs.built.length ? '' : 'disabled'}>Clear</button>
+            <button type="button" class="btn btn-primary" id="qaCheckBtn" ${qs.built.length ? '' : 'disabled'}>Check question</button>
+          </div>
+        `;
+        const bank = qBody.querySelector('#qaTileBank');
+        scr.questionTiles.forEach((tok) => {
+          const used = qs.built.includes(tok);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'word-chip' + (used ? ' is-used' : '');
+          b.textContent = tok;
+          b.disabled = used;
+          b.onclick = () => {
+            qs.built.push(tok);
+            qs.fb = null;
+            renderCurrentScreen();
+          };
+          bank.appendChild(b);
+        });
+        qBody.querySelectorAll('.qa-tray-chip').forEach((btn) => {
+          btn.onclick = () => {
+            qs.built.splice(Number(btn.dataset.rm), 1);
+            qs.fb = null;
+            renderCurrentScreen();
+          };
+        });
+        qBody.querySelector('#qaClearBtn').onclick = () => { qs.built = []; qs.fb = null; renderCurrentScreen(); };
+        qBody.querySelector('#qaCheckBtn').onclick = () => {
           qs.qAttempts += 1;
-          if (opt.isCorrect) {
+          const ok = qs.built.length === scr.questionTarget.length && qs.built.every((t, i) => t === scr.questionTarget[i]);
+          let misc = null, hintMsg = null, hintAudio = 'hint_question_order';
+          if (ok) {
             qs.qSolved = true; qs.kind = 'ok'; qs.fb = 'Great question! Now pick the matching answer phrase.';
             speakText('Nice question! Now pick the matching answer phrase below!', 'praise_great_job', null, { mode: 'user', role: 'narrator' });
           } else {
-            qs.qWrong.push(opt.text); qs.kind = 'hint'; qs.fb = opt.hint; telemetry.awardMotivation({ resetStreak: true });
-            speakText(opt.hint || 'Check the word order and helper verb!', 'hint_question_order', null, { mode: 'user', role: 'narrator' });
+            const trapKey = scr.questionTraps && Object.keys(scr.questionTraps).find((k) => qs.built.includes(k));
+            if (trapKey) {
+              const tr = scr.questionTraps[trapKey];
+              misc = tr.misconception; hintMsg = tr.hint; hintAudio = tr.hintAudio || 'hint_check_be_v3';
+            } else if (scr.questionTarget.includes('for?') && !qs.built.includes('for?')) {
+              misc = 'ERR_MISSING_PREPOSITION_BY_FOR';
+              hintMsg = 'Keep "for?" at the end — "used for" asks about the purpose of a crane.';
+            } else {
+              misc = 'ERR_Q_AUX_ORDER';
+              hintMsg = 'Follow the question order: Question word + is / are + thing + third form?';
+            }
+            qs.kind = 'hint'; qs.fb = hintMsg;
+            telemetry.awardMotivation({ resetStreak: true });
+            speakText(hintMsg, hintAudio, null, { mode: 'user', role: 'narrator' });
           }
           telemetry.track({
             stage_id: scr.stage_id, activity_id: scr.id + '_q', objective_id: scr.objective_id,
-            action_type: 'attempt_submitted', attempt_number: qs.qAttempts, used_hint: !opt.isCorrect || qs.qAttempts > 1,
-            is_correct: opt.isCorrect, misconception_code: opt.isCorrect ? null : opt.misconception,
-            response_payload: { selected: opt.text }, duration_ms: elapsedMs(scr.id)
+            action_type: 'attempt_submitted', attempt_number: qs.qAttempts, used_hint: !ok || qs.qAttempts > 1,
+            is_correct: ok, misconception_code: ok ? null : misc,
+            response_payload: { built: qs.built.join(' ') }, duration_ms: elapsedMs(scr.id)
           });
           renderCurrentScreen();
         };
-        col.appendChild(b);
-      });
+      } else {
+        qBody.innerHTML = `<div class="options-col" id="qaOpts"></div>`;
+        const col = qBody.querySelector('#qaOpts');
+        orderedOptions(scr.id + ':q', scr.questionOptions, scr).forEach((opt) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'opt-btn' + (qs.qWrong.includes(opt.text) ? ' wrong' : '');
+          b.textContent = opt.text; b.disabled = qs.qWrong.includes(opt.text);
+          b.onclick = () => {
+            qs.qAttempts += 1;
+            if (opt.isCorrect) {
+              qs.qSolved = true; qs.kind = 'ok'; qs.fb = 'Great question! Now pick the matching answer phrase.';
+              speakText('Nice question! Now pick the matching answer phrase below!', 'praise_great_job', null, { mode: 'user', role: 'narrator' });
+            } else {
+              qs.qWrong.push(opt.text); qs.kind = 'hint'; qs.fb = opt.hint; telemetry.awardMotivation({ resetStreak: true });
+              const qaHintAudio = opt.hintAudio || (opt.misconception === 'ERR_Q_AUX_ORDER' ? 'hint_question_order' : 'hint_check_be_v3');
+              speakText(opt.hint || 'Check the word order and helper verb!', qaHintAudio, null, { mode: 'user', role: 'narrator' });
+            }
+            telemetry.track({
+              stage_id: scr.stage_id, activity_id: scr.id + '_q', objective_id: scr.objective_id,
+              action_type: 'attempt_submitted', attempt_number: qs.qAttempts, used_hint: !opt.isCorrect || qs.qAttempts > 1,
+              is_correct: opt.isCorrect, misconception_code: opt.isCorrect ? null : opt.misconception,
+              response_payload: { selected: opt.text }, duration_ms: elapsedMs(scr.id)
+            });
+            renderCurrentScreen();
+          };
+          col.appendChild(b);
+        });
+      }
     } else if (!qs.aSolved) {
       qBody.innerHTML = `<p class="q-prompt-lg">${esc(qText)}</p><div class="word-bank" id="qaBox"></div>`;
       const box = qBody.querySelector('#qaBox');
@@ -3835,8 +4240,9 @@
             qs.aSolved = true; qs.kind = 'ok'; qs.fb = `Dialogue complete: "${scr.fullAnswer}"`; showPraise('Dialogue Mastered!', 2, 1);
             speakText('Dialogue complete! Tap any bubble to replay, or tap Continue!', 'praise_great_job', null, { mode: 'user', role: 'narrator' });
           } else {
-            qs.aWrong.push(ph); qs.kind = 'hint'; qs.fb = `Look at the question word in "${qText}" — "${ph}" doesn't match!`; telemetry.awardMotivation({ resetStreak: true });
-            speakText('Look closely at the question word! Try another phrase.', 'hint_question_order', null, { mode: 'user', role: 'narrator' });
+            const aHint = (scr.answerHints && scr.answerHints[ph]) || `Look at the question "${qText}" — "${ph}" doesn't answer it.`;
+            qs.aWrong.push(ph); qs.kind = 'hint'; qs.fb = aHint; telemetry.awardMotivation({ resetStreak: true });
+            if (global.GuideSpark) { global.GuideSpark.say({ form: 'encourage', clipId: 'hint_qa_answer' }); global.GuideSpark.done(); }
           }
           telemetry.track({
             stage_id: scr.stage_id, activity_id: scr.id + '_a', objective_id: scr.objective_id,
@@ -5053,6 +5459,71 @@
     navigate(1);
   }
 
+  function renderGameEmbed(body, scr) {
+    startTimer(scr.id);
+    stopAllAudio();
+    const done = Boolean(STATE.gamesDone && STATE.gamesDone[scr.id]);
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-core">${esc(scr.badge)}</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${done ? '<span class="game-embed-status">✓ Mission Cleared</span>' : ''}
+          <span class="cue-pill">${esc(scr.cue)}</span>
+          <button type="button" class="mini-step-btn" id="gameFsBtn">⛶ Full Screen</button>
+        </div>
+      </div>
+      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <div class="game-embed-wrap" id="gameEmbedWrap">
+        <iframe
+          class="game-embed-iframe"
+          id="gameEmbedFrame"
+          src="${esc(scr.gameSrc)}"
+          title="${esc(scr.title)}"
+          allow="autoplay; fullscreen"
+          allowfullscreen
+        ></iframe>
+      </div>
+    `;
+    const fsBtn = body.querySelector('#gameFsBtn');
+    const wrap = body.querySelector('#gameEmbedWrap');
+    if (fsBtn && wrap) {
+      fsBtn.onclick = () => {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        } else if (wrap.requestFullscreen) {
+          wrap.requestFullscreen().catch(() => {});
+        }
+      };
+    }
+    const onMsg = (e) => {
+      if (!e || !e.data) return;
+      if (e.data.bayanSim === 'done' || e.data.bayanGame === 'complete') {
+        if (STATE.gamesDone[scr.id]) return;
+        STATE.gamesDone[scr.id] = true;
+        telemetry.track({
+          stage_id: scr.stage_id,
+          activity_id: scr.id,
+          objective_id: scr.objective_id,
+          action_type: 'game_completed',
+          is_correct: true,
+          response_payload: { gameId: scr.gameId },
+          duration_ms: elapsedMs(scr.id)
+        });
+        showPraise('Game Mission Cleared!', 3, 2);
+        refreshFooterNextCue(scr);
+        const headRight = body.querySelector('.screen-head > div');
+        if (headRight && !headRight.querySelector('.game-embed-status')) {
+          const pill = document.createElement('span');
+          pill.className = 'game-embed-status';
+          pill.textContent = '✓ Mission Cleared';
+          headRight.insertBefore(pill, headRight.firstChild);
+        }
+      }
+    };
+    global.addEventListener('message', onMsg);
+    activeAnimators.push({ kill() { global.removeEventListener('message', onMsg); } });
+  }
+
   function renderMissionBreak(body, scr) {
     startTimer(scr.id);
     saveProgress({ mission: 2, at: DATA.mission2Start, savedAt: new Date().toISOString() });
@@ -5222,7 +5693,7 @@
 
   function isScreenReadyForNext(scr) {
     if (!scr) return false;
-    if (scr.type === 'situation_sign') return Boolean(STATE.signHeard);
+    if (scr.type === 'situation_sign' || scr.type === 'situation_trip') return Boolean(STATE.signHeard);
     if (scr.type === 'machine') return Boolean(STATE.machine[scr.id] && STATE.machine[scr.id].step >= 4);
     if (scr.type === 'mcq') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
     if (scr.type === 'rule_anchor') return Boolean(STATE.ruleFormula.solved && STATE.v3Heard);
@@ -5254,7 +5725,13 @@
   }
 
   function triggerScreenGuide(scr, force = false) {
-    if (!scr || scr.id === 'scr_situation_1' || !STATE.introDone) return;
+    if (!scr || !STATE.introDone) return;
+    if (scr.id === 'scr_situation_1') {
+      if (force && STATE.signZoomed && scr.signGuideIntro && scr.signGuideAudio) {
+        speakText(scr.signGuideIntro, scr.signGuideAudio, document.getElementById('guideReplayBtn'), { mode: 'user', role: 'narrator' });
+      }
+      return;
+    }
     if (!force && STATE.guidedScreens[scr.id]) return;
     STATE.guidedScreens[scr.id] = true;
     const btn = document.getElementById('guideReplayBtn');
@@ -5435,7 +5912,7 @@
       const parent = node.parentElement;
       if (!parent) break;
       Array.from(parent.children).forEach((sib) => {
-        if (sib === node || /^(SCRIPT|STYLE|IFRAME|TEMPLATE)$/.test(sib.tagName) || sib.id === 'fsToggleBtn') return;
+        if (sib === node || /^(SCRIPT|STYLE|IFRAME|TEMPLATE)$/.test(sib.tagName) || sib.id === 'fsToggleBtn' || sib.classList.contains('char-rig-layer')) return;
         els.push(sib);
       });
       node = parent;
@@ -5472,7 +5949,7 @@
 
     const card = document.getElementById('screenCard');
     const pathType = scr.pathType || (scr.isHots ? 'challenge' : scr.isMastery ? 'mastery' : 'core');
-    card.className = 'screen-card theme-' + pathType;
+    card.className = 'screen-card theme-' + pathType + (STATE.signFly ? ' is-continuous-scene' : '');
     card.dataset.screenId = scr.id;
     card.dataset.screenType = scr.type;
     card.dataset.pathType = pathType;
@@ -5507,6 +5984,7 @@
     else if (scr.type === 'question_morph') renderQuestionMorph(body, scr);
     else if (scr.type === 'factory') renderFactory(body, scr);
     else if (scr.type === 'mission_break') renderMissionBreak(body, scr);
+    else if (scr.type === 'game_embed') renderGameEmbed(body, scr);
 
     // v2.4 (PEDAGOGY A8): the one written instruction sits directly under the title (LessonKit moves it after every render).
     if (global.LessonKit) { global.LessonKit.placeTaskLine(body); global.LessonKit.watchTaskLines(card); }
@@ -5516,25 +5994,29 @@
       headBadge.classList.add('badge-' + pathType);
     }
 
-    if (scr.id !== 'scr_situation_1') {
+    {
       const head = body.querySelector('.screen-head');
       const badgeEl = head && head.querySelector('.stage-badge');
       if (head && badgeEl) {
         const leftWrap = document.createElement('div');
-        leftWrap.style.cssText = 'display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;';
+        leftWrap.style.cssText = 'display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;';
         head.insertBefore(leftWrap, badgeEl);
         leftWrap.appendChild(badgeEl);
+        const hasGuide = screenHasGuideLine(scr);
         const gBtn = document.createElement('button');
         gBtn.type = 'button';
         gBtn.id = 'guideReplayBtn';
-        gBtn.onclick = () => triggerScreenGuide(scr, true);
-        if (global.GuideSpark) {
-          // v2.3: the Guide Spark lives here — tap it to hear the guide again (replaces the Guide pill).
-          if (screenHasGuideLine(scr)) {
-            leftWrap.appendChild(gBtn);
-            global.GuideSpark.attachHome(gBtn);
-          }
+        if (hasGuide) {
+          gBtn.onclick = () => triggerScreenGuide(scr, true);
         } else {
+          gBtn.classList.add('gs-home-quiet');
+          gBtn.setAttribute('aria-label', 'Noro lesson companion');
+          gBtn.title = 'Noro lesson companion';
+        }
+        if (global.GuideSpark) {
+          leftWrap.appendChild(gBtn);
+          global.GuideSpark.attachHome(gBtn);
+        } else if (hasGuide) {
           gBtn.className = 'guide-pill-btn';
           gBtn.title = 'Hear tutor instructions & question';
           gBtn.innerHTML = '🧑‍🏫 Guide';
@@ -5578,7 +6060,13 @@
         next.type = 'button';
         next.className = 'btn btn-primary' + (readyNext ? ' btn-next-ready' : '');
         next.textContent = 'Continue →';
-        next.onclick = () => navigate(1);
+        next.onclick = () => {
+        if (scr.id === 'scr_situation_1' && !STATE.signZoomed && typeof STATE.launchTripToSign === 'function') {
+          STATE.launchTripToSign();
+          return;
+        }
+        navigate(1);
+      };
         nextWrap.appendChild(next);
         footer.appendChild(nextWrap);
       } else {

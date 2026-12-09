@@ -1,0 +1,32 @@
+/* Ajyal Lesson Kit v1.0.0 — shared styles (source: .agents/skills/lab-module-skill/assets/lesson-kit/; copy with scripts/sync_shared.py).
+   Load after the lesson's own CSS. Uses the lesson's --fs-label / --navy / --border when they exist. */
+
+/* The one written instruction (PEDAGOGY A8): directly under the screen title, one line, never a pill. */
+.task-line {
+  display: block;
+  margin: -8px 0 8px;
+  padding: 0;
+  max-width: none;
+  font-size: var(--fs-label, 18px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--navy-mid, #122952);
+  text-align: start;
+  white-space: normal;
+  background: none;
+  border: 0;
+}
+.screen-head + .task-line { margin-top: 0; }
+
+/* Progress inside a task: slots that fill, never numbers (PEDAGOGY A6, A8). */
+.lk-slots { display: inline-flex; align-items: center; gap: 6px; }
+.lk-slot {
+  width: 22px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--lk-slot-edge, #8fa3bf);
+  background: transparent;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+.lk-slot.is-done { background: var(--navy-mid, #122952); border-color: var(--navy-mid, #122952); }
+@media (prefers-reduced-motion: reduce) { .lk-slot { transition: none; } }

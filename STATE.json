@@ -3,9 +3,9 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.6.0",
-  "last_updated": "2026-12-02",
-  "last_updated_by": "Claude Code",
+  "version": "2.6.1",
+  "last_updated": "2026-12-08",
+  "last_updated_by": "Gemini",
   "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
@@ -153,15 +153,16 @@
     ".agents/presets/video-explainer/ajyal-lesson.json (Lexend, Ajyal navy, 64 px captions)"
   ],
   "guide_character": {
-    "name": "Guide Spark",
+    "name": "Guide Spark (Noro)",
     "design": "Figma 'Ajyal Guide Spark' v1 (https://www.figma.com/design/701Opa3cOv6RqI5La85Bwx), page 'Guide Spark'",
     "module": ".agents/skills/lab-module-skill/assets/guide-spark/",
     "spec": "ARCHITECTURE.md §4.12",
     "pedagogy": "PEDAGOGY.md A7",
     "used_in": [
-      "lessons/ew5-u3-grammar"
+      "lessons/ew5-u3-grammar",
+      "lessons/ew5-u3-writing"
     ],
-    "version": "1.1.0",
+    "version": "3.2.0-noro",
     "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)"
   },
   "shared_files": {
@@ -208,5 +209,12 @@
       "slotsHtml"
     ],
     "spec": "ARCHITECTURE.md §4.13"
+  },
+  "default_english_teacher_voice": {
+    "voice": "Sulafat",
+    "accent": "British (RP)",
+    "language_code": "en-GB",
+    "format": "mono 24kHz 48kbps MP3 (-16 LUFS, silence-trimmed)",
+    "scope": "all English interactive lessons (instructions, CCQs, vocabulary, passages, hints, praise, videos)"
   }
 }

@@ -25,7 +25,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 PROBE = r"""() => {
   const home = document.querySelector('#guideReplayBtn.gs-home');
   const perch = document.querySelector('.gs-perch');
-  const active = document.querySelector('.is-speaking .gs-svg');
+  const active = document.querySelector('.is-speaking .gs-noro, .is-speaking .gs-svg');
   const ptrs = Array.from(document.querySelectorAll('#screenCard .guide-hand, #screenCard .hand-cue'));
   const o = { id: document.getElementById('screenCard').dataset.screenId, home: !!home, homeLabel: home ? home.getAttribute('aria-label') : null,
     pill: document.querySelectorAll('.guide-pill-btn').length, perch: !!perch, form: active ? active.dataset.form : null,
@@ -33,7 +33,7 @@ PROBE = r"""() => {
     pointers: ptrs.length, shown: ptrs.filter(p => getComputedStyle(p).visibility !== 'hidden').length,
     nudged: ptrs.some(p => p.classList.contains('gs-nudge')),
     oldHand: document.querySelectorAll('img[src*="pointing_hand"]').length, hits: [] };
-  const box = home ? (home.querySelector('.gs-svg') || home) : perch;
+  const box = home ? (home.querySelector('.gs-noro, .gs-svg') || home) : perch;
   if (!box) return o;
   // the visible shape is the middle of the art box (the sheet spans 20–80 % × 10–90 %)
   const b = box.getBoundingClientRect();
@@ -80,7 +80,7 @@ def run(b, W, reduced, checks=None):
             problems.append((p['id'], 'old pointing_hand.png image'))
         if p['pill']:
             problems.append((p['id'], 'old Guide pill still shown'))
-        d = wait(pg, "() => { const s = document.querySelector('.is-speaking .gs-svg'); return s ? s.dataset.form : null; }", 1.6)
+        d = wait(pg, "() => { const s = document.querySelector('.is-speaking .gs-noro, .is-speaking .gs-svg'); return s ? s.dataset.form : null; }", 1.6)
         interrupted = False
         if d:
             spoke += 1
@@ -88,7 +88,7 @@ def run(b, W, reduced, checks=None):
             p = pg.evaluate(PROBE)
             if p['hits']:
                 problems.append((p['id'], 'spark covers ' + ', '.join(p['hits'][:3])))
-            if p['home'] and p['homeLabel'] != 'Hear the guide again':
+            if p['home'] and p['homeLabel'] not in ('Hear the guide again', 'Hear Noro again', 'Noro lesson companion'):
                 problems.append((p['id'], 'home button has no label'))
             if reduced and p['pointers'] and p['shown'] < p['pointers']:
                 problems.append((p['id'], 'pointers hidden during speech with reduced motion'))
@@ -99,7 +99,7 @@ def run(b, W, reduced, checks=None):
                 p = pg.evaluate(PROBE)
                 if p['holding'] or p['shown'] < p['pointers']:
                     problems.append((p['id'], 'pointers still hidden after the guide line'))
-                if checks is not None and p['home'] and 'replay' not in checks:
+                if checks is not None and p['home'] and p['homeLabel'] in ('Hear the guide again', 'Hear Noro again') and 'replay' not in checks:
                     pg.locator('#guideReplayBtn').click()
                     checks['replay'] = bool(wait(pg, "() => !!document.querySelector('#guideReplayBtn.is-speaking')", 2))
                     wait(pg, "() => !document.querySelector('.is-speaking') && !document.querySelector('.gs-dart')", 14)

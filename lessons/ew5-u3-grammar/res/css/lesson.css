@@ -21,7 +21,7 @@
   --shadow-sm: 0 2px 8px rgba(10, 21, 68, 0.08);
   --shadow-hover: 0 8px 20px rgba(10, 21, 68, 0.14);
   --radius: 22px;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -242,7 +242,7 @@ body {
 
 .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--blue), var(--emerald));
+  background: linear-gradient(90deg, #184478, #40B4B4);
   border-radius: 999px;
   transition: width 260ms var(--ease-out);
 }
@@ -452,8 +452,8 @@ body {
 }
 
 @keyframes pinPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 212, 82, 0.7); }
-  50% { box-shadow: 0 0 0 10px rgba(255, 212, 82, 0); }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.92; }
 }
 
 .hotspot-tooltip {
@@ -905,8 +905,8 @@ body {
 @keyframes gearTurnRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
 @keyframes sparkFlash {
-  from { opacity: 0.55; }
-  to { opacity: 1; filter: drop-shadow(0 0 8px #c084fc); }
+  from { opacity: 0.55; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.06); }
 }
 
 @keyframes steamRise {
@@ -1544,8 +1544,8 @@ body {
 }
 
 @keyframes optHalo {
-  from { box-shadow: 0 0 0 3px rgba(19, 138, 91, 0.22); }
-  to { box-shadow: 0 0 0 7px rgba(242, 220, 0, 0.45); }
+  from { transform: scale(1); opacity: 0.94; }
+  to { transform: scale(1.02); opacity: 1; }
 }
 
 .feedback-box {
@@ -2227,7 +2227,9 @@ body {
 .td-json { direction: ltr; text-align: left; font-family: Consolas, Monaco, monospace; font-size: 0.72rem; background: #070e1d; color: #a7e4bd; padding: 9px; border-radius: 8px; max-height: 200px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
 .td-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .td-btn { border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); color: #fff; padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-.td-btn:hover { background: rgba(255, 255, 255, 0.2); }
+@media (hover: hover) and (pointer: fine) {
+  .td-btn:hover { background: rgba(255, 255, 255, 0.2); }
+}
 
 @media (max-width: 920px) {
   .hero-layout,
@@ -2945,7 +2947,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .sp-btn.playing { background: #fff1c9; }
 .sp-mic { color: #b4440d; background: #fff4ea; border-color: #f3c9a6; }
 .sp-mic.is-rec { color: #ffffff; background: #d24a1c; border-color: #d24a1c; animation: sp-pulse 1.2s ease-in-out infinite; }
-@keyframes sp-pulse { 50% { box-shadow: 0 0 0 8px rgba(210, 74, 28, 0.18); } }
+@keyframes sp-pulse { 50% { transform: scale(1.04); opacity: 0.88; } }
 .sp-me { color: #b4440d; }
 .sp-nomic { font-weight: 600; color: var(--muted); }
 .sp-heard { min-height: 24px; text-align: center; font-size: 1.1rem; font-weight: 600; color: var(--muted); }
@@ -3088,3 +3090,433 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 }
 .screen-card .type-input { font-size: var(--fs-en-lg); width: 190px; }
 .screen-card .type-letter-hint { font-size: var(--fs-label); }
+
+
+/* =====================================================================
+   Slide 1 Living Car Scene & Continuous Slide 1 -> Slide 2 Camera Merge
+   ===================================================================== */
+.screen-card.is-continuous-scene {
+  animation: none !important;
+}
+
+.trip-camera-rig {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.trip-suspension {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 55%;
+  animation: tripCarDrive 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes tripCarDrive {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+  25% { transform: translate3d(0.6px, -2.2px, 0) rotate(0.18deg); }
+  50% { transform: translate3d(-0.5px, 1.4px, 0) rotate(-0.15deg); }
+  75% { transform: translate3d(0.4px, -1.6px, 0) rotate(0.12deg); }
+}
+
+.trip-sun-sweep {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    112deg,
+    rgba(255, 250, 224, 0) 34%,
+    rgba(255, 248, 214, 0.14) 47%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 248, 214, 0.12) 53%,
+    rgba(255, 250, 224, 0) 66%
+  );
+  animation: tripSunDrift 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes tripSunDrift {
+  0% { transform: translateX(-38%); opacity: 0; }
+  18% { opacity: 0.85; }
+  55% { opacity: 0.55; }
+  100% { transform: translateX(42%); opacity: 0; }
+}
+
+.trip-river-glint {
+  position: absolute;
+  width: 12px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(235, 255, 255, 0.88);
+  pointer-events: none;
+  z-index: 2;
+  animation: tripGlintTwinkle 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes tripGlintTwinkle {
+  0%, 100% { opacity: 0.15; transform: scaleX(0.65); }
+  50% { opacity: 0.92; transform: scaleX(1.25); }
+}
+
+.trip-gps-dot {
+  position: absolute;
+  left: 49.1%;
+  top: 54.8%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5EF2DF;
+  pointer-events: none;
+  z-index: 3;
+  animation: tripGpsPulse 1.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes tripGpsPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.65; }
+  50% { transform: scale(1.45); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip-suspension,
+  .trip-sun-sweep,
+  .trip-river-glint,
+  .trip-gps-dot {
+    animation: none !important;
+  }
+}
+
+
+/* =====================================================================
+   Slide 1 Character Puppet Rig + Unified Single-Image Sign Zoom Board
+   ===================================================================== */
+.char-rig-layer {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.trip-rig-ready .char-rig-layer {
+  opacity: 1;
+}
+
+.char-rig-layer > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.char-dad-head {
+  left: 7.50%;
+  top: 16.95%;
+  width: 21.95%;
+  height: 38.94%;
+  transform-origin: 48% 92%;
+  z-index: 3;
+}
+
+.char-omar-arm {
+  left: 55.47%;
+  top: 57.98%;
+  width: 12.03%;
+  height: 21.99%;
+  transform-origin: 86% 84%;
+  z-index: 3;
+}
+
+.char-omar-head {
+  left: 64.45%;
+  top: 43.00%;
+  width: 20.00%;
+  height: 32.91%;
+  transform-origin: 46% 90%;
+  z-index: 4;
+}
+
+/* Natural blinking eyelids locked inside each head layer */
+.char-eye-lid {
+  position: absolute;
+  border-radius: 50%;
+  transform-origin: 50% 10%;
+  transform: scaleY(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.char-dad-lid {
+  left: 71.2%;
+  top: 45.2%;
+  width: 7.5%;
+  height: 9.8%;
+  background: linear-gradient(180deg, #b96e4b 0%, #d9946d 100%);
+  animation: charBlinkDad 4.4s ease-in-out infinite;
+}
+
+.char-omar-lid {
+  left: 17.5%;
+  top: 47.2%;
+  width: 7.2%;
+  height: 11.2%;
+  background: linear-gradient(180deg, #be7655 0%, #df9d79 100%);
+  animation: charBlinkOmar 3.7s ease-in-out 1.4s infinite;
+}
+
+@keyframes charBlinkDad {
+  0%, 93%, 100% { transform: scaleY(0); }
+  96% { transform: scaleY(1); }
+}
+
+@keyframes charBlinkOmar {
+  0%, 92%, 100% { transform: scaleY(0); }
+  95.5% { transform: scaleY(1); }
+}
+
+/* Subtle voice-reactive mouth shadow pulse locked to each character's mouth */
+.char-mouth-fx {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(72, 22, 18, 0.82) 0%, rgba(92, 30, 24, 0.55) 65%, transparent 100%);
+  opacity: 0;
+  transform: scaleY(0.15);
+  transform-origin: 50% 35%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.char-dad-mouth {
+  left: 74.5%;
+  top: 72.2%;
+  width: 9.2%;
+  height: 6.2%;
+}
+
+.char-omar-mouth {
+  left: 14.0%;
+  top: 70.0%;
+  width: 8.2%;
+  height: 6.8%;
+}
+
+/* Unified Single-Image Zoomed Visitor Notice Board Overlay */
+.trip-sign-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 2.6vw, 28px);
+  background: radial-gradient(circle at 50% 48%, rgba(12, 34, 24, 0.28) 0%, rgba(8, 22, 18, 0.62) 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.trip-sign-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.trip-sign-board {
+  position: relative;
+  width: min(94%, 640px);
+  background: linear-gradient(175deg, #1f543f 0%, #163d2e 100%);
+  border: 4px solid #d4b46c;
+  border-radius: 20px;
+  box-shadow: 0 22px 48px rgba(6, 20, 15, 0.55), inset 0 0 0 2px rgba(246, 223, 152, 0.28);
+  padding: clamp(16px, 2.2vw, 24px) clamp(18px, 2.6vw, 28px);
+  color: #ffffff;
+  transform: scale(0.92);
+  transition: transform 360ms var(--ease-out);
+}
+
+.trip-sign-overlay.is-open .trip-sign-board {
+  transform: scale(1);
+}
+
+.trip-sign-crest {
+  text-align: center;
+  font-size: clamp(0.95rem, 1.45vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f6df98;
+  margin-bottom: 4px;
+}
+
+.trip-sign-subhead {
+  text-align: center;
+  font-size: clamp(0.86rem, 1.1vw, 1rem);
+  font-weight: 700;
+  color: #bfe8d8;
+  margin-bottom: 14px;
+  transition: color 220ms ease;
+}
+
+.trip-sign-subhead.is-found {
+  color: #ffe899;
+}
+
+.trip-sign-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.trip-sign-lines .sz-line {
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+}
+
+.trip-sign-lines .sz-line.is-heard {
+  border-color: rgba(64, 180, 180, 0.65);
+  background: #f4fcfb;
+}
+
+.trip-sign-lines .sz-line.is-playing {
+  border-color: #d4b46c;
+  background: #fffbeb;
+  transform: scale(1.015);
+}
+
+.trip-sign-lines .sz-text {
+  font-size: clamp(1rem, 1.55vw, 1.32rem);
+  font-weight: 800;
+  color: #152136;
+  line-height: 1.3;
+}
+
+.trip-back-car-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(246, 223, 152, 0.6);
+  background: rgba(12, 36, 26, 0.72);
+  color: #f6df98;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trip-back-car-btn:hover {
+    background: rgba(246, 223, 152, 0.18);
+  }
+  .trip-sign-lines .sz-line:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .char-dad-lid,
+  .char-omar-lid {
+    animation: none !important;
+  }
+  .trip-sign-overlay,
+  .trip-sign-board {
+    transition: opacity 160ms ease !important;
+    transform: none !important;
+  }
+}
+
+
+/* =====================================================================
+   Embedded Noro & Smogblot Arcade Game Stage (game_embed)
+   ===================================================================== */
+.game-embed-wrap {
+  position: relative;
+  width: 100%;
+  min-height: clamp(440px, 64vh, 620px);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid rgba(64, 180, 180, 0.35);
+  background: #0d2747;
+  box-shadow: 0 14px 32px rgba(10, 21, 68, 0.16);
+}
+
+.game-embed-iframe {
+  display: block;
+  width: 100%;
+  height: clamp(440px, 64vh, 620px);
+  border: 0;
+  background: #0d2747;
+}
+
+.game-embed-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: #e6f7ef;
+  color: #0c5e3c;
+  border: 1px solid rgba(19, 138, 91, 0.35);
+}
+
+
+.game-embed-wrap:fullscreen,
+.game-embed-wrap:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.game-embed-wrap:fullscreen .game-embed-iframe,
+.game-embed-wrap:-webkit-full-screen .game-embed-iframe {
+  width: 100%;
+  height: 100%;
+}
+
+
+/* ===== Step 5 Additions (Q&A Locked Tile Builder + Kenworthy Stress Bar) ===== */
+.qa-build-tray {
+  min-height: 58px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 14px; margin-bottom: 12px; border-radius: 14px;
+  background: #f8fafc; border: 2px dashed #94a3b8;
+}
+.qa-tray-placeholder { color: #64748b; font-size: 0.94rem; font-weight: 600; }
+.qa-tray-chip { background: #dbeafe !important; border-color: #2563eb !important; color: #1e3a8a !important; }
+.word-chip.is-used { opacity: 0.38; pointer-events: none; }
+.qa-build-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+
+.sp-stress-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 12px; padding: 8px 14px; margin-bottom: 10px;
+}
+.sp-stress-tokens { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.sp-st-tok { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.sp-st-tok.is-strong { font-weight: 800; color: #0f172a; font-size: 1.02rem; }
+.sp-st-tok.is-strong .sp-st-dot { color: #d97706; font-size: 0.9rem; }
+.sp-st-tok.is-weak { font-weight: 500; color: #64748b; font-size: 0.88rem; }
+.sp-st-tok.is-weak .sp-st-dot { color: #94a3b8; font-size: 0.72rem; }
+.sp-stress-tip { font-size: 0.82rem; font-weight: 600; color: #0369a1; }

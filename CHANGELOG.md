@@ -4,6 +4,56 @@
 
 ---
 
+## [2026-12-09] | Model: Gemini | Scope: Flexible Factual/Documentary Lesson Video Standard & Mandatory Islamic Cultural Visual Screening
+- **Pedagogy (`PEDAGOGY.md`):**
+  - Updated **A4 (Video screens)** to keep short hooks/reviews/remedial clips concise (~60 s or less) while allowing multi-beat factual/documentary input videos with embedded checkpoints up to ~2 minutes, requiring `↺ Replay this part` at each checkpoint and forbidding overlapping spoken praise over resuming video audio.
+  - Added two Global Production & Quality Guardrails: **Flexible Factual, Documentary & Conceptual Lesson Video Standard** (real open-license video clips of any scene-appropriate duration + 2.5D programmatic animations across any subject/concept + per-scene Sulafat audio-first lockstep + `1.5–1.6 s` silent checkpoint holds) and **Mandatory Islamic Cultural Visual Screening** (visual inspection of all media; strict exclusion of immodestly dressed women, pigs, or culturally inappropriate imagery).
+- **Architecture (`ARCHITECTURE.md`):**
+  - Updated **Stage D** and split **§4.11** into **§4.11a (`video-explainer`)** and **§4.11b (Hybrid Real-Footage + 2.5D Programmatic Lesson Videos)** documenting per-scene Sulafat audio-first assembly, `1.5–1.6 s` silent hold buffers (`pauseAt = sceneEnd - 0.80 s`), WebVTT generation, transparent RGBA overlay capture (`canvas.toDataURL('image/png')` + `center_alpha == 0` check to prevent black-screen overlays), FFmpeg `filter_complex` normalization, and checkpoint audio gating.
+- **Rules & Entrypoint (`.agents/rules/media-generation-workflow.md`, `AGENTS.md`):**
+  - Added **§4 (Hybrid Real-Footage + 2.5D Programmatic Lesson Videos)** and **§5 (Mandatory Islamic Cultural Visual Screening)** to `.agents/rules/media-generation-workflow.md` and updated its summary in `AGENTS.md`.
+- **Two-Tier Text Vocabulary Standard (`AjyalReader` v1.5 — `PEDAGOGY.md`, `ARCHITECTURE.md`, `.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.{js,css}`):**
+  - Formalized the distinction between pre-taught **target vocabulary** (`.ar-kw`, warm amber highlight) and non-target **comprehension blockers** (`.ar-kw-blocker`, quiet dotted underline only — not pre-taught in Reading/Writing, never tested in mastery, supported inline via dedicated 16:9 illustration + ≤ 8-word level-appropriate explanation + Sulafat audio; listening blockers keep a brief pre-listen gloss).
+  - Applied `AjyalReader` v1.5 to `lessons/ew5-u3-writing` (`scr_model_read`) with 4 dedicated culturally vetted blocker illustrations (`blocker_total.jpg`, `blocker_instead.jpg`, `blocker_caves.jpg`, `blocker_emergency.jpg`), crisp Grade 5 explanations, and updated `imsmanifest.xml`.
+- **Multi-Step Clarity & Drag-First Matching Standard (`PEDAGOGY.md`, `ARCHITECTURE.md`, `lessons/ew5-u3-writing`):**
+  - Added rules forbidding static `"…, then …"` task lines when Step 2 controls are hidden, banning extra instructions in sub-panel titles and `P1.1`/jargon shorthand, and standardizing **Drag-first + Tap-fallback + Lock-correct-on-retry** via Pointer Events.
+  - Redesigned `ew5-u3-writing` Slide 4 (`scr_para_architect`) with visible `Paragraph 1 — Overview` / `Paragraph 2 — Design & Safety` cards, plain-English semantic slot hints, dynamic step task lines, Pointer-Event drag-and-drop with tap fallback in both steps, and green lock-in on retry.
+- **Mandatory Pre-Delivery Headless Browser Gate (`AGENTS.md`, `ARCHITECTURE.md` Stage E):**
+  - Added a hard pre-delivery browser verification gate for all lesson edits (including isolated/ZIP edits): every screen—in both initial and interactive completed states—must pass headless Chrome/Playwright at `1366×768` and `1024×768` with `0` runtime/console errors, visible `.card-footer` + `Continue →`, and `0` overflow before packaging.
+- **Files:** `PEDAGOGY.md`, `ARCHITECTURE.md`, `.agents/rules/media-generation-workflow.md`, `AGENTS.md`, `CHANGELOG.md`, `.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.{js,css}`.
+
+---
+
+## [2026-12-08] | Model: Gemini | Scope: EW5 Unit 3 Writing (`lessons/ew5-u3-writing`) framework upgrade & shared module fixes
+- **Shared Assets (`.agents/skills/lab-module-skill/assets/` + `sync_shared.py`):**
+  - Synced `guide-spark/guide-spark.js` to `v3.2.0-noro` matching `guide-spark.css` (`v3.2.0`) and synced shared copies (`python scripts/sync_shared.py --check`: `checked 15 lesson copies: no drift`).
+  - Updated `writing-workshop/writing-workshop.js` (synced to `lessons/ew5-u3-writing/res/js/writing-workshop.js`): replaced missing `SCORM.set` calls with `SCORM.saveProgress` (guarded by `!(SCORM.done && SCORM.done())` and `<= 4096` chars) and replaced student-facing `"SCORM"` text with `"for teacher review"` / `"in this browser"`.
+  - Updated `reading-stage/ajyal-reader.js` (synced to `lessons/ew5-u3-writing/res/js/ajyal-reader.js`): glossary popover pronunciation button now supports `g.start`/`g.end` or falls back to `playSingleWord(sec, -1, { textContent: g.word })` (`AJYAL_WORDBANK`) when `g.audio` is omitted.
+  - Updated `sim-board/sim-board-3d.js` `mountChannelTunnel` (synced to `lessons/ew5-u3-writing/res/js/sim-board-3d.js`): switched shadow maps to on-demand (`autoUpdate = false`), capped `pixelRatio <= 1.25`, added software-renderer shadow fallback & adaptive render throttling (`>= 40ms` / `180ms`), froze animation under `prefers-reduced-motion: reduce`, and cached cutaway pin DOM writes.
+- **Tooling (`scripts/spark_audit.py`):**
+  - Updated selectors/labels to recognize Guide Spark v3.2.0 Noro (`<luminous-sprite class="gs-noro">`, `'Hear Noro again'`, `'Noro lesson companion'`) alongside legacy `.gs-svg`.
+- **Lesson (`lessons/ew5-u3-writing` — EW5 Unit 3 Writing, PB p. 46: *The Channel Tunnel Feature*):**
+  - Built canonical shell (`res/index.html`, `res/intro/intro.html`, `ajyal_portal.mp4`, bundled `Lexend` font, `gsap.min.js`, `LessonKit`, `GuideSpark`, `AjyalTelemetry`, `SCORM` 1.2 v2.0.1, `res/report-map.json`, `imsmanifest.xml`).
+  - Authored complete 6-stage interactive writing sequence across 15 screens (`lesson-data.js`, `lesson-player.js`, `ew5-u3-writing-config.js`, `lesson.css`): Stage 1 Channel Tunnel 3D hook + audience check; Stage 2 `AjyalReader` v1.4 Lærdal model + Paragraph Architect 2-step Seikan Tunnel ordering/role tagging; Stage 3 passive micro-focus + 3-round Punctuation/Clause Combiner lab + Red-Pen `P`/`SP`/`G` clinic; Stages 4–6 `WritingWorkshop` v1.3 (Plan, Draft with nonsense gate, Revise self-check, Share/Publish); Affective reflection; 4 hint-free Mastery Checks (`EW5.U3.WRIT.O1..O4`, `mcq` / `mast_order` / `mast_type`) + non-numeric Mastery Gate + targeted Remedial/Recheck + gated `scr_finale` + `?teacher=1` drawer + `?test=1` `window.__T`.
+  - Generated `res/js/audio-timings.js` (8 existing Sulafat clips aligned with Parakeet; `0` failures) + 12-word `res/audio/read_ar_wordbank.mp3` & `res/js/wordbank.js`, and documented the remaining 15 Sulafat guide/model clips + 42 isolated wordbank words in `VOICE_SCRIPT.md` and `voice_lines.json` (blocked only by disconnected Google AI Studio / `elevenlabs` MCP in this environment).
+- **Verification:** `type_audit.py --a11y` -> `0 problems, 0 reading-comfort warnings` (`1366x768`, `1024x768`, `683x384`); `spark_audit.py` -> `0 problems, 0 console errors`; `sync_shared.py --check` -> `no drift`; `scorm_bridge_test.js` -> `34 passed, 0 failed`; `report_map.py --check` -> `up to date`; `make_scorm.py --check` -> `41 files, 0 problems`; Playwright E2E first-try 4/4 (`passed`, `score: 100`) and remedial 3/4 -> recheck (`passed`, `score: 75`) -> `0` HTTP/console errors; `lesson_check.py --browser` -> `0` instructional/editorial/accessibility errors, `0` warnings, `14` functional `G5` errors strictly for unrecorded Sulafat `.mp3` clips.
+
+---
+
+## [2026-12-07] | Model: Gemini | Scope: Precision audio word alignment (`audio_timings.py`), sample-accurate `AjyalReader` playback, and `ew5-u3-reading` timing sync
+- **Alignment pipeline (`scripts/audio_timings.py`):**
+  - Added Needleman–Wunsch script alignment (`align_to_script()` + `extract_lesson_scripts()`) so Parakeet ASR tokens map 1-to-1 onto rendered lesson DOM tokens (merging hyphenated compounds like `cut-and-cover`, numeric ranges like `25–30`, parenthetical `(TBM).`, and extraneous ASR tokens such as `"or"` in `read_ar_tbm` without skipping words).
+  - Added 10 ms PCM RMS waveform boundary refinement (`decode_pcm()` + `refine_words_with_pcm()` + `--refine` CLI flag) using `CORE_THR = 0.018` and an intra-word stop-closure guard (`silent_run >= 22` / 220 ms or tail cutoff) so pause/breath bleed is trimmed without slicing stop closures (`cut-and-cover`, `Tunnel`).
+  - Added Windows environment helpers (`_runtime_env()`, `_ffmpeg_exe()` ShareX fallback, cached `hyperframes.mjs` invocation, `NODE_OPTIONS=--use-system-ca`) and regenerated `lessons/ew5-u3-reading/res/js/audio-timings.js` across all 73 clips (`0` overlaps, `100%` passage word parity: `60` / `68` / `67`).
+- **`AjyalReader` (`.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.js` & `lessons/ew5-u3-reading/res/js/ajyal-reader.js`):**
+  - Added `countSectionWords()` parity validation in `getRealWordTimings()`, `findActiveWordIndex()` with `0.02s` lookahead and `<= 0.14s` intra-sentence gap bridging, dynamic `getSentenceBounds()`, tight non-bleed single-word margins in `playSingleWord()`, and non-blocking Web Audio API (`AudioContext` + `AudioBufferSourceNode` with 6 ms fade-in / 10 ms fade-out) slicing when buffered plus `<audio>` fallback (`playHtmlAudioSlice` reusing in-flight loads).
+- **`ew5-u3-reading` Cue Sync (`lesson-data.js`, `scenario-u3-reading.js`, `lesson-player.js`):**
+  - Synced `sec.sentences` `{start, end}` bounds across all three passages and updated `vocab_mpf_card` `visualCues` and `SIM_SCENARIO_U3_READING.audioCues.sim_intro` against aligned word/waveform timings.
+  - Updated `lesson-player.js` (`startWordSync` non-overlapping winner + gap bridge, audio-driven `requestAnimationFrame` in `runStep1GuideCues()` and `playWordWithSyllableSweep()`).
+- **Verification:** Playwright browser verification confirmed 0 console/page errors, 100% word parity and 0 overlaps on all 3 passages, tap-any-word highlighting, and `🔊 Listen` passage/word sync across all 3 tabs; `lesson_check.py lessons/ew5-u3-reading --browser` matched pre-existing baseline (`scorm bridge v2.0.1: 34 passed, 0 failed; package check: 126 files, 0 problems`).
+
+---
+
 ## [2026-12-02] | Model: Claude Code | Scope: Phase 2 — EW5 U3 grammar fixed against the new checks (code + words) + Lesson Kit + bridge v2.0.1
 - **Result:** `lesson_check.py lessons/ew5-u3-grammar --browser` went from 82 errors / 46 warnings to **13 errors / 16 warnings, all of them voice clips** (G5 missing, G3 optional). Instructional, editorial and accessibility layers: 0 errors.
 - **New shared Lesson Kit** (`lab-module-skill/assets/lesson-kit/lesson-kit.{js,css}` v1.0.0, in `sync_shared.py`): `LessonKit.order()` shuffles answer options once per page with the anti-streak rule (checked over 3 runs: never three in a row, places balanced); `placeTaskLine()` / `watchTaskLines()` move the old `.cue-pill` element (ids kept) under the title as `.task-line`; `slotsHtml()` draws progress slots.

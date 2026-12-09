@@ -6,14 +6,16 @@
 Before building a new interactive lesson or modifying shared infrastructure:
 1. Read `./STATE.json`, the latest entries in `./CHANGELOG.md`, and `./ROADMAP.md` (what phase the work is in).
 2. Read **`./PEDAGOGY.md`** (the single canonical source of truth for learning flow, stage order, screen components, adaptation, teacher voice pedagogy, and mastery checks).
-3. Read `./ARCHITECTURE.md` for tool, skill, and technical packaging routing.
-4. Follow technical workflow rules in `./.agents/rules/` (`00-shared-evolution-protocol.md`, `school-identity.md`, `arabic-rtl-direction.md`, `audio-tts-workflow.md`, `media-generation-workflow.md`, `custom-browser-portals.md`).
-5. Respect the strict scope boundary: this repository is for **interactive lessons only** — never mix in exams or academic reports.
+3. Before storyboarding or auditing any lesson, run `python3 knowledge/build_index.py --query <target_topic>` and consult: (a) the matching `knowledge/grammar/` card for Workman CCQs, timelines, and phonetic traps; (b) `knowledge/l1-arabic/arabic-l1-error-bank.md` and `knowledge/standards/arabic-pronunciation-and-spelling-profile.md` for realistic distractors, Sulafat audio cues, and Noro diagnostic hints; and (c) the 7 `knowledge/standards/` guardrails plus 2–3 distinct blueprints from `knowledge/mechanics/` (rotating across units).
+4. Read `./ARCHITECTURE.md` for tool, skill, and technical packaging routing.
+5. Follow technical workflow rules in `./.agents/rules/` (`00-shared-evolution-protocol.md`, `school-identity.md`, `arabic-rtl-direction.md`, `audio-tts-workflow.md`, `media-generation-workflow.md`, `custom-browser-portals.md`).
+6. Respect the strict scope boundary: this repository is for **interactive lessons only** — never mix in exams or academic reports.
 
 ## 2. Skill Routing Matrix (`.agents/skills/`)
 Select and read the relevant `SKILL.md` before writing code:
 - **Technical Packaging, SCORM 1.2 & Audio Pipeline Scripts:** `lab-module-skill` (`INSTRUCTIONS.md`)
-- **Guide character (Guide Spark) for any lesson or subject:** `lab-module-skill/assets/guide-spark/` (README) — `ARCHITECTURE.md` §4.12, `PEDAGOGY.md` A7
+- **Guide character (Guide Spark v2.0 — Noro) for any lesson or subject:** `lab-module-skill/assets/guide-spark/` (README) — `ARCHITECTURE.md` §4.12, `PEDAGOGY.md` A7
+- **ELT Pedagogy Knowledge Library (Waves 1 & 2):** `knowledge/` (`python3 knowledge/build_index.py --query <topic>`) — 80 cards across `standards/`, `l1-arabic/`, `grammar/`, `mechanics/`, and `prompts/`
 - **Shared files rule:** files that come from a shared source (today `res/js/guide-spark.js`, `res/css/guide-spark.css`, `res/js/scorm.js`, `res/js/lesson-kit.js`, `res/css/lesson-kit.css`) are never edited inside a lesson. Edit the source in `.agents/skills/lab-module-skill/assets/…`, run `python scripts/sync_shared.py`, and keep `python scripts/sync_shared.py --check` clean before delivery.
 - **UI/UX & Design System Intelligence:** `ui-ux-pro-max` (run `python .agents/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system` or `--domain` / `--stack`, pass `--rtl` for Arabic UI)
 - **UI Interaction Polish & Motion Choreography:** `emil-design-eng`, `choreograph`
@@ -21,7 +23,7 @@ Select and read the relevant `SKILL.md` before writing code:
 - **3D WebGL / WebGPU Scenes:** `threejs-fundamentals`, `threejs-materials`, `threejs-lighting`, `threejs-geometry`, `threejs-animation`, `threejs-interaction`, `threejs-loaders`, `threejs-shaders`, `threejs-postprocessing`, `threejs-textures`, `threejs-asset-pipeline`, `threejs-performance`, `threejs-react-three-fiber`
 - **Educational Games:** `game-development` (orchestrator), `web-games`, `2d-games`
 - **Motion Craft & Review:** `animate`, `design-motion-principles`, `review-animations`, `find-animation-opportunities`, `improve-animations`, `animation-performance`, `apple-design`
-- **Lesson words, questions and the LMS report:** `PEDAGOGY.md` A6 (report), A8 (task line, guide line, feedback, titles, buttons), A9 (questions and options); technical side `ARCHITECTURE.md` §4.13–4.14. **Before delivery:** `python scripts/lesson_check.py lessons/<lesson> --browser` must show 0 errors.
+- **Lesson words, questions and the LMS report:** `PEDAGOGY.md` A6 (report), A8 (task line, guide line, feedback, titles, buttons), A9 (questions and options); technical side `ARCHITECTURE.md` §4.13–4.14. **Before delivery:** `python scripts/lesson_check.py lessons/<lesson> --browser` must show 0 errors. For any isolated/ZIP edit, run a **Mandatory Pre-Delivery Headless Browser Gate** (`ARCHITECTURE.md` Stage E): verify 0 `pageerror`/`console.error`, visible `.card-footer` + `Continue →` in both initial and completed states on every screen, and 0 overflow at `1366×768` and `1024×768` before packaging.
 - **Plan and open work:** `ROADMAP.md` (phases, approved decisions, what is next).
 - **Explainer Video Clips for video screens (never to build a lesson):** `video-explainer` — read `media-generation-workflow.md` §3 and `ARCHITECTURE.md` §4.11 first; do not edit the skill's own files
 
@@ -30,7 +32,7 @@ Select and read the relevant `SKILL.md` before writing code:
 - `school-identity.md` — Ajyal Al-Mawaheb naming and brand colors.
 - `arabic-rtl-direction.md` — Technical RTL markup (`dir="rtl"`, `unicode-bidi`, Arabic typography).
 - `audio-tts-workflow.md` — TTS generation tools (Google AI Studio / `elevenlabs` MCP), one generated teacher voice (videos included), audio normalization, and word timings (`scripts/audio_timings.py`).
-- `media-generation-workflow.md` — Image & video generation tools (`canva` / Gemini / Google Flow via `custom-browser`) and code-rendered explainer clips (`video-explainer`).
+- `media-generation-workflow.md` — Image & video generation tools (`canva` / Gemini / Google Flow via `custom-browser`), code-rendered explainer clips (`video-explainer`), hybrid real-footage + 2.5D programmatic lesson videos (`ARCHITECTURE.md` §4.11b), and mandatory Islamic cultural visual screening.
 - `custom-browser-portals.md` — External authenticated portal access via `custom-browser` MCP.
 
 ## 4. Shared Evolution Rule (Critical)

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 3 Writing — The Channel Tunnel | Ajyal Al-Mawaheb Schools</title>
+  <link rel="stylesheet" href="css/lesson.css" />
+  <link rel="stylesheet" href="css/sim-board-3d.css" />
+  <link rel="stylesheet" href="css/ajyal-reader.css" />
+  <link rel="stylesheet" href="css/writing-workshop.css" />
+  <link rel="stylesheet" href="css/lesson-kit.css" />
+  <link rel="stylesheet" href="css/guide-spark.css" />
+</head>
+<body>
+  <button id="fsToggleBtn" class="fs-toggle" type="button" aria-label="Full screen" title="Full screen" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    <span>Full screen</span>
+  </button>
+
+  <iframe id="introF" class="intro-frame" src="intro/intro.html?v=20261208" title="Ajyal Al-Mawaheb Schools Portal" allow="autoplay; fullscreen"></iframe>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <img src="assets/logo.png" alt="Ajyal Al-Mawaheb Schools Logo" class="school-logo" />
+        <div>
+          <div class="school-name">Ajyal Al-Mawaheb Schools</div>
+          <div class="lesson-sub">English World 5 &bull; Unit 3 Writing (PB p. 46)</div>
+        </div>
+      </div>
+
+      <div class="hud-group" aria-label="Lesson controls">
+        <button id="replayIntroHudBtn" class="hud-btn" type="button" title="Replay Portal Intro">Portal</button>
+        <button id="soundToggleBtn" class="hud-btn" type="button" aria-label="Toggle Sound">🔊 Sound</button>
+        <button id="telemetryToggleBtn" class="hud-btn hud-telemetry-btn teacher-only" type="button" aria-expanded="false" aria-controls="telemetryDrawer">
+          Teacher Report <span id="evtCountBadge" class="evt-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="progress-strip">
+      <div class="progress-inner">
+        <span class="progress-label" id="progressLabel">Channel Tunnel Feature</span>
+        <div class="progress-bar-bg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8">
+          <div class="progress-bar-fill" id="progressFill" style="width: 8%"></div>
+        </div>
+      </div>
+    </div>
+
+    <main class="stage">
+      <section class="screen-card" id="screenCard" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <aside id="telemetryDrawer" class="telemetry-drawer" aria-hidden="true">
+    <div class="td-head">
+      <div>
+        <h2>Teacher Analytics &amp; Objective Report</h2>
+        <div style="font-size:0.78rem;color:#9eb6de;" id="tdMetaInfo">Loading session...</div>
+      </div>
+      <button id="tdCloseBtn" class="hud-btn" type="button">&times; Close</button>
+    </div>
+    <div class="td-body" id="tdBody"></div>
+  </aside>
+
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/vendor/compa.scorm.js"></script>
+  <script src="js/scorm.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/lesson-kit.js"></script>
+  <script src="js/sim-board-3d.js"></script>
+  <script src="js/ajyal-reader.js"></script>
+  <script src="js/writing-workshop-engine.js"></script>
+  <script src="js/vendor/harper/harper-adapter.js"></script>
+  <script src="js/writing-workshop.js"></script>
+  <script src="js/lesson-data.js"></script>
+  <script src="js/ew5-u3-writing-config.js"></script>
+  <script src="js/audio-timings.js"></script>
+  <script src="js/wordbank.js"></script>
+  <script src="js/guide-spark.js"></script>
+  <script src="js/lesson-player.js"></script>
+</body>
+</html>

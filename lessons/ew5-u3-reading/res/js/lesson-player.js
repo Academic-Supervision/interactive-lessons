@@ -16,7 +16,7 @@
   const AUDIO_IDS = new Set([
     'boost_scan_intro', 'bridges_guide', 'challenge_intro', 'diagram_lab',
     'finale_celebrate', 'fluency_guide', 'gate_pass', 'gate_remedial',
-    'gist_task', 'hook_predict', 'hook_welcome', 'hots_guide',
+    'gist_task', 'hook_predict', 'hook_welcome', 'sim_intro', 'sim_beam_limit', 'sim_too_slow', 'sim_success', 'hots_guide',
     'icq_diagram', 'mastery_intro', 'praise_great_job', 'praise_spot_on',
     'read_bridges_arch', 'read_bridges_beam', 'read_bridges_susp',
     'read_cut_cover', 'read_norway_fact', 'read_part2_tbm', 'read_tunnels_why',
@@ -35,12 +35,18 @@
     itemStartMs: {},
     hookPlayed: false,
     prediction: null,
-    vocab: {},         // cardId -> { tab: 'meaning'|'form'|'use', heard: bool }
+    routeHook: { tested: {}, activeRoute: null },
+    vocab: {},
+    vocabCard: {},
+    ajyalReader: {},         // cardId -> { tab: 'meaning'|'form'|'use', heard: bool }
     mcq: {},           // scrId -> { attempts, wrongTexts, solved, locked, fb, kind }
     gist: { peekOpen: false, attempts: 0, wrongTexts: [], solved: false, locked: false, fb: null, kind: null },
     readLab: {},       // scrId -> { qIdx, activeTabId, activeHotspotId, simMode, solvedQs, wrongTexts, fb, kind }
     diagram: { activeSlot: 0, placed: {}, usedWords: {}, wrongMsg: null, okMsg: null },
     fluency: { picked: {}, peeked: {}, solved: {}, attempts: 0, wrongCount: 0, hintUsedCount: 0 },
+    vocabPersonalise: { choices: {}, activeWord: null, matched: {}, fb: null },
+    bluff: { solved: {}, peeked: {}, wrongCount: 0, hintUsedCount: 0, fb: {} },
+    matrix: { activeCard: null, placed: {}, fb: null, fbKind: null },
     scanner: {},       // itemId -> { solved, wrongTokens, fb }
     challenge: {},     // scrId -> { activeIdx, solved, wrongTexts, fb, kind }
     hots: {},          // scrId -> { activeIdx, solved, wrongTexts, fb, kind }
@@ -106,7 +112,38 @@
   function modernPointerHtml(id, dir = 'right', cls = 'guide-hand', styleAttr = '') {
     const tf = dir === 'left' ? 'scaleX(-1)' : dir === 'down' ? 'rotate(90deg)' : dir === 'up' ? 'rotate(-90deg)' : 'none';
     const st = styleAttr ? ` style="${esc(styleAttr)}"` : '';
-    return `<span class="${esc(cls)}" id="${esc(id)}"${st} aria-hidden="true"><img class="ptr-img" style="transform:${tf}" src="assets/pointing_hand.png" alt="" /></span>`;
+    const inner = global.GuideSpark && typeof global.GuideSpark.pointerSvg === 'function'
+      ? global.GuideSpark.pointerSvg('ptr-img ptr-spark', `transform:${tf}`)
+      : `<img class="ptr-img" style="transform:${tf}" src="assets/pointing_hand.png" alt="" />`;
+    return `<span class="${esc(cls)}" id="${esc(id)}"${st} aria-hidden="true">${inner}</span>`;
+  }
+
+  // Step 2 Parity: Anti-streak option ordering via LessonKit (PEDAGOGY A9)
+  function orderedOptions(key, list, owner) {
+    if (!Array.isArray(list)) return [];
+    if (!global.LessonKit || typeof global.LessonKit.order !== 'function') return list.slice();
+    return global.LessonKit.order(key, list, { fixed: Boolean(owner && owner.fixedOrder) });
+  }
+
+  // Step 2 Parity: SCORM v2 final report builder (PEDAGOGY A6, ARCHITECTURE §4.14)
+  function sendScormFinalReport() {
+    if (!global.SCORM || typeof global.SCORM.report !== 'function') {
+      if (global.SCORM && global.SCORM.ev) global.SCORM.ev('cert');
+      return;
+    }
+    if (global.SCORM.done && global.SCORM.done()) return;
+    const snap = telemetry.getSnapshot ? telemetry.getSnapshot() : { objectives: {} };
+    const ms = STATE.mastery;
+    const firstTryPct = Math.round(((ms.initialScore || 0) / 3) * 100);
+    const mastered = ms.finalStatus === 'mastered_first_try' || ms.finalStatus === 'mastered_after_remedial';
+    const objs = (DATA.objectives || []).map((o) => {
+      const st = (snap.objectives && snap.objectives[o.id]) || {};
+      const isAff = o.type === 'affective';
+      const attempted = isAff ? Boolean(STATE.value && STATE.value.choiceId) : Boolean(st.attempts > 0);
+      const score = isAff ? null : (attempted ? Math.round((st.accuracy || 0) * 100) : null);
+      return { id: o.code || o.id, score, attempted, affective: isAff };
+    });
+    global.SCORM.report({ score: firstTryPct, mastered, objectives: objs });
   }
 
   // --- Audio & Intro Integration (A7: Studio MP3 Only) ---
@@ -117,13 +154,45 @@
     }
   }
 
-  function stopAllAudio() {
+  let wordSyncRaf = null;
+  function stopWordSync() {
+    if (wordSyncRaf) { cancelAnimationFrame(wordSyncRaf); wordSyncRaf = null; }
+    document.querySelectorAll('.spoken-word.is-active').forEach((el) => el.classList.remove('is-active'));
+  }
+
+  function startWordSync(audio, clipId) {
+    stopWordSync();
+    const words = global.AUDIO_WORDS && global.AUDIO_WORDS[clipId];
+    if (!audio || !Array.isArray(words) || !words.length) return;
+    const spans = Array.from(document.querySelectorAll(`[data-clip-words="${clipId}"] .spoken-word`));
+    if (!spans.length) return;
+    const tick = () => {
+      if (!audio || audio.paused || audio.ended) return;
+      const t = audio.currentTime;
+      for (let i = 0; i < spans.length && i < words.length; i++) {
+        const w = words[i];
+        const active = t >= (w.start || 0) && t <= (w.end || 0);
+        spans[i].classList.toggle('is-active', active);
+      }
+      wordSyncRaf = requestAnimationFrame(tick);
+    };
+    wordSyncRaf = requestAnimationFrame(tick);
+  }
+
+  function stopAllAudio(keepSpark) {
+    if (typeof cancelMpfSequence === "function") cancelMpfSequence();
+    if (global.AjyalReader && typeof global.AjyalReader.stopAudio === "function") global.AjyalReader.stopAudio();
+    stopWordSync();
     if (audioQueueTimer) { clearTimeout(audioQueueTimer); audioQueueTimer = null; }
     if (currentAudio) {
       try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {}
       currentAudio = null;
     }
     clearSpeakerGlow();
+    if (global.GuideSpark) {
+      if (keepSpark) global.GuideSpark.interrupt();
+      else global.GuideSpark.cancel();
+    }
   }
 
   function playStudioAudio(audioId, btnEl, optsOrMode = 'user') {
@@ -147,7 +216,16 @@
         currentAudio = audio;
         activeAudioBtn = btnEl || null;
         if (activeAudioBtn) activeAudioBtn.classList.add('playing', 'speaking-now');
-        audio.addEventListener('ended', finish);
+        const isGuideVoice = opts.isGuide || (btnEl && btnEl.id === 'guideReplayBtn') || /_guide$|_intro$|^hook_|^gist_task$|^icq_|^diagram_lab$|^gate_|^recheck_guide$|^finale_celebrate$/.test(audioId);
+        if (isGuideVoice && global.GuideSpark && typeof global.GuideSpark.say === 'function') {
+          global.GuideSpark.say({ audio, clipId: audioId, form: opts.sparkForm || 'speaking' });
+        }
+        startWordSync(audio, audioId);
+        audio.addEventListener('ended', () => {
+          stopWordSync();
+          if (isGuideVoice && global.GuideSpark && typeof global.GuideSpark.done === 'function') global.GuideSpark.done();
+          finish();
+        });
         audio.addEventListener('error', finish);
         const p = audio.play();
         if (p && typeof p.catch === 'function') p.catch(finish);
@@ -468,19 +546,38 @@
   // --- Navigation & Shell ---
   function isScreenReadyForNext(scr) {
     if (!scr) return false;
-    if (scr.type === 'hook_valley') return true;
+    if (scr.type === 'hook_valley') return Boolean(STATE.routeHook && STATE.routeHook.tested.shortcut);
     if (scr.type === 'hook_sign_predict') return Boolean(STATE.prediction);
+    if (scr.type === 'vocab_mpf_card') {
+      return Boolean(STATE.vocabCard[scr.id] && STATE.vocabCard[scr.id].ccqSolved);
+    }
     if (scr.type === 'vocab_showcase') {
-      return (scr.cards || []).every((c) => STATE.vocab[c.id] && STATE.vocab[c.id].heard);
+      return (scr.cards || []).every((c) => STATE.vocab[c.id] && STATE.vocab[c.id].flipped);
     }
     if (scr.type === 'mcq') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
     if (scr.type === 'gist_scan') return Boolean(STATE.gist.locked);
+    if (scr.type === 'ajyal_reader') {
+      const ar = STATE.ajyalReader[scr.id];
+      return Boolean(ar && (scr.readerConfig.sections || []).every((s) => (s.tasks || []).every((t) => ar.solved[t.id])));
+    }
     if (scr.type === 'reading_lab') {
       const st = STATE.readLab[scr.id];
       return Boolean(st && (scr.questions || []).every((q) => st.solvedQs[q.id]));
     }
     if (scr.type === 'diagram_matcher') {
       return Object.keys(STATE.diagram.placed).length === (scr.slots || []).length;
+    }
+    if (scr.type === 'vocab_personalise') {
+      const vp = STATE.vocabPersonalise;
+      const framesDone = (scr.frames || []).every((fr) => Boolean(vp.choices[fr.id]));
+      const pairsDone = Object.keys(vp.matched).length === (scr.matchPairs || []).length;
+      return framesDone && pairsDone;
+    }
+    if (scr.type === 'bluff_detector') {
+      return (scr.rounds || []).every((r) => Boolean(STATE.bluff.solved[r.id]));
+    }
+    if (scr.type === 'matrix_classifier') {
+      return Object.keys(STATE.matrix.placed).length === (scr.cards || []).length;
     }
     if (scr.type === 'fluency_tf') {
       return Object.keys(STATE.fluency.picked).length === (scr.items || []).length;
@@ -527,7 +624,7 @@
     // Count mistakes/struggles across pre-reading vocab CCQ, reading labs, diagram, and fluency
     const mcqMistakes = Object.values(STATE.mcq).reduce((n, r) => n + Math.max(0, (r.wrongTexts || []).length), 0);
     const readWrong = Object.values(STATE.readLab).reduce((n, r) => n + Object.keys(r.wrongTexts || {}).length, 0);
-    const fluencyErrors = STATE.fluency.wrongCount + STATE.fluency.hintUsedCount;
+    const fluencyErrors = STATE.fluency.wrongCount + STATE.fluency.hintUsedCount + STATE.bluff.wrongCount + STATE.bluff.hintUsedCount;
     const struggleTotal = mcqMistakes + readWrong + fluencyErrors;
 
     if (struggleTotal >= 2) {
@@ -554,6 +651,7 @@
   }
 
   function navigate(delta) {
+    if (typeof destroyHookSim3D === 'function') destroyHookSim3D();
     stopAllAudio();
     clearAsyncVisuals();
     STATE.cursor = Math.max(0, Math.min(STATE.queue.length - 1, STATE.cursor + delta));
@@ -567,7 +665,7 @@
       response_payload: { screen_index: STATE.cursor + 1, total_screens: STATE.queue.length }
     });
     if (scr.type === 'finale') {
-      if (global.SCORM) global.SCORM.ev('cert');
+      sendScormFinalReport();
       telemetry.track({
         stage_id: scr.stage_id,
         activity_id: 'lesson_complete',
@@ -580,70 +678,79 @@
 
   // --- Screen Renderers ---
 
-  // 1. Story Hook (Full Slide + Smooth Zoom into TRAVEL GUIDE Sign)
+  // 1. Creative Reading Hook — Embedded Ajyal SimBoard 3D (v2.4)
+  let hookSimInstance = null;
+  let diagramSimInstance = null;
+  function destroyHookSim3D() {
+    if (hookSimInstance) {
+      try { hookSimInstance.destroy(); } catch (e) {}
+      hookSimInstance = null;
+    }
+    if (diagramSimInstance) {
+      try { diagramSimInstance.destroy(); } catch (e) {}
+      diagramSimInstance = null;
+    }
+  }
+
   function renderHookValley(body, scr) {
     startTimer(scr.id);
-    let zooming = false;
+    destroyHookSim3D();
 
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-core">${esc(scr.badge)}</span>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="cue-pill">${esc(scr.cue)}</span>
-          <button type="button" class="mini-step-btn" id="replayHookBtn">🔊 Hear Welcome</button>
-        </div>
+        <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div class="situation-full-stage">
-        <div class="scene-frame" id="tripSceneFrame">
-          <img src="${esc(scr.image)}" id="tripSceneImg" alt="Mountain valley with road, boat, tunnel, bridge, and TRAVEL GUIDE sign" class="scene-img" />
-          <button type="button" class="sign-hotspot sign-spotlight" id="tapSignBtn" title="Tap the TRAVEL GUIDE sign">
-            <span>🔍 Read Guide Sign</span>
-          </button>
-          ${modernPointerHtml('tripHandCue', 'right', 'hand-cue cue-spotlight', 'left:57%;top:53%;')}
-          <div class="situation-float-bar action-ready" id="signActionBanner">
-            <div>
-              <div class="situation-float-speaker">Ajyal Guide</div>
-              <div class="situation-float-line">${esc(scr.welcomeLine)}</div>
-            </div>
-            <span style="font-size:1.3rem;flex-shrink:0;">🧭</span>
-          </div>
-        </div>
-      </div>
+      <div id="hookSim3DMount"></div>
     `;
 
-    const playWelcome = () => playStudioAudio(scr.guideAudio, body.querySelector('#replayHookBtn'), { mode: 'user' });
-    body.querySelector('#replayHookBtn').onclick = playWelcome;
-
-    onSituationIntroDone = () => {
-      if (STATE.queue[STATE.cursor] === scr.id && !STATE.hookPlayed) {
-        STATE.hookPlayed = true;
-        playWelcome();
-      }
-    };
-    if (STATE.introDone && !STATE.hookPlayed) {
-      STATE.hookPlayed = true;
-      machineTimers.push(setTimeout(playWelcome, 200));
+    const mountEl = body.querySelector('#hookSim3DMount');
+    if (global.SimBoard3D && global.SIM_SCENARIO_U3_READING) {
+      hookSimInstance = global.SimBoard3D.mount(mountEl, global.SIM_SCENARIO_U3_READING, {
+        onRun: (ev) => {
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: scr.id,
+            objective_id: scr.objective_id,
+            action_type: 'sim_route_tested',
+            is_correct: ev.outcome.status === 'success',
+            response_payload: { selection: ev.selection, status: ev.outcome.status, totalMins: ev.outcome.totalMins },
+            duration_ms: elapsedMs(scr.id)
+          });
+        },
+        onGoalReached: () => {
+          STATE.routeHook.tested.shortcut = true;
+          showPraise('45 Minutes — Goal Reached!', true);
+          refreshFooterNextCue(scr);
+        }
+      });
     }
 
-    const signBtn = body.querySelector('#tapSignBtn');
-    signBtn.onclick = () => {
-      if (zooming) return;
-      zooming = true;
-      stopAllAudio();
-      const img = body.querySelector('#tripSceneImg');
-      const hc = body.querySelector('#tripHandCue');
-      if (hc) hc.style.display = 'none';
-      signBtn.style.opacity = '0';
-      if (img) img.classList.add('zooming-to-sign');
-      machineTimers.push(setTimeout(() => navigate(1), isReducedMotion() ? 200 : 1050));
+    // Bind Noro header replay medallion directly to SimBoard3D voice-synced intro highlights!
+    setTimeout(() => {
+      const gBtn = document.getElementById('guideReplayBtn');
+      if (gBtn && hookSimInstance) {
+        gBtn.onclick = () => hookSimInstance.playIntro();
+      }
+    }, 0);
+
+    onSituationIntroDone = () => {
+      if (STATE.queue[STATE.cursor] === scr.id && !STATE.hookPlayed && hookSimInstance) {
+        STATE.hookPlayed = true;
+        hookSimInstance.playIntro();
+      }
     };
+    if (STATE.introDone && !STATE.hookPlayed && hookSimInstance) {
+      STATE.hookPlayed = true;
+      hookSimInstance.playIntro();
+    }
   }
 
-  // 2. Eye-Level Travel Guide Signboard + Before-Reading Prediction
+  // 2. Before Reading — Blueprint Prediction (no roadside sign)
   function renderHookSignPredict(body, scr) {
     startTimer(scr.id);
-    const chosen = STATE.prediction;
+    const chosen = (scr.options || []).find((o) => o.id === STATE.prediction);
 
     body.innerHTML = `
       <div class="screen-head">
@@ -652,93 +759,742 @@
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="predict-split">
-        <div class="sign-monument-stage">
-          <img src="${esc(scr.image)}" alt="Eye-level view in front of TRAVEL GUIDE board" class="sign-monument-img" />
-          <div class="sign-board-mounted sign-predict-panel">
-            <div class="sign-plaque-hdr">
-              <span>🌍 ${esc(scr.factBadge)}</span>
-              <button type="button" class="audio-btn" id="factListenBtn" style="padding:3px 9px;font-size:0.74rem;">🔊 Listen</button>
-            </div>
-            <div style="font-size:clamp(0.84rem, 1.05vw, 1.02rem);font-weight:800;line-height:1.35;color:#fff;">
-              “${esc(scr.factText)}”
-            </div>
-            <div class="sign-fact-pill">
-              <span>🧭 Today’s Question:</span>
-              <span>Why build tunnels &amp; bridges?</span>
-            </div>
+        <div class="blueprint-fact-panel">
+          <div class="blueprint-kicker">📐 Unit 3 Reading Blueprint</div>
+          <h3 class="blueprint-book-title">Building for travel</h3>
+          <div class="blueprint-stat-box">
+            ${scr.factImage ? `
+              <figure class="blueprint-fact-figure">
+                <img src="${esc(scr.factImage)}" alt="${esc(scr.factImageCaption || 'World record photo')}" class="blueprint-fact-img" />
+                ${scr.factImageCaption ? `<figcaption class="blueprint-fact-cap">${esc(scr.factImageCaption)}</figcaption>` : ''}
+              </figure>
+            ` : ''}
+            <span class="norway-badge">🌍 ${esc(scr.factBadge)}</span>
+            <p class="blueprint-fact-text">“${esc(scr.factText)}”</p>
+            <button type="button" class="audio-btn" id="predictFactBtn">🔊 Hear World Record Fact</button>
+          </div>
+          <div class="blueprint-preview-chips">
+            <span>🚇 Tunnels under mountains &amp; sea</span>
+            <span>🌉 Three types of bridges</span>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <p class="q-prompt-lg" style="margin:0;">${esc(scr.prompt)}</p>
-          <div class="options-col" id="predOpts"></div>
-          <div id="predFb"></div>
+        <div class="predict-right">
+          <p class="q-prompt-lg">${esc(scr.prompt)}</p>
+          <div class="options-col" id="predictOpts"></div>
+          ${chosen ? `<div class="feedback-box ok" style="margin-top:10px;"><span>🧭</span><div>${esc(chosen.feedback)}</div></div>` : ''}
         </div>
       </div>
     `;
 
-    body.querySelector('#factListenBtn').onclick = (e) => {
-      playStudioAudio(scr.factAudio, e.currentTarget, { mode: 'user' });
-    };
+    body.querySelector('#predictFactBtn').onclick = (e) => playStudioAudio(scr.factAudio, e.currentTarget, { mode: 'user' });
 
-    const optCol = body.querySelector('#predOpts');
-    scr.options.forEach((opt) => {
+    const col = body.querySelector('#predictOpts');
+    orderedOptions(scr.id, scr.options, scr).forEach((opt) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'opt-btn' + (chosen === opt.id ? ' correct' : '');
+      btn.className = 'opt-btn' + (STATE.prediction === opt.id ? ' correct' : '');
       btn.innerHTML = `<span class="opt-btn-inner"><span class="opt-svg-icon">${getSvgIcon(opt.icon)}</span><span>${esc(opt.label)}</span></span>`;
       btn.onclick = () => {
         STATE.prediction = opt.id;
-        telemetry.setInitialPrediction(opt.label);
         telemetry.track({
           stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id,
-          action_type: 'prediction_saved', is_correct: true,
-          response_payload: { prediction_id: opt.id, text: opt.label }, duration_ms: elapsedMs(scr.id)
+          action_type: 'prediction_selected', is_correct: true,
+          response_payload: { prediction_id: opt.id, label: opt.label }, duration_ms: elapsedMs(scr.id)
         });
-        showPraise('Prediction saved!', false);
-        playStudioAudio('praise_spot_on', null, { mode: 'user' });
         renderCurrentScreen();
       };
-      optCol.appendChild(btn);
+      col.appendChild(btn);
     });
+  }
 
-    if (chosen) {
-      const found = scr.options.find((o) => o.id === chosen);
-      if (found) {
-        body.querySelector('#predFb').innerHTML = `<div class="feedback-box ok"><span>🧭</span><div>${esc(found.feedback)}</div></div>`;
-      }
+  // 3a. Single Clean MPF Flip-Card per Slide (Global v4 Standard)
+  // Beat 1: Meaning + Noro Visual Cues | Beat 2: 3 Color Squares | Beat 3: Listen 3x + Record & Compare | Beat 4: Back Form + Syllable Sweep + 1-Tap CCQ
+  let mpfSeqToken = 0;
+  let mpfSeqAudio = null;
+  let mpfCueTimers = [];
+  let mpfRecorder = null;
+  let mpfRecStream = null;
+  let mpfRecStopTimer = null;
+  let mpfRecCountdownTimer = null;
+
+  function cancelMpfSequence() {
+    mpfSeqToken += 1;
+    mpfCueTimers.forEach((tid) => clearTimeout(tid));
+    mpfCueTimers = [];
+    const _hg = document.getElementById('guideReplayBtn'); if (_hg) _hg.classList.remove('is-noro-out');
+    const _nf = document.getElementById('mpfNoroFlyer'); if (_nf) _nf.classList.remove('is-flying');
+    if (mpfSeqAudio) {
+      try { mpfSeqAudio.pause(); mpfSeqAudio.currentTime = 0; } catch (e) {}
+      mpfSeqAudio = null;
+    }
+    if (mpfRecStopTimer) { clearTimeout(mpfRecStopTimer); mpfRecStopTimer = null; }
+    if (mpfRecCountdownTimer) { clearInterval(mpfRecCountdownTimer); mpfRecCountdownTimer = null; }
+    if (mpfRecorder && mpfRecorder.state === 'recording') {
+      try { mpfRecorder.stop(); } catch (e) {}
+    }
+    if (mpfRecStream) {
+      try { mpfRecStream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+      mpfRecStream = null;
     }
   }
 
-  // 3. Blocking Vocabulary Pre-Teach (Meaning -> Form -> Use)
+  function playMpfClipUrl(key) {
+    return new Promise((resolve) => {
+      if (mpfSeqAudio) {
+        try { mpfSeqAudio.pause(); mpfSeqAudio.currentTime = 0; } catch (e) {}
+      }
+      const a = new Audio(`audio/${key}.mp3`);
+      mpfSeqAudio = a;
+      a.onended = () => resolve();
+      a.onerror = () => resolve();
+      a.play().catch(() => resolve());
+    });
+  }
+
+  function playBlobUrl(url) {
+    return new Promise((resolve) => {
+      if (mpfSeqAudio) {
+        try { mpfSeqAudio.pause(); mpfSeqAudio.currentTime = 0; } catch (e) {}
+      }
+      const a = new Audio(url);
+      mpfSeqAudio = a;
+      a.onended = () => resolve();
+      a.onerror = () => resolve();
+      a.play().catch(() => resolve());
+    });
+  }
+
+  function renderVocabMpfCard(body, scr) {
+    startTimer(scr.id);
+    cancelMpfSequence();
+    const c = scr.card;
+    const sq = c.soundQuiz;
+    if (!STATE.vocabCard[scr.id]) {
+      STATE.vocabCard[scr.id] = {
+        autoPlayedStep1: false,
+        meaningSolved: false,
+        meaningHint: null,
+        meaningWrongText: null,
+        soundPicked: null,
+        soundRevealed: false,
+        autoPlayedSeq: false,
+        listenCount: 0,
+        isRecording: false,
+        recordedUrl: null,
+        micFallback: false,
+        voiceDone: false,
+        flipped: false,
+        ccqSolved: false,
+        misses: 0,
+        wrongHint: null,
+        selectedText: null,
+        feedback: null
+      };
+    }
+    const st = STATE.vocabCard[scr.id];
+    const parts = c.syllableParts || [{ text: c.word, strong: true }];
+
+    // Single dynamic bit-by-bit instruction at top (zero repetition inside card)
+    let dynamicCue = 'Look closely at the picture and choose the meaning.';
+    if (st.flipped) dynamicCue = 'Read the word and answer the quick check.';
+    else if (st.soundRevealed && st.voiceDone) dynamicCue = 'Compare your voice with the teacher, then flip to see the word.';
+    else if (st.soundRevealed && st.listenCount >= 3) dynamicCue = 'Now record your voice saying the word.';
+    else if (st.soundRevealed) dynamicCue = 'Tap the glowing square to listen 3 times before recording.';
+    else if (st.meaningSolved) dynamicCue = 'Listen to the three words and tap the matching square.';
+
+    const stressDotsHtml = parts.map((sp, i) => `
+      <span class="mpf-s-dot ${sp.strong ? 'is-strong' : 'is-weak'}" data-dot-idx="${i}" aria-hidden="true"></span>
+    `).join('');
+
+    const formChipsHtml = parts.map((sp, i) => `
+      <span class="mpf-s-syl ${sp.strong ? 'is-strong' : 'is-weak'}">${esc(sp.text)}</span>${i < parts.length - 1 ? '<span class="mpf-s-sep" aria-hidden="true">·</span>' : ''}
+    `).join('');
+
+    const clineHtml = c.cline ? `
+      <div class="mpf-s-cline-inline" aria-label="Size scale">
+        ${c.cline.map((step) => `
+          <div class="mpf-s-cline-step ${step.active ? 'is-target' : ''}">
+            <span class="mpf-s-cline-bar lvl-${step.level}"></span>
+            <span class="mpf-s-cline-lbl">${esc(step.label)}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    const rawMOpts = c.meaningChoices || [];
+    const orderedMOpts = orderedOptions(scr.id + '_m', rawMOpts, scr);
+    const meaningChoicesHtml = orderedMOpts.map((opt) => {
+      const cls = 'mpf-s-m-btn' + (st.meaningWrongText === opt.text ? ' is-wrong' : '');
+      return `<button type="button" class="${cls}" data-m-text="${esc(opt.text)}">${esc(opt.text)}</button>`;
+    }).join('');
+
+    const squaresHtml = (sq.options || []).map((opt, idx) => {
+      const isWinner = st.soundRevealed && idx === sq.correctIdx;
+      const isDimmed = st.soundRevealed && idx !== sq.correctIdx;
+      const isWrongTap = st.soundRevealed && st.soundPicked === idx && idx !== sq.correctIdx;
+      const cls = `mpf-sq mpf-sq-${opt.color}${isWinner ? ' is-winner' : ''}${isDimmed ? ' is-dimmed' : ''}${isWrongTap ? ' is-wrong-pick' : ''}`;
+      return `
+        <button type="button" class="${cls}" data-sq-idx="${idx}" aria-label="${isWinner ? 'Tap to hear word again' : esc(opt.label)}" ${isDimmed ? 'disabled' : ''}>
+          <span class="mpf-sq-shape" aria-hidden="true">${esc(opt.shape)}</span>
+          ${isWinner ? `<span class="mpf-sq-dots" id="mpfWinDots">${stressDotsHtml}</span><span class="mpf-sq-tap-hint">🔊 Tap</span>` : '<span class="mpf-sq-wave" aria-hidden="true">🔊</span>'}
+        </button>
+      `;
+    }).join('');
+
+    const listenPipsHtml = [1, 2, 3].map((n) =>
+      `<span class="mpf-listen-pip${st.listenCount >= n ? ' is-done' : ''}" aria-hidden="true"></span>`
+    ).join('');
+
+    let studioHtml = '';
+    if (st.soundRevealed) {
+      if (st.listenCount < 3) {
+        studioHtml = `
+          <div class="mpf-studio-box">
+            <div class="mpf-listen-row">
+              <span class="mpf-listen-lbl">Listen ${st.listenCount} / 3</span>
+              <div class="mpf-listen-pips">${listenPipsHtml}</div>
+            </div>
+            <p class="mpf-studio-note">Tap the glowing square to hear it ${3 - st.listenCount} more time${3 - st.listenCount === 1 ? '' : 's'}.</p>
+          </div>
+        `;
+      } else if (!st.voiceDone) {
+        studioHtml = st.micFallback ? `
+          <div class="mpf-studio-box is-ready">
+            <p class="mpf-studio-note">No microphone detected — say the word aloud with the teacher!</p>
+            <button type="button" class="mpf-rec-btn is-fallback" id="mpfSaidAloudBtn">🗣️ I said it aloud!</button>
+          </div>
+        ` : `
+          <div class="mpf-studio-box is-ready">
+            <div class="mpf-listen-row">
+              <span class="mpf-listen-lbl">✓ 3 / 3 Listens</span>
+              <div class="mpf-listen-pips">${listenPipsHtml}</div>
+            </div>
+            <button type="button" class="mpf-rec-btn${st.isRecording ? ' is-recording' : ''}" id="mpfRecBtn">
+              <span>${st.isRecording ? '⏹ Stop Recording…' : '🎙️ Record My Voice'}</span>
+            </button>
+          </div>
+        `;
+      } else {
+        studioHtml = `
+          <div class="mpf-compare-row">
+            <button type="button" class="mpf-cmp-btn is-teacher" id="mpfCmpTeacher">🔊 Teacher</button>
+            ${st.recordedUrl ? '<button type="button" class="mpf-cmp-btn is-mine" id="mpfCmpMine">🎙️ You</button>' : '<span class="mpf-cmp-done">✓ Spoken aloud</span>'}
+            ${st.recordedUrl ? '<button type="button" class="mpf-cmp-retry" id="mpfRecBtn" title="Record again">↻</button>' : ''}
+          </div>
+          <button type="button" class="mpf-s-flip-btn is-ready" id="mpfFlipToBack">
+            <span>Flip to See Word</span>
+            <span aria-hidden="true">↻</span>
+          </button>
+        `;
+      }
+    }
+
+    const rawOpts = (c.ccq && c.ccq.options) || [];
+    const orderedOpts = orderedOptions(scr.id + '_ccq', rawOpts, scr);
+    const ccqBtnsHtml = orderedOpts.map((opt) => {
+      let cls = 'mpf-s-ccq-btn';
+      if (st.ccqSolved && opt.isCorrect) cls += ' is-correct';
+      else if (st.misses >= 2 && opt.isCorrect) cls += ' is-guided';
+      else if (st.selectedText === opt.text && !opt.isCorrect) cls += ' is-wrong';
+      return `<button type="button" class="${cls}" data-ccq-text="${esc(opt.text)}" ${st.ccqSolved ? 'disabled' : ''}>${esc(opt.text)}</button>`;
+    }).join('');
+
+    const step2PromptHtml = sq.meaningPhrase
+      ? esc(sq.question).replace(
+          new RegExp('(' + esc(sq.meaningPhrase).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i'),
+          '<mark class="mpf-m-hl" id="mpfMeaningMark" title="Tap to hear meaning">$1</mark>'
+        )
+      : esc(sq.question);
+
+    const frontActionHtml = !st.meaningSolved ? `
+      <p class="mpf-s-clue">${esc(c.meaningQuestion)}</p>
+      ${clineHtml}
+      <div class="mpf-s-m-row">${meaningChoicesHtml}</div>
+      ${st.meaningHint ? `<div class="mpf-s-fb is-hint">💡 ${esc(st.meaningHint)}</div>` : ''}
+    ` : `
+      <div class="mpf-s-step2-head">
+        <p class="mpf-s-clue is-compact" id="mpfStep2Prompt">${step2PromptHtml}</p>
+        ${st.soundRevealed ? '<button type="button" class="mpf-m-replay-chip" id="mpfHearMeaningBtn" title="Hear meaning again">🔊 Meaning</button>' : ''}
+      </div>
+      <div class="mpf-sq-row" id="mpfSqRow">${squaresHtml}</div>
+      ${!st.soundRevealed ? `
+        <div class="mpf-sq-tools">
+          <button type="button" class="mpf-sq-replay" id="mpfReplayAllBtn">🔊 Hear all 3 again</button>
+        </div>
+      ` : `<div class="mpf-voice-zone" id="mpfVoiceZone">${studioHtml}</div>`}
+    `;
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-${esc(scr.pathType || 'core')}">${esc(scr.badge)}</span>
+        <span class="cue-pill" id="mpfDynamicCue">${esc(dynamicCue)}</span>
+      </div>
+      <div class="mpf-s-stage">
+        <div class="mpf-s-scene">
+          <div class="mpf-s-inner${st.flipped ? ' is-flipped' : ''}" id="mpfSingleInner">
+            <div class="mpf-s-face mpf-s-front">
+              <div class="mpf-s-media" id="mpfMediaStage">
+                <img src="${esc(c.image)}" alt="Visual clue" />
+                <div class="mpf-cue-ring" id="mpfCueRing" aria-hidden="true"></div>
+                <div class="mpf-noro-flyer" id="mpfNoroFlyer" aria-hidden="true">
+                  <luminous-sprite id="mpfNoroSprite" class="gs-noro" size="74" state="speaking" motion-style="playful" theme="light"></luminous-sprite>
+                </div>
+                
+              </div>
+              <div class="mpf-s-front-panel">
+                ${frontActionHtml}
+              </div>
+            </div>
+            <div class="mpf-s-face mpf-s-back">
+              <div class="mpf-s-back-top">
+                <button type="button" class="mpf-s-back-link" id="mpfFlipToFront">↺ Picture</button>
+                <button type="button" class="mpf-s-replay-btn" id="mpfReplayBtn">🔊 Replay</button>
+              </div>
+              <button type="button" class="mpf-s-word-hero" id="mpfWordHeroBtn" aria-label="Tap to hear ${esc(c.word)} by syllable">
+                <span class="mpf-s-hero-syls">${formChipsHtml}</span>
+                <span class="mpf-s-hero-spk" aria-hidden="true">🔊</span>
+              </button>
+              <div class="mpf-s-ccq-box">
+                <p class="mpf-s-ccq-q">${esc(c.ccq.question).replace(new RegExp('\\b(' + esc(c.word) + '(?:s|es|ed|ing)?)\\b', 'i'), '<mark class="mpf-ccq-hl">$1</mark>')}</p>
+                <div class="mpf-s-ccq-row">${ccqBtnsHtml}</div>
+                ${st.wrongHint && !st.ccqSolved ? `<div class="mpf-s-fb is-hint">💡 ${esc(st.wrongHint)}</div>` : ''}
+                ${st.ccqSolved && st.feedback ? `<div class="mpf-s-fb is-ok">✓ ${esc(st.feedback)}</div>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Sync LessonKit dynamic task line if it hoisted .cue-pill
+    const hoistedTaskLine = document.querySelector('.task-line');
+    if (hoistedTaskLine) hoistedTaskLine.textContent = dynamicCue;
+
+    function runStep1GuideCues() {
+      cancelMpfSequence();
+      const tok = mpfSeqToken;
+      const ring = body.querySelector('#mpfCueRing');
+      const noro = body.querySelector('#mpfNoroFlyer');
+      const headerHome = document.getElementById('guideReplayBtn');
+      const cues = c.visualCues || [];
+      const noroSp = body.querySelector('#mpfNoroSprite');
+      if (headerHome) headerHome.classList.add('is-noro-out');
+      if (noro) {
+        noro.style.left = '14%';
+        noro.style.top = '14%';
+        noro.classList.add('is-flying');
+        if (noroSp) noroSp.setAttribute('state', 'speaking');
+      }
+      if (ring && cues.length) {
+        cues.forEach((cue) => {
+          const tid = setTimeout(() => {
+            if (tok !== mpfSeqToken) return;
+            ring.style.left = cue.x + '%';
+            ring.style.top = cue.y + '%';
+            ring.style.width = cue.size + 'px';
+            ring.style.height = cue.size + 'px';
+            ring.classList.add('is-active');
+            if (noro) {
+              const nx = Math.max(12, Math.min(86, cue.x - 10));
+              const ny = Math.max(12, Math.min(82, cue.y - 14));
+              noro.style.left = nx + '%';
+              noro.style.top = ny + '%';
+            }
+          }, cue.t);
+          mpfCueTimers.push(tid);
+        });
+      }
+      if (c.step1Audio) {
+        playMpfClipUrl(c.step1Audio).then(() => {
+          if (tok === mpfSeqToken) {
+            if (ring) ring.classList.remove('is-active');
+            if (noro) noro.classList.remove('is-flying');
+            if (headerHome) headerHome.classList.remove('is-noro-out');
+            if (noroSp) noroSp.setAttribute('state', 'idle');
+          }
+        });
+      }
+    }
+
+    async function runThreeSquareSequence(includePrompt) {
+      cancelMpfSequence();
+      const tok = mpfSeqToken;
+      if (includePrompt && sq.promptAudio) {
+        await playMpfClipUrl(sq.promptAudio);
+        if (tok !== mpfSeqToken) return;
+      }
+      for (let i = 0; i < sq.options.length; i++) {
+        if (tok !== mpfSeqToken) return;
+        const btn = body.querySelector(`.mpf-sq[data-sq-idx="${i}"]`);
+        if (btn) btn.classList.add('is-speaking');
+        await playMpfClipUrl(sq.options[i].audio);
+        if (btn) btn.classList.remove('is-speaking');
+        if (tok !== mpfSeqToken) return;
+        await new Promise((r) => setTimeout(r, 240));
+      }
+    }
+
+    function pulseWinningDots() {
+      const dots = body.querySelectorAll('#mpfWinDots .mpf-s-dot');
+      dots.forEach((d, idx) => {
+        d.classList.remove('is-pulse');
+        setTimeout(() => d.classList.add('is-pulse'), idx * 200 + 80);
+        setTimeout(() => d.classList.remove('is-pulse'), idx * 200 + 620);
+      });
+    }
+
+    function playMeaningExplanation() {
+      cancelMpfSequence();
+      const mark = body.querySelector('#mpfMeaningMark');
+      if (mark) mark.classList.add('is-speaking-m');
+      const hb = document.getElementById('guideReplayBtn'); if (hb) hb.classList.add('is-speaking');
+      playMpfClipUrl(sq.revealAudio).then(() => {
+        if (mark) mark.classList.remove('is-speaking-m');
+        if (hb) hb.classList.remove('is-speaking');
+      });
+    }
+
+    function playWordWithSyllableSweep() {
+      cancelMpfSequence();
+      const targetKey = (sq.options[sq.correctIdx] && sq.options[sq.correctIdx].audio) || c.audio;
+      playMpfClipUrl(targetKey);
+      const syls = body.querySelectorAll('#mpfWordHeroBtn .mpf-s-syl');
+      const stepMs = syls.length >= 3 ? 210 : (syls.length === 2 ? 260 : 420);
+      syls.forEach((el, i) => {
+        el.classList.remove('is-active-syl');
+        setTimeout(() => el.classList.add('is-active-syl'), i * stepMs + 60);
+        setTimeout(() => el.classList.remove('is-active-syl'), (i + 1) * stepMs + 160);
+      });
+    }
+
+    // Auto-run Step 1 Noro visual-pointing + Sulafat voice on entry
+    if (!st.meaningSolved && !st.autoPlayedStep1) {
+      st.autoPlayedStep1 = true;
+      setTimeout(() => runStep1GuideCues(), 260);
+    }
+    setTimeout(() => {
+      const headerBtn = document.getElementById('guideReplayBtn');
+      if (headerBtn) {
+        headerBtn.title = 'Tap Noro to hear again';
+        headerBtn.onclick = () => {
+          if (!st.meaningSolved) runStep1GuideCues();
+          else if (!st.soundRevealed) runThreeSquareSequence(true);
+          else if (!st.flipped) playMeaningExplanation();
+          else playWordWithSyllableSweep();
+        };
+      }
+    }, 0);
+
+    // Beat 1: Meaning Discovery handlers
+    body.querySelectorAll('.mpf-s-m-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const chosen = rawMOpts.find((o) => o.text === btn.dataset.mText);
+        if (!chosen) return;
+        if (chosen.isCorrect) {
+          cancelMpfSequence();
+          st.meaningSolved = true;
+          st.meaningHint = null;
+          st.meaningWrongText = null;
+          st.autoPlayedSeq = false;
+          if (typeof showPraise === 'function') showPraise('Spot on!', false);
+          renderCurrentScreen();
+        } else {
+          st.meaningWrongText = chosen.text;
+          st.meaningHint = chosen.hint || 'Look closely at the picture and try again.';
+          renderCurrentScreen();
+        }
+      };
+    });
+
+    // Beat 2: Auto-run 3-square voice sequence once right when Step 2 opens
+    if (st.meaningSolved && !st.soundRevealed && !st.autoPlayedSeq) {
+      st.autoPlayedSeq = true;
+      setTimeout(() => runThreeSquareSequence(true), 240);
+    }
+
+    const hearMeaningBtn = body.querySelector('#mpfHearMeaningBtn');
+    if (hearMeaningBtn) hearMeaningBtn.onclick = () => playMeaningExplanation();
+    const meaningMark = body.querySelector('#mpfMeaningMark');
+    if (meaningMark && st.soundRevealed) {
+      meaningMark.classList.add('is-clickable');
+      meaningMark.onclick = () => playMeaningExplanation();
+    }
+    const replayAll = body.querySelector('#mpfReplayAllBtn');
+    if (replayAll) replayAll.onclick = () => runThreeSquareSequence(false);
+
+    // Beat 2 & 3: Color-Square Tap -> Reveal (listen 1/3), then Winner Tap increments to 3/3
+    body.querySelectorAll('.mpf-sq').forEach((btn) => {
+      btn.onclick = () => {
+        const picked = Number(btn.dataset.sqIdx);
+        if (st.soundRevealed) {
+          if (picked === sq.correctIdx) {
+            cancelMpfSequence();
+            const needRerender = st.listenCount < 3;
+            if (st.listenCount < 3) st.listenCount += 1;
+            if (needRerender) {
+              renderCurrentScreen();
+              setTimeout(() => {
+                playMpfClipUrl(sq.options[sq.correctIdx].audio);
+                const dts = document.querySelectorAll('#mpfWinDots .mpf-s-dot');
+                dts.forEach((d, idx) => {
+                  setTimeout(() => d.classList.add('is-pulse'), idx * 200 + 80);
+                  setTimeout(() => d.classList.remove('is-pulse'), idx * 200 + 620);
+                });
+              }, 80);
+            } else {
+              playMpfClipUrl(sq.options[sq.correctIdx].audio);
+              pulseWinningDots();
+            }
+          }
+          return;
+        }
+        cancelMpfSequence();
+        st.soundPicked = picked;
+        st.soundRevealed = true;
+        st.listenCount = 1;
+        renderCurrentScreen();
+        setTimeout(() => {
+          const mark = document.querySelector('#mpfMeaningMark');
+          if (mark) mark.classList.add('is-speaking-m');
+          playMpfClipUrl(sq.revealAudio).then(() => {
+            if (mark) mark.classList.remove('is-speaking-m');
+          });
+          const winDots = document.querySelectorAll('#mpfWinDots .mpf-s-dot');
+          winDots.forEach((d, idx) => {
+            setTimeout(() => d.classList.add('is-pulse'), idx * 200 + 120);
+            setTimeout(() => d.classList.remove('is-pulse'), idx * 200 + 700);
+          });
+        }, 120);
+      };
+    });
+
+    // Beat 3: Mandatory Record & Compare (with automatic graceful LMS fallback)
+    const recBtn = body.querySelector('#mpfRecBtn');
+    if (recBtn) {
+      recBtn.onclick = async () => {
+        if (st.isRecording && mpfRecorder && mpfRecorder.state === 'recording') {
+          try { mpfRecorder.stop(); } catch (e) {}
+          return;
+        }
+        cancelMpfSequence();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          st.micFallback = true;
+          renderCurrentScreen();
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mpfRecStream = stream;
+          const chunks = [];
+          const mr = new MediaRecorder(stream);
+          mpfRecorder = mr;
+          st.isRecording = true;
+          let secsLeft = 5;
+          const voiceZone = body.querySelector('#mpfVoiceZone');
+          if (voiceZone) {
+            voiceZone.innerHTML = `
+              <div class="mpf-studio-box is-recording-box">
+                <button type="button" class="mpf-rec-btn is-recording" id="mpfStopRecBtn">
+                  <span>⏹ Recording… 5s (tap to finish)</span>
+                </button>
+              </div>
+            `;
+            const stopBtn = voiceZone.querySelector('#mpfStopRecBtn');
+            if (stopBtn) stopBtn.onclick = () => { if (mr.state === 'recording') try { mr.stop(); } catch (e) {} };
+          }
+          mpfRecCountdownTimer = setInterval(() => {
+            secsLeft -= 1;
+            const sb = body.querySelector('#mpfStopRecBtn');
+            if (secsLeft > 0 && sb) {
+              sb.innerHTML = `<span>⏹ Recording… ${secsLeft}s (tap to finish)</span>`;
+            }
+          }, 1000);
+          mr.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+          mr.onstop = () => {
+            st.isRecording = false;
+            if (mpfRecStopTimer) { clearTimeout(mpfRecStopTimer); mpfRecStopTimer = null; }
+            if (mpfRecCountdownTimer) { clearInterval(mpfRecCountdownTimer); mpfRecCountdownTimer = null; }
+            try { stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+            mpfRecStream = null;
+            if (chunks.length) {
+              const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+              if (st.recordedUrl) try { URL.revokeObjectURL(st.recordedUrl); } catch (e) {}
+              st.recordedUrl = URL.createObjectURL(blob);
+            }
+            st.voiceDone = true;
+            renderCurrentScreen();
+          };
+          mr.start();
+          mpfRecStopTimer = setTimeout(() => {
+            if (mr.state === 'recording') try { mr.stop(); } catch (e) {}
+          }, 5000);
+        } catch (err) {
+          st.isRecording = false;
+          st.micFallback = true;
+          renderCurrentScreen();
+        }
+      };
+    }
+
+    const saidAloudBtn = body.querySelector('#mpfSaidAloudBtn');
+    if (saidAloudBtn) {
+      saidAloudBtn.onclick = () => {
+        st.voiceDone = true;
+        renderCurrentScreen();
+        setTimeout(() => playMpfClipUrl(sq.options[sq.correctIdx].audio), 100);
+      };
+    }
+
+    const cmpTeacher = body.querySelector('#mpfCmpTeacher');
+    if (cmpTeacher) {
+      cmpTeacher.onclick = () => {
+        cancelMpfSequence();
+        playMpfClipUrl(sq.options[sq.correctIdx].audio);
+        pulseWinningDots();
+      };
+    }
+    const cmpMine = body.querySelector('#mpfCmpMine');
+    if (cmpMine && st.recordedUrl) {
+      cmpMine.onclick = () => {
+        cancelMpfSequence();
+        playBlobUrl(st.recordedUrl);
+      };
+    }
+
+    // Beat 4: Flip to Back (Written Form + Syllable Sweep + 1-Tap CCQ)
+    const flipToBack = body.querySelector('#mpfFlipToBack');
+    if (flipToBack) {
+      flipToBack.onclick = () => {
+        cancelMpfSequence();
+        st.flipped = true;
+        renderCurrentScreen();
+        setTimeout(() => playWordWithSyllableSweep(), 420);
+      };
+    }
+    const flipToFront = body.querySelector('#mpfFlipToFront');
+    if (flipToFront) {
+      flipToFront.onclick = () => {
+        st.flipped = false;
+        renderCurrentScreen();
+      };
+    }
+    const wordHeroBtn = body.querySelector('#mpfWordHeroBtn');
+    if (wordHeroBtn) wordHeroBtn.onclick = () => playWordWithSyllableSweep();
+    const replayBtn = body.querySelector('#mpfReplayBtn');
+    if (replayBtn) replayBtn.onclick = () => playWordWithSyllableSweep();
+
+    body.querySelectorAll('.mpf-s-ccq-btn').forEach((btn) => {
+      btn.onclick = () => {
+        if (st.ccqSolved) return;
+        const chosenText = btn.dataset.ccqText;
+        const opt = rawOpts.find((o) => o.text === chosenText);
+        if (!opt) return;
+        st.selectedText = chosenText;
+        if (opt.isCorrect) {
+          st.ccqSolved = true;
+          st.wrongHint = null;
+          st.feedback = opt.feedback || 'Correct!';
+          if (typeof showPraise === 'function') showPraise('Spot on!', false);
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: scr.id,
+            objective_id: scr.objective_id,
+            action_type: 'attempt_submitted',
+            attempt_number: st.misses + 1,
+            used_hint: st.misses > 0,
+            is_correct: true,
+            duration_ms: elapsedMs(scr.id)
+          });
+          renderCurrentScreen();
+        } else {
+          st.misses += 1;
+          st.wrongHint = opt.hint || 'Check the picture on the front and try again.';
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: scr.id,
+            objective_id: scr.objective_id,
+            action_type: 'attempt_submitted',
+            attempt_number: st.misses,
+            used_hint: st.misses > 1,
+            is_correct: false,
+            duration_ms: elapsedMs(scr.id)
+          });
+          renderCurrentScreen();
+        }
+      };
+    });
+  }
+
+  // 3. Interactive MPF (Meaning -> Pronunciation -> Form) 3D Flip-Cards
   function renderVocabShowcase(body, scr) {
     startTimer(scr.id);
-    const cardsHtml = scr.cards.map((c) => {
-      if (!STATE.vocab[c.id]) STATE.vocab[c.id] = { tab: 'meaning', heard: false };
+    const cards = scr.cards || [];
+    const flippedCount = cards.filter((c) => STATE.vocab[c.id] && STATE.vocab[c.id].flipped).length;
+    const slots = global.LessonKit ? global.LessonKit.slotsHtml(flippedCount, cards.length, 'Words discovered') : '';
+
+    const cardsHtml = cards.map((c) => {
+      if (!STATE.vocab[c.id]) STATE.vocab[c.id] = { flipped: false, heard: false, wrongHint: null };
       const st = STATE.vocab[c.id];
-      const panelText =
-        st.tab === 'meaning'
-          ? `Meaning: ${c.meaning}`
-          : st.tab === 'form'
-            ? `Form: ${c.pos} • ${c.syllables}`
-            : `Example: "${c.useSentence}"`;
+      const highlightedEx = c.useSentence.replace(
+        new RegExp(`\\b(${c.word})\\b`, 'gi'),
+        '<mark class="mpf-hl">$1</mark>'
+      );
+      const sylBubbles = (c.syllableParts || [{ text: c.word, strong: true }]).map((sp) => `
+        <button type="button" class="mpf-syl-pill ${sp.strong ? 'is-strong' : 'is-weak'}" data-hear="${esc(c.id)}" title="Tap to hear stress">
+          <span class="mpf-syl-dot" aria-hidden="true">${sp.strong ? '●' : '•'}</span>
+          <span>${esc(sp.text)}</span>
+        </button>
+      `).join('');
+
       return `
-        <div class="vocab-card${st.heard ? ' vocab-heard' : ''}" data-card-id="${esc(c.id)}">
-          <div class="vocab-img-wrap">
-            <img src="${esc(c.image)}" alt="${esc(c.word)} illustration" />
-            <span class="vocab-word-tag">${esc(c.word)}</span>
-            <span class="vocab-pos-tag">${esc(c.pos)}</span>
-          </div>
-          <div class="vocab-body">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <strong style="color:var(--navy);font-size:1rem;">${esc(c.word)}</strong>
-              <button type="button" class="audio-btn voc-hear-btn" data-hear="${esc(c.id)}">🔊 ${st.heard ? 'Replay' : 'Listen'}</button>
+        <div class="mpf-card-scene" data-card-id="${esc(c.id)}">
+          <div class="mpf-card-inner${st.flipped ? ' is-flipped' : ''}">
+            <!-- FRONT: M (Meaning Hook — Predict Before Reveal) -->
+            <div class="mpf-face mpf-front">
+              <div class="mpf-img-wrap">
+                <img src="${esc(c.image)}" alt="Vocabulary clue illustration" />
+                <span class="mpf-mystery-pill">🔍 Discover the Word</span>
+              </div>
+              <div class="mpf-front-body">
+                <p class="mpf-hook-q">${esc(c.hookQuestion || c.meaning)}</p>
+                <div class="mpf-guess-row">
+                  ${(c.hookChoices || [{ text: 'Flip to discover', isCorrect: true }]).map((ch, idx) => `
+                    <button type="button" class="mpf-guess-btn" data-card="${esc(c.id)}" data-idx="${idx}">${esc(ch.text)}</button>
+                  `).join('')}
+                </div>
+                ${st.wrongHint ? `<div class="mpf-mini-hint">💡 ${esc(st.wrongHint)}</div>` : ''}
+              </div>
             </div>
-            <div class="mfu-strip">
-              <button type="button" class="mfu-btn${st.tab === 'meaning' ? ' active' : ''}" data-card="${esc(c.id)}" data-tab="meaning">1. Meaning</button>
-              <button type="button" class="mfu-btn${st.tab === 'form' ? ' active' : ''}" data-card="${esc(c.id)}" data-tab="form">2. Form</button>
-              <button type="button" class="mfu-btn${st.tab === 'use' ? ' active' : ''}" data-card="${esc(c.id)}" data-tab="use">3. Use</button>
+
+            <!-- BACK: P (Pronunciation + Stress) -> F (Form + Spelling + Use) -->
+            <div class="mpf-face mpf-back">
+              <div class="mpf-back-head">
+                <div>
+                  <span class="mpf-word-title">${esc(c.word)}</span>
+                  <span class="mpf-pos-pill">${esc(c.pos)}</span>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="audio-btn mpf-hear-btn" data-hear="${esc(c.id)}">🔊 Listen</button>
+                  <button type="button" class="mini-step-btn mpf-unflip-btn" data-unflip="${esc(c.id)}" title="See picture clue">↺</button>
+                </div>
+              </div>
+
+              <div class="mpf-section">
+                <div class="mpf-sec-tag">1. Pronunciation &amp; Stress</div>
+                <div class="mpf-syl-row">${sylBubbles}</div>
+              </div>
+
+              <div class="mpf-section">
+                <div class="mpf-sec-tag">2. Meaning &amp; Spelling</div>
+                <div class="mpf-meaning-txt">${esc(c.meaning)}</div>
+                ${c.spellingTip ? `<div class="mpf-spell-tip">✏️ ${esc(c.spellingTip)}</div>` : ''}
+              </div>
+
+              <div class="mpf-section mpf-use-box">
+                <div class="mpf-sec-tag">3. In the Text</div>
+                <div class="mpf-example-txt">“${highlightedEx}”</div>
+              </div>
             </div>
-            <div class="mfu-panel">${esc(panelText)}</div>
           </div>
         </div>
       `;
@@ -749,39 +1505,56 @@
         <span class="stage-badge badge-core">${esc(scr.badge)}</span>
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
-      <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div class="vocab-grid">${cardsHtml}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <h2 class="screen-title" style="margin-bottom:4px;">${esc(scr.title)}</h2>
+        ${slots}
+      </div>
+      <div class="mpf-grid mpf-count-${cards.length}">${cardsHtml}</div>
     `;
 
-    body.querySelectorAll('.mfu-btn').forEach((btn) => {
+    body.querySelectorAll('.mpf-guess-btn').forEach((btn) => {
       btn.onclick = () => {
         const cid = btn.dataset.card;
-        const tab = btn.dataset.tab;
-        STATE.vocab[cid].tab = tab;
-        STATE.vocab[cid].heard = true;
-        renderCurrentScreen();
+        const idx = Number(btn.dataset.idx);
+        const card = cards.find((x) => x.id === cid);
+        const ch = card && card.hookChoices ? card.hookChoices[idx] : { isCorrect: true };
+        if (ch.isCorrect) {
+          STATE.vocab[cid].flipped = true;
+          STATE.vocab[cid].heard = true;
+          STATE.vocab[cid].wrongHint = null;
+          telemetry.track({
+            stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id,
+            action_type: 'vocab_mpf_flipped', is_correct: true,
+            response_payload: { word: card.word }, duration_ms: elapsedMs(scr.id)
+          });
+          renderCurrentScreen();
+          setTimeout(() => playStudioAudio(card.audio, null, { mode: 'user' }), 180);
+        } else {
+          STATE.vocab[cid].wrongHint = ch.hint || 'Look closely at the picture and try the other clue!';
+          renderCurrentScreen();
+        }
       };
     });
 
-    body.querySelectorAll('.voc-hear-btn').forEach((btn) => {
-      btn.onclick = () => {
+    body.querySelectorAll('[data-hear]').forEach((btn) => {
+      btn.onclick = (e) => {
         const cid = btn.dataset.hear;
-        const card = scr.cards.find((x) => x.id === cid);
+        const card = cards.find((x) => x.id === cid);
+        if (!card) return;
         STATE.vocab[cid].heard = true;
-        telemetry.track({
-          stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id,
-          action_type: 'vocab_card_explored', is_correct: true,
-          response_payload: { word: card.word }, duration_ms: elapsedMs(scr.id)
-        });
-        playStudioAudio(card.audio, btn, { mode: 'user' });
-        refreshFooterNextCue(scr);
-        btn.textContent = '🔊 Replay';
-        btn.closest('.vocab-card').classList.add('vocab-heard');
+        playStudioAudio(card.audio, e.currentTarget, { mode: 'user' });
+      };
+    });
+
+    body.querySelectorAll('[data-unflip]').forEach((btn) => {
+      btn.onclick = () => {
+        const cid = btn.dataset.unflip;
+        STATE.vocab[cid].flipped = false;
+        renderCurrentScreen();
       };
     });
   }
 
-  // 4. Shared Diagnostic Single-Question MCQ (CCQs, ICQ, Independent Mastery)
   function renderMcqScreen(body, scr) {
     startTimer(scr.id);
     if (!STATE.mcq[scr.id]) {
@@ -833,7 +1606,7 @@
     const fbHost = document.createElement('div');
     host.appendChild(fbHost);
 
-    scr.options.forEach((opt) => {
+    orderedOptions(scr.id, scr.options, scr).forEach((opt) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'opt-btn';
@@ -967,6 +1740,45 @@
   }
 
   // 6. While-Reading Split Lab (Text & Visual Sim Always Visible Alongside Sequenced Questions)
+  function renderAjyalReaderScreen(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.ajyalReader[scr.id]) {
+      STATE.ajyalReader[scr.id] = {
+        secIdx: 0, taskIdx: 0, largeText: false, rulerOn: false, focusedSentId: null,
+        solved: {}, wrongOpts: {}, wrongSentId: null, fb: null, fbKind: null,
+        activeEvidenceId: null, audioPlaying: false, splitPct: 59
+      };
+    }
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-${esc(scr.pathType || 'core')}">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue || '')}</span>
+      </div>
+      <div id="ajyalReaderHost"></div>
+    `;
+    const host = body.querySelector('#ajyalReaderHost');
+    if (global.AjyalReader && host) {
+      global.AjyalReader.mount(host, scr.readerConfig, {
+        state: STATE.ajyalReader[scr.id],
+        orderOptions: (id, list, owner) => orderedOptions(id, list, owner),
+        onTaskAttempt: (task, isCorrect) => {
+          if (isCorrect && typeof showPraise === 'function') showPraise('Spot on!', false);
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: `${scr.id}_${task.id}`,
+            objective_id: scr.objective_id,
+            action_type: 'attempt_submitted',
+            attempt_number: 1,
+            is_correct: Boolean(isCorrect),
+            duration_ms: elapsedMs(scr.id)
+          });
+          refreshFooterNextCue(scr);
+        },
+        onAllComplete: () => refreshFooterNextCue(scr)
+      });
+    }
+  }
+
   function renderReadingLab(body, scr) {
     startTimer(scr.id);
     ensureAnimAssets();
@@ -1169,7 +1981,6 @@
   function renderDiagramMatcher(body, scr) {
     startTimer(scr.id);
     const dm = STATE.diagram;
-    const allSolved = Object.keys(dm.placed).length === scr.slots.length;
 
     body.innerHTML = `
       <div class="screen-head">
@@ -1178,98 +1989,114 @@
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="diagram-match-split">
-        <div class="diagram-svg-card">
-          <svg viewBox="0 0 420 250" width="100%" style="max-width:420px;display:block;margin:0 auto;" aria-label="Explanation diagram showing crane lowering a concrete tube with labels and caption">
-            <rect x="0" y="0" width="420" height="250" rx="14" fill="#f0f7ff"/>
-            <!-- Trench ground -->
-            <rect x="18" y="168" width="135" height="36" rx="4" fill="#b4834e"/>
-            <rect x="275" y="168" width="127" height="36" rx="4" fill="#b4834e"/>
-            <path d="M153 168 L153 204 L275 204 L275 168" fill="#e5d5be" stroke="#855b2f" stroke-width="2"/>
-            <!-- Crane silhouette -->
-            <rect x="52" y="142" width="54" height="26" rx="6" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>
-            <path d="M78 142 L195 36 L204 42 L95 142 Z" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
-            <line x1="198" y1="40" x2="198" y2="122" stroke="#1e293b" stroke-width="2.5"/>
-            <!-- Tube -->
-            <ellipse cx="198" cy="144" rx="44" ry="18" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
-            <ellipse cx="240" cy="144" rx="12" ry="18" fill="#94a3b8" stroke="#334155" stroke-width="2.5"/>
-            <!-- Number 1 Callout (Diagram) -->
-            <circle cx="36" cy="84" r="14" fill="#1d5bd6"/>
-            <text x="36" y="89" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">1</text>
-            <line x1="50" y1="84" x2="108" y2="105" stroke="#1d5bd6" stroke-width="2" stroke-dasharray="4 3"/>
-            <!-- Number 2 Tags (Labels) -->
-            <rect x="284" y="34" width="66" height="24" rx="5" fill="#475569"/>
-            <text x="317" y="51" text-anchor="middle" fill="#fff" font-size="12" font-style="italic">crane</text>
-            <rect x="284" y="96" width="66" height="24" rx="5" fill="#475569"/>
-            <text x="317" y="113" text-anchor="middle" fill="#fff" font-size="12" font-style="italic">tube</text>
-            <circle cx="384" cy="75" r="14" fill="#c81e3d"/>
-            <text x="384" y="80" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">2</text>
-            <line x1="284" y1="46" x2="175" y2="66" stroke="#334155" stroke-width="1.8"/>
-            <line x1="284" y1="108" x2="236" y2="132" stroke="#334155" stroke-width="1.8"/>
-            <!-- Number 3 Caption -->
-            <text x="195" y="230" text-anchor="middle" fill="#0f172a" font-size="12.5" font-style="italic" font-weight="600">The tubes are carefully lowered by crane.</text>
-            <circle cx="378" cy="226" r="14" fill="#138a5b"/>
-            <text x="378" y="231" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">3</text>
-          </svg>
+        <div class="diagram-svg-card" style="padding:8px;">
+          <div id="diagSimMount"></div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            ${scr.slots.map((sl, i) => {
-              const placed = dm.placed[sl.num];
-              const cls = 'diag-slot-btn' + (placed ? ' solved' : i === dm.activeSlot ? ' active' : '');
-              return `<button type="button" class="${cls}" data-slot-idx="${i}"><span><strong>${sl.num}.</strong> ${esc(sl.desc)}</span><span style="padding:3px 10px;border-radius:999px;background:#fff;border:1px solid #cbd5e1;">${esc(placed || 'Tap & match')}</span></button>`;
-            }).join('')}
-          </div>
-          <div class="diag-chip-row">
-            ${scr.words.map((w) => `<button type="button" class="diag-word-chip${dm.usedWords[w] ? ' used' : ''}" data-dword="${esc(w)}" ${dm.usedWords[w] || allSolved ? 'disabled' : ''}>${esc(w)}</button>`).join('')}
-          </div>
-          ${dm.okMsg ? `<div class="feedback-box ok"><span>🌟</span><div>${esc(dm.okMsg)}</div></div>` : ''}
-          ${dm.wrongMsg ? `<div class="feedback-box hint"><span>💡</span><div>${esc(dm.wrongMsg)}</div></div>` : ''}
-        </div>
+        <div id="diagRightCol" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
     `;
 
-    body.querySelectorAll('.diag-slot-btn').forEach((b) => {
-      b.onclick = () => {
-        dm.activeSlot = Number(b.dataset.slotIdx);
-        dm.wrongMsg = null;
-        renderCurrentScreen();
-      };
-    });
+    const rightCol = body.querySelector('#diagRightCol');
+    const simMount = body.querySelector('#diagSimMount');
 
-    body.querySelectorAll('.diag-word-chip').forEach((b) => {
-      b.onclick = () => {
-        const w = b.dataset.dword;
-        const sl = scr.slots[dm.activeSlot];
-        if (!sl || dm.placed[sl.num]) return;
-        const isOk = w === sl.answer;
-        if (isOk) {
-          dm.placed[sl.num] = w;
-          dm.usedWords[w] = true;
-          dm.wrongMsg = null;
-          dm.okMsg = sl.feedback;
-          const nextOpen = scr.slots.findIndex((s) => !dm.placed[s.num]);
-          if (nextOpen >= 0) dm.activeSlot = nextOpen;
-          if (Object.keys(dm.placed).length === scr.slots.length) {
-            showPraise('All 3 diagram parts matched!', false);
-          }
-          playStudioAudio('praise_spot_on', null, { mode: 'user' });
-        } else {
-          dm.wrongMsg = `Careful! Look at arrow ${sl.num} on the diagram — match what that arrow points to.`;
-          dm.okMsg = null;
-          playStudioAudio('try_again_clue', null, { mode: 'user' });
-        }
-        telemetry.track({
-          stage_id: scr.stage_id, activity_id: `${scr.id}_${sl.num}`, objective_id: scr.objective_id,
-          action_type: 'attempt_submitted', attempt_number: 1,
-          is_correct: isOk, misconception_code: isOk ? null : 'DIAGRAM_PART_SWAP',
-          response_payload: { slot: sl.num, picked: w }, duration_ms: elapsedMs(scr.id)
+    function syncSim() {
+      const sl = scr.slots[dm.activeSlot];
+      const allSolved = Object.keys(dm.placed).length === scr.slots.length;
+      if (diagramSimInstance && typeof diagramSimInstance.setState === 'function') {
+        diagramSimInstance.setState({
+          activeNum: sl ? sl.num : 1,
+          placed: dm.placed,
+          allSolved
         });
-        renderCurrentScreen();
-      };
-    });
+      }
+    }
+
+    function renderRightPanel() {
+      const allSolved = Object.keys(dm.placed).length === scr.slots.length;
+      rightCol.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${scr.slots.map((sl, i) => {
+            const placed = dm.placed[sl.num];
+            const cls = 'diag-slot-btn' + (placed ? ' solved' : i === dm.activeSlot ? ' active' : '');
+            return `<button type="button" class="${cls}" data-slot-idx="${i}"><span><strong>${sl.num}.</strong> ${esc(sl.desc)}</span><span style="padding:3px 10px;border-radius:999px;background:#fff;border:1px solid #cbd5e1;white-space:nowrap;">${esc(placed || 'Tap & match')}</span></button>`;
+          }).join('')}
+        </div>
+        <div class="diag-chip-row">
+          ${scr.words.map((w) => `<button type="button" class="diag-word-chip${dm.usedWords[w] ? ' used' : ''}" data-dword="${esc(w)}" ${dm.usedWords[w] || allSolved ? 'disabled' : ''}>${esc(w)}</button>`).join('')}
+        </div>
+        ${dm.okMsg ? `<div class="feedback-box ok"><span>🌟</span><div>${esc(dm.okMsg)}</div></div>` : ''}
+        ${dm.wrongMsg ? `<div class="feedback-box hint"><span>💡</span><div>${esc(dm.wrongMsg)}</div></div>` : ''}
+      `;
+
+      rightCol.querySelectorAll('.diag-slot-btn').forEach((b) => {
+        b.onclick = () => {
+          dm.activeSlot = Number(b.dataset.slotIdx);
+          dm.wrongMsg = null;
+          renderRightPanel();
+          syncSim();
+        };
+      });
+
+      rightCol.querySelectorAll('.diag-word-chip').forEach((b) => {
+        b.onclick = () => {
+          const w = b.dataset.dword;
+          const sl = scr.slots[dm.activeSlot];
+          if (!sl || dm.placed[sl.num]) return;
+          const isOk = w === sl.answer;
+          if (isOk) {
+            dm.placed[sl.num] = w;
+            dm.usedWords[w] = true;
+            dm.wrongMsg = null;
+            dm.okMsg = sl.feedback;
+            const nextOpen = scr.slots.findIndex((s) => !dm.placed[s.num]);
+            if (nextOpen >= 0) dm.activeSlot = nextOpen;
+            if (Object.keys(dm.placed).length === scr.slots.length) {
+              showPraise('All 3 diagram parts matched!', false);
+            }
+            playStudioAudio('praise_spot_on', null, { mode: 'user' });
+          } else {
+            dm.wrongMsg = `Careful! Look at part ${sl.num} highlighted on the 3D diagram — match what it points to.`;
+            dm.okMsg = null;
+            playStudioAudio('try_again_clue', null, { mode: 'user' });
+          }
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: scr.id,
+            objective_id: scr.objective_id,
+            action_type: 'diagram_match',
+            selected_answer: `${sl.num}:${w}`,
+            is_correct: isOk,
+            duration_ms: elapsedMs(scr.id)
+          });
+          renderRightPanel();
+          syncSim();
+          refreshFooterNextCue(scr);
+        };
+      });
+    }
+
+    if (global.SimBoard3D && typeof global.SimBoard3D.mountDiagram === 'function') {
+      const activeSl = scr.slots[dm.activeSlot];
+      diagramSimInstance = global.SimBoard3D.mountDiagram(simMount, {
+        activeNum: activeSl ? activeSl.num : 1,
+        placed: dm.placed,
+        allSolved: Object.keys(dm.placed).length === scr.slots.length,
+        caption: 'The tubes are carefully lowered by crane.',
+        onSelectSlot: (num) => {
+          const idx = scr.slots.findIndex((s) => s.num === num);
+          if (idx >= 0) {
+            dm.activeSlot = idx;
+            dm.wrongMsg = null;
+            renderRightPanel();
+            syncSim();
+          }
+        }
+      });
+    }
+
+    renderRightPanel();
   }
 
-  // 8. Quick Fluency Round (True / False + Peek Text Clue + Adaptive Branch Trigger)
   function renderFluencyTf(body, scr) {
     startTimer(scr.id);
     const fl = STATE.fluency;
@@ -1413,13 +2240,14 @@
     const st = stateMap[scr.id];
     const tasks = scr.tasks || [];
     const cur = tasks[st.activeIdx] || tasks[0];
+    if (!cur) return;
     const isSolved = Boolean(st.solved[cur.id]);
     const wrongs = st.wrongTexts[cur.id] || [];
 
     let recallHtml = '';
     if (opts.showPredictionRecall && STATE.prediction) {
       const hookScr = getScreenDef('scr_hook_predict');
-      const predObj = hookScr && hookScr.options.find((o) => o.id === STATE.prediction);
+      const predObj = hookScr && Array.isArray(hookScr.options) && hookScr.options.find((o) => o.id === STATE.prediction);
       if (predObj) {
         recallHtml = `<div class="prediction-recall-strip">🧭 <strong>Your Prediction at the Start:</strong> “${esc(predObj.label)}” — How does real text evidence compare?</div>`;
       }
@@ -1596,6 +2424,17 @@
           showPraise('Mastery Verified!', false);
           playStudioAudio(scr.passAudio, null, { mode: 'user' });
         } else {
+          const missedObjs = [];
+          ['scr_mast_1', 'scr_mast_2', 'scr_mast_3'].forEach((mid) => {
+            const mDef = getScreenDef(mid);
+            const mSt = STATE.mcq[mid];
+            if (mDef && mDef.objective_id && !(mSt && mSt.solved) && !missedObjs.includes(mDef.objective_id)) {
+              missedObjs.push(mDef.objective_id);
+            }
+          });
+          ms.recheckItems = (DATA.recheckBank ? missedObjs.map((oid) => DATA.recheckBank[oid]).filter(Boolean) : []);
+          ms.recheckIdx = 0;
+          ms.recheckResults = [];
           const gateIdx = STATE.queue.indexOf('scr_mastery_gate');
           if (gateIdx >= 0 && !STATE.queue.includes('scr_mastery_remedial')) {
             STATE.queue.splice(gateIdx + 1, 0, 'scr_mastery_remedial', 'scr_mastery_recheck');
@@ -1657,6 +2496,13 @@
   function renderMasteryRecheck(body, scr) {
     startTimer(scr.id);
     const ms = STATE.mastery;
+    const bankItems = Array.isArray(ms.recheckItems) && ms.recheckItems.length ? ms.recheckItems : [scr];
+    const curIdx = Math.min(ms.recheckIdx || 0, bankItems.length - 1);
+    const curItem = bankItems[curIdx];
+    const slots = global.LessonKit && bankItems.length > 1
+      ? `<div style="margin-bottom:10px;">${global.LessonKit.slotsHtml((ms.recheckResults || []).length, bankItems.length, 'Second check')}</div>`
+      : '';
+
     body.innerHTML = `
       <div class="screen-head">
         <span class="stage-badge badge-remedial">${esc(scr.badge)}</span>
@@ -1664,30 +2510,47 @@
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div style="max-width:740px;margin:0 auto;">
-        <p class="q-prompt-lg">${esc(scr.prompt)}</p>
+        ${slots}
+        <p class="q-prompt-lg">${esc(curItem.prompt)}</p>
         <div class="options-col" id="recheckOpts"></div>
         <div id="recheckFb"></div>
       </div>
     `;
     const col = body.querySelector('#recheckOpts');
-    scr.options.forEach((opt) => {
+    const alreadyDone = Boolean(ms.recheckAttempted);
+    orderedOptions('recheck_' + curIdx + '_' + (curItem.objective_id || 'x'), curItem.options, curItem).forEach((opt) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'opt-btn';
-      if (ms.recheckAttempted && ms.recheckPicked === opt.text) {
+      if (alreadyDone && ms.recheckPicked === opt.text) {
         b.classList.add(opt.isCorrect ? 'correct' : 'wrong');
       }
-      b.disabled = ms.recheckAttempted;
+      b.disabled = alreadyDone;
       b.innerHTML = `<span class="opt-btn-inner"><span class="opt-svg-icon">${getSvgIcon(opt.icon)}</span><span>${esc(opt.text)}</span></span>`;
       b.onclick = () => {
         if (ms.recheckAttempted) return;
+        ms.recheckResults = ms.recheckResults || [];
+        ms.recheckResults.push({ objective_id: curItem.objective_id || scr.objective_id, passed: Boolean(opt.isCorrect) });
+        telemetry.track({
+          stage_id: scr.stage_id,
+          activity_id: 'recheck_' + (curItem.objective_id || curIdx),
+          objective_id: curItem.objective_id || scr.objective_id,
+          action_type: 'mastery_recheck_answered',
+          is_correct: Boolean(opt.isCorrect),
+          response_payload: { picked: opt.text }
+        });
+        if (curIdx + 1 < bankItems.length) {
+          ms.recheckIdx = curIdx + 1;
+          renderCurrentScreen();
+          return;
+        }
         ms.recheckAttempted = true;
         ms.recheckPicked = opt.text;
-        ms.recheckPassed = Boolean(opt.isCorrect);
+        ms.recheckPassed = ms.recheckResults.every((r) => r.passed);
         ms.finalStatus = ms.recheckPassed ? 'mastered_after_remedial' : 'not_mastered';
-        ms.feedback = opt.isCorrect
-          ? opt.feedback
-          : 'Great effort today! Keep practising with the 3 blueprint keys — let us finish with your Workbook mission.';
+        ms.feedback = ms.recheckPassed
+          ? 'Well done! Reviewing the three keys helped you master every missed skill.'
+          : 'Great effort today! Keep practising with the three keys and your Workbook.';
 
         telemetry.setFinalMasteryResult({
           status: ms.finalStatus,
@@ -1707,7 +2570,6 @@
       col.appendChild(b);
     });
     if (ms.recheckAttempted && ms.feedback) {
-      // Gentle encouraging student feedback ONLY (zero failure/red badge per PEDAGOGY.md A6 — teacher report captures not_mastered)
       body.querySelector('#recheckFb').innerHTML = `<div class="feedback-box ${ms.recheckPassed ? 'ok' : 'hint'}"><span>${ms.recheckPassed ? '🌟' : '🧭'}</span><div>${esc(ms.feedback)}</div></div>`;
     }
   }
@@ -1860,6 +2722,257 @@
   }
 
   // --- Screen Dispatcher ---
+
+  // Step 3 Mechanic A: Hadfield Stages 2 & 3 — Personalise My Card + Calm Word-Job Match
+  function renderVocabPersonalise(body, scr) {
+    startTimer(scr.id);
+    const vp = STATE.vocabPersonalise;
+    const pairs = scr.matchPairs || [];
+    const matchedCount = Object.keys(vp.matched).length;
+    const slots = global.LessonKit ? global.LessonKit.slotsHtml(matchedCount, pairs.length, 'Words matched') : '';
+    const shuffledClues = orderedOptions(scr.id + '_clues', pairs.map((p) => ({ text: p.clue, word: p.word, isCorrect: false })), { fixedOrder: false });
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-core">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <h2 class="screen-title">${esc(scr.title)}</h2>
+      <div class="s3-two-col">
+        <div class="s3-panel">
+          <div class="s3-panel-label">1. Personalise your card</div>
+          ${(scr.frames || []).map((fr) => `
+            <div class="s3-frame-block">
+              <div class="s3-frame-q">${esc(fr.prompt)}</div>
+              <div class="s3-chip-row">
+                ${fr.options.map((opt) => `
+                  <button type="button" class="s3-chip${vp.choices[fr.id] === opt ? ' is-selected' : ''}" data-frame="${esc(fr.id)}" data-val="${esc(opt)}">${esc(opt)}</button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+          ${(scr.frames || []).every((fr) => vp.choices[fr.id]) ? `
+            <div class="feedback-box ok" style="margin-top:8px;">
+              <span>🧭</span>
+              <div><strong>My Explorer Plan:</strong> I would choose ${esc(vp.choices.pf_1)}, and I love ${esc(vp.choices.pf_2)}.</div>
+            </div>
+          ` : ''}
+        </div>
+        <div class="s3-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span class="s3-panel-label" style="margin:0;">2. Match each word to its job</span>
+            ${slots}
+          </div>
+          <div class="s3-match-grid">
+            <div class="s3-match-col">
+              ${pairs.map((p) => `
+                <button type="button" class="s3-word-btn${vp.activeWord === p.word ? ' is-active' : ''}${vp.matched[p.word] ? ' is-done' : ''}" data-word="${esc(p.word)}" ${vp.matched[p.word] ? 'disabled' : ''}>${esc(p.word)}</button>
+              `).join('')}
+            </div>
+            <div class="s3-match-col">
+              ${shuffledClues.map((c) => `
+                <button type="button" class="s3-clue-btn${vp.matched[c.word] ? ' is-done' : ''}" data-clue-word="${esc(c.word)}" ${vp.matched[c.word] ? 'disabled' : ''}>${esc(c.text)}</button>
+              `).join('')}
+            </div>
+          </div>
+          ${vp.fb ? `<div class="feedback-box ${vp.fb.kind}" style="margin-top:8px;"><span>${vp.fb.kind === 'ok' ? '✓' : '💡'}</span><div>${esc(vp.fb.text)}</div></div>` : ''}
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll('.s3-chip').forEach((btn) => {
+      btn.onclick = () => {
+        vp.choices[btn.dataset.frame] = btn.dataset.val;
+        renderCurrentScreen();
+      };
+    });
+    body.querySelectorAll('.s3-word-btn').forEach((btn) => {
+      btn.onclick = () => {
+        vp.activeWord = btn.dataset.word;
+        vp.fb = null;
+        renderCurrentScreen();
+      };
+    });
+    body.querySelectorAll('.s3-clue-btn').forEach((btn) => {
+      btn.onclick = () => {
+        if (!vp.activeWord) {
+          vp.fb = { kind: 'hint', text: 'Tap a word on the left first, then tap its matching job.' };
+          renderCurrentScreen();
+          return;
+        }
+        const ok = vp.activeWord === btn.dataset.clueWord;
+        telemetry.track({
+          stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id,
+          action_type: 'vocab_match_attempt', is_correct: ok,
+          response_payload: { word: vp.activeWord, picked: btn.dataset.clueWord }
+        });
+        if (ok) {
+          vp.matched[vp.activeWord] = true;
+          vp.fb = { kind: 'ok', text: `Spot on! "${vp.activeWord}" matches that job.` };
+          vp.activeWord = null;
+          if (Object.keys(vp.matched).length === pairs.length) showPraise('All 5 Words Matched!', true);
+        } else {
+          vp.fb = { kind: 'hint', text: `Not quite for "${vp.activeWord}" — check the meaning and try another clue.` };
+        }
+        renderCurrentScreen();
+      };
+    });
+  }
+
+  // Step 3 Mechanic B: Two Truths & a Bluff (32-bluff-and-two-truths.md)
+  function renderBluffDetector(body, scr) {
+    startTimer(scr.id);
+    const bl = STATE.bluff;
+    const rounds = scr.rounds || [];
+    const doneCount = rounds.filter((r) => bl.solved[r.id]).length;
+    const slots = global.LessonKit ? global.LessonKit.slotsHtml(doneCount, rounds.length, 'Bluffs spotted') : '';
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-core">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <h2 class="screen-title" style="margin-bottom:4px;">${esc(scr.title)}</h2>
+        ${slots}
+      </div>
+      <div class="s3-bluff-grid">
+        ${rounds.map((r) => {
+          const solved = Boolean(bl.solved[r.id]);
+          const fb = bl.fb[r.id];
+          const ordered = orderedOptions(scr.id + '_' + r.id, r.statements.map((s) => ({ ...s, isCorrect: s.isBluff })), r);
+          return `
+            <div class="s3-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                <span class="s3-panel-label" style="margin:0;">${esc(r.label)}</span>
+                <button type="button" class="mini-step-btn s3-peek-btn" data-round="${esc(r.id)}">🔍 Peek Clue</button>
+              </div>
+              ${bl.peeked[r.id] ? `<div class="s3-clue-banner">${esc(r.clue)}</div>` : ''}
+              <div class="options-col">
+                ${ordered.map((st) => `
+                  <button type="button" class="opt-btn s3-bluff-opt${solved && st.isBluff ? ' correct' : ''}" data-round="${esc(r.id)}" data-bluff="${st.isBluff ? '1' : '0'}" data-why="${esc(st.why || '')}" ${solved ? 'disabled' : ''}>
+                    <span class="opt-btn-inner"><span>${esc(st.text)}</span></span>
+                  </button>
+                `).join('')}
+              </div>
+              ${fb ? `<div class="feedback-box ${fb.kind}" style="margin-top:8px;"><span>${fb.kind === 'ok' ? '🕵️' : '💡'}</span><div>${esc(fb.text)}</div></div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    body.querySelectorAll('.s3-peek-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const rid = btn.dataset.round;
+        if (!bl.peeked[rid]) { bl.peeked[rid] = true; bl.hintUsedCount += 1; }
+        renderCurrentScreen();
+      };
+    });
+    body.querySelectorAll('.s3-bluff-opt').forEach((btn) => {
+      btn.onclick = () => {
+        const rid = btn.dataset.round;
+        if (bl.solved[rid]) return;
+        const isBluff = btn.dataset.bluff === '1';
+        telemetry.track({
+          stage_id: scr.stage_id, activity_id: rid, objective_id: scr.objective_id,
+          action_type: 'bluff_detector_answered', is_correct: isBluff
+        });
+        if (isBluff) {
+          bl.solved[rid] = true;
+          bl.fb[rid] = { kind: 'ok', text: btn.dataset.why || 'Bluff caught!' };
+          const allDone = rounds.every((r) => bl.solved[r.id]);
+          if (allDone) {
+            maybeEvaluateBranchAfterFluency(scr);
+            showPraise('Both Bluffs Caught!', true);
+          }
+        } else {
+          bl.wrongCount += 1;
+          bl.fb[rid] = { kind: 'hint', text: 'That statement is actually true! Tap Peek Clue if you want to check.' };
+        }
+        renderCurrentScreen();
+      };
+    });
+  }
+
+  // Step 3 Mechanic C: 2x2 Engineering Terrain Matrix (36-two-by-two-matrix-classifier.md)
+  function renderMatrixClassifier(body, scr) {
+    startTimer(scr.id);
+    const mx = STATE.matrix;
+    const cards = scr.cards || [];
+    const placedCount = Object.keys(mx.placed).length;
+    const slots = global.LessonKit ? global.LessonKit.slotsHtml(placedCount, cards.length, 'Terrains classified') : '';
+    const remaining = cards.filter((c) => !mx.placed[c.id]);
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-challenge">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue)}</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <h2 class="screen-title" style="margin-bottom:4px;">${esc(scr.title)}</h2>
+        ${slots}
+      </div>
+      <div class="s3-matrix-cards">
+        ${remaining.length ? remaining.map((c) => `
+          <button type="button" class="s3-chip${mx.activeCard === c.id ? ' is-selected' : ''}" data-card="${esc(c.id)}">${esc(c.text)}</button>
+        `).join('') : '<span class="s3-all-done">✓ All 4 terrains matched to the smartest crossing!</span>'}
+      </div>
+      <div class="s3-matrix-grid">
+        ${(scr.quadrants || []).map((q) => {
+          const placedHere = cards.filter((c) => mx.placed[c.id] === q.id);
+          return `
+            <button type="button" class="s3-quad-box" data-quad="${esc(q.id)}">
+              <div class="s3-quad-head">${getSvgIcon(q.icon)} <strong>${esc(q.title)}</strong></div>
+              <div class="s3-quad-design">${esc(q.design)}</div>
+              <div class="s3-quad-items">
+                ${placedHere.map((c) => `<span class="s3-placed-pill">✓ ${esc(c.text)}</span>`).join('')}
+              </div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+      ${mx.fb ? `<div class="feedback-box ${mx.fbKind || 'hint'}" style="margin-top:8px;"><span>${mx.fbKind === 'ok' ? '🌟' : '💡'}</span><div>${esc(mx.fb)}</div></div>` : ''}
+    `;
+
+    body.querySelectorAll('[data-card]').forEach((btn) => {
+      btn.onclick = () => {
+        mx.activeCard = btn.dataset.card;
+        mx.fb = null;
+        renderCurrentScreen();
+      };
+    });
+    body.querySelectorAll('.s3-quad-box').forEach((btn) => {
+      btn.onclick = () => {
+        if (!mx.activeCard) {
+          mx.fb = 'Tap a terrain card at the top first, then tap its matching box.';
+          mx.fbKind = 'hint';
+          renderCurrentScreen();
+          return;
+        }
+        const card = cards.find((c) => c.id === mx.activeCard);
+        if (!card) return;
+        const ok = card.target === btn.dataset.quad;
+        telemetry.track({
+          stage_id: scr.stage_id, activity_id: card.id, objective_id: scr.objective_id,
+          action_type: 'matrix_classify_attempt', is_correct: ok,
+          response_payload: { card: card.id, picked: btn.dataset.quad }
+        });
+        if (ok) {
+          mx.placed[card.id] = btn.dataset.quad;
+          mx.activeCard = null;
+          mx.fb = `Spot on! "${card.text}" fits that crossing design.`;
+          mx.fbKind = 'ok';
+          if (Object.keys(mx.placed).length === cards.length) showPraise('Engineering Matrix Complete!', true);
+        } else {
+          mx.fb = card.hint || 'Check whether the crossing is underground or over water, and shallow or deep.';
+          mx.fbKind = 'hint';
+        }
+        renderCurrentScreen();
+      };
+    });
+  }
+
   function renderCurrentScreen() {
     const total = STATE.queue.length;
     const idx = STATE.cursor;
@@ -1884,11 +2997,16 @@
 
     if (scr.type === 'hook_valley') renderHookValley(body, scr);
     else if (scr.type === 'hook_sign_predict') renderHookSignPredict(body, scr);
+    else if (scr.type === 'vocab_mpf_card') renderVocabMpfCard(body, scr);
     else if (scr.type === 'vocab_showcase') renderVocabShowcase(body, scr);
     else if (scr.type === 'mcq') renderMcqScreen(body, scr);
     else if (scr.type === 'gist_scan') renderGistScan(body, scr);
+    else if (scr.type === 'ajyal_reader') renderAjyalReaderScreen(body, scr);
     else if (scr.type === 'reading_lab') renderReadingLab(body, scr);
     else if (scr.type === 'diagram_matcher') renderDiagramMatcher(body, scr);
+    else if (scr.type === 'vocab_personalise') renderVocabPersonalise(body, scr);
+    else if (scr.type === 'bluff_detector') renderBluffDetector(body, scr);
+    else if (scr.type === 'matrix_classifier') renderMatrixClassifier(body, scr);
     else if (scr.type === 'fluency_tf') renderFluencyTf(body, scr);
     else if (scr.type === 'adaptive_scanner') renderAdaptiveScanner(body, scr);
     else if (scr.type === 'adaptive_challenge') renderMultiTaskDecision(body, scr, STATE.challenge);
@@ -1902,7 +3020,7 @@
     const headBadge = body.querySelector('.screen-head .stage-badge');
     if (headBadge) headBadge.classList.add('badge-' + pathType);
 
-    if (scr.id !== 'scr_hook_trip') {
+    {
       const head = body.querySelector('.screen-head');
       const badgeEl = head && head.querySelector('.stage-badge');
       if (head && badgeEl) {
@@ -1916,18 +3034,13 @@
         gBtn.id = 'guideReplayBtn';
         gBtn.title = 'Hear teacher instructions';
         gBtn.setAttribute('aria-label', 'Hear teacher instructions');
-        gBtn.innerHTML = `
-          <span class="guide-avatar-wrap" aria-hidden="true">
-            <img class="guide-avatar-img" src="assets/guide_character.png" alt="" />
-          </span>
-          <span class="guide-char-label">
-            <span class="guide-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="guide-char-idle">Listen</span>
-            <span class="guide-char-live">Speaking…</span>
-          </span>
-        `;
         gBtn.onclick = () => triggerScreenGuide(scr, true);
         leftWrap.appendChild(gBtn);
+        if (global.GuideSpark && typeof global.GuideSpark.attachHome === 'function') {
+          global.GuideSpark.attachHome(gBtn);
+        } else {
+          gBtn.innerHTML = '<span class="guide-char-label"><span class="guide-char-idle">🔊 Listen</span></span>';
+        }
       }
     }
 
@@ -1963,6 +3076,10 @@
     }
     card.appendChild(footer);
 
+    if (global.LessonKit) {
+      global.LessonKit.placeTaskLine(body);
+      global.LessonKit.watchTaskLines(card);
+    }
     if (global.gsap && !isReducedMotion() && lastAnimatedScreenId !== scr.id) {
       lastAnimatedScreenId = scr.id;
       global.gsap.from(card.querySelector('.screen-title'), { y: 6, opacity: 0.4, duration: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' });
@@ -1984,6 +3101,21 @@
   }
 
   function init() {
+    if (/[?&]teacher=1(?:&|$)/.test(global.location.search || '')) {
+      document.body.classList.add('teacher-mode');
+    }
+    const fsBtn = document.getElementById('fsToggleBtn');
+    if (fsBtn) {
+      const syncFs = () => {
+        const active = Boolean(document.fullscreenElement);
+        fsBtn.hidden = !active;
+      };
+      document.addEventListener('fullscreenchange', syncFs);
+      fsBtn.onclick = () => {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      };
+      syncFs();
+    }
     global.addEventListener('message', (e) => {
       if (e && e.data && e.data.ajyalIntro === 'start') dismissIntro();
     });
@@ -2021,12 +3153,16 @@
       STATE.guidedScreens = {};
       STATE.hookPlayed = false;
       STATE.prediction = null;
+      STATE.routeHook = { tested: {}, activeRoute: null };
       STATE.vocab = {};
       STATE.mcq = {};
       STATE.gist = { peekOpen: false, attempts: 0, wrongTexts: [], solved: false, locked: false, fb: null, kind: null };
       STATE.readLab = {};
       STATE.diagram = { activeSlot: 0, placed: {}, usedWords: {}, wrongMsg: null, okMsg: null };
       STATE.fluency = { picked: {}, peeked: {}, solved: {}, attempts: 0, wrongCount: 0, hintUsedCount: 0 };
+      STATE.vocabPersonalise = { choices: {}, activeWord: null, matched: {}, fb: null };
+      STATE.bluff = { solved: {}, peeked: {}, wrongCount: 0, hintUsedCount: 0, fb: {} };
+      STATE.matrix = { activeCard: null, placed: {}, fb: null, fbKind: null };
       STATE.scanner = {};
       STATE.challenge = {};
       STATE.hots = {};

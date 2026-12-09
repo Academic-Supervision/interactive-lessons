@@ -70,12 +70,13 @@ interactive-lessons/
 
 ### Stage D: Media & Voice Tool Workflows
 - **Audio Generation Tools:** Follow `.agents/rules/audio-tts-workflow.md` (`generate-speech` + `ffmpeg` `-16 LUFS`, or `elevenlabs` MCP).
-- **Image & Video Tools:** Follow `.agents/rules/media-generation-workflow.md` (`canva` MCP or Gemini / AI Studio / Google Flow via `custom-browser` MCP).
-- **Code-rendered explainer clips:** `video-explainer` skill, only for the video screens allowed in PEDAGOGY A4 — never to build a lesson. Settings and limits in §4.11 and `media-generation-workflow.md` §3.
+- **Image & Video Tools & Cultural Screening:** Follow `.agents/rules/media-generation-workflow.md` (`canva` MCP, Gemini / AI Studio / Google Flow via `custom-browser` MCP, hybrid real-footage + 2.5D programmatic videos in §4, and mandatory Islamic cultural visual screening in §5).
+- **Lesson video pipelines:** Use either **Hybrid Real-Footage + 2.5D Programmatic Video** (§4.11b — preferred default for factual, documentary, and accuracy-critical conceptual videos) or the `video-explainer` skill (§4.11a — short motion-graphics clips), only for the four video places allowed in PEDAGOGY A4 — never to build a lesson.
 - **Word timings:** `python scripts/audio_timings.py lessons/<lesson>/res` after any clip is added or replaced (§4.6).
 
 ### Stage E: Automated Verification Stack
 - **One command before delivery:** `python scripts/lesson_check.py lessons/<lesson> --browser --out report.md`. It runs every check and sorts the findings into four QA layers; deliver only at **0 errors**, and read every warning.
+  - **Mandatory Pre-Delivery Headless Browser Gate (Even on Isolated/ZIP Edits — 2026-12-09):** `node --check` only verifies syntax, never runtime exceptions or layout clipping. Before delivering any lesson package or ZIP after *any* JS/CSS/data edit, open `index.html?test=1` in headless Chrome/Playwright at `1366×768` and `1024×768` and verify on **every screen** (both initial state and interactive completed state): (1) `0` `pageerror` / `console.error` exceptions, (2) `.card-footer` and `Continue →` (or `Practice Again`) render and activate cleanly, and (3) `0` vertical or horizontal overflow (`scrollHeight <= innerHeight`, `scrollWidth <= innerWidth`).
   - *Functional:* shared files in sync (`sync_shared.py --check`), the SCORM bridge against a strict fake LMS (`scorm_bridge_test.js`), the package check (`make_scorm.py --check`), the report map (`report_map.py --check`), the player sends the final report, nothing but `js/scorm.js` talks to the LMS, guide clips exist, test hook present.
   - *Instructional:* `instruction_lint.py` question and option rules (Q, PEDAGOGY A9).
   - *Editorial:* `instruction_lint.py` task line, title, guide line and language rules (T, H, G, L, PEDAGOGY A8 / A7).
@@ -156,7 +157,7 @@ interactive-lessons/
 - **Sign close-up:** one camera move (`power3.inOut`, 1.5 s). The photo and a crisp CSS board share the same affine path (board laid out at the final rect, animated from `scale(1/Z)`), so text is sharp at the end.
 - **Concept card (`type: 'concept'`):** sentence strip → ≤8-word question → 2–3 picture cards; feedback appears on the chosen card. Blank-gap MCQs show the pick inside the sentence with a short misconception tag.
 - **Sentence Stage (`type: 'machine'`):** two lines (active/passive), one grammar move per tap (*Next step*), spotlight dimming, words travel on an arc (x `power2.inOut`, y `power3.inOut`), letter swaps after landing. Replaces the old conveyor/gear machine.
-- **Interaction extras:** drag-to-build tiles with tap fallback (`enableTileDrag`); one-time "watch me" demos that show *how*, never the answer (`playDemoOnce`, remembered in localStorage); mission map with four stops (Discover · Practise · Use · Check) instead of "Step x / N"; synthesized soft UI sounds (`sfx`, no files, no buzzers, follows the Sound toggle).
+- **Interaction extras:** drag-first + tap-fallback via Pointer Events (`touch-action: none`, floating `.pa-drag-ghost`, `.is-drop-hover` magnetic target glow, and lock-correct-on-retry in green for practice matching/ordering), plus drag-to-build tiles with tap fallback (`enableTileDrag`); one-time "watch me" demos that show *how*, never the answer (`playDemoOnce`, remembered in localStorage); mission map with four stops (Discover · Practise · Use · Check) instead of "Step x / N"; synthesized soft UI sounds (`sfx`, no files, no buzzers, follows the Sound toggle).
 - **Speaking (`type: 'speak'`):** MediaRecorder → in-memory blob → side-by-side sound shapes → self-check. Nothing is stored or sent; the blob is released on leaving the screen. Optional "I heard…" check runs only with on-device recognition (`SpeechRecognition.available({ processLocally: true })`); otherwise hidden. LMS frames may need `allow="microphone"`.
 - **ui-ux-pro-max:** use its targeted `--domain` searches and checklists only; never adopt its generated design system (it proposes website patterns, non-school colours and CDN fonts). School identity and `PEDAGOGY.md` always win.
 
@@ -167,7 +168,7 @@ interactive-lessons/
 - **Layouts that keep large type:** concept cards with a photo use a two-column card (photo · sentence/question/answers) and `fitOneLine(el, box, max, min, wrapSize)`; tunnel matching runs in parts of three pairs; the Writer's Studio shows one step at a time; the factory puts the four word columns on top and the build line beside the notice board.
 - **Slide numbers:** each footer shows the screen's fixed place in `DATA.screens` (boosters continue after them), so a number never changes with the learner's path.
 
-### 4.11 Video screens made with `video-explainer` (2026-12-02)
+### 4.11a Video screens made with `video-explainer` (2026-12-02)
 - **Where:** only the four video places in PEDAGOGY A4 (hook, in-context input with checkpoints, mission review, remedial replay). The skill renders one clip; the lesson player shows it (`interactive_video` scene with `mode: 'video'` and a checkpoint, or the hook / review / remedial video). It never makes screens, questions or the lesson flow. Keep the skill's own files unmodified; lesson limits live here and in `media-generation-workflow.md` §3.
 - **Source folder:** `lessons/<lesson>/video-src/<slug>/` (`script.md`, `graphics/`, `media/`, `captures/`, narration audio). `work/`, `hf/` and `renders/` are build output and are git-ignored; only the final clip is copied to `res/assets/video/<slug>.mp4`.
 - **`script.md` header:** `Mode: motion` · `Aspect: 16:9` · `Audience: eli5` · `Style: ../../../../.agents/presets/video-explainer/ajyal-lesson.json` · `Voice: narration.wav` · `Captions: on` · `Music: none` · `Sound effects: subtle` · `Max duration: 60`.
@@ -179,6 +180,34 @@ interactive-lessons/
 - **Delivery:** `render.py --share` and use the 720p copy, ≤ 3 MB per clip (re-encode with `-crf 28` if larger). The skill's `qa.py` aims at −14 LUFS for standalone videos; re-normalise the clip to the lesson's −16 LUFS before copying it in: `ffmpeg -i clip.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 96k out.mp4`. Add the file to `imsmanifest.xml`.
 - **Checks:** `qa.py` 10/10 on the render (before re-normalising), the skill's fresh-eyes slide check, then the lesson's Playwright suite and `type_audit.py`.
 - **Not used without approval:** `Mode: illustrated` / `3d` (6–7× the tokens), Gemini API voices or Lyria music, web clips without a clear licence.
+
+### 4.11b Hybrid Real-Footage + 2.5D Programmatic Lesson Videos (Factual, Documentary & Conceptual Standard — 2026-12-09)
+- **When to use:** Preferred pipeline for factual, documentary, and conceptual lesson videos across **any** subject (science, geography, history, language, storytelling, engineering, etc.) where real-world authenticity and exact visual/diagrammatic accuracy matter. Full routing & Islamic cultural screening rules live in `.agents/rules/media-generation-workflow.md` §4–§5 and `PEDAGOGY.md` A4.
+- **Flexible clip & animation mix:**
+  - **Real open-license video clips** (Wikimedia Commons CC/GFDL/PD or clearly licensed stock): trim to **whatever duration serves the scene** (no artificial 3–6 s cap — short establishing cuts or extended 15–30+ s real-world sequences are both valid). Keep licence attribution in the build folder.
+  - **2.5D programmatic animations** (HTML5 Canvas / SVG / CSS rendered deterministically via headless Chrome CDP): layered depth, perspective extrusion, beveled dioramas, conceptual timelines, maps, cutaways, and crisp callouts — applicable to any concept, not limited to technical diagrams.
+- **Per-scene audio-first assembly (100% voice-to-visual sync):**
+  1. Generate **one separate narration WAV per scene** in the lesson's locked teacher voice (`Sulafat` `en-GB` for English, per `audio-tts-workflow.md`), trim silence, normalize to `-16 LUFS` (`48 kHz` stereo), and pad each scene with a `0.35–0.40 s` lead-in.
+  2. On every scene ending at an interactive learner checkpoint, append a **`1.5–1.6 s` silent visual hold** so the frame freezes cleanly without clipping the final syllable.
+  3. Measure exact scene durations (`timeline.json`), concatenate into `master_narration.wav`, and generate exact `.vtt` captions (`<track kind="captions">`, off by default and learner-toggleable via `CC`).
+  4. Set each checkpoint's `pauseAt` inside the silent hold (`sceneEnd - 0.80 s`) and `replayFrom` to the scene's exact start timestamp.
+- **Compositing & transparent RGBA overlay guardrail (zero black-screen bugs):**
+  - When rendering HUD badges, titles, or animated callouts over live video clips, capture RGBA frames directly via **`canvas.toDataURL('image/png')`** (never full-page screenshots that pick up an opaque `<body>` background) and verify programmatically (`center_alpha == 0`) before compositing.
+  - Normalize and concatenate mixed real-footage and programmatic segments via FFmpeg `filter_complex` (`scale=1280:720`, `setsar=1,fps=24,format=yuv420p`) and mux with `master_narration.wav` using H.264 (`-pix_fmt yuv420p -movflags +faststart`) + AAC.
+- **Player checkpoint UX rules:**
+  - Provide **`↺ Replay this part`** at every checkpoint.
+  - Call `stopAllAudio()` on checkpoint answer/continue and replay; **never** play spoken positive praise (e.g., `praise_spot_on`) over resuming video narration.
+  - Gate spoken retry hints (`try_again_clue`) to `if (!videoEl || videoEl.paused)` so hints never collide with playing video audio.
+- **Mandatory visual & cultural QA before embedding:** Extract and visually inspect sample frames from every real-footage clip and every composite scene to confirm (a) live footage plays visibly behind transparent overlays (zero black frames) and (b) 100% compliance with the Islamic Cultural Visual Screening Rule (`.agents/rules/media-generation-workflow.md` §5).
+
+### 4.11c Two-Tier Vocabulary Glosses in `AjyalReader` (v1.5, 2026-12-09)
+- **Shared source:** `.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.{js,css}` (synced via `scripts/sync_shared.py`).
+- **Glossary data schema (`readerConfig.glossary`):**
+  - `tier: 'target'` (default when omitted): pre-taught syllabus vocabulary; renders with `.ar-kw` (warm amber background + dotted amber underline) and amber popover border.
+  - `tier: 'blocker'`: non-target comprehension support word (never pre-taught, never tested in mastery); renders with `.ar-kw-blocker` (quiet dotted sky-blue underline, transparent background) and sky-blue popover border (`.ar-popover.is-blocker`).
+- **Asset & wording rules for every blocker entry:**
+  - Generate a dedicated, culturally screened 16:9 educational image per blocker (`res/assets/blocker_<word>.jpg`, resized to `640×360` JPEG, registered in `imsmanifest.xml`) — never reuse the main passage banner photo as a placeholder.
+  - Write a crisp, level-appropriate English `gloss` (≤ 8 words, no dictionary jargon), and let `AjyalReader` play isolated Sulafat pronunciation via `AJYAL_WORDBANK` (or explicit `audio`).
 
 ### 4.12 Guide Spark — the guide character (v1.1, 2026-12-02)
 - **What:** one folded aqua sheet (Figma "Ajyal Guide Spark" v1). **Shared source** `.agents/skills/lab-module-skill/assets/guide-spark/` (`guide-spark.js` = `window.GuideSpark`, `guide-spark.css`, SVG forms, README). Each lesson holds copies at `res/js/guide-spark.js` and `res/css/guide-spark.css` (loaded after `lesson.css`), made by `python scripts/sync_shared.py`; `--check` fails on drift. Pedagogy: PEDAGOGY A7.
@@ -193,7 +222,7 @@ interactive-lessons/
 
 ### 4.13 Instruction system (implements PEDAGOGY A8–A9, 2026-12-02)
 - **Data fields per screen:** `title` · `cue` = the task line · `guideIntro` = the guide line, with its clip `guideAudio` (default `guide_<screen id>`) · `prompt` / `question` = the stem · `options[]` with `text`, `isCorrect`, `misconception`, `hint` (wrong options), `feedback` (right option). `noTask: true` on a screen where the learner only watches; `noGuide: "<reason>"` on a screen with no guide line by design; `fixedOrder: true` on an item whose option order carries meaning. `meta.lang` is `en` or `ar`. Objective titles go in `title`, in the lesson language.
-- **Rendering:** the task line renders once, as `.task-line` directly under `.screen-title` (or at the top of the card when a screen has no title). It is never repeated in a pill, a badge or inside the card. Older players still write `<span class="cue-pill">` in `.screen-head`; `LessonKit.placeTaskLine(body)` after each render plus `LessonKit.watchTaskLines(card)` move that same element (ids kept) under the title. Task lines built by the player (state-dependent ones) follow the same rules.
+- **Rendering:** the task line renders once, as `.task-line` directly under `.screen-title` (or at the top of the card when a screen has no title). Multi-step custom screens (`cue` + `cueStep2`) must re-render `.task-line` for the active step only—never announcing hidden Step 2 actions during Step 1, never repeating mini-instructions in sub-panel titles, and never exposing `P1.1`-style developer shorthand. It is never repeated in a pill, a badge or inside the card. Older players still write `<span class="cue-pill">` in `.screen-head`; `LessonKit.placeTaskLine(body)` after each render plus `LessonKit.watchTaskLines(card)` move that same element (ids kept) under the title. Task lines built by the player (state-dependent ones) follow the same rules.
 - **Options:** every place that draws choose options calls `LessonKit.order(key, options, { fixed, isCorrect })`: shuffled once per page load (a re-render never moves an option), the right answer never in the same place three items in a row, and its places balanced per option count. `fixedOrder: true` keeps the data order.
 - **Blanks:** written `___` in the data; the player draws the gap.
 - **Progress inside a task:** `LessonKit.slotsHtml(done, total, label)` — slots that fill (six on the tunnel screen), never "0 / 6". Stage badges carry no "n of m" either.

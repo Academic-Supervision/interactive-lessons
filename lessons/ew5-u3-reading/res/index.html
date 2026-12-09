@@ -5,10 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EW5 Unit 3 Reading — Building for Travel | Ajyal Al-Mawaheb Schools</title>
   <script src="js/scorm.js"></script>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="css/lesson.css" />
+  <link rel="stylesheet" href="css/guide-spark.css" />
+  <link rel="stylesheet" href="css/lesson-kit.css" />
+  <link rel="stylesheet" href="css/sim-board-3d.css" />
+  <link rel="stylesheet" href="css/ajyal-reader.css" />
 </head>
 <body>
-  <iframe id="introF" class="intro-frame" src="intro/intro.html?mode=auto" title="Ajyal Al-Mawaheb Schools Portal Intro" allow="autoplay"></iframe>
+  <iframe id="introF" class="intro-frame" src="intro/intro.html?mode=auto" title="Ajyal Al-Mawaheb Schools Portal Intro" allow="autoplay; fullscreen"></iframe>
+  <button type="button" class="fs-toggle" id="fsToggleBtn" hidden aria-label="Exit full screen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="fsToggleLabel">Exit full screen</span>
+  </button>
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand-group">
@@ -22,7 +31,7 @@
       <div class="hud-group">
         <button type="button" id="replayIntroHudBtn" class="hud-btn" title="Replay 3D Portal Intro">🎬 Intro</button>
         <button type="button" id="soundToggleBtn" class="hud-btn">🔊 Sound</button>
-        <button type="button" id="telemetryToggleBtn" class="hud-btn" title="Open Teacher & SCORM Performance Report">
+        <button type="button" id="telemetryToggleBtn" class="hud-btn teacher-only" title="Open Teacher & SCORM Performance Report">
           📊 Teacher Report
         </button>
       </div>
@@ -84,8 +93,16 @@
   </aside>
 
   <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/audio-timings.js"></script>
+  <script src="js/wordbank.js?v=2.6.1"></script>
+  <script src="js/vendor/compa.scorm.js"></script>
+  <script src="js/guide-spark.js"></script>
+  <script src="js/lesson-kit.js"></script>
   <script src="js/telemetry.js"></script>
+  <script src="js/sim-board-3d.js?v=2.6.1"></script>
+  <script src="js/scenario-u3-reading.js"></script>
+  <script src="js/ajyal-reader.js?v=2.6.1"></script>
   <script src="js/lesson-data.js"></script>
-  <script src="js/lesson-player.js"></script>
+  <script src="js/lesson-player.js?v=2.6.1"></script>
 </body>
 </html>
