@@ -41,6 +41,7 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 3. **Voice** (next)
    - [ ] Generate the 16 missing clips and re-generate 4 changed ones — `lessons/ew5-u3-grammar/VOICE_SCRIPT.md` (final wording, ids, steps); listen-check; then `audio_timings.py`.
    - [ ] Optional: the 16 G3 lines (recorded guide lines that use another verb than their task line).
+3b. **Speaking step (2026-12-09)** ✅ `scr_say_marker`: listen 3× → record → on-device pronunciation match (ARCHITECTURE §4.15). Two clips to record: `guide_scr_say_marker`, `hint_say_again`.
 4. **Done when** `lesson_check.py --browser` shows 0 errors, and the teacher has confirmed the tile-builder sentence is not a Workbook p.30 item and that vegetables / cakes / bakery fit the book level.
 
 ## Phase 3 — Template and the other lessons
@@ -54,9 +55,16 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 - [ ] If needed, a small companion plugin: one row per student per lesson, updated in place; the template shows the bands from `report-map.json`.
 - [ ] Test on a staging copy of the site: a real upload (save point resume, full screen, microphone `allow="fullscreen; microphone"`), then a simulated class starting and finishing together.
 
+## Phase 5 — Automated production (assessment 2026-12-09)
+- [ ] Lesson spec contract (JSON Schema) for `lesson-data.js` + validator in `lesson_check.py`.
+- [ ] Shared player core (one engine; lessons keep data + special screens only).
+- [ ] Voice pipeline by API (Sulafat via Gemini TTS) from `voice_lines.json`, then `audio_timings.py`, in one command.
+- [ ] CI on GitHub: `lesson_check.py --browser` + `sync_shared.py --check` on every push; packages built to `dist/`.
+- [ ] Export contract to Bayan (lesson body importer).
+
 ## Housekeeping and trials
 - [ ] Delete `video-explainer-main.zip` from the repository root.
-- [ ] Delete `lessons/ew5-u3-grammar.rar` if it is an old backup (16 MB).
+- [x] Delete `lessons/ew5-u3-grammar.rar` (old backup) — 2026-12-09, Claude; folder layout in `README.md`, local tidy with `scripts/tidy-workspace.ps1`.
 - [ ] Set up `video-explainer` on the Windows machine (WSL) and make a first trial clip (ARCHITECTURE §4.11).
 - [ ] Install Parakeet and listen-check word lighting.
 - [ ] Watch the Guide Spark v1.1 with a class.

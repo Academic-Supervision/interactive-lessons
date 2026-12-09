@@ -3,13 +3,13 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.6.1",
-  "last_updated": "2026-12-08",
-  "last_updated_by": "Gemini",
+  "version": "2.7.0",
+  "last_updated": "2026-12-09",
+  "last_updated_by": "Claude",
   "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
     "path": "lessons/ew5-u3-grammar",
-    "title": "EW5 Unit 3 Grammar — Present Simple Passive (v2.4: A8–A9 words, task line, Lesson Kit, LMS report)",
+    "title": "EW5 Unit 3 Grammar — Present Simple Passive (v2.6: marker-sentence speaking step with on-device pronunciation match)",
     "gsap_version": "3.15.1",
     "verified_screens": 38,
     "verified_paths": [
@@ -134,7 +134,8 @@
     "scripts/report_map.py (res/report-map.json for the LMS template; --check)",
     "scripts/scorm_bridge_test.js (node; js/scorm.js against a strict fake SCORM 1.2 LMS)",
     "scripts/type_audit.py --a11y (adds line height, line length and 200 % zoom checks)",
-    ".agents/skills/lab-module-skill/scripts/make_scorm.py (checks first; keeps the lesson identifier; --check)"
+    ".agents/skills/lab-module-skill/scripts/make_scorm.py (checks first; keeps the lesson identifier; --check)",
+    "scripts/tidy-workspace.ps1 (one-time local tidy to the README layout; dry run by default; moves strays to _trash/)"
   ],
   "skills_added_2026_12_02": {
     "petergyang/video-explainer": {
@@ -172,13 +173,14 @@
       ".agents/skills/lab-module-skill/assets/guide-spark/guide-spark.css": "res/css/guide-spark.css",
       ".agents/skills/lab-module-skill/scripts/scorm.js": "res/js/scorm.js",
       ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js": "res/js/lesson-kit.js",
-      ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css": "res/css/lesson-kit.css"
+      ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css": "res/css/lesson-kit.css",
+      ".agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js": "res/js/speech-engine-router.js"
     },
     "stage_2_planned": "move the generic player core (audio, pointers, guide, navigation, footer) into a shared file so each lesson keeps only its data and special screens"
   },
   "roadmap": {
     "file": "ROADMAP.md",
-    "phase": "Phase 2 in progress: ew5-u3-grammar code and words done; voice clips next (VOICE_SCRIPT.md)"
+    "phase": "Phase 2: grammar code, words and speaking step done; voice clips next. Phase 5 (automation) planned from the 2026-12-09 assessment."
   },
   "scorm": {
     "bridge": "v2.0.1",
@@ -216,5 +218,15 @@
     "language_code": "en-GB",
     "format": "mono 24kHz 48kbps MP3 (-16 LUFS, silence-trimmed)",
     "scope": "all English interactive lessons (instructions, CCQs, vocabulary, passages, hints, praise, videos)"
-  }
+  },
+  "speech_engine": {
+    "version": "1.1.0",
+    "path": ".agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js",
+    "spec": "ARCHITECTURE.md §4.15",
+    "privacy": "on-device only (PEDAGOGY B5)",
+    "used_in": [
+      "lessons/ew5-u3-grammar (scr_say_marker, scr_speak)"
+    ]
+  },
+  "layout": "README.md (lessons/, design/, archive/skill-imports/, dist/); scripts/tidy-workspace.ps1 for local folders"
 }

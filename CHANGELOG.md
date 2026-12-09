@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-09] | Model: Claude Code | Scope: Marker-sentence speaking step + shared Speech Engine Router v1.1.0 + folder layout
+- **Safety first:** the local folder had six days of work (3–9 Dec) that was never committed; it is now on branch `claude/project-thread-mhhnr1` as one snapshot commit before any change (line endings LF; six 0-byte media files on the device kept their committed content).
+- **Grammar lesson (`lessons/ew5-u3-grammar`):** new screen `scr_say_marker` after `scr_interpret_1` (Meaning → **Pronunciation** → Form): listen to the teacher 3× (listen slots), then record; the recording is matched on the device and *be* + V3 (`keyWords`) must be clear to pass; word chips, no numbers; after two tries the learner may move on; *I said it aloud* when there is no microphone. `scr_speak` uses the same matching. Stress bar raised to the reading floor; both speaking screens fit 1366×768 and 1024×768 with the footer visible. Lint fixes on the game screens (G1, T3, H1) and the `scr_by_with` hint (Q7). Two new clips in `VOICE_SCRIPT.md` §E.
+- **Shared module:** `speech_engine_router.js` (root) → `.agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js` v1.1.0, synced by `sync_shared.py`: `privacy: 'on-device'` by default (built-in recognition only when it runs locally, else local Whisper after consent, else self-check), `en-GB`, `evaluateAudio()` (Whisper on the one recording), `keyWords`, `probe()`, contractions. ARCHITECTURE §4.15; PEDAGOGY B1; AGENTS shared-files list.
+- **Layout:** `README.md` map; `new spark character/` → `design/noro-character/`, `assets/` → `design/legacy-guide-images/`, `skill resources/` → `archive/skill-imports/`; removed the grammar `.rar` backup and unused vendor files; **Harper** now ships inside `lessons/ew5-u3-writing` (its `index.html` loaded it, but the files were only in the stray root `res/` copy); `.gitattributes`; `.gitignore` for root strays, lesson zips and `_trash/`; `scripts/tidy-workspace.ps1` for the local folder.
+- **Verification:** Playwright (fake microphone): consent card → decline → self-check path; stubbed engine: *design* fails on the key word, *designed* passes, second sentence opens; 0 page/console errors. `type_audit.py`: both speaking screens clean at 1366 and 1024. `lesson_check.py`: instructional 0, editorial 0 errors; functional errors are 3 unrecorded clips (G5). `sync_shared.py --check`: 16 copies, no drift. Remaining type-audit findings are older (games, factory, Q&A placeholder, value, remedial).
+
+---
+
 ## [2026-12-09] | Model: Gemini | Scope: Flexible Factual/Documentary Lesson Video Standard & Mandatory Islamic Cultural Visual Screening
 - **Pedagogy (`PEDAGOGY.md`):**
   - Updated **A4 (Video screens)** to keep short hooks/reviews/remedial clips concise (~60 s or less) while allowing multi-beat factual/documentary input videos with embedded checkpoints up to ~2 minutes, requiring `↺ Replay this part` at each checkpoint and forbidding overlapping spoken praise over resuming video audio.
