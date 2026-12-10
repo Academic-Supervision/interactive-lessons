@@ -68,11 +68,48 @@
       });
     }
 
-    if (global.AjyalHarperAdapter && typeof global.AjyalHarperAdapter.init === 'function') {
-      global.AjyalHarperAdapter.init(cfg.harperWasmUrl || 'js/vendor/harper/harper_wasm_bg.wasm').then((ok) => {
-        harperReady = Boolean(ok);
-        if (harperReady) refreshHarperForCurrentDraft();
+    // Harper is the main checker; nspell + Ajyal rules run until it is ready, and stay if it cannot load.
+    // Served over http(s): the .wasm is fetched. Opened from disk (file://): fetch() is blocked, so the
+    // gzip + base64 copy (harper-wasm-gz.js) is loaded with a <script> tag and handed to Harper as a blob: URL.
+    let harperStatus = 'off'; // off | loading | ready | failed
+    function loadHarperWasmUrl() {
+      if (cfg.harperWasmUrl) return Promise.resolve(cfg.harperWasmUrl);
+      const base = cfg.harperBase || 'js/vendor/harper/';
+      const isFile = global.location && global.location.protocol === 'file:';
+      if (!isFile) return Promise.resolve(base + 'harper.wasm');
+      const toBlobUrl = () => {
+        const b64 = global.AJYAL_HARPER_WASM_GZ_B64;
+        if (!b64 || typeof DecompressionStream !== 'function') throw new Error('no inline Harper');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).arrayBuffer().then((buf) => {
+          try { delete global.AJYAL_HARPER_WASM_GZ_B64; } catch (_) { global.AJYAL_HARPER_WASM_GZ_B64 = null; }
+          return URL.createObjectURL(new Blob([buf], { type: 'application/wasm' }));
+        });
+      };
+      if (global.AJYAL_HARPER_WASM_GZ_B64) return Promise.resolve().then(toBlobUrl);
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = base + 'harper-wasm-gz.js';
+        s.async = true;
+        s.onload = () => { try { resolve(toBlobUrl()); } catch (e) { reject(e); } };
+        s.onerror = () => reject(new Error('harper-wasm-gz.js missing'));
+        document.head.appendChild(s);
       });
+    }
+    if (global.AjyalHarperAdapter && typeof global.AjyalHarperAdapter.init === 'function') {
+      harperStatus = 'loading';
+      loadHarperWasmUrl()
+        .then((url) => global.AjyalHarperAdapter.init(url))
+        .catch(() => false)
+        .then((ok) => {
+          harperReady = Boolean(ok);
+          harperStatus = harperReady ? 'ready' : 'failed';
+          if (harperReady) refreshHarperForCurrentDraft();
+          else if (state.step === 3) render();
+        });
     }
 
     function isPlanDone() { return facts.every((f) => state.placed[f.id] === f.target); }
@@ -274,7 +311,7 @@
               <span class="ww-code-pill ww-code-P">P · Capitals &amp; Punctuation</span>
               <span class="ww-code-pill ww-code-SP">SP · Spelling (en-GB)</span>
               <span class="ww-code-pill ww-code-G">G · Grammar</span>
-              <span style="margin-left:auto;font-size:11.5px;color:#475569;">${harperReady ? '⚡ Harper WASM (en-GB) + Ajyal Rules' : '⚡ Offline nspell (en-GB) + Ajyal Rules'}</span>
+              <span style="margin-left:auto;font-size:11.5px;color:#475569;">${harperReady ? '⚡ Harper (en-GB) + Ajyal Rules' : (harperStatus === 'loading' ? '⏳ Loading Harper… (nspell meanwhile)' : '⚡ nspell (en-GB) + Ajyal Rules')}</span>
             </div>
             <div class="ww-grid-2">
               <div class="ww-draft-box">
