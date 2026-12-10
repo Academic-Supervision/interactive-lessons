@@ -19,7 +19,9 @@ interactive-lessons/
 │   ├── presets/
 │   │   └── video-explainer/  # ajyal-lesson.json style + Lexend for lesson video clips
 │   └── skills/               # 36 canonical interactive-lessons skills (1-level deep)
-│       ├── lab-module-skill/ # Technical SCORM 1.2, single-HTML, intro iframe, voice scripts & Guide Spark (assets/guide-spark/ — shared source)
+│       ├── lab-module-skill/ # Technical SCORM 1.2, single-HTML, intro iframe, voice scripts; shared sources in assets/:
+│       │                     #   guide-spark/ (Noro v3.3 bridge + vendor/compa.scorm.js), lesson-kit/, reading-stage/ (AjyalReader),
+│       │                     #   writing-workshop/ (WritingWorkshop), speech-engine/ — copied into lessons by scripts/sync_shared.py
 │       ├── video-explainer/  # Code-rendered explainer clips for video screens (upstream, unmodified)
 │       ├── ui-ux-pro-max/    # Design intelligence + Python BM25 search
 │       ├── emil-design-eng/  # UI polish & micro-interaction craft
@@ -32,13 +34,18 @@ interactive-lessons/
 │       └── animate/ … design-motion-principles/ (7) # Motion craft & review (emilkowalski, kylezantos)
 ├── .claude/skills/           # Local NTFS Junction -> ../.agents/skills (gitignored)
 ├── .cursor/skills/           # Local NTFS Junction -> ../.agents/skills (gitignored)
+├── knowledge/                # Teaching sources: standards, grammar, mechanics, prompts, L1-Arabic error bank (index.json, sources.json)
 ├── lessons/                  # Interactive lesson source & build workspaces
+├── ROADMAP.md                # Decisions and the work plan in priority order
 └── scripts/
     ├── setup-links.ps1       # Recreates project & optional global NTFS junctions
     ├── export-web-bundle.ps1 # Generates dist/INTERACTIVE_LESSONS_BUNDLE.md for web chats
     ├── type_audit.py         # Type floor + no-scroll check (Playwright)
-    ├── spark_audit.py        # Guide Spark check: overlap, home button, replay, reminder, pointer handover (Playwright)
-    ├── sync_shared.py        # Copies shared files (Guide Spark, SCORM bridge) into every lesson; --check fails on drift
+    ├── spark_audit.py        # Guide Spark check on every screen (Continue, then the test hook): overlap, home button, replay, reminder, pointer handover
+    ├── gate_audit.py         # Screen gate: every screen, before and after the right answer, desktop + tablet profiles, Chromium + WebKit (§4.16)
+    ├── media_check.py        # Clips referenced vs present, timings present and current, unused clips, package size, outside hosts (§4.16)
+    ├── audit_server.py       # Quiet local server on a free port, shared by the browser audits (they can run in parallel)
+    ├── sync_shared.py        # Copies shared files (Guide Spark + Noro engine, Lesson Kit, reader, workshop, speech engine, SCORM bridge) into every lesson; --check fails on drift
     ├── lesson_check.py       # One check before delivery: runs everything below, sorted into four QA layers
     ├── instruction_lint.py   # Task lines, titles, guide lines, questions, options, language (PEDAGOGY A8–A9, §4.13)
     ├── report_map.py         # Writes / checks res/report-map.json, the key the LMS template reads (§4.14)
@@ -56,7 +63,7 @@ interactive-lessons/
 
 ### Stage A: Technical Packaging, Intro Bridge & Voice Utilities (`lab-module-skill`)
 - Follow [INSTRUCTIONS.md](./.agents/skills/lab-module-skill/INSTRUCTIONS.md) for viewport contracts, Three.js camera docking, `window.INTRO` / `postMessage` bridge (`assets/intro/`), SCORM 1.2 (`make_scorm.py`, `scorm.js`), offline single HTML (`bundle_single_html.py`), and batch audio scripts (`process_voice.py`, `openrouter_tts_runner.js`, `voice_review_template.html`).
-- Guide character: `assets/guide-spark/` (module, CSS, SVG forms, wiring steps) — §4.12. **Shared source:** lessons hold copies made by `scripts/sync_shared.py`; never edit a copy inside a lesson.
+- Guide character (Noro): `assets/guide-spark/` (bridge module, CSS, Noro engine `vendor/compa.scorm.js`, README) — §4.12. **Shared source:** lessons hold copies made by `scripts/sync_shared.py`; never edit a copy inside a lesson.
 - SCORM bridge: `scripts/scorm.js` (v2, §4.14) is a shared source too; lessons get `res/js/scorm.js` from `sync_shared.py`. `make_scorm.py` checks the lesson before it packages it.
 - Lesson Kit: `assets/lesson-kit/` (`lesson-kit.js` + `lesson-kit.css`, §4.13) — option order with the anti-streak rule, the task line under the title, progress slots. Shared source; load after the lesson's own CSS / after `guide-spark.js`.
 
@@ -76,12 +83,16 @@ interactive-lessons/
 
 ### Stage E: Automated Verification Stack
 - **One command before delivery:** `python scripts/lesson_check.py lessons/<lesson> --browser --out report.md`. It runs every check and sorts the findings into four QA layers; deliver only at **0 errors**, and read every warning.
-  - **Mandatory Pre-Delivery Headless Browser Gate (Even on Isolated/ZIP Edits — 2026-12-09):** `node --check` only verifies syntax, never runtime exceptions or layout clipping. Before delivering any lesson package or ZIP after *any* JS/CSS/data edit, open `index.html?test=1` in headless Chrome/Playwright at `1366×768` and `1024×768` and verify on **every screen** (both initial state and interactive completed state): (1) `0` `pageerror` / `console.error` exceptions, (2) `.card-footer` and `Continue →` (or `Practice Again`) render and activate cleanly, and (3) `0` vertical or horizontal overflow (`scrollHeight <= innerHeight`, `scrollWidth <= innerWidth`).
+  - **Mandatory Pre-Delivery Headless Browser Gate (Even on Isolated/ZIP Edits — 2026-12-09):** `node --check` only verifies syntax, never runtime exceptions or layout clipping. Before delivering any lesson package or ZIP after *any* JS/CSS/data edit, open `index.html?test=1` in headless Chrome/Playwright at `1366×768` and `1024×768` and verify on **every screen** (both initial state and interactive completed state): (1) `0` `pageerror` / `console.error` exceptions, (2) `.card-footer` and `Continue →` (or `Practice Again`) render and activate cleanly, and (3) `0` vertical or horizontal overflow (`scrollHeight <= innerHeight`, `scrollWidth <= innerWidth`). `gate_audit.py` runs this gate automatically on every device profile of §4.16.
   - *Functional:* shared files in sync (`sync_shared.py --check`), the SCORM bridge against a strict fake LMS (`scorm_bridge_test.js`), the package check (`make_scorm.py --check`), the report map (`report_map.py --check`), the player sends the final report, nothing but `js/scorm.js` talks to the LMS, guide clips exist, test hook present.
   - *Instructional:* `instruction_lint.py` question and option rules (Q, PEDAGOGY A9).
   - *Editorial:* `instruction_lint.py` task line, title, guide line and language rules (T, H, G, L, PEDAGOGY A8 / A7).
   - *Accessibility (`--browser`):* `type_audit.py --a11y` (type floor, no scrolling at 1366 and 1024, line height ≥ 1.4 and ≤ 75 characters a line for text of two or more lines, no sideways scrolling at 200 % zoom) and `spark_audit.py`.
+  - *Media (functional layer):* `media_check.py` — every clip the data or the player names exists; every played clip has a timing entry and the timing matches the clip length (±0.25 s); unused clips; package size; outside hosts (§4.16).
+  - *Screen gate (`--browser`):* `gate_audit.py` — every screen, before and after the right answer, on the device profiles of §4.16: no page or console errors, no failed same-origin files, no vertical or sideways scrolling, footer and Continue fully visible; start-up download size.
+  - The three browser audits run in parallel, each on its own free port (`audit_server.py`); a crashed audit is reported as one clear error.
 - Browser audits need `window.__T = { STATE, DATA, renderCurrentScreen }` behind `?test=1` (§4.13); until a lesson has it, `lesson_check.py` adds it to a throwaway copy.
+- WebKit (Safari engine) needs a one-time install on the machine that runs the checks: `python -m playwright install webkit`. Without it `gate_audit.py` gives a warning and checks Chromium only.
 - Contact sheet + fresh eyes (borrowed from `video-explainer`): tile one screenshot per screen into a single image and give it, with only the lesson title, to a reviewer that did not build the lesson (a fresh subagent, or the author if none). Ask: does any screen read as a static slide where the learner only presses *Next*? Does any motion or picture decorate rather than carry meaning? Fix every yes.
 
 ---
@@ -126,7 +137,7 @@ interactive-lessons/
 
 ### 4.5 Screen components
 - Viewports: no scrolling or horizontal overflow at `1366x768` and `1024x768`; phones in portrait show a rotate-device message.
-- Pointer: the Guide Spark pointer (folded aqua arrow, inline SVG from `GuideSpark.pointerSvg()`, §4.12; 44 / 34 inline / 56 cue px), oriented `right` / `down` / `left` (mirrored) / `up` beside the trigger or Next button, never covering a click target. Three soft pulses, then still; one reminder pulse after 8 s idle (max two). `pointing_hand.png` is only a fallback when the module is missing.
+- Pointer: the Guide Spark pointer (Noro dual-leaf pointer, inline SVG from `GuideSpark.pointerSvg()`, §4.12; 44 / 34 inline / 56 cue px), oriented `right` / `down` / `left` (mirrored) / `up` beside the trigger or Next button, never covering a click target. Three soft pulses, then still; one reminder pulse after 8 s idle (max two). `pointing_hand.png` is only a fallback when the module is missing.
 - Answer options use meaning-matched inline SVG icons, not emoji.
 - Every question has a 🔊 replay button.
 - Item widget `mountItem()` kinds: `choose`, `type` (typed V3 with misconception codes V1 / V2 / -ed / -ing / spelling), `build` (tiles with trap tiles). Used by practice, final check and second check.
@@ -209,16 +220,17 @@ interactive-lessons/
   - Generate a dedicated, culturally screened 16:9 educational image per blocker (`res/assets/blocker_<word>.jpg`, resized to `640×360` JPEG, registered in `imsmanifest.xml`) — never reuse the main passage banner photo as a placeholder.
   - Write a crisp, level-appropriate English `gloss` (≤ 8 words, no dictionary jargon), and let `AjyalReader` play isolated Sulafat pronunciation via `AJYAL_WORDBANK` (or explicit `audio`).
 
-### 4.12 Guide Spark — the guide character (v1.1, 2026-12-02)
-- **What:** one folded aqua sheet (Figma "Ajyal Guide Spark" v1). **Shared source** `.agents/skills/lab-module-skill/assets/guide-spark/` (`guide-spark.js` = `window.GuideSpark`, `guide-spark.css`, SVG forms, README). Each lesson holds copies at `res/js/guide-spark.js` and `res/css/guide-spark.css` (loaded after `lesson.css`), made by `python scripts/sync_shared.py`; `--check` fails on drift. Pedagogy: PEDAGOGY A7.
-- **Home:** the spark is the screen-header button `#guideReplayBtn.gs-home` ("Hear the guide again", 64 × 52 px tap area, keyboard focus ring), next to the stage badge — it replaces the old Guide pill and replays the screen's guide line. Shown only where the screen has a recorded guide line (`screenHasGuideLine`). The player calls `GuideSpark.attachHome(btn)` after every render. Lessons without a home button fall back to a perch beside the card.
+### 4.12 Guide Spark — Noro, the guide character (v3.3.0, 2026-12-09)
+- **What:** Noro ("The Luminous Sprite") is the `<luminous-sprite>` Web Component from `@bayan-edu/compa` v1.7.0. `guide-spark.js` (`window.GuideSpark`, `VERSION = '3.3.0-noro'`) is the bridge between the lesson player and the sprite. **Shared sources** in `.agents/skills/lab-module-skill/assets/guide-spark/`: `guide-spark.js`, `guide-spark.css`, `vendor/compa.scorm.js` (the Noro engine). Each lesson holds copies at `res/js/guide-spark.js`, `res/css/guide-spark.css` (loaded after `lesson.css`) and `res/js/vendor/compa.scorm.js`, made by `python scripts/sync_shared.py`; `--check` fails on drift. Never draw or substitute another companion. Pedagogy: PEDAGOGY A6–A7.
+- **Home:** the screen-header button `#guideReplayBtn` gets `.gs-home.gs-home-noro` from `GuideSpark.attachHome(btn)` (the player calls it after every render): a 74 px sprite plus a small replay pip, label *Hear Noro again*, keyboard focus ring. It replaces the old Guide pill and replays the screen's guide line. Shown only where the screen has a recorded guide line. Screens without a home button fall back to a 76 px perch beside the card (`.gs-perch`).
+- **Borderless (decision 2026-12-09):** no medallion, ring or frame. The old medallion rules in `guide-spark.css` are switched off by the "Global v4 Borderless Noro Override" at the end of the file; speech shows only through the sprite's own speaking state.
 - **When it speaks:** only lines spoken with `role: 'narrator'` (`speakText` → `playMp3(…, spark)`): not story characters (`kid`, `dad`), not model sentences, not 🔊 replays of target language. No voice (sound off, clip not recorded) → it stays at rest.
-- **Forms (`GuideSpark.formFor`):** lesson data first — `guideForm` on a screen (its guide line) or `LESSON_DATA.guideForms = { clipId: form }`; then the rules: `mastery` on the finale with `mast_pass_praise` (an override of `mastery` anywhere else becomes `praise`) · `encourage` for `hint_*` / `formula_arrange_demo` · `praise` for praise clips or lines opening *Great, Well done, Yes, Right, Spot on, Exactly…* · `question` for CCQ clips or lines ending in "?" · `insight` for stage / question-morph clips or lines with *notice, look closely, watch how, watch out* · otherwise `speaking`.
-- **Look:** colours come from CSS variables. On light surfaces (default): facets `#c9f6ec / #8fe9d7 / #4fd6bd / #1fb497`, edge `#027a60` (5.3:1 on white, 1.6 px non-scaling). On dark surfaces (`[data-surface="dark"]`, `.sz-board`, `.top-bar`): facets `#e3fcf7 / #a8f2e5 / #6ee7d3 / #2cc3a8`, edge `#039a79`. Eyes Ajyal Navy. Eyes only on speaking forms; pointer and dart are clean paper.
-- **Pointer sizes:** `.guide-hand` 44 px · `.inline-hand` 34 px · `.hand-cue` 56 px (one size up from the hand).
-- **Motion (`MOTION` tokens):** change form = fold flat 0.12 s + unfold 0.18 s `back.out(1.7)`; speaking = the sheet's fold deepens with the clip's loudness (`AUDIO_ENV`), other forms breathe ±4.5 %. When the line ends: the eyes glance at the target, the spark folds a dart off itself (and rests at home), the dart flies 0.7 s on a soft arc, the pointer snaps in with a ripple ring and pulses three times. No pointer → it rests. Idle reminder: no tap or key for 8 s → one pulse + ripple, at most twice per screen. Praise: pinwheel turns once (0.6 s). Reduced motion: no flex, flight, pulses, ripples or reminders; pointers stay visible.
+- **Forms → sprite states (`GuideSpark.formFor`, `mapFormToNoroState`):** lesson data first — `guideForm` on a screen or `LESSON_DATA.guideForms = { clipId: form }`; then the rules: `mastery` (→ `05_mastery`) on the finale with `mast_pass_praise` (an override of `mastery` anywhere else becomes `praise`) · `encourage` (→ `06_gentle_nudge`, or `18_misconception` for trap clips) for `hint_*` / `formula_arrange_demo` · `praise` for praise clips or lines opening *Great, Well done, Yes, Right, Spot on, Exactly…* · `question` (→ `04_thinking`) for CCQ clips or lines ending in "?" · `insight` (→ `08_insight`) for stage / question-morph clips or lines with *notice, look closely, watch how, watch out* · `directing` → `03_directing` · otherwise `speaking` (→ `11_speaking`); at rest `02_idle`.
+- **Praise rotation (PEDAGOGY A6):** `praise` picks one of `14_giving_star`, `13_giving_like`, `12_thumbs_up`, `15_applause`, `16_high_five` at random, never the one used last (`nextPraise()`). Nothing is counted or kept on screen. Check: 2,000 draws gave 0 repeats in a row and used all five.
+- **Pointer:** the dual-leaf luminous pointer and dart (turquoise `#40B4B4` + gold `#D4B46C`, navy edge `#184478`). Sizes: `.guide-hand` 44 px · `.inline-hand` 34 px · `.hand-cue` 56 px.
+- **Motion:** form change = fold 0.14 s + unfold 0.2 s `back.out(1.7)`; speaking follows the clip's loudness (`AUDIO_ENV`); when the line ends the dart flies 0.62 s on a soft arc and the pointer arrives with a ripple. Idle reminder: no tap or key for 8 s → one pulse + ripple, at most twice per screen. `motion-style="minimal"` under reduced motion: no flight, pulses, ripples or reminders; pointers stay visible.
 - **Pointer handover:** `GuideSpark.hold()` hides the screen's pointers in the same frame the line is queued; `done()` delivers them, `cancel()` (navigation, another clip, error) shows them at once; `interrupt()` keeps them held when the next guide line follows straight away.
-- **Check:** `python scripts/spark_audit.py lessons/<lesson>/res` → `problems: 0` (1366, 1024, reduced motion; spark covering text or controls, home label, old pill, pointers left hidden, leftovers after leaving mid-line, old hand images, console errors; once: tap-to-replay and the idle reminder).
+- **Check:** `python scripts/spark_audit.py lessons/<lesson>/res` → `problems: 0`. It walks every screen (Continue, then the test hook for screens behind a locked Continue) at 1366, 1024 and reduced motion, and reports screens it could not reach.
 
 ### 4.13 Instruction system (implements PEDAGOGY A8–A9, 2026-12-02)
 - **Data fields per screen:** `title` · `cue` = the task line · `guideIntro` = the guide line, with its clip `guideAudio` (default `guide_<screen id>`) · `prompt` / `question` = the stem · `options[]` with `text`, `isCorrect`, `misconception`, `hint` (wrong options), `feedback` (right option). `noTask: true` on a screen where the learner only watches; `noGuide: "<reason>"` on a screen with no guide line by design; `fixedOrder: true` on an item whose option order carries meaning. `meta.lang` is `en` or `ar`. Objective titles go in `title`, in the lesson language.
@@ -250,6 +262,20 @@ interactive-lessons/
 - **Telemetry:** `pronunciation_match` (engine, passed, match_score, key_words_ok, word statuses, try, `stored: false`) and `speech_engine_fallback` (reason). No audio and no transcript leave the device; the LMS report is unchanged (§4.14).
 - **Screen data** (`type: 'speak'`): `listenTimes` (listen gate before the mic unlocks, shown as slots), `autoCheck`, `retryAudio`, and per item `keyWords`. Reference: `lessons/ew5-u3-grammar` `scr_say_marker` (Meaning → **Pronunciation** → Form) and `scr_speak`.
 - **Test note:** headless Chromium crashes on `SpeechRecognition.available()`; browser tests stub it to `'unavailable'` (desktop Chrome answers normally).
+
+### 4.16 Devices, connection and load (decisions 2026-12-09)
+- **Devices:** every lesson works on computers (Chrome, Edge), iPad (Safari) and Android tablets (Chrome). Check profiles in `gate_audit.py`: `desktop-1366` (1366×768), `desktop-1024` (1024×768), `ipad` (1180×820, touch, scale 2), `android-tablet` (1280×800, touch, scale 1.5). Chromium runs all four (`--quick`: desktop-1366 + android-tablet); WebKit runs `ipad` and `desktop-1366`.
+- **Real-device try** before a lesson is first delivered: one pass on an iPad and one on an Android tablet (sound, recording, drag and tap, full screen), noted in the lesson's delivery notes.
+- **Connection:** an internet connection is allowed during lessons (YouTube embeds and the on-device speech model download may stay). The lesson must still open and teach if an outside host fails: no screen may depend on an outside host to show its task or its Continue.
+- **Load budget:** start-up download ≤ 8 MB (`STARTUP_BUDGET_MB`, warning); whole package ≤ 60 MB (`PACKAGE_BUDGET_MB`, warning). Heavy modules load on demand, only on the screen that needs them — e.g. the Harper writing checker (≈ 21 MB) loads when the writing workshop opens.
+- **Timings:** every clip the lesson plays has an `AUDIO_ENV` entry, and the entry matches the clip length within 0.25 s; rebuild with `python scripts/audio_timings.py lessons/<lesson>/res` after adding or replacing a clip (§4.6).
+
+### 4.17 Implementation details for PEDAGOGY rules (moved 2026-12-09, meaning unchanged)
+- **Noro on vocabulary and visual-pointing screens (PEDAGOGY B2):** always mount the official shared `<luminous-sprite>` Web Component (`vendor/compa.scorm.js` / `guide-spark.js`); never draw a custom companion SVG. Single-Noro continuity: empty the header home dock (`.is-noro-out`) while the one Noro flies out to point at visual anchors (`state="speaking"`), then return it to the dock (`state="idle"`); tapping the dock always replays the active step. Borderless: no circular box, medallion border or extra wave badges — the sprite's own `state="speaking"` visor shows speech.
+- **Recording bar (PEDAGOGY B2):** when recording starts (first try or re-record via `↻`), swap the voice container (`#mpfVoiceZone`) in place with a full-width 5-second countdown bar (`⏹ Recording… 5s`, tap early to finish) — never re-render the screen mid-recording and never put status text into compact icon buttons. When it stops, show **`🔊 Teacher`** vs **`🎙️ You`** plus `↻`.
+- **Short-clip loudness (PEDAGOGY B2):** never apply single-pass `ffmpeg loudnorm` to isolated word clips under 1.5 s (it lowers short words by 15–34 dB). Normalise them by measured peak gain to exactly `-1.5 dBFS`, so every word matches the prompts.
+- **Tap-any-word word bank (PEDAGOGY B3, `AjyalReader` v1.5):** for every reading text, one lesson word-bank sprite — `res/audio/read_ar_wordbank.mp3` + `res/js/wordbank.js` exposing `window.AJYAL_WORDBANK = { src, words }` — holding every unique passage word in isolated Sulafat citation form, peak-normalised to `-1.5 dBFS`, separated by 250 ms of digital silence; never browser `speechSynthesis`. Full-passage `🔊 Listen` plays the natural Sulafat section recordings synced with Parakeet `AUDIO_WORDS` (`scripts/audio_timings.py`). AjyalReader is a shared source (`assets/reading-stage/`, synced by `sync_shared.py`).
+- **Writing Workshop (PEDAGOGY global guardrails, `WritingWorkshop` v1.3, `assets/writing-workshop/`):** pure-browser Harper WASM (`en-GB`, no Node `fs`/`path` imports), loaded on demand, with the offline `nspell` fallback; feedback badges `P`, `SP`, `G`; the Nonsense / Real-English Gate blocks a draft under 60 % real English or with 2 or more gibberish words; smart highlight gating; the five-measure student-vs-model dashboard (word count, sentence count and P1/P2 balance, sentence complexity and target grammar, topic coverage %, English validity %). Shared source, synced by `sync_shared.py`; Draft opens only after the Plan facts are sorted.
 
 ### 4.8 Pre-delivery verification
 Ambient canvas scenes run at ≤30 fps and freeze under reduced motion (`sceneFrameDue`). Short landscape screens (`max-height: 820px`) use tighter card padding so no screen scrolls.

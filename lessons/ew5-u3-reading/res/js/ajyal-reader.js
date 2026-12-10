@@ -156,7 +156,11 @@
         const clean = tok.replace(/[^a-zA-Z]/g, '').toLowerCase();
         const matchKw = glossaryKeys.find((k) => clean === k || clean === k + 's' || clean === k + 'es' || clean === k + 'ed');
         const idx = wIdx++;
-        if (matchKw) return `<span class="ar-w ar-kw" data-wi="${idx}" data-kw="${matchKw}">${esc(tok)}</span>`;
+        if (matchKw) {
+          const gEntry = (cfg.glossary || {})[matchKw];
+          const kwCls = (gEntry && gEntry.tier === 'blocker') ? 'ar-kw-blocker' : 'ar-kw';
+          return `<span class="ar-w ${kwCls}" data-wi="${idx}" data-kw="${matchKw}">${esc(tok)}</span>`;
+        }
         return `<span class="ar-w" data-wi="${idx}">${esc(tok)}</span>`;
       }).join('');
       return { html, nextOffset: wIdx };
@@ -395,7 +399,8 @@
         const isWr = state.wrongSentId === s.id;
         const rendered = renderSentenceWords(s.text, wordOffset);
         wordOffset = rendered.nextOffset;
-        return `<span class="ar-sent${isEv ? ' is-evidence' : ''}${isFoc ? ' is-focused' : ''}${isWr ? ' is-wrong-ev' : ''}" data-sid="${esc(s.id)}" data-sidx="${si}">${rendered.html}</span>`;
+        const br = s.paraBreakBefore ? '<span class="ar-para-break" aria-hidden="true"></span>' : '';
+        return `${br}<span class="ar-sent${isEv ? ' is-evidence' : ''}${isFoc ? ' is-focused' : ''}${isWr ? ' is-wrong-ev' : ''}" data-sid="${esc(s.id)}" data-sidx="${si}">${rendered.html}</span>`;
       }).join('');
 
       const pipsHtml = sec.tasks.map((t, i) => `
@@ -517,7 +522,7 @@
 
       const pop = container.querySelector('#arPopover'), paper = container.querySelector('#arPaper'), popClose = container.querySelector('#arPopClose');
       if (popClose && pop) popClose.onclick = () => pop.classList.remove('is-open');
-      container.querySelectorAll('.ar-kw').forEach((kwEl) => {
+      container.querySelectorAll('.ar-kw, .ar-kw-blocker').forEach((kwEl) => {
         kwEl.onclick = (ev) => {
           ev.stopPropagation();
           const g = (cfg.glossary || {})[kwEl.dataset.kw]; if (!g || !pop || !paper) return;
@@ -527,8 +532,18 @@
           const pr = paper.getBoundingClientRect(), kr = kwEl.getBoundingClientRect();
           pop.style.left = Math.max(12, Math.min(pr.width - 270, kr.left - pr.left - 20)) + 'px';
           pop.style.top = Math.max(48, kr.top - pr.top - 165) + 'px';
+          pop.classList.toggle('is-blocker', g.tier === 'blocker');
           pop.classList.add('is-open');
-          const playG = () => { if (g.audio) playSlice(g.audio, 0, null, null, null); };
+          const playG = () => {
+            if (typeof g.start === 'number' && typeof g.end === 'number' && g.audio) {
+              playSlice(g.audio, g.start, g.end, null, null);
+            } else if (g.audio) {
+              playSlice(g.audio, 0, null, null, null);
+            } else {
+              const kwIdx = Number(kwEl.dataset.wi);
+              playSingleWord(sec, Number.isNaN(kwIdx) ? -1 : kwIdx, kwEl);
+            }
+          };
           container.querySelector('#arPopHear').onclick = playG;
           playG();
         };
@@ -536,7 +551,7 @@
 
       // Strictly post-silent-reading: single-word tap ONLY if real Parakeet AUDIO_WORDS exist
       if (secDone && !isHuntMode && canTapWord) {
-        container.querySelectorAll('.ar-w:not(.ar-kw)').forEach((wEl) => {
+        container.querySelectorAll('.ar-w:not(.ar-kw):not(.ar-kw-blocker)').forEach((wEl) => {
           wEl.onclick = (ev) => {
             ev.stopPropagation();
             const wi = Number(wEl.dataset.wi);

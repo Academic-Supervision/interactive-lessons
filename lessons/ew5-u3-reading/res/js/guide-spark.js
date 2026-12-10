@@ -1,14 +1,14 @@
 /**
- * Guide Spark v3.1.0 — Noro ("The Luminous Sprite") Companion Bridge
- * Powered by @bayan-edu/compa (res/js/vendor/compa.scorm.js)
+ * Guide Spark v3.3.0 — Noro ("The Luminous Sprite") Companion Bridge
+ * Powered by @bayan-edu/compa (res/js/vendor/compa.scorm.js — shared source: assets/guide-spark/vendor/)
  *
- * v3.1.0: Enlarged 92px in-place presence with soft BAYAN medallion contrast
- * halo, speaking pulse ring, and subtle replay audio pip.
+ * v3.3.0 (2026-12-09): praise after a right answer is a varied gesture (star, like, thumbs up, applause,
+ * high five), never the same one twice in a row (PEDAGOGY A6–A7). Noro is borderless (no medallion).
  */
 (function (global) {
   'use strict';
 
-  const VERSION = '3.2.0-noro';
+  const VERSION = '3.3.0-noro';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const HOME_SIZE = 74;
   const PERCH_SIZE = 76;
@@ -70,8 +70,14 @@
 
   // ---------- Form & Noro 24-State Mapping ----------
   const FORMS = ['speaking', 'question', 'insight', 'encourage', 'praise', 'mastery', 'resting', 'directing'];
-  const PRAISE_ROTATION = ['14_giving_star', '12_thumbs_up', '15_applause'];
-  let praiseIdx = 0;
+  // PEDAGOGY A6–A7 (2026-12-09): varied positive reinforcement after a right answer; never the same gesture twice in a row.
+  const PRAISE_GESTURES = ['14_giving_star', '13_giving_like', '12_thumbs_up', '15_applause', '16_high_five'];
+  let lastPraise = null;
+  function nextPraise() {
+    const pool = PRAISE_GESTURES.filter((g) => g !== lastPraise);
+    lastPraise = pool[Math.floor(Math.random() * pool.length)];
+    return lastPraise;
+  }
 
   function formFor(clipId, text, ctx) {
     const c = ctx || {};
@@ -103,9 +109,7 @@
         if (/trap|not_v3|question_order|word_order|uncountable|check_be/.test(id)) return '18_misconception';
         return '06_gentle_nudge';
       case 'praise': {
-        const st = PRAISE_ROTATION[praiseIdx % PRAISE_ROTATION.length];
-        praiseIdx += 1;
-        return st;
+        return nextPraise();
       }
       case 'mastery':   return '05_mastery';
       case 'directing': return '03_directing';

@@ -22,7 +22,7 @@ RULES = {
     'T4': 'Task line is one sentence ending with a full stop',
     'T5': 'Task line avoids banned words (click, press, please, let us, just, simply, easy)',
     'T6': 'Task line has no quotation marks, ALL CAPS, "&" or emoji',
-    'H1': 'Title: sentence case, no "!" or "&", 6 words or fewer',
+    'H1': 'Title: sentence case (names keep their capitals), no "!" or "&", 6 words or fewer',
     'G1': 'Every screen with a task line has a guide line (or a noGuide reason)',
     'G2': 'Guide line: 30 words or fewer',
     'G3': 'Guide line uses the task line\'s verb',
@@ -47,7 +47,10 @@ ERROR_RULES = {'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'G1', 'G5', 'Q1', 'Q2', 'Q4',
 
 VERBS = {'tap', 'drag', 'type', 'choose', 'build', 'put', 'order', 'match', 'listen', 'watch', 'read', 'look',
          'say', 'record', 'compare', 'answer', 'find', 'fix', 'spot', 'write', 'check', 'complete', 'think',
-         'decide', 'use', 'sort', 'hear', 'fill', 'review', 'try', 'explore', 'judge', 'continue', 'make'}
+         'decide', 'use', 'sort', 'hear', 'fill', 'review', 'try', 'explore', 'judge', 'continue', 'make',
+         'skim', 'scan', 'open', 'label', 'highlight', 'underline', 'circle', 'plan', 'draft', 'revise', 'edit',
+         'share', 'publish', 'describe', 'explain', 'predict', 'guess', 'notice', 'connect', 'select', 'move',
+         'place', 'trace', 'repeat', 'practise', 'practice', 'design', 'imagine', 'learn', 'discover'}
 BANNED_TASK = re.compile(r"\b(click|clicks|press|please|let us|let's|just|simply|easy)\b", re.I)
 BLAME = re.compile(r"^\s*(wrong|incorrect|no[!.,]|that's wrong|false)", re.I)
 CAPS = re.compile(r"\b(?!V[123]\b|OK\b|TV\b|UK\b|USA\b|I\b)[A-Z]{2,}\b")
@@ -90,9 +93,21 @@ def first_word(s):
     return re.sub(r'[^A-Za-z]', '', w[0]).lower() if w else ''
 
 
+PROPER = set()   # filled per lesson: words written with a capital in the middle of sentences (names, places)
+
+
+def collect_proper_nouns(data):
+    PROPER.clear()
+    PROPER.update((data.get('meta') or {}).get('properNouns') or [])
+    for _, text in walk_strings(data):
+        for sent in re.split(r'(?<=[.!?])\s+', text):
+            for w in re.findall(r"(?<=[a-z,;:] )([A-Z][a-z]{2,})", sent):
+                PROPER.add(w)
+
+
 def is_title_case(s):
     ws = [re.sub(r'[^A-Za-z]', '', w) for w in words(s)[1:]]
-    ws = [w for w in ws if len(w) > 3]
+    ws = [w for w in ws if len(w) > 3 and w not in PROPER]
     caps = [w for w in ws if w[0].isupper() and not w.isupper()]
     return len(ws) >= 2 and len(caps) >= max(2, len(ws) // 2 + 1)
 
@@ -134,6 +149,7 @@ def lint(lesson_dir, data):
 
     if audio is None:
         add('G5', 'lesson', 'no res/audio folder here, so guide clips were not checked')
+    collect_proper_nouns(data)
     lang = (data.get('meta') or {}).get('lang')
     if lang not in ('en', 'ar'):
         add('L1', 'meta', 'meta.lang is not set; assuming "en"')

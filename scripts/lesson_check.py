@@ -9,10 +9,12 @@ Usage (from the repository root):
 
 What runs:
   functional     shared files in sync · SCORM bridge test (strict fake LMS) · package check · report map ·
+                 media (every clip present and timed, unused clips, size, outside hosts) ·
                  the player sends the final report · nothing but js/scorm.js talks to the LMS · test hook present
   instructional  instruction_lint Q rules (questions and options)
   editorial      instruction_lint T, H, G, L rules (task lines, titles, guide lines, language)
-  accessibility  (--browser) type_audit --a11y, spark_audit
+  accessibility  (--browser, in parallel) type_audit --a11y, spark_audit (every screen), gate_audit (every screen on
+                 desktop and tablet sizes, Chromium + WebKit when installed, also after the right answer)
 Needs: python 3, node; for --browser: pip install playwright (set CHROME to a Chrome / Chromium if needed).
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
@@ -80,6 +82,15 @@ def main():
     code, out = run([py, os.path.join(HERE, 'report_map.py'), lesson, '--check'])
     if code:
         finding('functional', 'error', 'report map', tail(out, 1)[0])
+    code, out = run([py, os.path.join(HERE, 'media_check.py'), lesson, '--json'])
+    try:
+        media = json.loads(out[out.index('{'):])
+        for f in media['findings']:
+            finding('functional', f['level'], 'media', f['msg'])
+        if not any(f['level'] == 'error' for f in media['findings']):
+            ok_lines.append(f"media: {media['clips']} clips, {media['size_mb']} MB")
+    except ValueError:
+        finding('functional', 'error', 'media', 'media_check.py did not finish: ' + ' '.join(tail(out, 2)))
     player = os.path.join(res, 'js', 'lesson-player.js')
     src = open(player, encoding='utf-8', errors='replace').read() if os.path.isfile(player) else ''
     if 'SCORM.report(' not in src:
@@ -105,7 +116,12 @@ def main():
         for f in lint['findings']:
             layer = 'instructional' if f['rule'].startswith('Q') else ('functional' if f['rule'] == 'G5' else 'editorial')
             finding(layer, f['level'], f['rule'], f"{f['screen']}: {f['msg']}")
-    # ---- accessibility (browser)
+        # One missing clip, one error: drop the media line when the G5 line already names the same file
+        g5_files = {m.group(1) for x in layers['functional'] if x['check'] == 'G5'
+                    for m in [re.search(r'(res/audio/\S+\.mp3)', x['msg'])] if m}
+        layers['functional'] = [x for x in layers['functional'] if not (
+            x['check'] == 'media' and any(f'{p} does not exist' in x['msg'] for p in g5_files))]
+    # ---- accessibility (browser): three audits in parallel (each picks its own free port)
     if a.browser:
         tmp = None
         target = res
@@ -115,27 +131,45 @@ def main():
             shutil.copytree(res, target)
             p = os.path.join(target, 'js', 'lesson-player.js')
             body = open(p, encoding='utf-8', errors='replace').read()
-            anchor = "document.addEventListener('DOMContentLoaded', init);"
-            if anchor in body:
-                body = body.replace(anchor, HOOK.replace('if (/[?&]test=1\\b/.test(location.search)) ', '') + anchor, 1)
-                open(p, 'w', encoding='utf-8').write(body)
+            plain_hook = HOOK.replace('if (/[?&]test=1\\b/.test(location.search)) ', '')
+            for anchor in ("document.addEventListener('DOMContentLoaded', init);", "\n  init();\n})(window);"):
+                if anchor in body:
+                    k = body.rindex(anchor)
+                    body = body[:k] + ('\n  ' if anchor.startswith('\n') else '') + plain_hook + body[k:]
+                    open(p, 'w', encoding='utf-8').write(body)
+                    break
             else:
-                finding('accessibility', 'error', 'test hook', 'could not add the test hook to a copy (init anchor not found)')
-        for script, args, label in (('type_audit.py', ['--a11y'], 'type and reading'), ('spark_audit.py', [], 'Guide Spark')):
-            code, out = run([py, os.path.join(HERE, script), target] + args, timeout=1800)
-            m = re.search(r'problems:\s*(\d+)', out)
-            n = int(m.group(1)) if m else -1
-            if n != 0:
-                for l in out.splitlines():
-                    if l.strip() and not l.startswith(('problems:', 'reading-comfort')) and not l.startswith(('COMFORT', 'ZOOM200')):
-                        finding('accessibility', 'error', label, l.strip()[:300])
-                if n < 0:
-                    finding('accessibility', 'error', label, 'did not finish: ' + ' '.join(tail(out, 2)))
-            else:
-                ok_lines.append(f'{label}: 0 problems')
+                finding('accessibility', 'error', 'test hook', 'could not add the test hook to a copy (no init anchor found)')
+        jobs = (('type_audit.py', ['--a11y'], 'type and reading'), ('spark_audit.py', [], 'Guide Spark'),
+                ('gate_audit.py', [], 'screen gate'))
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            results = list(ex.map(lambda j: run([py, os.path.join(HERE, j[0]), target] + j[1], timeout=2400), jobs))
+        for (script, _, label), (code, out) in zip(jobs, results):
+            m = re.search(r'^problems:\s*(\d+)', out, re.M)
+            if not m:
+                finding('accessibility', 'error', label, 'did not finish: ' + ' '.join(tail(out, 3))[:400])
+                continue
+            n = 0
             for l in out.splitlines():
-                if l.startswith(('COMFORT', 'ZOOM200')):
-                    finding('accessibility', 'warn', 'reading comfort', l.strip()[:300])
+                t = l.strip()
+                if script == 'type_audit.py' and re.match(r'^(1366|1024|683)\s', t):
+                    finding('accessibility', 'error', label, t[:300]); n += 1
+                elif script == 'type_audit.py' and t.startswith(('COMFORT', 'ZOOM200')):
+                    finding('accessibility', 'warn', 'reading comfort', t[:300])
+                elif script == 'spark_audit.py' and l.startswith('   ') and t:
+                    finding('accessibility', 'error', label, t[:300]); n += 1
+                elif script == 'spark_audit.py' and re.match(r'^\d{3,4}( reduced-motion)?:', t):
+                    ok_lines.append(f'{label} {t}')
+                elif script == 'gate_audit.py' and t.startswith('GATE '):
+                    parts = t.split(' ', 2)
+                    finding('accessibility', 'error' if parts[1] == 'error' else 'warn', label, parts[2][:300]); n += parts[1] == 'error'
+                elif script == 'gate_audit.py' and t.startswith('SUMMARY '):
+                    ok_lines.append(f'{label} {t[8:]}')
+            if int(m.group(1)) and not n:
+                finding('accessibility', 'error', label, f'reported {m.group(1)} problems that this check could not read; run scripts/{script} alone')
+            if not int(m.group(1)):
+                ok_lines.append(f'{label}: 0 problems')
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
     else:

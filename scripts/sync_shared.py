@@ -1,6 +1,6 @@
 """Copy the shared lesson files (single source of truth) into every lesson that uses them:
-the Guide Spark (js + css), the SCORM bridge (js/scorm.js), the Lesson Kit (js + css) and the
-Speech Engine Router (js/speech-engine-router.js).
+the Guide Spark (js + css + the Noro engine js/vendor/compa.scorm.js), the SCORM bridge (js/scorm.js), the Lesson Kit (js + css), the
+Speech Engine Router (js/speech-engine-router.js), AjyalReader (js + css) and the Writing Workshop (js + css + engine).
 
 Usage (from the repository root):
   python scripts/sync_shared.py            copy the sources into each lesson that loads them; report what changed
@@ -18,10 +18,16 @@ SHARED = [
     # (source in the repo, path inside a lesson's res/ folder)
     ('.agents/skills/lab-module-skill/assets/guide-spark/guide-spark.js', 'js/guide-spark.js'),
     ('.agents/skills/lab-module-skill/assets/guide-spark/guide-spark.css', 'css/guide-spark.css'),
+    ('.agents/skills/lab-module-skill/assets/guide-spark/vendor/compa.scorm.js', 'js/vendor/compa.scorm.js'),  # Noro engine (@bayan-edu/compa)
     ('.agents/skills/lab-module-skill/scripts/scorm.js', 'js/scorm.js'),   # SCORM bridge v2 (ARCHITECTURE §4.14)
     ('.agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js', 'js/lesson-kit.js'),     # option order, task line, slots (§4.13)
     ('.agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css', 'css/lesson-kit.css'),
     ('.agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js', 'js/speech-engine-router.js'),  # on-device pronunciation match (§4.15)
+    ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.js', 'js/ajyal-reader.js'),     # AjyalReader v1.5 (§4.11c, §4.17)
+    ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.css', 'css/ajyal-reader.css'),
+    ('.agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop.js', 'js/writing-workshop.js'),   # WritingWorkshop (§4.17)
+    ('.agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop.css', 'css/writing-workshop.css'),
+    ('.agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop-engine.js', 'js/writing-workshop-engine.js'),
 ]
 
 

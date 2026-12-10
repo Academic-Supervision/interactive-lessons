@@ -42,6 +42,7 @@ When producing a factual, documentary, or accuracy-critical conceptual video for
 ## 5. Mandatory Islamic Cultural Visual Screening (Applies to ALL Media)
 Before embedding **any** real video clip, photograph, cutaway, illustration, or AI-generated visual into a lesson or video:
 1. **Strict Exclusions:** NEVER show immodestly or improperly dressed women, pigs, or any other people, animals, symbols, or items that do not fit Islamic culture and Ajyal Al-Mawaheb school values.
+   - **Women (decision 2026-12-09):** women appear only in hijab and modest, loose dress. If a picture or clip cannot meet this, use a scene without women. Apply this to AI image prompts too (state hijab and modest dress in the prompt, then check the result).
 2. **Frame-by-Frame Inspection:** For every trimmed real-world video clip, extract and visually inspect frames across the **entire** trimmed segment (start, middle, end, and scene cuts) — not just the thumbnail — to ensure no background pedestrians or fleeting frames violate cultural standards.
 3. **Clean Sourcing Preference:** When sourcing open-license real footage (transport, cities, landmarks, nature), prefer person-free architectural, landscape, or vehicle shots (or properly vetted footage), and immediately reject and replace any non-compliant clip.
 

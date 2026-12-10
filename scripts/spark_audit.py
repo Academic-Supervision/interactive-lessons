@@ -3,24 +3,16 @@ reduced motion) and reports: the spark (home button or perch) covering text / a 
 home button or label, the old Guide pill, pointers left hidden after a guide line, leftovers after leaving a
 screen mid-line, old pointing_hand.png images, and console errors. Also checks once that tapping the home
 spark replays the line and that an idle learner gets the pointer reminder.
+Every screen is visited (window.__T behind ?test=1); a screen that is not reached is a problem.
 Usage: python scripts/spark_audit.py <lesson res folder>   (needs: pip install playwright; playwright install chromium)
 Optional: set CHROME to a Chrome / Chromium executable."""
-import functools, http.server, json, os, socketserver, sys, threading, time
+import json, os, sys, time
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
-PORT = 8812
-
-
-class Q(http.server.SimpleHTTPRequestHandler):
-    protocol_version = 'HTTP/1.1'
-    def log_message(self, *a): pass
-
-
-socketserver.ThreadingTCPServer.allow_reuse_address = True
-srv = socketserver.ThreadingTCPServer(('127.0.0.1', PORT), functools.partial(Q, directory=ROOT))
-srv.daemon_threads = True
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audit_server import serve  # noqa: E402  free port, quiet server
+srv, BASE = serve(ROOT)
 
 PROBE = r"""() => {
   const home = document.querySelector('#guideReplayBtn.gs-home');
@@ -67,13 +59,33 @@ def run(b, W, reduced, checks=None):
     pg = ctx.new_page()
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.goto(f'http://127.0.0.1:{PORT}/index.html'); pg.wait_for_timeout(1200)
+    pg.goto(f'{BASE}/index.html?test=1', wait_until='domcontentloaded', timeout=90000)
+    try: pg.wait_for_function('() => window.__T && window.__T.DATA', timeout=90000)
+    except Exception: pass  # no test hook: reported at the end
+    pg.wait_for_timeout(1200)
     pg.evaluate("() => { try { localStorage.clear(); } catch (e) {} window.postMessage({ ajyalIntro: 'start' }, '*'); }")
     pg.wait_for_timeout(900)
+    # Every screen of the lesson (queue + data + boosters) when the test hook is there; the walk uses Continue
+    # and jumps to the next unseen screen when a screen keeps Continue locked until the learner acts.
+    all_ids = pg.evaluate("() => window.__T ? [...new Set([...__T.STATE.queue, ...__T.DATA.screens.map(s => s.id), ...Object.keys(__T.DATA.adaptiveBoosters || {})])] : null")
+    JUMP = "(id) => { const T = window.__T; if (!T.STATE.queue.includes(id)) T.STATE.queue.push(id); T.STATE.cursor = T.STATE.queue.indexOf(id); T.renderCurrentScreen(); }"
+
+    tried = set()
+
+    def jump_next():
+        rest = [i for i in (all_ids or []) if i not in seen and i not in tried]
+        if not rest:
+            return False
+        tried.add(rest[0])
+        pg.evaluate(JUMP, rest[0]); pg.wait_for_timeout(500)
+        return True
+
     seen, k = set(), 0
     while True:
         p = pg.evaluate(PROBE)
         if p['id'] in seen:
+            if jump_next():
+                continue
             break
         seen.add(p['id']); k += 1
         if p['oldHand']:
@@ -107,14 +119,28 @@ def run(b, W, reduced, checks=None):
                 if checks is not None and not reduced and p['pointers'] and 'nudge' not in checks:
                     checks['nudge'] = bool(wait(pg, "() => Array.from(document.querySelectorAll('#screenCard .guide-hand, #screenCard .hand-cue')).some(e => e.classList.contains('gs-nudge'))", 11))
         nxt = pg.locator('#screenCard .card-footer .next-wrap button')
-        if nxt.count() == 0:
+        moved = False
+        if nxt.count() and nxt.first.is_enabled():
+            try:
+                nxt.first.click(timeout=1500); pg.wait_for_timeout(350)
+                moved = pg.evaluate("() => document.getElementById('screenCard').dataset.screenId") != p['id']
+            except Exception:
+                moved = False
+        if not moved:
+            if jump_next():
+                continue
             break
-        nxt.first.click(); pg.wait_for_timeout(350)
         if interrupted:
             left = pg.evaluate("() => ({ dart: !!document.querySelector('.gs-dart'), holding: document.body.classList.contains('gs-holding') })")
             if left['dart']:
                 problems.append((p['id'], 'dart left behind after leaving mid-line'))
         pg.wait_for_timeout(350)
+    if all_ids:
+        missed = [i for i in all_ids if i not in seen]
+        if missed:
+            problems.append(('-', f'visited {len(seen)} of {len(all_ids)} screens; not reached: {", ".join(missed[:6])}'))
+    else:
+        problems.append(('-', 'no window.__T behind ?test=1, so coverage of every screen cannot be confirmed'))
     ctx.close()
     return k, spoke, problems, errors
 

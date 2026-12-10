@@ -28,7 +28,7 @@ When generating narration, dialogue, or vocabulary voice-overs for interactive l
 
    * Run `python scripts/audio_timings.py lessons/<lesson>/res` (or `--clips <id> …` for changed clips only). It writes `res/js/audio-timings.js`: the loudness envelope always, and exact spoken word times from Parakeet when it is installed.
 
-   * Parakeet setup, once per machine: `npx -y hyperframes@0.9.79 models install parakeet` (Node 22+; downloads the model from https://www.google.com/url?sa=E&source=gmail&q=huggingface.co). Without it, run with `--no-words`; words still light up from the envelope.
+   * Parakeet setup, once per machine: `npx -y hyperframes@0.9.79 models install parakeet` (Node 22+; downloads the model from https://huggingface.co). Without it, run with `--no-words`; words still light up from the envelope.
 
    * **`AjyalReader` reading passages (v1.4+):** Keep full-passage `🔊 Listen` synced with real Parakeet `AUDIO_WORDS` (do not use `--no-words`) for word-by-word gold highlighting. For **post-silent-reading tap-any-word playback across all reading texts**, generate an isolated Sulafat (`en-GB`) word-bank sprite (`res/audio/read_ar_wordbank.mp3` + `res/js/wordbank.js` exposing `window.AJYAL_WORDBANK = { src, words }`) with every unique passage word peak-normalized to `-1.5 dBFS` and separated by `250 ms` of pure digital silence (zero coarticulation bleed, 100% offline SCORM; never use browser `speechSynthesis`).
 

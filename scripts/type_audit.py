@@ -5,17 +5,14 @@ of at least 1.4 and no more than 75 characters a line, and at 200 % zoom (a 683 
 scroll sideways. Reading-comfort findings are counted separately as warnings.
 Usage: python type_audit.py <lesson res folder> [--a11y]  (needs: pip install playwright; playwright install chromium)
 The lesson must expose window.__T (lessons do behind ?test=1; scripts/lesson_check.py adds it to a copy otherwise)."""
-import asyncio, sys, json, threading, http.server, functools, socketserver, os
+import asyncio, sys, json, os
 from playwright.async_api import async_playwright
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
 A11Y = '--a11y' in sys.argv
 ROOT = os.path.abspath(ARGS[0] if ARGS else '.')
-PORT = 8811
-class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-socketserver.ThreadingTCPServer.allow_reuse_address = True
-srv = socketserver.ThreadingTCPServer(('127.0.0.1', PORT), functools.partial(Q, directory=ROOT)); srv.daemon_threads = True
-threading.Thread(target=srv.serve_forever, daemon=True).start()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audit_server import serve  # noqa: E402  free port, quiet server
+srv, BASE = serve(ROOT)
 META = ('.stage-badge,.guide-pill-btn,.mcq-live-pill,.qm-tab,.video-tab-btn,.mini-step-btn,.hud-btn,.ss-label,.cc-context-tag,'
         '.hotspot-pin,.situation-float-speaker,.sign-hotspot,.fslot-block small,.fmodel-tag,.hots-active-tag,.audio-btn,.sp-privacy,'
         '.mission-save-note,.tile-zone-label,.btn,.slide-no,.hots-step-no,.sz-play,.cc-play,.drag-ghost,.demo-ghost-tile,.mmap,.tun-col-label .guide-hand,.tile-bank-hdr,.vt-meta,.machine-media-tag,.rs-tag,.sp-btn')
@@ -57,7 +54,8 @@ async def main():
         for W, H, en in runs:
             zoom = W == 683
             pg = await (await b.new_context(viewport={'width': W, 'height': H})).new_page()
-            await pg.goto(f'http://127.0.0.1:{PORT}/index.html?test=1'); await pg.wait_for_timeout(800)
+            await pg.goto(f'{BASE}/index.html?test=1', wait_until='domcontentloaded', timeout=90000)
+            await pg.wait_for_function('() => window.__T && window.__T.DATA', timeout=90000); await pg.wait_for_timeout(800)
             await pg.evaluate("window.postMessage({ajyalIntro:'start'},'*')"); await pg.wait_for_timeout(500)
             ids = await pg.evaluate("[...new Set([...__T.STATE.queue, ...__T.DATA.screens.map(s=>s.id), ...Object.keys(__T.DATA.adaptiveBoosters||{})])]")
             for sid in ids:

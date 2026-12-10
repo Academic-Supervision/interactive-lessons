@@ -15,6 +15,23 @@
 | LMS traffic | Four contact points only (start, save point, report, exit); no timers, no commit per question | ARCHITECTURE §4.14 |
 | Outside resources | Adopted: UX Writing limits, ID Skills (CC BY 4.0) writing / assessment / QA, Web Typography quick checks. Not adopted: master-instructional-design (licence), mafs, awesome-rive, edu-role-play, scorm-again (not needed now) | PEDAGOGY references |
 
+## Decisions (2026-12-09, after the full review)
+
+| Topic | Decision | Where |
+|---|---|---|
+| People in pictures | Women appear only in modest dress with the hair covered (hijab); otherwise use scenes without women. `team_engineers.jpg` (grammar values screen) is replaced. | PEDAGOGY Global Guardrails (cultural screening) |
+| Devices | Every lesson works on computers (Chrome, Edge), iPad (Safari) and Android tablets (Chrome). Checked automatically on the Chromium and WebKit engines at desktop and tablet sizes on every change, then tried once on a real device of each kind before approval. | ARCHITECTURE §4.16 |
+| Internet | Allowed. YouTube and the on-demand speech model download may stay; heavy parts load only when their screen needs them. | ARCHITECTURE §4.16 |
+| Noro praise | After a right answer Noro shows a varied gesture (star, like, thumbs up, applause, high five), never the same one twice in a row. No counters, totals or collected stars on screen; the end-of-lesson celebration stays for mastery only. | PEDAGOGY A6–A7 |
+| Noro look | Borderless everywhere (no medallion or halo). | PEDAGOGY A7 |
+| Writing lesson size | The Harper checker (20.6 MB) loads in the background only when the workshop is near, not at the start; a load budget is added for every lesson. | ARCHITECTURE §4.16 |
+
+## Plan (2026-12-09) — in priority order
+**A. Reliable checks and consistent rules — ✅ done in the clone 2026-12-09, awaiting approval before saving.** A1 check tools: free ports, server noise ignored, a crashed audit is one clear error, the Guide audit visits every screen. A2 lint: more task verbs, proper nouns in titles. A3 Noro praise rotation and borderless wording. A4 one source for the Noro engine (`compa.scorm.js`) in `sync_shared.py`. A5 versions and outdated sections (ARCHITECTURE layout and §4.12, STATE, this file, the broken link in the audio rule). A6 technical detail moved from PEDAGOGY to ARCHITECTURE without changing its meaning. A7 new checks: every referenced clip exists, timings up to date, unused clips, package and start-up size, outside hosts, and a screen gate (every screen at desktop and tablet sizes on both engines: no errors, footer and Continue visible, no scrolling).
+**B. The three lessons to 0 errors.** Grammar: 4 missing clips + `mast_gate_prompt` re-generated, timings for 18 clips (16 missing, 2 stale), 10 screens that scroll or hide Continue on some device (`scr_game_diamonds` and `scr_game_runner` on all four; `scr_hots_fix`, `scr_hots_eval`, `scr_ccq_1`, `scr_p1` after the right answer; `scr_value`, `scr_mastery_remedial` at 1024; `scr_situation_1`, `scr_factory` by 6–7 px), 15 px placeholder, 12 unused clips removed, `team_engineers.jpg` replaced. Reading: 11 screens that scroll (`scr_hook_trip`, `scr_hook_predict`, `scr_read_passage` hide Continue on every device; the five vocabulary cards 7–43 px; `scr_diagram_lab`, `scr_value`, `scr_finale`), type floor on all 25 screens (options 17 px, badges 12 px), move to the current Noro home (old Guide pill, unlabelled home button), test hook, guide line for the first screen, *Let's*. Writing: 14 guide clips, type floor (video tabs 13 px, video question 16 px, paragraph heads 16 px, line height 1.35), hidden pointer after the workshop guide line, 404 for `js/vendor/harper/harper_wasm_slim_bg.wasm` (Harper already loads only on the workshop screen; ship the slim file or point the adapter to the file that exists). Each lesson then passes `lesson_check.py --browser`, the mastered and remedial paths, a real-device try, and the teacher's content review.
+**C. Missing rules (drafts for approval).** Accessibility standard (keyboard, names, contrast, 44 px touch targets, video captions) with a check; load budget; device matrix; numbers for mastery and lesson length; a media register per lesson (source, licence, who screened it, when) with a check; unit data from the book (pages, words, Workbook items) for an automatic Workbook-isolation check; a short teacher guide and a version number per lesson.
+**D. Template and automation.** Then Phases 3–5 below (template, LMS, CI, voice by API, shared engine, Bayan export).
+
 ## Phase 1 — Rules and checks ✅ (2026-12-02)
 - [x] PEDAGOGY A8 (instructions and words on screen), A9 (questions and options); A4, A6, A7 updated.
 - [x] ARCHITECTURE §4.13 (instruction system), §4.14 (LMS report and contact points), Stage E (one check).
@@ -38,8 +55,9 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 2. **Words (data)** ✅
    - [x] Every task line, title, stem, hint and feedback rewritten to A8–A9; buttons in sentence case (*Check sentence, Check my mastery, Next step, I'm ready*); `meta.lang = 'en'`; objective titles in English only (teacher drawer too); `noGuide` on the story screen; the gate and challenge screens play their recorded lines as guide lines.
    - [x] `res/report-map.json`; 62 unused machine / sign CSS rules removed (screenshots of all 41 screens unchanged beyond run-to-run noise).
-3. **Voice** (next)
-   - [ ] Generate the 16 missing clips and re-generate 4 changed ones — `lessons/ew5-u3-grammar/VOICE_SCRIPT.md` (final wording, ids, steps); listen-check; then `audio_timings.py`.
+3. **Voice** (mostly done)
+   - [x] 16 missing clips generated; 3 of the 4 changed ones re-generated (2026-12-09 check).
+   - [ ] Still to do: `mast_gate_prompt` (new wording), `guide_scr_interpret_1`, `guide_scr_say_marker`, `guide_scr_by_with`, `hint_say_again`; then `audio_timings.py` for every new clip (plan B).
    - [ ] Optional: the 16 G3 lines (recorded guide lines that use another verb than their task line).
 3b. **Speaking step (2026-12-09)** ✅ `scr_say_marker`: listen 3× → record → on-device pronunciation match (ARCHITECTURE §4.15). Two clips to record: `guide_scr_say_marker`, `hint_say_again`.
 4. **Done when** `lesson_check.py --browser` shows 0 errors, and the teacher has confirmed the tile-builder sentence is not a Workbook p.30 item and that vegetables / cakes / bakery fit the book level.

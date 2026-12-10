@@ -184,7 +184,7 @@
 
       const stepsMeta = [
         { num: 1, label: '1. Plan Facts', done: planDone, enabled: true },
-        { num: 2, label: '2. Draft', done: draftReady, enabled: true },
+        { num: 2, label: '2. Draft', done: draftReady, enabled: planDone },
         { num: 3, label: '3. Revise & Edit', done: canPublish, enabled: draftReady },
         { num: 4, label: '4. Compare & Publish', done: state.published, enabled: canPublish }
       ];
@@ -216,7 +216,7 @@
             ${state.planFb ? `<div class="ww-fb ${state.planFbKind}">${esc(state.planFb)}</div>` : ''}
             <div class="ww-actions">
               <span style="font-size:13px;color:#64748b;">Planning separates <em>what to say</em> from <em>how to write it</em>.</span>
-              <button type="button" class="ww-btn primary" id="wwToDraft">Go to Step 2: Draft →</button>
+              <button type="button" class="ww-btn primary" id="wwToDraft" ${planDone ? '' : 'disabled'}>${planDone ? 'Go to Step 2: Draft →' : 'Sort all 6 facts to unlock Draft'}</button>
             </div>
           </div>
         `;

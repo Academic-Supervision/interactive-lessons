@@ -1,6 +1,7 @@
 /* =====================================================================
-   Guide Spark v3.2.0 — Noro ("The Luminous Sprite") Companion Styles
-   Zero-overlap 76px in-flow presence with BAYAN medallion & GPU pulse.
+   Guide Spark v3.3.0 — Noro ("The Luminous Sprite") Companion Styles
+   Zero-overlap 76px in-flow presence, borderless (the medallion rules below are switched off by the
+   borderless override at the end of this file — PEDAGOGY A7).
    ===================================================================== */
 
 :root {
