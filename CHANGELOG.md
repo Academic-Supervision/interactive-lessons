@@ -14,6 +14,12 @@
 - **`scripts/sync_shared.py`:** the four module files, plus the two bundles whenever a lesson loads `js/arabic-spell.js` (new optional third field: the file that triggers a copy).
 - **PEDAGOGY:** global guardrail *Arabic writing feedback*. **README / ARCHITECTURE layout:** module listed.
 - **Verification:** `tests/run-tests.mjs` in Chromium from `file://` with the real dictionary: 49/49 child errors flagged with the right code, rule and answer; 52/52 correct school sentences with no flag; 0 clue leaks; 1,287 words checked in 4 ms. `tests/run-ladder-test.mjs`: ladder end to end at 1366×768 and 1024×768, reveal only after two tries, `answer_revealed` logged, 0 overflow, 0 console errors. `sync_shared.py --check`: no drift. Not run on WebKit (not installed here): Safari needs 16.4+ for `DecompressionStream`; older browsers fall back to the text rules.
+## [2026-12-10] | Model: Claude Code | Scope: Writing Workshop — hint first, answer last
+- **Why:** Revise & Edit showed the fix (*Quick fix*) as soon as a highlight was tapped, so learners could click without noticing or repairing anything. Indirect feedback (code + clue) is kept as the default; the fix becomes the last step.
+- **Ladder (`assets/writing-workshop/writing-workshop.js`, synced to `lessons/ew5-u3-writing`):** 1) the highlight shows its code only; 2) tapping gives a short clue that never contains the fix (`clueFor()`: rule clues for every Ajyal rule, the checker's own hint only when no suggestion appears in it, a code clue for Harper lints); 3) after two tries on the same highlight (same highlight, changed words) *Show me the answer* reveals the rule and the fix. Same behaviour for Harper and nspell lints. No counters on screen.
+- **Logging:** each reveal → `onSupport` → telemetry `hint_requested` (`level: answer_revealed`, code, rule, word) in `lessons/ew5-u3-writing/res/js/lesson-player.js`; publish payload `revisionSupport` (hints opened, answers revealed, list); SCORM save point `rv`/`rvc`. Final LMS report unchanged.
+- **Docs:** PEDAGOGY global guardrail (Writing Workshop) gains the hint-first rule; writing-workshop README; STATE `writing_checker.feedback_ladder`.
+- **Verification:** Playwright (Harper on): tapping *The train take* shows *Grammar* + "Look at the verb in … one thing or more than one?" with no fix; two edits (*go*, *make*) unlock *Show me the answer*, which shows *The train makes* and fires one `answer_revealed` event; SP and Harper P clues contain no fix; 0 console errors. `sync_shared.py --check`: no drift.
 
 ---
 
