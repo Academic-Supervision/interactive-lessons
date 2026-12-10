@@ -4,6 +4,19 @@
 
 ---
 
+## [2026-12-10] | Model: Claude Code | Scope: Offline Arabic writing checker (shared module, pilot page)
+- **New shared module `.agents/skills/lab-module-skill/assets/arabic-writing/`** (ARCHITECTURE §4.18, README there): the Arabic counterpart of the Writing Workshop checker, offline on `file://` and http.
+  - **Spelling:** Hunspell 1.7 in WebAssembly (npm `hunspell-wasm` 0.3.0) + the Ayaspell dictionary (465,928 stems), both MPL-1.1, as two classic-script bundles (0.65 MB + 2.05 MB) loaded on demand and ready in ~0.5 s. nspell was tried first and cannot read Ayaspell (alias flags, two-level prefixes). `tools/build-vendor.mjs` rebuilds the bundles; `vendor/LICENSES.md`.
+  - **Ajyal rule pack (`arabic-writing-rules.js`), 35 rules under four codes:** `ترقيم` (Latin , ? ; · spaces around marks · doubled marks · question mark after a question word · end mark), `إملاء` (ة/ه/ت · ى/ي · ا الفارقة · tanween shapes · اللام الشمسية · joined و and ال · repeated word · هذا/لكن/ذلك · الذي · إن شاء الله · plain spelling with «كلمتي صحيحة»), `همزة` (وصل/قطع · seats · شيء/الشاطئ), `نحو` (sound plural after a preposition or إنّ, after كان · tens after a preposition · هذا/ذلك + feminine · feminine + الذي · ٣–١٠ + feminine plural). Dictionary-gated: a rule speaks only when the child's word is rejected and the variant accepted.
+  - **Ladder (`arabic-writing-ladder.js/.css`):** RTL writing box with the PR 3 ladder in Arabic (code → clue without the answer → «أرني الإجابة» after two tries → rule + fix), `onSupport` log, `getSupport()`.
+  - **Online layer:** interface only (`registerOnlineLayer`, `checkAll`, `normalizeExternal` validates spans, codes and clue leaks) for the planned Gemini Edge Function.
+  - **Pilot:** `demo/index.html` (school-trip paragraph, sample with errors, teacher log). No Arabic writing lesson exists yet.
+- **`scripts/sync_shared.py`:** the four module files, plus the two bundles whenever a lesson loads `js/arabic-spell.js` (new optional third field: the file that triggers a copy).
+- **PEDAGOGY:** global guardrail *Arabic writing feedback*. **README / ARCHITECTURE layout:** module listed.
+- **Verification:** `tests/run-tests.mjs` in Chromium from `file://` with the real dictionary: 49/49 child errors flagged with the right code, rule and answer; 52/52 correct school sentences with no flag; 0 clue leaks; 1,287 words checked in 4 ms. `tests/run-ladder-test.mjs`: ladder end to end at 1366×768 and 1024×768, reveal only after two tries, `answer_revealed` logged, 0 overflow, 0 console errors. `sync_shared.py --check`: no drift. Not run on WebKit (not installed here): Safari needs 16.4+ for `DecompressionStream`; older browsers fall back to the text rules.
+
+---
+
 ## [2026-12-10] | Model: Claude Code | Scope: Writing Workshop — Harper also runs when the lesson is opened from disk
 - **Cause:** the Revise & Edit legend in `lessons/ew5-u3-writing` showed *Offline nspell (en-GB) + Ajyal Rules* because `harper-adapter.js` returned `false` on any `file://` page (browsers block `fetch()` of a local `.wasm`), so opening `res/index.html` from the folder never tried Harper. Served over http, Harper already loaded.
 - **Fix:** new `res/js/vendor/harper/harper-wasm-gz.js` (gzip + base64 copy of the binary, ~11 MB) is loaded on demand only on `file://`, unpacked with `DecompressionStream`, and given to Harper as a `blob:` URL; `harper-adapter.js` v1.2.0 accepts `blob:`/`data:` URLs on `file://`. `harper_wasm_bg.wasm` → `harper.wasm` (the old name made harper.js probe a missing slim binary: one 404 per load). Legend now reads *Harper (en-GB) + Ajyal Rules*, *Loading Harper… (nspell meanwhile)*, or *nspell (en-GB) + Ajyal Rules*; nspell stays the fallback. `imsmanifest.xml` lists both files.

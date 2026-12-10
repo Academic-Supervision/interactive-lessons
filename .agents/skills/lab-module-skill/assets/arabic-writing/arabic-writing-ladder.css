@@ -1,0 +1,137 @@
+/* ArabicWritingLadder v1.0.0 — Ajyal colours (school-identity.md), RTL, large type for young writers */
+.awl {
+  --awl-navy: #0a1544;
+  --awl-line: #dde3f1;
+  --awl-tint: #f7f9fd;
+  --awl-imla: #b42318;      /* إملاء */
+  --awl-imla-bg: #fef3f2;
+  --awl-hamza: #6d28d9;     /* همزة */
+  --awl-hamza-bg: #f5f3ff;
+  --awl-tarqim: #1d4ed8;    /* ترقيم */
+  --awl-tarqim-bg: #eff6ff;
+  --awl-nahw: #047857;      /* نحو */
+  --awl-nahw-bg: #ecfdf5;
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: embed;
+  font-family: "IBM Plex Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+  color: #1b2a41;
+  display: grid;
+  gap: 12px;
+}
+.awl-prompt { margin: 0; font-size: 19px; font-weight: 600; color: var(--awl-navy); }
+.awl-label { font-size: 14px; font-weight: 600; color: #485469; }
+.awl-text {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 21px;
+  line-height: 1.9;
+  padding: 14px 16px;
+  border: 2px solid var(--awl-line);
+  border-radius: 16px;
+  background: #fff;
+  resize: vertical;
+  direction: rtl;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.awl-text:focus { outline: none; border-color: var(--awl-navy); box-shadow: 0 0 0 4px rgba(10, 21, 68, .08); }
+.awl-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.awl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.awl-chip { font-size: 14px; font-weight: 600; padding: 3px 12px; border-radius: 999px; background: var(--awl-tint); border: 1px solid var(--awl-line); }
+.awl-chip.awl-imla { color: var(--awl-imla); background: var(--awl-imla-bg); }
+.awl-chip.awl-hamza { color: var(--awl-hamza); background: var(--awl-hamza-bg); }
+.awl-chip.awl-tarqim { color: var(--awl-tarqim); background: var(--awl-tarqim-bg); }
+.awl-chip.awl-nahw { color: var(--awl-nahw); background: var(--awl-nahw-bg); }
+.awl-chip.awl-clean { color: var(--awl-nahw); background: var(--awl-nahw-bg); }
+.awl-engine { font-size: 12.5px; color: #64748b; }
+.awl-preview {
+  font-size: 21px;
+  line-height: 2.4;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--awl-tint);
+  border: 1px dashed var(--awl-line);
+  white-space: pre-wrap;
+  min-height: 3.2em;
+}
+.awl-empty { color: #94a3b8; font-size: 16px; }
+.awl-mark {
+  font: inherit;
+  position: relative;
+  display: inline;
+  padding: 0 2px;
+  margin: 0;
+  border: 0;
+  border-bottom: 3px solid currentColor;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+}
+.awl-mark::after {
+  /* the code sits above the word, outside its letters: a tag inside the word would break Arabic joining */
+  content: attr(data-code);
+  position: absolute;
+  top: -1.05em;
+  inset-inline-start: 0;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fff;
+  line-height: 1.6;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.awl-mark.awl-imla { border-bottom-color: var(--awl-imla); background: var(--awl-imla-bg); }
+.awl-mark.awl-imla::after { background: var(--awl-imla); }
+.awl-mark.awl-hamza { border-bottom-color: var(--awl-hamza); background: var(--awl-hamza-bg); }
+.awl-mark.awl-hamza::after { background: var(--awl-hamza); }
+.awl-mark.awl-tarqim { border-bottom-color: var(--awl-tarqim); background: var(--awl-tarqim-bg); }
+.awl-mark.awl-tarqim::after { background: var(--awl-tarqim); }
+.awl-mark.awl-nahw { border-bottom-color: var(--awl-nahw); background: var(--awl-nahw-bg); }
+.awl-mark.awl-nahw::after { background: var(--awl-nahw); }
+.awl-mark.is-active, .awl-mark:focus-visible { outline: 3px solid var(--awl-navy); outline-offset: 2px; }
+.awl-hint {
+  border-radius: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--awl-line);
+  border-inline-start: 6px solid var(--awl-navy);
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(10, 21, 68, .08);
+  display: grid;
+  gap: 8px;
+}
+.awl-hint.awl-imla { border-inline-start-color: var(--awl-imla); }
+.awl-hint.awl-hamza { border-inline-start-color: var(--awl-hamza); }
+.awl-hint.awl-tarqim { border-inline-start-color: var(--awl-tarqim); }
+.awl-hint.awl-nahw { border-inline-start-color: var(--awl-nahw); }
+.awl-hint-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; color: var(--awl-navy); }
+.awl-pill { display: inline-block; font-size: 13px; color: #fff; padding: 1px 10px; border-radius: 999px; margin-inline-end: 6px; }
+.awl-pill.awl-imla { background: var(--awl-imla); }
+.awl-pill.awl-hamza { background: var(--awl-hamza); }
+.awl-pill.awl-tarqim { background: var(--awl-tarqim); }
+.awl-pill.awl-nahw { background: var(--awl-nahw); }
+.awl-clue { margin: 0; font-size: 17px; line-height: 1.8; color: #78350f; }
+.awl-explain { margin: 0; font-size: 16px; line-height: 1.8; color: #1b2a41; background: var(--awl-tint); padding: 8px 12px; border-radius: 12px; }
+.awl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.awl-muted { font-size: 14px; color: #475569; }
+.awl-btn {
+  font: inherit;
+  font-size: 15px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--awl-line);
+  background: #fff;
+  color: var(--awl-navy);
+  cursor: pointer;
+  transition: background .2s ease, transform .15s ease;
+}
+.awl-btn:hover { background: var(--awl-tint); }
+.awl-btn:active { transform: scale(.97); }
+.awl-btn:focus-visible { outline: 3px solid var(--awl-navy); outline-offset: 2px; }
+.awl-close { padding: 2px 10px; font-size: 13px; }
+.awl-apply { font-size: 19px; font-weight: 600; border-color: var(--awl-nahw); color: var(--awl-nahw); }
+.awl-reveal { border-color: var(--awl-navy); }
+@media (prefers-reduced-motion: reduce) { .awl-text, .awl-btn { transition: none; } }
