@@ -1,5 +1,5 @@
 <#
-  tidy-workspace.ps1 — one-time tidy of the local folder (D:\LMS\interactive-lessons) to match the
+  tidy-workspace.ps1 - one-time tidy of the local folder (D:\LMS\interactive-lessons) to match the
   layout in README.md and subjects\README.md. Nothing is deleted: strays move to _trash\<date>\ (ignored by git); review, then
   delete that folder yourself. Safe to run twice.
 
@@ -26,7 +26,7 @@ function Move-Item-Safe($from, $to) {
 }
 
 Write-Host "1) Older copies of the writing lesson at the root -> _trash (the lesson lives in subjects\english\lessons\ew5-u3-writing)"
-# keep Harper (grammar checker) — the lesson needs it in its own vendor folder
+# keep Harper (grammar checker) - the lesson needs it in its own vendor folder
 $harperSrc = 'res\js\vendor\harper'
 $harperDst = 'subjects\english\lessons\ew5-u3-writing\res\js\vendor\harper'
 if ((Test-Path -LiteralPath $harperSrc) -and -not (Test-Path -LiteralPath $harperDst)) { Move-Item-Safe $harperSrc $harperDst }
@@ -55,7 +55,7 @@ foreach ($p in @('subjects\english\lessons\ew5-u3-grammar\res\js\vendor\Flip.min
 }
 Move-Item-Safe 'speech_engine_router.js' (Join-Path $trash 'speech_engine_router.js')
 
-Write-Host "5) Empty (0-byte) media — restore them from git: git checkout -- <file>"
+Write-Host "5) Empty (0-byte) media - restore them from git: git checkout -- <file>"
 Get-ChildItem -Path 'subjects' -Recurse -File | Where-Object { $_.Length -eq 0 -and $_.Name -ne '.gitkeep' } | ForEach-Object { Write-Host "  EMPTY: $($_.FullName.Substring($root.Length + 1))" }
 
 Write-Host "6) Leftovers in the old lessons\ folder (subjects layout, 2026-12-10) -> subjects\english\lessons\"
@@ -65,10 +65,23 @@ if (Test-Path -LiteralPath 'lessons') {
   Get-ChildItem -Path 'lessons' -Recurse -File -Force | ForEach-Object {
     $rel = $_.FullName.Substring((Join-Path $root 'lessons').Length + 1)
     $dst = Join-Path 'subjects\english\lessons' $rel
+    # built packages never go back inside a lesson folder (see .gitignore): they go to dist\
+    if ($_.Extension -eq '.zip') { $dst = Join-Path 'dist' $_.Name }
     if (Test-Path -LiteralPath $dst) { Move-Item-Safe $_.FullName (Join-Path $trash ('lessons\' + $rel)) }
     else { Move-Item-Safe $_.FullName $dst }
   }
-  if ($Apply) { Get-ChildItem -Path 'lessons' -Recurse -Directory | Sort-Object { $_.FullName.Length } -Descending | Where-Object { -not (Get-ChildItem -LiteralPath $_.FullName -Force) } | Remove-Item; if (-not (Get-ChildItem -LiteralPath 'lessons' -Force)) { Remove-Item 'lessons' } }
+  if ($Apply) { Get-ChildItem -Path 'lessons' -Recurse -Directory | Sort-Object { $_.FullName.Length } -Descending | Where-Object { -not (Get-ChildItem -LiteralPath $_.FullName -Force) } | Remove-Item -Force; if (-not (Get-ChildItem -LiteralPath 'lessons' -Force)) { Remove-Item 'lessons' -Force } }
+}
+
+Write-Host "7) Empty top-level folders left behind by the moves (no files anywhere inside) -> removed"
+# git does not track empty folders, so a pull leaves the old tree (knowledge\, assets\, ...) as empty shells.
+$tracked = @(git ls-files | ForEach-Object { ($_ -split '/')[0] } | Sort-Object -Unique)
+Get-ChildItem -Path . -Directory -Force | Where-Object {
+  $_.Name -notlike '.*' -and $_.Name -ne '_trash' -and $tracked -notcontains $_.Name -and
+  -not (Get-ChildItem -LiteralPath $_.FullName -Recurse -File -Force -ErrorAction SilentlyContinue)
+} | ForEach-Object {
+  Write-Host ("  {0}: {1}\" -f ($(if ($Apply) { 'remove' } else { 'would remove' })), $_.Name)
+  if ($Apply) { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
 }
 
 if (-not $Apply) { Write-Host "`nNothing moved. Run again with -Apply to do it." }

@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-10] | Model: Claude Code | Scope: `scripts/tidy-workspace.ps1` fixed for Windows PowerShell 5.1
+- **Why:** first real run on the local folder (`D:\LMS\interactive-lessons`) after the subjects move. The script did not parse at all in Windows PowerShell 5.1: it was UTF-8 without a BOM, so its em dashes were read as ANSI and one byte became a closing quote.
+- **Fixes:** the script is now pure ASCII (same rule as the other `.ps1` files). Step 6 sends a `.zip` from the old `lessons\` folder to `dist\` instead of back inside a lesson folder (built packages never live in a lesson). Empty-folder removal uses `-Force` (the folders on this drive carry the read-only attribute, which blocked `Remove-Item`). New step 7 removes top-level folders that git does not track and that hold no files (the empty shells of `knowledge\`, `assets\`, `new spark character\`, `skill resources\` that a pull leaves behind).
+- **Result on the local folder:** one lessons location (`subjects\<subject>\lessons\`); old root copies (`res\`, `ew5-u3-writing\`, root `imsmanifest.xml`, `VOICE_SCRIPT.md`, `voice_lines.json`) in `_trash\2026-12-10_2128\`; `ew5-u3-writing-final.zip` in `dist\`. All three lessons load over http with 0 console errors and no failed requests.
+
+---
+
 ## [2026-12-10] | Model: Claude Code | Scope: Folder layout by subject — global files vs subject files
 - **Why:** the lessons now cover more than one subject (English, and Arabic with its own writing checker). Files that serve every subject and files that belong to one subject were mixed at the same level.
 - **New rule (`subjects/README.md`):** a file is **global** when every subject can use it unchanged or with a setting (root docs, `.agents/` skills, rules, presets and the shared modules in `lab-module-skill/assets/`, `scripts/`, `design/`, `archive/`). A file is **subject-specific** when it works in one language or teaches one subject (lessons, language checkers and dictionaries, knowledge cards, strand rules): it lives in `subjects/<subject>/` with `README.md` (subject sheet), `lessons/`, and when needed `components/`, `knowledge/`, `PEDAGOGY.md`.
