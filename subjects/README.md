@@ -40,4 +40,4 @@ Only `README.md` and `lessons/` are required; add the other folders when the sub
 | Subject | Folder | Lessons | Own components | Own sources |
 |---|---|---|---|---|
 | English | [`english/`](./english/README.md) | `ew5-u3-grammar` (reference), `ew5-u3-reading`, `ew5-u3-writing` | Writing Workshop (Harper, `en-GB`) | ELT knowledge library (91 cards) |
-| Arabic | [`arabic/`](./arabic/README.md) | none yet | Arabic writing checker (Ayaspell + rules) — arrives with its pull request | none yet |
+| Arabic | [`arabic/`](./arabic/README.md) | none yet | Arabic writing checker (Hunspell WASM + Ayaspell + Ajyal rules) | `PEDAGOGY.md` (writing feedback) |

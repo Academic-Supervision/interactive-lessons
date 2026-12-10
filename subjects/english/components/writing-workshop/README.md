@@ -18,3 +18,8 @@ Shared zero-CDN, offline SCORM 1.2 writing workbench for all Ajyal Al-Mawaheb **
   - The binary is named `harper.wasm`, not `harper_wasm_bg.wasm`: with the old name harper.js first probes a `harper_wasm_slim_bg.wasm` that we do not ship, which logs a 404.
 - **Label:** the Revise & Edit legend shows `⚡ Harper (en-GB) + Ajyal Rules`, `⏳ Loading Harper… (nspell meanwhile)`, or `⚡ nspell (en-GB) + Ajyal Rules` (fallback).
 - **Central hosting:** pass `harperWasmUrl: 'https://your-lms/shared/harper/harper.wasm'` (or `harperBase` for the folder) in the lesson config to load one shared copy.
+
+## Hint-first revision ladder (2026-12-10)
+1. **Code only:** the highlight shows `P`, `SP` or `G`; the learner tries first.
+2. **Clue on tap:** `clueFor()` gives a short clue that names what to check, never the fix. Rule clues come from `CLUE_RULES` (matched on the issue title); the checker's own hint is used only if none of its suggestions appears in it; Harper hints are never shown (they often name the fix). The card title is the code name, not the rule.
+3. **Answer after two tries:** a try = the same highlight is still there but its words changed. After `LADDER_TRIES` (2), *Show me the answer* reveals the rule and the suggestions as buttons. Each reveal is pushed to `state.support.answersRevealed`, sent to `opts.onSupport({ level: 'answer_revealed', para, code, title, word, source })`, and summarised in the publish payload as `revisionSupport` (`hintsOpened`, `answersRevealed`, `revealed[]`); the SCORM save point carries `rv` (count) and `rvc` (codes). The final LMS report is unchanged (score and objectives only).

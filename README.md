@@ -26,9 +26,9 @@ what belongs to one subject only. Full rules and how to add a subject: [`subject
 | `subjects/<subject>/README.md` | The subject sheet: language, teacher voice, its lessons, components and sources | Read before working on that subject. |
 | `subjects/<subject>/lessons/<id>/` | One lesson: `imsmanifest.xml`, `VOICE_SCRIPT.md`, `voice_lines.json`, `res/` (the SCO), optional `video-src/` | A lesson lives **only** here. No lesson files at the root. |
 | `subjects/<subject>/lessons/<id>/res/js/` shared copies | `guide-spark.js`, `scorm.js`, `lesson-kit.js`, `speech-engine-router.js` (+ css), and the subject's own components | Never edit in a lesson: edit the source, run `python scripts/sync_shared.py`. |
-| `subjects/<subject>/components/` | Modules that only make sense in that subject's language (English: Writing Workshop with Harper) | Copied only into that subject's lessons. |
+| `subjects/<subject>/components/` | Modules that only make sense in that subject's language (English: Writing Workshop with Harper; Arabic: the writing checker with Ayaspell) | Copied only into that subject's lessons. |
 | `subjects/<subject>/knowledge/` | The subject's teaching sources (English: ELT cards, `build_index.py --query <topic>`) | Read before storyboarding. |
 
-Subjects today: **English** (`subjects/english/`, three EW5 Unit 3 lessons) and **Arabic** (`subjects/arabic/`, ready for its first lesson and the Arabic writing checker).
+Subjects today: **English** (`subjects/english/`, three EW5 Unit 3 lessons) and **Arabic** (`subjects/arabic/`: the Arabic writing checker with its pilot page; ready for its first lesson).
 
 `scripts/tidy-workspace.ps1` moves an older local folder into this layout (dry run first, then `-Apply`).

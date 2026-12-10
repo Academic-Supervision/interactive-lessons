@@ -67,6 +67,12 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 - [ ] Apply the same fixes to `ew5-u3-reading` (2026-12-02 lint: 56 errors, 47 warnings; its right answers are usually the longest option).
 - [ ] Decide with the user on stage 2 of shared code: move the generic player core out of each `lesson-player.js`.
 
+## Arabic writing checker (2026-12-10)
+- [x] Offline tiers: Ayaspell spelling (Hunspell WASM) + Ajyal rules for punctuation, hamza, ة/ه, ى/ي, ا الفارقة, tanween, اللام الشمسية and narrow grammar, on the hint-first ladder (`subjects/arabic/components/arabic-writing/`, ARCHITECTURE §4.18). Pilot page only.
+- [ ] First Arabic writing lesson uses it (which lesson: to be chosen by the user); real-device try on iPad Safari (needs 16.4+).
+- [ ] Online layer for deeper grammar: Supabase Edge Function holding the school's Gemini key, returning issues in the module's shape (interface ready: `registerOnlineLayer`).
+- [ ] Collect real pupils' paragraphs (anonymised) to widen the test corpus and tune the rules.
+
 ## Phase 4 — LMS (WordPress)
 - [ ] Identify the SCORM plugin (WordPress admin → Plugins, or its folder `wp-content/plugins/<name>`).
 - [ ] Read its code: does it keep `cmi.objectives`? How often does it save, and how does it store results?
@@ -82,7 +88,7 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 
 ## Housekeeping and trials
 - [x] Folder layout by subject: global files vs `subjects/<subject>/` (2026-12-10, Claude; rules in `subjects/README.md`).
-- [ ] Arabic writing checker: its source goes to `subjects/arabic/components/arabic-writing/` and its `sync_shared.py` entries use that path (its pull request was opened before the subject layout).
+- [x] Arabic writing checker moved to `subjects/arabic/components/arabic-writing/`; its `sync_shared.py` entries use that path (2026-12-10).
 - [ ] Delete `video-explainer-main.zip` from the repository root.
 - [x] Delete `subjects/english/lessons/ew5-u3-grammar.rar` (old backup) — 2026-12-09, Claude; folder layout in `README.md`, local tidy with `scripts/tidy-workspace.ps1`.
 - [ ] Set up `video-explainer` on the Windows machine (WSL) and make a first trial clip (ARCHITECTURE §4.11).

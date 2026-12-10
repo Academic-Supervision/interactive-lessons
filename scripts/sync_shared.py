@@ -1,6 +1,7 @@
 """Copy the shared lesson files (single source of truth) into every lesson that uses them:
 the Guide Spark (js + css + the Noro engine js/vendor/compa.scorm.js), the SCORM bridge (js/scorm.js), the Lesson Kit (js + css), the
-Speech Engine Router (js/speech-engine-router.js), AjyalReader (js + css) and the Writing Workshop (js + css + engine).
+Speech Engine Router (js/speech-engine-router.js), AjyalReader (js + css), the Writing Workshop (js + css + engine) and the
+Arabic writing checker (rules + ladder js/css + spell loader, and its two vendor bundles when js/arabic-spell.js is loaded).
 
 Usage (from the repository root):
   python scripts/sync_shared.py            copy the sources into each lesson that loads them; report what changed
@@ -33,6 +34,15 @@ SHARED = [
     ('subjects/english/components/writing-workshop/writing-workshop.js', 'js/writing-workshop.js'),   # WritingWorkshop (§4.17)
     ('subjects/english/components/writing-workshop/writing-workshop.css', 'css/writing-workshop.css'),
     ('subjects/english/components/writing-workshop/writing-workshop-engine.js', 'js/writing-workshop-engine.js'),
+    # Arabic only (copied only into subjects/arabic lessons): the Arabic writing checker (§4.18).
+    # The two vendor bundles are loaded on demand, so index.html never names
+    # them: they are copied whenever the lesson loads js/arabic-spell.js (third field = the file that triggers the copy).
+    ('subjects/arabic/components/arabic-writing/arabic-writing-rules.js', 'js/arabic-writing-rules.js'),
+    ('subjects/arabic/components/arabic-writing/arabic-writing-ladder.js', 'js/arabic-writing-ladder.js'),
+    ('subjects/arabic/components/arabic-writing/arabic-writing-ladder.css', 'css/arabic-writing-ladder.css'),
+    ('subjects/arabic/components/arabic-writing/arabic-spell.js', 'js/arabic-spell.js'),
+    ('subjects/arabic/components/arabic-writing/vendor/hunspell-wasm.js', 'js/vendor/arabic-writing/hunspell-wasm.js', 'js/arabic-spell.js'),
+    ('subjects/arabic/components/arabic-writing/vendor/ayaspell-ar.js', 'js/vendor/arabic-writing/ayaspell-ar.js', 'js/arabic-spell.js'),
 ]
 
 
@@ -58,7 +68,9 @@ def main():
     if not lessons:
         sys.exit('no lessons found')
     drift, copied, checked = [], [], 0
-    for src_rel, dest_rel in SHARED:
+    for entry in SHARED:
+        src_rel, dest_rel = entry[0], entry[1]
+        trigger = entry[2] if len(entry) > 2 else dest_rel
         src = os.path.join(ROOT, src_rel)
         if not os.path.isfile(src):
             sys.exit(f'missing source: {src_rel}')
@@ -69,7 +81,7 @@ def main():
             if subject_of(src_rel) and os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(res)))) != subject_of(src_rel):
                 continue  # a subject's own component never goes into another subject's lessons
             html = open(index, 'rb').read().decode('utf-8', 'replace')
-            if dest_rel not in html:
+            if trigger not in html:
                 continue  # this lesson does not use the file
             checked += 1
             dest = os.path.join(res, dest_rel)
