@@ -24,6 +24,51 @@
     return out;
   }
 
+  // ---- Hint-first revision ladder (PEDAGOGY: Writing Workshop) ----
+  // 1. Code only (P / SP / G) on the highlight: the learner tries first.
+  // 2. Tap: a short clue that names what to check, never the answer.
+  // 3. After two tries on the same highlight: "Show me the answer" reveals the fix, and the reveal is logged.
+  const LADDER_TRIES = 2;
+  const CODE_NAMES = { P: 'Capitals & Punctuation', SP: 'Spelling', G: 'Grammar' };
+  const CLUE_RULES = [
+    [/-s for singular subject/i, (w) => `Look at the verb in "${w}". Is the subject one thing or more than one?`],
+    [/plural passive uses|there are" for plural/i, (w) => `Look at "${w}". Is it one thing or more than one? Check is / are.`],
+    [/missing "are" in passive/i, (w) => `A passive verb has two parts: be + past participle. Which part is missing in "${w}"?`],
+    [/past participle in passive/i, (w) => `After is / are, the passive needs the past participle (V3). Check the verb in "${w}".`],
+    [/plural noun after a number/i, (w) => `How many? Check the end of the noun in "${w}".`],
+    [/"an?" before a (vowel|consonant)/i, () => 'Say the next word aloud. Does it start with a vowel sound or a consonant sound?'],
+    [/repeated word|repetition/i, (w) => `Read "${w}" slowly. Is a word there two times?`],
+    [/missing full stop/i, () => 'How does a sentence end in English? Check the end of this sentence.'],
+    [/start with a capital letter/i, (w) => `How does every new sentence start? Check the first letter of "${w}".`],
+    [/capital letter needed/i, (w) => `"${w}" is a name. How do names start in English?`],
+    [/^capitali[sz]ation$/i, (w) => `Check the capital letter in "${w}".`],
+    [/^(spelling|typo)$/i, (w) => `Look closely at the spelling of "${w}". Sound it out and try again.`],
+    [/^punctuation$/i, (w) => `Check the punctuation near "${w}".`],
+    [/^agreement$/i, (w) => `Check the verb near "${w}". Does it match its subject: one or more than one?`]
+  ];
+  const CODE_CLUES = {
+    SP: (w) => `Look closely at the spelling of "${w}". Sound it out and try again.`,
+    P: (w) => `Check the capital letters and punctuation in "${w}".`,
+    G: (w) => `Read "${w}" aloud. What sounds wrong? Check the verb and the words around it.`
+  };
+  // A clue never contains a suggested fix: rule clues first, then the checker's own hint only if no fix appears in it.
+  function clueFor(iss) {
+    const w = String(iss.word || '').trim() || 'this part';
+    const title = String(iss.title || '');
+    for (let i = 0; i < CLUE_RULES.length; i++) {
+      if (CLUE_RULES[i][0].test(title)) return CLUE_RULES[i][1](w);
+    }
+    let hint = String(iss.hint || '').replace(/\s*\((e\.g\.|like|for example)[^)]*\)/gi, '').trim();
+    const leaks = (iss.suggestions || []).some((sg) => {
+      const t = String(sg || '').trim();
+      if (!t) return false;
+      const re = new RegExp(`(^|[^A-Za-z])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Za-z]|$)`, 'i');
+      return re.test(hint);
+    });
+    if (hint && !leaks && iss.source !== 'harper') return hint;
+    return (CODE_CLUES[iss.code] || CODE_CLUES.G)(w);
+  }
+
   function mount(container, cfg, opts) {
     const callbacks = opts || {};
     const Engine = global.WritingWorkshopEngine;
@@ -44,6 +89,8 @@
       submitStatus: null
     };
 
+    if (!state.ladder) state.ladder = {};
+    if (!state.support) state.support = { hintsOpened: [], answersRevealed: [] };
     const facts = cfg.facts || [];
     const checklist = cfg.checklist || [];
     let harperReady = false;
@@ -152,6 +199,7 @@
         paragraph2: state.p2.trim(),
         selfCheck: { ...state.checks },
         analytics: (Engine && typeof Engine.analyzeVsModel === 'function') ? Engine.analyzeVsModel(state.p1, state.p2, cfg) : null,
+        revisionSupport: supportSummary(),
         savedAt: new Date().toISOString()
       };
       // 1. Native SCORM 1.2 suspend_data save-point (ARCHITECTURE §4.14: max 4 contact points; never overwrite after report)
@@ -163,7 +211,9 @@
               h: payload.headline,
               p1: payload.paragraph1.slice(0, 900),
               p2: payload.paragraph2.slice(0, 900),
-              checks: payload.selfCheck
+              checks: payload.selfCheck,
+              rv: payload.revisionSupport.answersRevealed,
+              rvc: payload.revisionSupport.revealed.map((r) => r.code).join(',')
             }
           });
           if (compact.length <= (global.SCORM.limit || 4096)) {
@@ -196,6 +246,42 @@
       }
 
       if (typeof callbacks.onPublish === 'function') callbacks.onPublish(payload);
+    }
+
+    // Each highlight gets an id (paragraph | code | rule | n-th). A try = the same highlight is still there
+    // but the flagged words changed. Entries for highlights that are gone are dropped, except while
+    // Harper's result for that paragraph is still pending (its highlights would vanish for a moment).
+    function ladderIds(paraKey, issues) {
+      const seen = {};
+      return issues.map((iss) => {
+        const base = `${paraKey}|${iss.code}|${iss.title || ''}`;
+        seen[base] = (seen[base] || 0) + 1;
+        return `${base}|${seen[base]}`;
+      });
+    }
+    function updateLadder(paraKey, issues) {
+      const ids = ladderIds(paraKey, issues);
+      const stable = !harperReady || harperCache[`${paraKey}Text`] === state[paraKey];
+      ids.forEach((id, i) => {
+        const w = issues[i].word || '';
+        const e = state.ladder[id];
+        if (!e) state.ladder[id] = { tries: 0, lastWord: w, revealed: false };
+        else if (e.lastWord !== w) { e.tries += 1; e.lastWord = w; }
+      });
+      if (stable) {
+        Object.keys(state.ladder).forEach((id) => {
+          if (id.indexOf(`${paraKey}|`) === 0 && ids.indexOf(id) === -1) delete state.ladder[id];
+        });
+      }
+      return ids;
+    }
+    function supportSummary() {
+      const rev = state.support.answersRevealed || [];
+      return {
+        hintsOpened: (state.support.hintsOpened || []).length,
+        answersRevealed: rev.length,
+        revealed: rev.map((r) => ({ para: r.para, code: r.code, rule: r.title, word: r.word }))
+      };
     }
 
     function applySuggestion(paraKey, iss, replacement) {
@@ -292,11 +378,14 @@
       } else if (state.step === 3) {
         const r1 = runCheck(state.p1, cfg.paragraphs[0], 'p1');
         const r2 = runCheck(state.p2, cfg.paragraphs[1], 'p2');
+        const ids1 = updateLadder('p1', r1.issues);
+        const ids2 = updateLadder('p2', r2.issues);
         const allMap = {};
-        r1.issues.forEach((iss, i) => { allMap[`p1_${i}`] = { para: 'p1', iss }; });
-        r2.issues.forEach((iss, i) => { allMap[`p2_${i}`] = { para: 'p2', iss }; });
+        r1.issues.forEach((iss, i) => { allMap[`p1_${i}`] = { para: 'p1', iss, lid: ids1[i] }; });
+        r2.issues.forEach((iss, i) => { allMap[`p2_${i}`] = { para: 'p2', iss, lid: ids2[i] }; });
         if (state.activeIssueKey && !allMap[state.activeIssueKey]) state.activeIssueKey = null;
         const activeObj = state.activeIssueKey ? allMap[state.activeIssueKey] : null;
+        const activeLad = activeObj ? (state.ladder[activeObj.lid] || { tries: 0, revealed: false }) : null;
         refreshHarperForCurrentDraft();
         const totalIssues = r1.issues.length + r2.issues.length;
         const combinedPraise = r1.stats.factsHit + r2.stats.factsHit >= 3
@@ -328,17 +417,25 @@
             ${activeObj ? `
               <div class="ww-hint-card">
                 <div class="ww-hint-top">
-                  <span><span class="ww-code-pill ww-code-${esc(activeObj.iss.code)}">${esc(activeObj.iss.code)}</span> ${esc(activeObj.iss.title)}</span>
-                  <button type="button" class="ww-btn" id="wwCloseHint" style="padding:3px 9px;font-size:12px;">✕</button>
+                  <span><span class="ww-code-pill ww-code-${esc(activeObj.iss.code)}">${esc(activeObj.iss.code)}</span> ${activeLad.revealed ? esc(activeObj.iss.title) : esc(CODE_NAMES[activeObj.iss.code] || 'Check this')}</span>
+                  <button type="button" class="ww-btn" id="wwCloseHint" style="padding:3px 9px;font-size:12px;" aria-label="Close">✕</button>
                 </div>
-                <div style="font-size:14px;color:#78350f;">💡 ${esc(activeObj.iss.hint)}</div>
-                <div class="ww-sugg-row">
-                  ${(activeObj.iss.suggestions || []).length ? `
-                    <span style="font-size:12.5px;font-weight:700;color:#475569;">Quick fix:</span>
-                    ${activeObj.iss.suggestions.map((sg) => `<button type="button" class="ww-sugg-btn" data-apply="${esc(sg)}">${esc(sg)}</button>`).join('')}
-                  ` : ''}
-                  ${activeObj.iss.code === 'SP' && activeObj.iss.allowKeep ? `<button type="button" class="ww-btn" id="wwKeepWordBtn" style="padding:4px 10px;font-size:12.5px;margin-left:auto;">✓ Keep my word</button>` : ''}
-                </div>
+                <div style="font-size:14px;color:#78350f;">💡 ${esc(clueFor(activeObj.iss))}</div>
+                ${activeLad.revealed ? `
+                  <div class="ww-sugg-row">
+                    ${(activeObj.iss.suggestions || []).length ? `
+                      <span style="font-size:12.5px;font-weight:700;color:#475569;">Answer:</span>
+                      ${activeObj.iss.suggestions.map((sg) => `<button type="button" class="ww-sugg-btn" data-apply="${esc(sg)}">${esc(sg)}</button>`).join('')}
+                    ` : `<span style="font-size:13px;color:#475569;">${esc(activeObj.iss.hint || '')}</span>`}
+                    ${activeObj.iss.code === 'SP' && activeObj.iss.allowKeep ? `<button type="button" class="ww-btn" id="wwKeepWordBtn" style="padding:4px 10px;font-size:12.5px;margin-left:auto;">✓ Keep my word</button>` : ''}
+                  </div>
+                ` : `
+                  <div class="ww-sugg-row">
+                    <span style="font-size:12.5px;color:#475569;">${activeLad.tries >= LADDER_TRIES ? 'Still stuck? You can see the answer now.' : 'Fix it yourself in the box below. After two tries, you can see the answer.'}</span>
+                    ${activeLad.tries >= LADDER_TRIES ? `<button type="button" class="ww-btn" id="wwRevealBtn" style="padding:4px 10px;font-size:12.5px;">👀 Show me the answer</button>` : ''}
+                    ${activeObj.iss.code === 'SP' && activeObj.iss.allowKeep ? `<button type="button" class="ww-btn" id="wwKeepWordBtn" style="padding:4px 10px;font-size:12.5px;margin-left:auto;">✓ Keep my word</button>` : ''}
+                  </div>
+                `}
               </div>
             ` : ''}
             <div class="ww-check-list">
@@ -523,9 +620,30 @@
         r1.issues.forEach((iss, i) => { allMap[`p1_${i}`] = { para: 'p1', iss }; });
         r2.issues.forEach((iss, i) => { allMap[`p2_${i}`] = { para: 'p2', iss }; });
 
+        const ids1h = ladderIds('p1', r1.issues);
+        const ids2h = ladderIds('p2', r2.issues);
+        r1.issues.forEach((iss, i) => { if (allMap[`p1_${i}`]) allMap[`p1_${i}`].lid = ids1h[i]; });
+        r2.issues.forEach((iss, i) => { if (allMap[`p2_${i}`]) allMap[`p2_${i}`].lid = ids2h[i]; });
         container.querySelectorAll('.ww-mark').forEach((m) => {
-          m.onclick = () => { state.activeIssueKey = m.dataset.ikey; render(); };
+          m.onclick = () => {
+            state.activeIssueKey = m.dataset.ikey;
+            const act = allMap[m.dataset.ikey];
+            if (act && state.support.hintsOpened.indexOf(act.lid) === -1) state.support.hintsOpened.push(act.lid);
+            render();
+          };
         });
+        const revealBtn = container.querySelector('#wwRevealBtn');
+        if (revealBtn) revealBtn.onclick = () => {
+          const act = allMap[state.activeIssueKey];
+          if (!act) return;
+          const lad = state.ladder[act.lid];
+          if (!lad || lad.tries < LADDER_TRIES) return;
+          lad.revealed = true;
+          const rec = { para: act.para, code: act.iss.code, title: act.iss.title || '', word: act.iss.word || '', source: act.iss.source || 'ajyal', at: new Date().toISOString() };
+          state.support.answersRevealed.push(rec);
+          if (typeof callbacks.onSupport === 'function') { try { callbacks.onSupport({ level: 'answer_revealed', ...rec }); } catch (e) {} }
+          render();
+        };
         const closeH = container.querySelector('#wwCloseHint');
         if (closeH) closeH.onclick = () => { state.activeIssueKey = null; render(); };
         container.querySelectorAll('.ww-sugg-btn').forEach((b) => {
