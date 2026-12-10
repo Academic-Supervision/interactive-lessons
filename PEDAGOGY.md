@@ -1,8 +1,9 @@
-# Pedagogy — Ajyal Al-Mawaheb Interactive English Lessons
+# Pedagogy — Ajyal Al-Mawaheb Interactive Lessons
 
 > Single source of truth for **how lessons teach**. Every model and author reads it before planning or editing a lesson.
 > All technical conventions (timings, colours, assets, SCORM, telemetry, QA) live in `ARCHITECTURE.md` §4 and `.agents/rules/`.
 > **Part A** applies to every lesson. **Part B** adds the rules for the lesson's strand.
+> **Subjects:** this file is global. Part A holds for every subject; where a Part A line names an English detail (CEFR level, the `Sulafat` `en-GB` voice, Harper), the subject sheet `subjects/<subject>/README.md` gives that subject's equivalent. Part B and the knowledge library below are the **English** strands; another subject keeps its own strand rules in `subjects/<subject>/PEDAGOGY.md` and never changes Part A for itself alone.
 
 ---
 
@@ -175,11 +176,11 @@ Where sources differ, this file settles it as follows:
 5. **Nation's fluency strand:** covered by the fluency round in A5.
 6. **UX-writing reading levels (US school grades) vs EFL learners:** not used; the book's level ceiling (A2) and the word limits in A8 decide.
 
-### ELT Pedagogy Knowledge Library (`knowledge/`)
-Before storyboarding or auditing any unit, consult the structured ELT knowledge base in `./knowledge/` (indexed via `python3 knowledge/build_index.py --query <topic>`):
-- **Core Standards (`knowledge/standards/`):** `grammar-teaching-principles.md` (Thornbury's 6 Rules + Swan's 6 Criteria), `ccq-and-timeline-design.md` (Workman CCQ rules & SVG timelines), `cassial-lesson-planning.md` (Aitken CASSIAL & contraction guardrails), `arabic-learner-pedagogy-notes.md` (vocabulary load & affix scaffolding), `vocabulary-3-stage-progression.md` (Hadfield Memorising → Personalising → Communicating; calm-pace over speed stress), `pronunciation-and-sulafat-audio-standards.md`, and `arabic-pronunciation-and-spelling-profile.md` (Kenworthy intelligibility, syllable/sentence stress, weak forms, sound-to-spelling cues).
-- **Arabic-L1 Diagnostics (`knowledge/l1-arabic/arabic-l1-error-bank.md`):** Primary source for realistic distractors and Noro's targeted error hints (zero-`be` passive, `by` vs. `with`, missing `do`, vowel/stress transfer).
-- **Target Grammar & Mechanics (`knowledge/grammar/`, `knowledge/mechanics/`, `knowledge/prompts/`):** Pull exact CCQs, receptive interpretation tasks, and 2–3 rotating digital game mechanics per unit so consecutive lessons stay varied.
+### ELT Pedagogy Knowledge Library (`subjects/english/knowledge/`)
+Before storyboarding or auditing any unit, consult the structured ELT knowledge base in `subjects/english/knowledge/` (indexed via `python3 subjects/english/knowledge/build_index.py --query <topic>`):
+- **Core Standards (`subjects/english/knowledge/standards/`):** `grammar-teaching-principles.md` (Thornbury's 6 Rules + Swan's 6 Criteria), `ccq-and-timeline-design.md` (Workman CCQ rules & SVG timelines), `cassial-lesson-planning.md` (Aitken CASSIAL & contraction guardrails), `arabic-learner-pedagogy-notes.md` (vocabulary load & affix scaffolding), `vocabulary-3-stage-progression.md` (Hadfield Memorising → Personalising → Communicating; calm-pace over speed stress), `pronunciation-and-sulafat-audio-standards.md`, and `arabic-pronunciation-and-spelling-profile.md` (Kenworthy intelligibility, syllable/sentence stress, weak forms, sound-to-spelling cues).
+- **Arabic-L1 Diagnostics (`subjects/english/knowledge/l1-arabic/arabic-l1-error-bank.md`):** Primary source for realistic distractors and Noro's targeted error hints (zero-`be` passive, `by` vs. `with`, missing `do`, vowel/stress transfer).
+- **Target Grammar & Mechanics (`subjects/english/knowledge/grammar/`, `subjects/english/knowledge/mechanics/`, `subjects/english/knowledge/prompts/`):** Pull exact CCQs, receptive interpretation tasks, and 2–3 rotating digital game mechanics per unit so consecutive lessons stay varied.
 
 - **Post-Silent-Reading Tap-Any-Word Pronunciation (`AjyalReader` v1.5):** Once silent reading is complete, learners can **tap any individual word** in the passage to hear its clean, isolated British RP pronunciation in the teacher voice, with no sound from the neighbouring words — for **all reading texts**, never browser text-to-speech. Full-passage `🔊 Listen` uses the natural teacher recording of each section, with words lighting up as they are spoken. Both stay locked during silent comprehension so learners focus without distraction. Implementation (word-bank sprite, timings): ARCHITECTURE §4.17.
 

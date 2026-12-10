@@ -7,9 +7,9 @@
 .tmp.drivedownload/
 
 # video-explainer build output (keep script.md, graphics/, media/, narration in git)
-lessons/*/video-src/*/work/
-lessons/*/video-src/*/hf/
-lessons/*/video-src/*/renders/
+subjects/*/lessons/*/video-src/*/work/
+subjects/*/lessons/*/video-src/*/hf/
+subjects/*/lessons/*/video-src/*/renders/
 .hyperframes/
 .env
 
@@ -22,14 +22,16 @@ __pycache__/
 Thumbs.db
 
 # Built SCORM packages live in dist/ (never inside a lesson folder)
-lessons/*/*.zip
-lessons/*.zip
+subjects/*/lessons/*/*.zip
+subjects/*/lessons/*.zip
 
-# Stray lesson copies at the repository root (a lesson lives only in lessons/<id>/)
+# Stray lesson copies at the repository root (a lesson lives only in subjects/<subject>/lessons/<id>/)
 /res/
 /ew5-u3-writing/
 /imsmanifest.xml
 /VOICE_SCRIPT.md
 /voice_lines.json
-lessons/imsmanifest.xml
+subjects/*/lessons/imsmanifest.xml
+# Old top-level lessons/ folder (before 2026-12-10). Leftovers there are build output; scripts/tidy-workspace.ps1 moves them.
+/lessons/
 /_trash/

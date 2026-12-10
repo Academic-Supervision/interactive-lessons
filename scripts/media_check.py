@@ -7,7 +7,7 @@
   warn   the package (res/) is over the size budget
   warn   the lesson reaches an outside host (allowed since 2026-12-09, but each needs a fallback)
 
-Usage: python scripts/media_check.py lessons/<lesson> [--json]
+Usage: python scripts/media_check.py subjects/<subject>/lessons/<lesson> [--json]
 Needs ffprobe (part of ffmpeg) for the timing check; without it that check is skipped with a warning.
 """
 import json

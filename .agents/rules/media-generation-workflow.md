@@ -23,7 +23,7 @@ Use `.agents/skills/video-explainer/` to render a short animated clip for one of
 - **A clip, never a lesson:** the skill makes an MP4. Screens, questions, branching and the lesson flow are built with the lesson skills (`lab-module-skill`, GSAP, Three.js, games). Do not load the skill's `stage.js` / `studio3d.js` into lesson pages.
 - **Do not edit the skill's files.** It is kept as upstream (`petergyang/video-explainer`, MIT) so it can be updated; lesson limits live in `ARCHITECTURE.md` §4.11 and here.
 - **Voice:** bring the narration as an audio file generated per `audio-tts-workflow.md` (`Voice: narration.wav`). Never the skill's `kokoro:` or `gemini:` voices.
-- **Style:** `Style: ../../../../.agents/presets/video-explainer/ajyal-lesson.json` from `lessons/<lesson>/video-src/<slug>/`.
+- **Style:** `Style: ../../../../../../.agents/presets/video-explainer/ajyal-lesson.json` from `subjects/<subject>/lessons/<lesson>/video-src/<slug>/`.
 - **Mode:** `motion` only. `illustrated` and `3d` cost 6–7× the tokens and need the user's approval.
 - **Setup (once per machine):** the scripts are bash. On Windows run them in WSL (Ubuntu) with Node 22+, ffmpeg and Python 3.10+: `bash .agents/skills/video-explainer/scripts/setup.sh --voice` (`--voice` prepares Parakeet, needed to align our narration file; ~1.4 GB). No API keys are needed; never put keys in chat or in the repo.
 - **Web media:** prefer the lesson's own pictures; `media.py image wikimedia:<query>` keeps the artist and licence credit. No clips without a clear licence.

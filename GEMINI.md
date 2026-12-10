@@ -1,6 +1,7 @@
 # Antigravity / Gemini Instructions — Interactive Lessons
 
 Read [AGENTS.md](./AGENTS.md) and [PEDAGOGY.md](./PEDAGOGY.md) first and follow them completely.
+Lessons are grouped by subject: global files serve every subject, and each subject's lessons, components and sources live in `subjects/<subject>/` (rules: [subjects/README.md](./subjects/README.md)).
 
 ## Antigravity / Gemini Specifics
 - Skills live in `.agents/skills/` (1-level deep), technical rules live in `.agents/rules/`, and all lesson pedagogy lives in `PEDAGOGY.md`.

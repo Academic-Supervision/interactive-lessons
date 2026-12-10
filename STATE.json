@@ -3,12 +3,27 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.7.1",
+  "version": "2.8.0",
   "last_updated": "2026-12-10",
   "last_updated_by": "Claude",
   "pedagogy_ssot": "PEDAGOGY.md",
+  "subjects": {
+    "rules": "subjects/README.md",
+    "english": {
+      "path": "subjects/english",
+      "lessons": ["ew5-u3-grammar", "ew5-u3-reading", "ew5-u3-writing"],
+      "components": ["writing-workshop"],
+      "knowledge": "subjects/english/knowledge"
+    },
+    "arabic": {
+      "path": "subjects/arabic",
+      "lessons": [],
+      "components": [],
+      "pending": "arabic-writing checker (open pull request) moves to subjects/arabic/components/arabic-writing"
+    }
+  },
   "reference_lesson": {
-    "path": "lessons/ew5-u3-grammar",
+    "path": "subjects/english/lessons/ew5-u3-grammar",
     "title": "EW5 Unit 3 Grammar — Present Simple Passive (v2.6: marker-sentence speaking step with on-device pronunciation match)",
     "gsap_version": "3.15.1",
     "verified_screens": 38,
@@ -160,8 +175,8 @@
     "spec": "ARCHITECTURE.md §4.12",
     "pedagogy": "PEDAGOGY.md A7",
     "used_in": [
-      "lessons/ew5-u3-grammar",
-      "lessons/ew5-u3-writing"
+      "subjects/english/lessons/ew5-u3-grammar",
+      "subjects/english/lessons/ew5-u3-writing"
     ],
     "version": "3.2.0-noro",
     "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)"
@@ -225,18 +240,18 @@
     "spec": "ARCHITECTURE.md §4.15",
     "privacy": "on-device only (PEDAGOGY B5)",
     "used_in": [
-      "lessons/ew5-u3-grammar (scr_say_marker, scr_speak)"
+      "subjects/english/lessons/ew5-u3-grammar (scr_say_marker, scr_speak)"
     ]
   },
-  "layout": "README.md (lessons/, design/, archive/skill-imports/, dist/); scripts/tidy-workspace.ps1 for local folders",
+  "layout": "README.md + subjects/README.md: global (root docs, .agents/, scripts/, design/, archive/skill-imports/, dist/) vs subjects/<subject>/ (lessons/, components/, knowledge/); scripts/tidy-workspace.ps1 for local folders",
   "writing_checker": {
     "main": "Harper (harper.js WASM, Dialect.British) via res/js/vendor/harper/harper-adapter.js v1.2.0",
     "fallback": "nspell en-GB + Ajyal rule pack (writing-workshop-engine.js) while Harper loads or if it cannot load",
     "http": "res/js/vendor/harper/harper.wasm (fetched)",
     "file_protocol": "res/js/vendor/harper/harper-wasm-gz.js (gzip+base64, loaded on demand, blob: URL)",
     "used_in": [
-      "lessons/ew5-u3-writing"
+      "subjects/english/lessons/ew5-u3-writing"
     ],
-    "spec": ".agents/skills/lab-module-skill/assets/writing-workshop/README.md"
+    "spec": "subjects/english/components/writing-workshop/README.md"
   }
 }

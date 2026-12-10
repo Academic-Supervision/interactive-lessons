@@ -2,10 +2,10 @@
 QA layers: functional, instructional, editorial, accessibility. Exit 1 if any layer has a problem.
 
 Usage (from the repository root):
-  python scripts/lesson_check.py lessons/<lesson>               fast checks (no browser), about 5 seconds
-  python scripts/lesson_check.py lessons/<lesson> --browser     also the browser audits (type floor, reading comfort,
+  python scripts/lesson_check.py subjects/<subject>/lessons/<lesson>               fast checks (no browser), about 5 seconds
+  python scripts/lesson_check.py subjects/<subject>/lessons/<lesson> --browser     also the browser audits (type floor, reading comfort,
                                                                 200 % zoom, Guide Spark), a few minutes
-  python scripts/lesson_check.py lessons/<lesson> --out report.md   also write the findings as a Markdown fix list
+  python scripts/lesson_check.py subjects/<subject>/lessons/<lesson> --out report.md   also write the findings as a Markdown fix list
 
 What runs:
   functional     shared files in sync · SCORM bridge test (strict fake LMS) · package check · report map ·

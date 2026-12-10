@@ -81,8 +81,10 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 - [ ] Export contract to Bayan (lesson body importer).
 
 ## Housekeeping and trials
+- [x] Folder layout by subject: global files vs `subjects/<subject>/` (2026-12-10, Claude; rules in `subjects/README.md`).
+- [ ] Arabic writing checker: its source goes to `subjects/arabic/components/arabic-writing/` and its `sync_shared.py` entries use that path (its pull request was opened before the subject layout).
 - [ ] Delete `video-explainer-main.zip` from the repository root.
-- [x] Delete `lessons/ew5-u3-grammar.rar` (old backup) — 2026-12-09, Claude; folder layout in `README.md`, local tidy with `scripts/tidy-workspace.ps1`.
+- [x] Delete `subjects/english/lessons/ew5-u3-grammar.rar` (old backup) — 2026-12-09, Claude; folder layout in `README.md`, local tidy with `scripts/tidy-workspace.ps1`.
 - [ ] Set up `video-explainer` on the Windows machine (WSL) and make a first trial clip (ARCHITECTURE §4.11).
 - [ ] Install Parakeet and listen-check word lighting.
 - [ ] Watch the Guide Spark v1.1 with a class.
