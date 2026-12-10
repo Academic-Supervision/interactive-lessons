@@ -10,6 +10,11 @@ Shared zero-CDN, offline SCORM 1.2 writing workbench for all Ajyal Al-Mawaheb wr
   3. **Revise & Edit:** Automatic inline selective highlighter on the student's own draft (`p`, `sp`, `t`), self-repair hint cards, and 3-point self-check checklist.
   4. **Compare & Publish:** Content-first praise, side-by-side Reformulated Model, printable/copyable Fact Card, native SCORM 1.2 `cmi.interactions` storage, and optional `submitEndpoint` webhook for teacher dashboard / AI review.
 
-## Harper WASM Integration (`vendor/harper/`)
-- **`vendor/harper/harper-adapter.js` + `harper_wasm_bg.wasm`:** Runs Harper (`Dialect.British`) locally in WebAssembly and merges its grammar & spelling lints into `WritingWorkshop`'s selective feedback filter (`sp`, `p`, `t`, `wo`, `reg`) alongside our Arabic-L1 rule pack.
-- **Shared Platform URL Ready:** Pass `harperWasmUrl: 'https://your-lms/shared/harper/harper_wasm_bg.wasm'` in the lesson config to host the WASM binary once centrally; otherwise it loads from `js/vendor/harper/harper_wasm_bg.wasm` and automatically falls back to `nspell` (`en-GB`) + Ajyal rules if opened via `file://` or without WASM.
+## Harper WASM Integration (`res/js/vendor/harper/` in each writing lesson)
+- **Harper is the main checker.** `harper-adapter.js` (v1.2.0) runs Harper (`Dialect.British`) in WebAssembly and merges its lints into the selective filter (`sp`, `p`, `t`, `wo`, `reg`) alongside the Arabic-L1 rule pack. `nspell` (`en-GB`) + Ajyal rules check the draft while Harper loads, and stay if it cannot load.
+- **Two copies of the binary, one per way of opening the lesson:**
+  - `harper.wasm` (~20 MB) is fetched when the lesson is served over `http(s)` (LMS, local server).
+  - `harper-wasm-gz.js` (~11 MB, gzip + base64) is loaded with a `<script>` tag only when the lesson is opened from disk (`file://`), where `fetch()` is blocked; it is unpacked with `DecompressionStream` and passed to Harper as a `blob:` URL. Never add it to `index.html`: `writing-workshop.js` loads it on demand.
+  - The binary is named `harper.wasm`, not `harper_wasm_bg.wasm`: with the old name harper.js first probes a `harper_wasm_slim_bg.wasm` that we do not ship, which logs a 404.
+- **Label:** the Revise & Edit legend shows `⚡ Harper (en-GB) + Ajyal Rules`, `⏳ Loading Harper… (nspell meanwhile)`, or `⚡ nspell (en-GB) + Ajyal Rules` (fallback).
+- **Central hosting:** pass `harperWasmUrl: 'https://your-lms/shared/harper/harper.wasm'` (or `harperBase` for the folder) in the lesson config to load one shared copy.

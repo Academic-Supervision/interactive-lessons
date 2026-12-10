@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-10] | Model: Claude Code | Scope: Writing Workshop — Harper also runs when the lesson is opened from disk
+- **Cause:** the Revise & Edit legend in `lessons/ew5-u3-writing` showed *Offline nspell (en-GB) + Ajyal Rules* because `harper-adapter.js` returned `false` on any `file://` page (browsers block `fetch()` of a local `.wasm`), so opening `res/index.html` from the folder never tried Harper. Served over http, Harper already loaded.
+- **Fix:** new `res/js/vendor/harper/harper-wasm-gz.js` (gzip + base64 copy of the binary, ~11 MB) is loaded on demand only on `file://`, unpacked with `DecompressionStream`, and given to Harper as a `blob:` URL; `harper-adapter.js` v1.2.0 accepts `blob:`/`data:` URLs on `file://`. `harper_wasm_bg.wasm` → `harper.wasm` (the old name made harper.js probe a missing slim binary: one 404 per load). Legend now reads *Harper (en-GB) + Ajyal Rules*, *Loading Harper… (nspell meanwhile)*, or *nspell (en-GB) + Ajyal Rules*; nspell stays the fallback. `imsmanifest.xml` lists both files.
+- **Shared module:** same change in `.agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop.js` and its README. (The lesson copy still differs from the source in two older Plan-step lines; not touched here.)
+- **Verification:** Playwright on http and file://: Harper ready in ~1.5 s, marks *The train take* (G), *i* (P), *teh* (SP), 0 console errors; with `harper-wasm-gz.js` removed the legend falls back to nspell. `lesson_check.py --browser`: same error list as before the change (23 older errors), package check 0 problems.
+
+---
+
 ## [2026-12-09] | Model: Claude Code | Scope: Marker-sentence speaking step + shared Speech Engine Router v1.1.0 + folder layout
 - **Safety first:** the local folder had six days of work (3–9 Dec) that was never committed; it is now on branch `claude/project-thread-mhhnr1` as one snapshot commit before any change (line endings LF; six 0-byte media files on the device kept their committed content).
 - **Grammar lesson (`lessons/ew5-u3-grammar`):** new screen `scr_say_marker` after `scr_interpret_1` (Meaning → **Pronunciation** → Form): listen to the teacher 3× (listen slots), then record; the recording is matched on the device and *be* + V3 (`keyWords`) must be clear to pass; word chips, no numbers; after two tries the learner may move on; *I said it aloud* when there is no microphone. `scr_speak` uses the same matching. Stress bar raised to the reading floor; both speaking screens fit 1366×768 and 1024×768 with the footer visible. Lint fixes on the game screens (G1, T3, H1) and the `scr_by_with` hint (Q7). Two new clips in `VOICE_SCRIPT.md` §E.

@@ -3,8 +3,8 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.7.0",
-  "last_updated": "2026-12-09",
+  "version": "2.7.1",
+  "last_updated": "2026-12-10",
   "last_updated_by": "Claude",
   "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
@@ -228,5 +228,15 @@
       "lessons/ew5-u3-grammar (scr_say_marker, scr_speak)"
     ]
   },
-  "layout": "README.md (lessons/, design/, archive/skill-imports/, dist/); scripts/tidy-workspace.ps1 for local folders"
+  "layout": "README.md (lessons/, design/, archive/skill-imports/, dist/); scripts/tidy-workspace.ps1 for local folders",
+  "writing_checker": {
+    "main": "Harper (harper.js WASM, Dialect.British) via res/js/vendor/harper/harper-adapter.js v1.2.0",
+    "fallback": "nspell en-GB + Ajyal rule pack (writing-workshop-engine.js) while Harper loads or if it cannot load",
+    "http": "res/js/vendor/harper/harper.wasm (fetched)",
+    "file_protocol": "res/js/vendor/harper/harper-wasm-gz.js (gzip+base64, loaded on demand, blob: URL)",
+    "used_in": [
+      "lessons/ew5-u3-writing"
+    ],
+    "spec": ".agents/skills/lab-module-skill/assets/writing-workshop/README.md"
+  }
 }
