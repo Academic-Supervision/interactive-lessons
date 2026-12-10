@@ -3,8 +3,8 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.8.0",
-  "last_updated": "2026-12-09",
+  "version": "2.7.1",
+  "last_updated": "2026-12-10",
   "last_updated_by": "Claude",
   "pedagogy_ssot": "PEDAGOGY.md",
   "reference_lesson": {
@@ -102,7 +102,7 @@
       "Writing",
       "Phonics & Pronunciation"
     ],
-    "motivation_rule": "No scores, star counts, counters or percentages on screen during the lesson; Noro's varied praise gesture after a right answer (never the same twice in a row, nothing counted); the mastery celebration at the end only when the final check is mastered.",
+    "motivation_rule": "No scores/stars/counters on screen during the lesson; celebration stars at the end only when the final check is completed with mastery",
     "technical_conventions": "ARCHITECTURE.md §4",
     "instruction_rules": "PEDAGOGY A8 (task line under the title, guide line, feedback, titles, buttons) and A9 (questions and options)",
     "teacher_report": "PEDAGOGY A6: sent once at the end; first-try final-check score; passed/completed; objectives colour-banded green 85+, amber 45-84, red <45, grey skipped"
@@ -135,10 +135,7 @@
     "scripts/scorm_bridge_test.js (node; js/scorm.js against a strict fake SCORM 1.2 LMS)",
     "scripts/type_audit.py --a11y (adds line height, line length and 200 % zoom checks)",
     ".agents/skills/lab-module-skill/scripts/make_scorm.py (checks first; keeps the lesson identifier; --check)",
-    "scripts/tidy-workspace.ps1 (one-time local tidy to the README layout; dry run by default; moves strays to _trash/)",
-    "scripts/gate_audit.py (Playwright; every screen before/after the right answer on desktop-1366, desktop-1024, ipad, android-tablet; Chromium + WebKit; errors, failed files, scrolling, footer and Continue visible, start-up MB)",
-    "scripts/media_check.py (clips referenced vs present, timings present and current, unused clips, package size, outside hosts; --json)",
-    "scripts/audit_server.py (quiet local server on a free port for the browser audits; they run in parallel)"
+    "scripts/tidy-workspace.ps1 (one-time local tidy to the README layout; dry run by default; moves strays to _trash/)"
   ],
   "skills_added_2026_12_02": {
     "petergyang/video-explainer": {
@@ -157,8 +154,8 @@
     ".agents/presets/video-explainer/ajyal-lesson.json (Lexend, Ajyal navy, 64 px captions)"
   ],
   "guide_character": {
-    "name": "Guide Spark — Noro (\"The Luminous Sprite\")",
-    "design": "code is the source (v3.3); Figma 'Ajyal Guide Spark' v1 is an archive of the v1 folded sheet",
+    "name": "Guide Spark (Noro)",
+    "design": "Figma 'Ajyal Guide Spark' v1 (https://www.figma.com/design/701Opa3cOv6RqI5La85Bwx), page 'Guide Spark'",
     "module": ".agents/skills/lab-module-skill/assets/guide-spark/",
     "spec": "ARCHITECTURE.md §4.12",
     "pedagogy": "PEDAGOGY.md A7",
@@ -166,34 +163,24 @@
       "lessons/ew5-u3-grammar",
       "lessons/ew5-u3-writing"
     ],
-    "version": "3.3.0-noro",
-    "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)",
-    "engine": "@bayan-edu/compa v1.7.0 (<luminous-sprite>), shared source assets/guide-spark/vendor/compa.scorm.js",
-    "look": "borderless (no medallion, ring or frame) — decision 2026-12-09",
-    "praise": "varied gesture after a right answer (14_giving_star, 13_giving_like, 12_thumbs_up, 15_applause, 16_high_five), never the same twice in a row; nothing counted or kept on screen"
+    "version": "3.2.0-noro",
+    "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)"
   },
   "shared_files": {
     "rule": "Never edit inside a lesson; edit the source and run scripts/sync_shared.py; --check must report no drift",
     "files": {
       ".agents/skills/lab-module-skill/assets/guide-spark/guide-spark.js": "res/js/guide-spark.js",
       ".agents/skills/lab-module-skill/assets/guide-spark/guide-spark.css": "res/css/guide-spark.css",
-      ".agents/skills/lab-module-skill/assets/guide-spark/vendor/compa.scorm.js": "res/js/vendor/compa.scorm.js",
       ".agents/skills/lab-module-skill/scripts/scorm.js": "res/js/scorm.js",
       ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js": "res/js/lesson-kit.js",
       ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css": "res/css/lesson-kit.css",
-      ".agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js": "res/js/speech-engine-router.js",
-      ".agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.js": "res/js/ajyal-reader.js",
-      ".agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.css": "res/css/ajyal-reader.css",
-      ".agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop.js": "res/js/writing-workshop.js",
-      ".agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop.css": "res/css/writing-workshop.css",
-      ".agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop-engine.js": "res/js/writing-workshop-engine.js"
+      ".agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js": "res/js/speech-engine-router.js"
     },
-    "stage_2_planned": "move the generic player core (audio, pointers, guide, navigation, footer) into a shared file so each lesson keeps only its data and special screens",
-    "authority": "the SHARED list in scripts/sync_shared.py"
+    "stage_2_planned": "move the generic player core (audio, pointers, guide, navigation, footer) into a shared file so each lesson keeps only its data and special screens"
   },
   "roadmap": {
     "file": "ROADMAP.md",
-    "phase": "Plan 2026-12-09: A (checks + consistent rules) done in the clone, awaiting approval; next B (three lessons to 0 errors), C (new rules as drafts), D (template and automation)."
+    "phase": "Phase 2: grammar code, words and speaking step done; voice clips next. Phase 5 (automation) planned from the 2026-12-09 assessment."
   },
   "scorm": {
     "bridge": "v2.0.1",
@@ -242,30 +229,14 @@
     ]
   },
   "layout": "README.md (lessons/, design/, archive/skill-imports/, dist/); scripts/tidy-workspace.ps1 for local folders",
-  "budgets": {
-    "startup_mb": 8.0,
-    "package_mb": 60.0,
-    "timing_tolerance_s": 0.25,
-    "spec": "ARCHITECTURE.md §4.16"
-  },
-  "devices": {
-    "targets": [
-      "computers: Chrome, Edge",
-      "iPad: Safari",
-      "Android tablets: Chrome"
+  "writing_checker": {
+    "main": "Harper (harper.js WASM, Dialect.British) via res/js/vendor/harper/harper-adapter.js v1.2.0",
+    "fallback": "nspell en-GB + Ajyal rule pack (writing-workshop-engine.js) while Harper loads or if it cannot load",
+    "http": "res/js/vendor/harper/harper.wasm (fetched)",
+    "file_protocol": "res/js/vendor/harper/harper-wasm-gz.js (gzip+base64, loaded on demand, blob: URL)",
+    "used_in": [
+      "lessons/ew5-u3-writing"
     ],
-    "automated": "gate_audit.py profiles (Chromium all four; WebKit ipad + desktop-1366)",
-    "real_device_try": "one iPad + one Android tablet before first delivery",
-    "connection": "internet allowed; no screen may depend on an outside host to show its task or Continue"
-  },
-  "decisions_2026_12_09": [
-    "people in pictures: women only in hijab and modest, loose dress; otherwise scenes without women (team_engineers.jpg to be replaced)",
-    "devices: all — computers (Chrome, Edge), iPad (Safari), Android tablets",
-    "internet allowed during lessons (YouTube and the speech-model download may stay)",
-    "Noro praise: varied gestures after a right answer, never the same twice in a row; likes and stars from Noro allowed as gestures",
-    "Noro look: borderless",
-    "device testing: automated profiles + a real-device try",
-    "writing checker (Harper): load on demand",
-    "plan recorded in ROADMAP.md; Phase A first, results shown before saving"
-  ]
+    "spec": ".agents/skills/lab-module-skill/assets/writing-workshop/README.md"
+  }
 }
