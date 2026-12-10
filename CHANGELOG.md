@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-10] | Model: Claude Code | Scope: Writing Workshop — hint first, answer last
+- **Why:** Revise & Edit showed the fix (*Quick fix*) as soon as a highlight was tapped, so learners could click without noticing or repairing anything. Indirect feedback (code + clue) is kept as the default; the fix becomes the last step.
+- **Ladder (`assets/writing-workshop/writing-workshop.js`, synced to `lessons/ew5-u3-writing`):** 1) the highlight shows its code only; 2) tapping gives a short clue that never contains the fix (`clueFor()`: rule clues for every Ajyal rule, the checker's own hint only when no suggestion appears in it, a code clue for Harper lints); 3) after two tries on the same highlight (same highlight, changed words) *Show me the answer* reveals the rule and the fix. Same behaviour for Harper and nspell lints. No counters on screen.
+- **Logging:** each reveal → `onSupport` → telemetry `hint_requested` (`level: answer_revealed`, code, rule, word) in `lessons/ew5-u3-writing/res/js/lesson-player.js`; publish payload `revisionSupport` (hints opened, answers revealed, list); SCORM save point `rv`/`rvc`. Final LMS report unchanged.
+- **Docs:** PEDAGOGY global guardrail (Writing Workshop) gains the hint-first rule; writing-workshop README; STATE `writing_checker.feedback_ladder`.
+- **Verification:** Playwright (Harper on): tapping *The train take* shows *Grammar* + "Look at the verb in … one thing or more than one?" with no fix; two edits (*go*, *make*) unlock *Show me the answer*, which shows *The train makes* and fires one `answer_revealed` event; SP and Harper P clues contain no fix; 0 console errors. `sync_shared.py --check`: no drift.
+
+---
+
 ## [2026-12-10] | Model: Claude Code | Scope: Writing Workshop — Harper also runs when the lesson is opened from disk
 - **Cause:** the Revise & Edit legend in `lessons/ew5-u3-writing` showed *Offline nspell (en-GB) + Ajyal Rules* because `harper-adapter.js` returned `false` on any `file://` page (browsers block `fetch()` of a local `.wasm`), so opening `res/index.html` from the folder never tried Harper. Served over http, Harper already loaded.
 - **Fix:** new `res/js/vendor/harper/harper-wasm-gz.js` (gzip + base64 copy of the binary, ~11 MB) is loaded on demand only on `file://`, unpacked with `DecompressionStream`, and given to Harper as a `blob:` URL; `harper-adapter.js` v1.2.0 accepts `blob:`/`data:` URLs on `file://`. `harper_wasm_bg.wasm` → `harper.wasm` (the old name made harper.js probe a missing slim binary: one 404 per load). Legend now reads *Harper (en-GB) + Ajyal Rules*, *Loading Harper… (nspell meanwhile)*, or *nspell (en-GB) + Ajyal Rules*; nspell stays the fallback. `imsmanifest.xml` lists both files.

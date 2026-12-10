@@ -1338,6 +1338,17 @@
       global.WritingWorkshop.mount(host, wwCfg, {
         state: STATE.wwState,
         modelReaderCfg: modelScr ? modelScr.readerConfig : null,
+        // Revise & Edit: an answer revealed after two tries is logged for the teacher (telemetry hint_requested).
+        onSupport: (ev) => {
+          telemetry.track({
+            stage_id: scr.stage_id,
+            activity_id: scr.id,
+            objective_id: scr.objective_id,
+            action_type: 'hint_requested',
+            used_hint: true,
+            response_payload: { level: ev.level, paragraph: ev.para, code: ev.code, rule: ev.title, word: ev.word, source: ev.source }
+          });
+        },
         onPublish: (payload) => {
           STATE.wwPublished = true;
           STATE.wwPayload = payload;
@@ -1352,7 +1363,9 @@
             duration_ms: elapsedMs(scr.id),
             response_payload: {
               words: payload.analytics ? payload.analytics.words : 0,
-              topicPct: payload.analytics ? payload.analytics.topicPct : 0
+              topicPct: payload.analytics ? payload.analytics.topicPct : 0,
+              answersRevealed: payload.revisionSupport ? payload.revisionSupport.answersRevealed : 0,
+              hintsOpened: payload.revisionSupport ? payload.revisionSupport.hintsOpened : 0
             }
           });
           refreshFooterNextCue(scr);
