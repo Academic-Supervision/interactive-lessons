@@ -174,7 +174,11 @@
       ".agents/skills/lab-module-skill/scripts/scorm.js": "res/js/scorm.js",
       ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js": "res/js/lesson-kit.js",
       ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css": "res/css/lesson-kit.css",
-      ".agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js": "res/js/speech-engine-router.js"
+      ".agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js": "res/js/speech-engine-router.js",
+      ".agents/skills/lab-module-skill/assets/arabic-writing/arabic-writing-rules.js": "res/js/arabic-writing-rules.js",
+      ".agents/skills/lab-module-skill/assets/arabic-writing/arabic-writing-ladder.js": "res/js/arabic-writing-ladder.js",
+      ".agents/skills/lab-module-skill/assets/arabic-writing/arabic-writing-ladder.css": "res/css/arabic-writing-ladder.css",
+      ".agents/skills/lab-module-skill/assets/arabic-writing/arabic-spell.js": "res/js/arabic-spell.js (+ vendor/arabic-writing/ bundles)"
     },
     "stage_2_planned": "move the generic player core (audio, pointers, guide, navigation, footer) into a shared file so each lesson keeps only its data and special screens"
   },
@@ -237,6 +241,23 @@
     "used_in": [
       "lessons/ew5-u3-writing"
     ],
+    "spec": ".agents/skills/lab-module-skill/assets/writing-workshop/README.md"
+  },
+  "arabic_writing_checker": {
+    "module": ".agents/skills/lab-module-skill/assets/arabic-writing/",
+    "version": "1.0.0",
+    "spec": "ARCHITECTURE.md §4.18",
+    "pedagogy": "PEDAGOGY global guardrail: Arabic writing feedback",
+    "spelling": "Hunspell 1.7 WASM + Ayaspell (MPL-1.1), offline",
+    "codes": [
+      "إملاء",
+      "همزة",
+      "ترقيم",
+      "نحو"
+    ],
+    "online_layer": "interface only (Gemini via Supabase Edge Function planned)",
+    "pilot": "assets/arabic-writing/demo/index.html",
+    "used_in": []
     "spec": ".agents/skills/lab-module-skill/assets/writing-workshop/README.md",
     "feedback_ladder": "code only -> clue on tap (no fix) -> answer after 2 tries, logged (telemetry hint_requested, payload revisionSupport)"
   }

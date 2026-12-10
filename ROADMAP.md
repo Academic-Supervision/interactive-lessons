@@ -67,6 +67,12 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 - [ ] Apply the same fixes to `ew5-u3-reading` (2026-12-02 lint: 56 errors, 47 warnings; its right answers are usually the longest option).
 - [ ] Decide with the user on stage 2 of shared code: move the generic player core out of each `lesson-player.js`.
 
+## Arabic writing checker (2026-12-10)
+- [x] Offline tiers: Ayaspell spelling (Hunspell WASM) + Ajyal rules for punctuation, hamza, ة/ه, ى/ي, ا الفارقة, tanween, اللام الشمسية and narrow grammar, on the hint-first ladder (`assets/arabic-writing/`, ARCHITECTURE §4.18). Pilot page only.
+- [ ] First Arabic writing lesson uses it (which lesson: to be chosen by the user); real-device try on iPad Safari (needs 16.4+).
+- [ ] Online layer for deeper grammar: Supabase Edge Function holding the school's Gemini key, returning issues in the module's shape (interface ready: `registerOnlineLayer`).
+- [ ] Collect real pupils' paragraphs (anonymised) to widen the test corpus and tune the rules.
+
 ## Phase 4 — LMS (WordPress)
 - [ ] Identify the SCORM plugin (WordPress admin → Plugins, or its folder `wp-content/plugins/<name>`).
 - [ ] Read its code: does it keep `cmi.objectives`? How often does it save, and how does it store results?
