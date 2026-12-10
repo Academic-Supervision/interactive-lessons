@@ -1,0 +1,11 @@
+/* Arabic — subject colour for the Ajyal Lesson Frame v1.0.0
+   (source: subjects/arabic/theme/lesson-theme.css; copied only into Arabic lessons by scripts/sync_shared.py).
+   A subject changes these five values and nothing else (ARCHITECTURE §4.19). Contrast on white: --lf-primary at least 4.5:1 (buttons), --lf-primary-ink at least 7:1 (text).
+   Arabic pages also set <html lang="ar" dir="rtl">: the frame then switches to the Arabic type stack and mirrors itself. */
+:root {
+  --lf-primary: #a8441a;       /* warm terracotta, from the school red, calmed */
+  --lf-primary-ink: #7d3010;
+  --lf-primary-soft: #f8e9e1;
+  --lf-primary-tint: #fdf7f3;
+  --lf-on-primary: #ffffff;
+}

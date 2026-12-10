@@ -3236,7 +3236,8 @@
 
     const stageEl = body.querySelector('#ssStage');
     const fitLines = () => {
-      let fs = Math.min(42, Math.max(28, Math.round(global.innerWidth * 0.031)));
+      const canvasW = global.LessonFrame ? global.LessonFrame.width : global.innerWidth;
+      let fs = Math.min(42, Math.max(28, Math.round(canvasW * 0.031)));
       const lineEls = Array.from(body.querySelectorAll('.ss-line'));
       const over = () => lineEls.some((l) => l.scrollWidth > l.clientWidth + 1);
       stageEl.style.setProperty('--ss-font', fs + 'px');
@@ -6101,6 +6102,8 @@
     card.dataset.screenId = scr.id;
     card.dataset.screenType = scr.type;
     card.dataset.pathType = pathType;
+    // Lesson Frame (ARCHITECTURE §4.19): every screen is a slide of one registered template; a screen may name its own (`template:`).
+    if (global.LessonFrame) global.LessonFrame.apply(card, global.LessonFrame.templateFor(scr.type, scr.template), { animate: false });
     card.innerHTML = '';
     const body = document.createElement('div');
     body.className = 'screen-body';
@@ -6229,6 +6232,7 @@
     }
 
     renderTelemetryDrawer();
+    if (global.LessonFrame && global.LessonFrame.autoFit) global.LessonFrame.autoFit(body);
     choreographFirstEntrance(scr, body);
     holdForIntro();
     triggerScreenGuide(scr, false);
@@ -6251,6 +6255,7 @@
   }
 
   function init() {
+    if (global.LessonFrame) global.LessonFrame.mount({ stage: '#lfStage' });
     const fsBtnInit = document.getElementById('fsToggleBtn');
     if (fsBtnInit) fsBtnInit.onclick = () => { if (fsElement()) exitFullscreen(); else enterFullscreen(); };
     // PEDAGOGY A6: results, telemetry drawer and DB report are for the teacher only (open with ?teacher=1).

@@ -56,7 +56,10 @@ PROBE = r"""() => {
     return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && r.bottom <= vh + 1 && r.top >= -1 && r.right <= vw + 1; };
   const foot = card && card.querySelector('.card-footer');
   const next = foot && (foot.querySelector('.next-wrap button') || foot.querySelector('button.btn-primary'));
-  return { id, scroll: doc.scrollHeight - vh, sideways: doc.scrollWidth - vw,
+  // Lesson Frame (ARCHITECTURE §4.19): the canvas never scrolls, so content that does not fit scrolls inside the card body instead.
+  const body = card && card.querySelector('.screen-body');
+  const inner = body && getComputedStyle(body).overflowY !== 'visible' ? body.scrollHeight - body.clientHeight : 0;
+  return { id, scroll: doc.scrollHeight - vh, inner, sideways: doc.scrollWidth - vw,
            footer: !!foot, footerVisible: visible(foot), next: !!next, nextVisible: visible(next) };
 }"""
 
@@ -78,6 +81,8 @@ def check(where, sid, p, phase=''):
     tag = f' ({phase})' if phase else ''
     if p['scroll'] > 1:
         report('error', where, sid, f'scrolls {p["scroll"]} px{tag}')
+    if p.get('inner', 0) > 2:
+        report('error', where, sid, f'card content scrolls {p["inner"]} px{tag}')
     if p['sideways'] > 1:
         report('error', where, sid, f'scrolls sideways {p["sideways"]} px{tag}')
     if p['footer'] and not p['footerVisible']:

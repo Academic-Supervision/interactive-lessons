@@ -67,6 +67,13 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 - [ ] Apply the same fixes to `ew5-u3-reading` (2026-12-02 lint: 56 errors, 47 warnings; its right answers are usually the longest option).
 - [ ] Decide with the user on stage 2 of shared code: move the generic player core out of each `lesson-player.js`.
 
+## Visual identity — Lesson Frame (2026-12-10, pilot)
+- [x] Shared Lesson Frame: fixed 16:9 canvas, tokens, header/progress/footer, nine registered templates, subject colours (English blue, Arabic terracotta), showcase page in English and Arabic (RTL), *Adding a template* guide.
+- [x] Pilot on `ew5-u3-grammar`: all 44 screens now the same size (1302 × 641 card inside the canvas), one title place, one button family.
+- [ ] User review of the showcase and the pilot lesson; then apply to `ew5-u3-reading` and `ew5-u3-writing` (a `frame-bridge.css` each).
+- [ ] Bundle an Arabic web font (OFL) for offline lessons before the first Arabic lesson.
+- [ ] Decide whether learner text on 1024 × 768 tablets (canvas at 75 %) needs a larger `--lf-fs-body`.
+
 ## Arabic writing checker (2026-12-10)
 - [x] Offline tiers: Ayaspell spelling (Hunspell WASM) + Ajyal rules for punctuation, hamza, ة/ه, ى/ي, ا الفارقة, tanween, اللام الشمسية and narrow grammar, on the hint-first ladder (`subjects/arabic/components/arabic-writing/`, ARCHITECTURE §4.18). Pilot page only.
 - [ ] First Arabic writing lesson uses it (which lesson: to be chosen by the user); real-device try on iPad Safari (needs 16.4+).

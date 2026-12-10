@@ -114,7 +114,7 @@ body {
 }
 
 .app-shell {
-  min-height: 100vh;
+  min-height: calc(100 * var(--lf-vh, 1vh));
   display: flex;
   flex-direction: column;
 }
@@ -123,7 +123,7 @@ body {
 .top-bar {
   background: linear-gradient(135deg, var(--navy-dark), var(--navy));
   color: #fff;
-  padding: 9px clamp(14px, 2.5vw, 28px);
+  padding: 9px clamp(14px, calc(2.5 * var(--lf-vw, 1vw)), 28px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -147,7 +147,7 @@ body {
 }
 
 .brand-meta h1 {
-  font-size: clamp(0.95rem, 1.15vw, 1.15rem);
+  font-size: clamp(0.95rem, calc(1.15 * var(--lf-vw, 1vw)), 1.15rem);
   margin: 0;
   font-weight: 800;
 }
@@ -213,11 +213,11 @@ body {
 .progress-strip {
   background: #fff;
   border-bottom: 1px solid var(--border);
-  padding: 7px clamp(14px, 2.5vw, 28px);
+  padding: 7px clamp(14px, calc(2.5 * var(--lf-vw, 1vw)), 28px);
 }
 
 .progress-inner {
-  max-width: min(94vw, 1360px);
+  max-width: min(calc(94 * var(--lf-vw, 1vw)), 1360px);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -257,9 +257,9 @@ body {
 /* Fluid Widescreen Stage */
 .main-stage {
   width: 100%;
-  max-width: min(95vw, 1360px);
+  max-width: min(calc(95 * var(--lf-vw, 1vw)), 1360px);
   margin: 0 auto;
-  padding: clamp(10px, 1.5vh, 20px) clamp(12px, 2vw, 28px);
+  padding: clamp(10px, calc(1.5 * var(--lf-vh, 1vh)), 20px) clamp(12px, calc(2 * var(--lf-vw, 1vw)), 28px);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -272,8 +272,8 @@ body {
   border: 1px solid var(--border);
   border-top: 5px solid var(--blue);
   box-shadow: var(--shadow);
-  padding: clamp(18px, 2.2vw, 34px) clamp(20px, 3vw, 46px);
-  min-height: clamp(460px, 70vh, 720px);
+  padding: clamp(18px, calc(2.2 * var(--lf-vw, 1vw)), 34px) clamp(20px, calc(3 * var(--lf-vw, 1vw)), 46px);
+  min-height: clamp(460px, calc(70 * var(--lf-vh, 1vh)), 720px);
   flex: 0 1 auto;
   display: flex;
   flex-direction: column;
@@ -322,7 +322,7 @@ body {
   background: var(--blue-soft);
   color: var(--blue);
   font-weight: 800;
-  font-size: clamp(0.76rem, 0.9vw, 0.9rem);
+  font-size: clamp(0.76rem, calc(0.9 * var(--lf-vw, 1vw)), 0.9rem);
   padding: 4px 13px;
   border-radius: 999px;
 }
@@ -335,14 +335,14 @@ body {
 .stage-badge.badge-core { background: var(--blue-soft); color: var(--blue); }
 
 .cue-pill {
-  font-size: clamp(0.78rem, 0.95vw, 0.94rem);
+  font-size: clamp(0.78rem, calc(0.95 * var(--lf-vw, 1vw)), 0.94rem);
   font-weight: 700;
   color: var(--muted);
 }
 
 .screen-title {
   margin: 0 0 12px;
-  font-size: clamp(1.32rem, 2vw, 1.95rem);
+  font-size: clamp(1.32rem, calc(2 * var(--lf-vw, 1vw)), 1.95rem);
   font-weight: 800;
   color: var(--navy);
   line-height: 1.22;
@@ -387,7 +387,7 @@ body {
 .hero-layout {
   display: grid;
   grid-template-columns: 1.45fr 1fr;
-  gap: clamp(16px, 2.5vw, 34px);
+  gap: clamp(16px, calc(2.5 * var(--lf-vw, 1vw)), 34px);
   align-items: center;
 }
 
@@ -436,7 +436,7 @@ body {
   border: 2px solid #ffd452;
   border-radius: 999px;
   padding: 5px 12px;
-  font-size: clamp(0.74rem, 0.9vw, 0.88rem);
+  font-size: clamp(0.74rem, calc(0.9 * var(--lf-vw, 1vw)), 0.88rem);
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
@@ -465,7 +465,7 @@ body {
   color: #fff;
   padding: 9px 14px;
   border-radius: 12px;
-  font-size: clamp(0.88rem, 1.05vw, 1.04rem);
+  font-size: clamp(0.88rem, calc(1.05 * var(--lf-vw, 1vw)), 1.04rem);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -489,7 +489,7 @@ body {
 }
 
 .hero-title {
-  font-size: clamp(1.75rem, 2.8vw, 2.65rem);
+  font-size: clamp(1.75rem, calc(2.8 * var(--lf-vw, 1vw)), 2.65rem);
   font-weight: 900;
   color: var(--navy);
   margin: 0;
@@ -497,7 +497,7 @@ body {
 }
 
 .hero-sub {
-  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+  font-size: clamp(1.05rem, calc(1.35 * var(--lf-vw, 1vw)), 1.35rem);
   font-weight: 700;
   color: var(--crimson);
   margin: 0;
@@ -544,7 +544,7 @@ body {
   border: 1.5px solid rgba(247, 216, 114, 0.92);
   border-radius: 999px;
   padding: 2px 7px;
-  font-size: clamp(0.48rem, 0.68vw, 0.72rem);
+  font-size: clamp(0.48rem, calc(0.68 * var(--lf-vw, 1vw)), 0.72rem);
   font-weight: 800;
   color: #fff8d6;
   white-space: nowrap;
@@ -597,7 +597,7 @@ body {
   margin-bottom: 1px;
 }
 .situation-float-line {
-  font-size: clamp(0.84rem, 1.05vw, 1.04rem);
+  font-size: clamp(0.84rem, calc(1.05 * var(--lf-vw, 1vw)), 1.04rem);
   font-weight: 700;
   color: #f8fafc;
   line-height: 1.3;
@@ -606,7 +606,7 @@ body {
 .situation-split {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
-  gap: clamp(14px, 1.8vw, 24px);
+  gap: clamp(14px, calc(1.8 * var(--lf-vw, 1vw)), 24px);
   align-items: center;
 }
 
@@ -626,7 +626,7 @@ body {
   background: #f7faff;
   border: 2px solid var(--border);
   border-radius: 14px;
-  padding: clamp(7px, 0.8vw, 10px) clamp(10px, 1.15vw, 14px);
+  padding: clamp(7px, calc(0.8 * var(--lf-vw, 1vw)), 10px) clamp(10px, calc(1.15 * var(--lf-vw, 1vw)), 14px);
   cursor: pointer;
   transition: transform 180ms var(--ease-out), opacity 200ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 180ms var(--ease-out);
   text-align: left;
@@ -683,7 +683,7 @@ body {
 
 .speech-card p {
   margin: 0;
-  font-size: clamp(0.86rem, 1.02vw, 1.05rem);
+  font-size: clamp(0.86rem, calc(1.02 * var(--lf-vw, 1vw)), 1.05rem);
   font-weight: 700;
   color: var(--navy);
   line-height: 1.28;
@@ -703,7 +703,7 @@ body {
 .sign-split {
   display: grid;
   grid-template-columns: 1fr 1.25fr;
-  gap: clamp(16px, 2.2vw, 28px);
+  gap: clamp(16px, calc(2.2 * var(--lf-vw, 1vw)), 28px);
   align-items: center;
 }
 
@@ -728,7 +728,7 @@ body {
   border: 1.5px solid rgba(255, 212, 82, 0.55);
   border-radius: 6px;
   padding: 3px 6px;
-  font-size: clamp(0.56rem, 0.68vw, 0.72rem);
+  font-size: clamp(0.56rem, calc(0.68 * var(--lf-vw, 1vw)), 0.72rem);
   font-weight: 700;
   line-height: 1.24;
   cursor: pointer;
@@ -804,7 +804,7 @@ body {
 }
 
 .bridge-callout-text {
-  font-size: clamp(0.78rem, 0.94vw, 0.94rem);
+  font-size: clamp(0.78rem, calc(0.94 * var(--lf-vw, 1vw)), 0.94rem);
   font-weight: 700;
   color: var(--navy);
   margin-top: 2px;
@@ -845,10 +845,10 @@ body {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  padding: 4px clamp(9px, 1.05vw, 14px);
+  padding: 4px clamp(9px, calc(1.05 * var(--lf-vw, 1vw)), 14px);
   border-radius: 10px;
   font-weight: 800;
-  font-size: clamp(0.9rem, 1.15vw, 1.24rem);
+  font-size: clamp(0.9rem, calc(1.15 * var(--lf-vw, 1vw)), 1.24rem);
   transition: transform 240ms var(--ease-out), opacity 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
 }
 
@@ -922,7 +922,7 @@ body {
   height: 36px;
   padding: 0 8px;
   border-radius: 8px;
-  font-size: clamp(1.1rem, 1.38vw, 1.44rem);
+  font-size: clamp(1.1rem, calc(1.38 * var(--lf-vw, 1vw)), 1.44rem);
   font-weight: 900;
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
@@ -1035,7 +1035,7 @@ body {
   max-width: min(100%, 840px);
   margin: 0 auto;
   aspect-ratio: 16 / 9;
-  max-height: 52vh;
+  max-height: calc(52 * var(--lf-vh, 1vh));
   border-radius: 18px;
   overflow: hidden;
   border: 2.5px solid var(--navy);
@@ -1110,7 +1110,7 @@ body {
   padding: 10px 18px;
   background: linear-gradient(transparent, rgba(7, 15, 32, 0.92));
   color: #fff;
-  font-size: clamp(1rem, 1.35vw, 1.38rem);
+  font-size: clamp(1rem, calc(1.35 * var(--lf-vw, 1vw)), 1.38rem);
   font-weight: 800;
   text-align: center;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
@@ -1285,7 +1285,7 @@ body {
   border: 2px solid #c6d6ef;
   background: #fff;
   color: var(--navy);
-  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  font-size: clamp(1rem, calc(1.25 * var(--lf-vw, 1vw)), 1.2rem);
   font-weight: 800;
   padding: 7px 14px;
   border-radius: 10px;
@@ -1354,7 +1354,7 @@ body {
 .tun-col-hdr {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(10px, 1.3vw, 18px);
+  gap: clamp(10px, calc(1.3 * var(--lf-vw, 1vw)), 18px);
   margin-bottom: 6px;
 }
 
@@ -1423,7 +1423,7 @@ body {
 .yt-split {
   display: grid;
   grid-template-columns: 1.32fr 1fr;
-  gap: clamp(14px, 2vw, 24px);
+  gap: clamp(14px, calc(2 * var(--lf-vw, 1vw)), 24px);
   align-items: start;
 }
 
@@ -1475,15 +1475,15 @@ body {
   background: #f4f8ff;
   border-left: 5px solid var(--blue);
   border-radius: 12px;
-  padding: clamp(10px, 1.3vw, 16px);
-  font-size: clamp(1.02rem, 1.3vw, 1.3rem);
+  padding: clamp(10px, calc(1.3 * var(--lf-vw, 1vw)), 16px);
+  font-size: clamp(1.02rem, calc(1.3 * var(--lf-vw, 1vw)), 1.3rem);
   font-weight: 700;
   color: var(--navy);
   margin-bottom: 14px;
 }
 
 .q-prompt-lg {
-  font-size: clamp(1.22rem, 1.85vw, 1.85rem);
+  font-size: clamp(1.22rem, calc(1.85 * var(--lf-vw, 1vw)), 1.85rem);
   font-weight: 800;
   color: var(--navy);
   margin: 0 0 16px;
@@ -1504,8 +1504,8 @@ body {
   background: #fff;
   border: 2px solid var(--border);
   border-radius: 14px;
-  padding: clamp(12px, 1.25vw, 18px) clamp(15px, 1.7vw, 22px);
-  font-size: clamp(1.02rem, 1.28vw, 1.32rem);
+  padding: clamp(12px, calc(1.25 * var(--lf-vw, 1vw)), 18px) clamp(15px, calc(1.7 * var(--lf-vw, 1vw)), 22px);
+  font-size: clamp(1.02rem, calc(1.28 * var(--lf-vw, 1vw)), 1.32rem);
   font-weight: 700;
   color: var(--text);
   cursor: pointer;
@@ -1552,7 +1552,7 @@ body {
   margin-top: 12px;
   border-radius: 12px;
   padding: 11px 15px;
-  font-size: clamp(0.92rem, 1.1vw, 1.08rem);
+  font-size: clamp(0.92rem, calc(1.1 * var(--lf-vw, 1vw)), 1.08rem);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -1575,7 +1575,7 @@ body {
 .mcq-split {
   display: grid;
   grid-template-columns: 1.06fr 1fr;
-  gap: clamp(14px, 2vw, 26px);
+  gap: clamp(14px, calc(2 * var(--lf-vw, 1vw)), 26px);
   align-items: center;
 }
 
@@ -1583,7 +1583,7 @@ body {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: min(44vh, 338px);
+  max-height: min(calc(44 * var(--lf-vh, 1vh)), 338px);
   border-radius: 16px;
   overflow: hidden;
   border: 2px solid var(--navy);
@@ -1637,7 +1637,7 @@ body {
 }
 
 .mcq-split .q-prompt-lg {
-  font-size: clamp(1.12rem, 1.52vw, 1.52rem);
+  font-size: clamp(1.12rem, calc(1.52 * var(--lf-vw, 1vw)), 1.52rem);
   margin: 0 0 10px;
 }
 
@@ -1646,8 +1646,8 @@ body {
 }
 
 .mcq-split .opt-btn {
-  padding: clamp(9px, 0.95vw, 13px) clamp(12px, 1.25vw, 17px);
-  font-size: clamp(0.96rem, 1.15vw, 1.18rem);
+  padding: clamp(9px, calc(0.95 * var(--lf-vw, 1vw)), 13px) clamp(12px, calc(1.25 * var(--lf-vw, 1vw)), 17px);
+  font-size: clamp(0.96rem, calc(1.15 * var(--lf-vw, 1vw)), 1.18rem);
 }
 
 .mcq-split .context-banner {
@@ -1666,7 +1666,7 @@ body {
   background: #f5f9ff;
   border: 1.5px solid var(--border);
   border-radius: 16px;
-  padding: clamp(12px, 1.5vw, 20px);
+  padding: clamp(12px, calc(1.5 * var(--lf-vw, 1vw)), 20px);
   margin-bottom: 16px;
 }
 
@@ -1680,10 +1680,10 @@ body {
   border: 1.5px solid var(--border);
   background: #fbfcff;
   border-radius: 13px;
-  padding: clamp(10px, 1.2vw, 15px);
+  padding: clamp(10px, calc(1.2 * var(--lf-vw, 1vw)), 15px);
   cursor: pointer;
   text-align: left;
-  font-size: clamp(0.96rem, 1.15vw, 1.16rem);
+  font-size: clamp(0.96rem, calc(1.15 * var(--lf-vw, 1vw)), 1.16rem);
   font-weight: 700;
   color: var(--navy);
   transition: transform 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
@@ -1720,7 +1720,7 @@ body {
   border-radius: 10px;
   border: 1.5px solid var(--border);
   background: #fff;
-  font-size: clamp(0.84rem, 0.98vw, 0.98rem);
+  font-size: clamp(0.84rem, calc(0.98 * var(--lf-vw, 1vw)), 0.98rem);
   font-weight: 700;
   cursor: pointer;
   transition: transform 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
@@ -1785,7 +1785,7 @@ body {
   border: 1.5px solid #c0d2ef;
   border-radius: 11px;
   padding: 9px 16px;
-  font-size: clamp(0.98rem, 1.18vw, 1.18rem);
+  font-size: clamp(0.98rem, calc(1.18 * var(--lf-vw, 1vw)), 1.18rem);
   font-weight: 700;
   cursor: pointer;
   transition: transform 130ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), opacity 140ms var(--ease-out);
@@ -1812,7 +1812,7 @@ body {
   border: 2px solid var(--blue);
   border-radius: 16px;
   padding: 14px 18px;
-  font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+  font-size: clamp(1.05rem, calc(1.3 * var(--lf-vw, 1vw)), 1.3rem);
   font-weight: 800;
   color: var(--navy);
   display: flex;
@@ -1827,7 +1827,7 @@ body {
   background: #f5f9ff;
   border: 2px solid #bfd3f4;
   border-radius: 18px;
-  padding: clamp(12px, 1.4vw, 18px);
+  padding: clamp(12px, calc(1.4 * var(--lf-vw, 1vw)), 18px);
   margin-bottom: 14px;
 }
 
@@ -1903,7 +1903,7 @@ body {
   gap: 7px;
   align-items: center;
   font-weight: 800;
-  font-size: clamp(0.96rem, 1.15vw, 1.15rem);
+  font-size: clamp(0.96rem, calc(1.15 * var(--lf-vw, 1vw)), 1.15rem);
 }
 
 /* High-Level Writer's Studio (scr_hots_create) */
@@ -1990,7 +1990,7 @@ body {
   background: #f5fdf9;
   border: 2px solid #86efac;
   border-radius: 18px;
-  padding: clamp(16px, 2vw, 26px);
+  padding: clamp(16px, calc(2 * var(--lf-vw, 1vw)), 26px);
 }
 
 .remedial-split {
@@ -2045,8 +2045,8 @@ body {
 .finale-celebrate-canvas {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
+  width: calc(100 * var(--lf-vw, 1vw));
+  height: calc(100 * var(--lf-vh, 1vh));
   pointer-events: none;
   z-index: 65;
 }
@@ -2107,7 +2107,7 @@ body {
   border: none;
   border-radius: 12px;
   padding: 11px 22px;
-  font-size: clamp(0.94rem, 1.08vw, 1.08rem);
+  font-size: clamp(0.94rem, calc(1.08 * var(--lf-vw, 1vw)), 1.08rem);
   font-weight: 800;
   cursor: pointer;
   transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), filter 160ms var(--ease-out);
@@ -2115,7 +2115,7 @@ body {
 
 .btn-lg {
   padding: 14px 32px;
-  font-size: clamp(1.05rem, 1.25vw, 1.25rem);
+  font-size: clamp(1.05rem, calc(1.25 * var(--lf-vw, 1vw)), 1.25rem);
   border-radius: 14px;
   box-shadow: 0 6px 18px rgba(10, 21, 68, 0.22);
 }
@@ -2192,9 +2192,9 @@ body {
   position: fixed;
   top: 0;
   left: 0;
-  height: 100vh;
+  height: calc(100 * var(--lf-vh, 1vh));
   width: 450px;
-  max-width: 94vw;
+  max-width: calc(94 * var(--lf-vw, 1vw));
   background: #0f1b33;
   color: #e8eefb;
   z-index: 95;
@@ -2231,46 +2231,9 @@ body {
   .td-btn:hover { background: rgba(255, 255, 255, 0.2); }
 }
 
-@media (max-width: 920px) {
-  .hero-layout,
-  .situation-split,
-  .sign-split,
-  .machine-studio,
-  .yt-split,
-  .tunnel-lab-grid,
-  .mcq-split,
-  .remedial-split,
-  .hots-steps-grid,
-  .formula-slots-row {
-    grid-template-columns: 1fr;
-  }
-  .situation-float-bar {
-    position: static;
-    margin-top: 8px;
-    border-radius: 14px;
-  }
+/* lesson-frame: the old narrow-window rule (max-width: 920px) is gone — the 16:9 canvas keeps one layout on every screen */
 
-  .bridge-callout-card {
-    position: static;
-    max-width: 100%;
-    margin-top: 8px;
-  }
-  .bridge-detail-pin { display: none; }
-
-}
-
-@media (max-width: 700px) {
-  .match-grid,
-  .v3-grid-6,
-  .create-cards,
-  .sorter-buckets {
-    grid-template-columns: 1fr;
-  }
-  .screen-card { min-height: auto; padding: 16px 14px; }
-  .sign-hotspot span { font-size: 0.45rem; padding: 1px 4px; }
-  .hand-cue { top: 30% !important; }
-  .hand-cue .ptr-img { width: 30px; height: 21px; }
-}
+/* lesson-frame: the old narrow-window rule (max-width: 700px) is gone — the 16:9 canvas keeps one layout on every screen */
 
 .feedback-box {
   animation: feedbackIn 160ms var(--ease-out);
@@ -2482,22 +2445,14 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .recheck-topic { font-weight: 800; color: #7c4504; background: var(--amber-soft); border-radius: 999px; padding: 4px 12px; align-self: flex-start; font-size: 0.9rem; }
 .value-sign { display: inline-block; margin-bottom: 8px; background: #fff3c4; color: #5c4200; border: 2px solid #e3b23c; border-radius: 10px; padding: 6px 12px; font-weight: 800; }
 
-@media (max-width: 1100px) {
-  .fac-layout { grid-template-columns: minmax(0, 1fr) 196px; gap: 10px; }
-  .fac-chip { min-height: 36px; font-size: 0.86rem; padding: 5px 6px; }
-  .fac-slot { font-size: 1.02rem; }
-  .fac-list { font-size: 0.88rem; }
-}
-@media (max-width: 860px) {
-  .fac-layout { grid-template-columns: 1fr; }
-}
+/* lesson-frame: the old narrow-window rule (max-width: 1100px) is gone — the 16:9 canvas keeps one layout on every screen */
+/* lesson-frame: the old narrow-window rule (max-width: 860px) is gone — the 16:9 canvas keeps one layout on every screen */
 
 /* Short landscape screens (1366x768 laptops, 1024x768 tablets): keep every screen scroll-free (PEDAGOGY A4) */
-@media (max-height: 820px) {
+/* lesson-frame: the canvas is 768 px high, so the short-screen fit now always applies */
   .main-stage { padding-top: 6px; padding-bottom: 6px; }
-  .screen-card { padding-top: 14px; padding-bottom: 10px; }
-  .card-footer { margin-top: 6px; padding-top: 8px; }
-}
+.screen-card { padding-top: 14px; padding-bottom: 10px; }
+.card-footer { margin-top: 6px; padding-top: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .machine-chamber.spotlight .machine-track .m-block,
   .machine-chamber.spotlight .forge-assembly,
@@ -2537,7 +2492,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 /* ---- Sign slide: continuous zoom to a readable board ---- */
 .sz-stage {
   position: relative;
-  height: clamp(300px, calc(100vh - 322px), 640px); /* v2.4: room for the task line */
+  height: clamp(300px, calc(calc(100 * var(--lf-vh, 1vh)) - 322px), 640px); /* v2.4: room for the task line */
   border-radius: 20px;
   overflow: hidden;
   background: #cfe0ef;
@@ -2643,7 +2598,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .cc-wrap {
   max-width: 980px;
   margin: 0 auto;
-  min-height: calc(100vh - 330px);
+  min-height: calc(calc(100 * var(--lf-vh, 1vh)) - 330px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2708,7 +2663,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  max-height: calc(100vh - 340px);
+  max-height: calc(calc(100 * var(--lf-vh, 1vh)) - 340px);
   object-fit: cover;
   border-radius: 20px;
   box-shadow: 0 1px 2px rgba(10, 21, 68, 0.08), 0 14px 32px rgba(10, 21, 68, 0.14);
@@ -2716,7 +2671,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .has-photo .cc-strip { align-self: stretch; justify-content: space-between; }
 .has-photo .cc-context { align-self: flex-start; }
 .has-photo .cc-card { min-height: 150px; }
-.cc-sentence { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.cc-sentence { font-size: clamp(1.8rem, calc(3 * var(--lf-vw, 1vw)), 2.5rem); font-weight: 600; line-height: 1.25; white-space: nowrap; }
 .rp-blank { color: #9aa6bd; letter-spacing: 0.1em; }
 .rp-blank-err { color: #c4253f; }
 .rp-blank-err .kw { text-decoration: line-through; text-decoration-thickness: 3px; }
@@ -2740,7 +2695,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .cc-question {
   margin: 0;
   text-align: center;
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-size: clamp(1.6rem, calc(2.6 * var(--lf-vw, 1vw)), 2.1rem);
   font-weight: 700;
   color: var(--navy);
 }
@@ -2770,7 +2725,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .cc-card:disabled { cursor: default; }
 .cc-icon { width: 64px; height: 64px; border-radius: 18px; background: #f1f5fd; color: #1d3f8f; display: grid; place-items: center; }
 .cc-icon svg { width: 38px; height: 38px; }
-.cc-label { font-size: clamp(1.25rem, 1.9vw, 1.55rem); font-weight: 600; line-height: 1.25; text-align: center; }
+.cc-label { font-size: clamp(1.25rem, calc(1.9 * var(--lf-vw, 1vw)), 1.55rem); font-weight: 600; line-height: 1.25; text-align: center; }
 .cc-note { font-size: 1rem; font-weight: 500; line-height: 1.35; text-align: center; max-width: 34ch; }
 .cc-card.is-right { border-color: var(--emerald); background: var(--emerald-soft); }
 .cc-card.is-right .cc-icon { background: #ffffff; color: var(--emerald); }
@@ -2878,16 +2833,13 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
   justify-content: space-between;
   gap: 18px;
 }
-.ss-caption { margin: 0; font-size: clamp(1.15rem, 1.7vw, 1.4rem); font-weight: 600; color: var(--navy); }
+.ss-caption { margin: 0; font-size: clamp(1.15rem, calc(1.7 * var(--lf-vw, 1vw)), 1.4rem); font-weight: 600; color: var(--navy); }
 .ss-controls { display: flex; align-items: center; gap: 18px; flex: none; }
 .ss-dots { display: flex; gap: 8px; }
 .ss-dot-i { width: 10px; height: 10px; border-radius: 50%; background: #d8e0ee; transition: background-color 220ms var(--ease-strong), transform 220ms var(--ease-strong); }
 .ss-dot-i.on { background: var(--blue); }
 .ss-controls .btn { min-height: 52px; padding: 0 24px; font-size: 1.05rem; }
-@media (max-width: 1100px) {
-  .ss-row { grid-template-columns: 78px minmax(0, 1fr) 52px; gap: 10px; }
-  .ss-stage { padding: 20px 20px 16px; }
-}
+/* lesson-frame: the old narrow-window rule (max-width: 1100px) is gone — the 16:9 canvas keeps one layout on every screen */
 
 /* ---- Mission map: four stops instead of "Step x / N" ---- */
 .mmap { position: relative; flex: 1; height: 30px; margin: 0 34px 0 22px; }
@@ -2958,7 +2910,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .sp-check-q { font-size: 1.15rem; font-weight: 600; color: var(--navy); margin-right: 6px; }
 .sp-privacy { margin: 0; text-align: center; font-size: 0.85rem; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .sp-mic.is-rec { animation: none; } }
-@media (max-width: 900px) { .sp-grid { grid-template-columns: 1fr; gap: 10px; } }
+/* lesson-frame: the old narrow-window rule (max-width: 900px) is gone — the 16:9 canvas keeps one layout on every screen */
 
 /* =====================================================================
    v2.1 Type floor (PEDAGOGY A9) — sizes at a 1366 × 768 screen:
@@ -2969,8 +2921,8 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
    Checked by the type audit in the test harness (scripts/type-audit). Keep this block last.
    ===================================================================== */
 :root {
-  --fs-en: clamp(22px, 1.76vw, 24px);
-  --fs-en-lg: clamp(26px, 2.1vw, 30px);
+  --fs-en: clamp(22px, calc(1.76 * var(--lf-vw, 1vw)), 24px);
+  --fs-en-lg: clamp(26px, calc(2.1 * var(--lf-vw, 1vw)), 30px);
   --fs-label: 18px;
   --fs-meta: 14px;
 }
@@ -3083,11 +3035,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .screen-card .formula-slot-box { min-height: 58px; }
 .screen-card .fac-col { gap: 6px; }
 .screen-card .fac-chip { min-height: 42px; padding: 4px 12px; }
-@media (max-width: 1100px) {
-  .screen-card .tunnel-lab-grid { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr); gap: 16px; }
-  .screen-card .match-item { padding: 10px 12px; }
-  .screen-card .screen-title { margin-bottom: 8px; }
-}
+/* lesson-frame: the old narrow-window rule (max-width: 1100px) is gone — the 16:9 canvas keeps one layout on every screen */
 .screen-card .type-input { font-size: var(--fs-en-lg); width: 190px; }
 .screen-card .type-letter-hint { font-size: var(--fs-label); }
 
@@ -3317,7 +3265,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(14px, 2.6vw, 28px);
+  padding: clamp(14px, calc(2.6 * var(--lf-vw, 1vw)), 28px);
   background: radial-gradient(circle at 50% 48%, rgba(12, 34, 24, 0.28) 0%, rgba(8, 22, 18, 0.62) 100%);
   opacity: 0;
   pointer-events: none;
@@ -3335,7 +3283,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
   border: 4px solid #d4b46c;
   border-radius: 20px;
   box-shadow: 0 22px 48px rgba(6, 20, 15, 0.55), inset 0 0 0 2px rgba(246, 223, 152, 0.28);
-  padding: clamp(16px, 2.2vw, 24px) clamp(18px, 2.6vw, 28px);
+  padding: clamp(16px, calc(2.2 * var(--lf-vw, 1vw)), 24px) clamp(18px, calc(2.6 * var(--lf-vw, 1vw)), 28px);
   color: #ffffff;
   transform: scale(0.92);
   transition: transform 360ms var(--ease-out);
@@ -3347,7 +3295,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 
 .trip-sign-crest {
   text-align: center;
-  font-size: clamp(0.95rem, 1.45vw, 1.2rem);
+  font-size: clamp(0.95rem, calc(1.45 * var(--lf-vw, 1vw)), 1.2rem);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -3357,7 +3305,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 
 .trip-sign-subhead {
   text-align: center;
-  font-size: clamp(0.86rem, 1.1vw, 1rem);
+  font-size: clamp(0.86rem, calc(1.1 * var(--lf-vw, 1vw)), 1rem);
   font-weight: 700;
   color: #bfe8d8;
   margin-bottom: 14px;
@@ -3399,7 +3347,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 }
 
 .trip-sign-lines .sz-text {
-  font-size: clamp(1rem, 1.55vw, 1.32rem);
+  font-size: clamp(1rem, calc(1.55 * var(--lf-vw, 1vw)), 1.32rem);
   font-weight: 800;
   color: #152136;
   line-height: 1.3;
@@ -3449,7 +3397,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .game-embed-wrap {
   position: relative;
   width: 100%;
-  min-height: clamp(440px, 64vh, 620px);
+  min-height: clamp(440px, calc(64 * var(--lf-vh, 1vh)), 620px);
   border-radius: 18px;
   overflow: hidden;
   border: 2px solid rgba(64, 180, 180, 0.35);
@@ -3460,7 +3408,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .game-embed-iframe {
   display: block;
   width: 100%;
-  height: clamp(440px, 64vh, 620px);
+  height: clamp(440px, calc(64 * var(--lf-vh, 1vh)), 620px);
   border: 0;
   background: #0d2747;
 }
@@ -3481,8 +3429,8 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 
 .game-embed-wrap:fullscreen,
 .game-embed-wrap:-webkit-full-screen {
-  width: 100vw;
-  height: 100vh;
+  width: calc(100 * var(--lf-vw, 1vw));
+  height: calc(100 * var(--lf-vh, 1vh));
   max-width: none;
   max-height: none;
   border: 0;
@@ -3504,7 +3452,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
   padding: 10px 14px; margin-bottom: 12px; border-radius: 14px;
   background: #f8fafc; border: 2px dashed #94a3b8;
 }
-.qa-tray-placeholder { color: #64748b; font-size: 0.94rem; font-weight: 600; }
+.qa-tray-placeholder { color: #64748b; font-size: var(--fs-label); font-weight: 600; }
 .qa-tray-chip { background: #dbeafe !important; border-color: #2563eb !important; color: #1e3a8a !important; }
 .word-chip.is-used { opacity: 0.38; pointer-events: none; }
 .qa-build-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }

@@ -12,7 +12,7 @@ what belongs to one subject only. Full rules and how to add a subject: [`subject
 | Folder | What lives there | Rule |
 |---|---|---|
 | `AGENTS.md`, `PEDAGOGY.md` Part A, `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md`, `STATE.json` | Entry point, general teaching rules, technique, plan, log | One copy for all subjects. |
-| `.agents/skills/lab-module-skill/assets/` | Sources of the shared modules every subject may load: Guide Spark (Noro), Lesson Kit, Reading Stage (AjyalReader), Sim Board, Speech Engine, intro | Single source of truth; copied into lessons by `sync_shared.py`. |
+| `.agents/skills/lab-module-skill/assets/` | Sources of the shared modules every subject may load: Lesson Frame (the one look: 16:9 canvas, tokens, slide templates, showcase), Guide Spark (Noro), Lesson Kit, Reading Stage (AjyalReader), Sim Board, Speech Engine, intro | Single source of truth; copied into lessons by `sync_shared.py`. |
 | `.agents/skills/`, `.agents/rules/`, `.agents/presets/` | Agent skills, workflow rules, presets | See `AGENTS.md` §2–3. |
 | `scripts/` | Checks and build tools (`lesson_check.py`, `sync_shared.py`, `audio_timings.py`, `make_scorm.py` in the skill) | Work on any lesson in any subject. `lesson_check.py --browser` = 0 errors before delivery. |
 | `design/` | Character and brand design sources (Noro kit, legacy guide images) | Not shipped in lessons. |
@@ -26,6 +26,7 @@ what belongs to one subject only. Full rules and how to add a subject: [`subject
 | `subjects/<subject>/README.md` | The subject sheet: language, teacher voice, its lessons, components and sources | Read before working on that subject. |
 | `subjects/<subject>/lessons/<id>/` | One lesson: `imsmanifest.xml`, `VOICE_SCRIPT.md`, `voice_lines.json`, `res/` (the SCO), optional `video-src/` | A lesson lives **only** here. No lesson files at the root. |
 | `subjects/<subject>/lessons/<id>/res/js/` shared copies | `guide-spark.js`, `scorm.js`, `lesson-kit.js`, `speech-engine-router.js` (+ css), and the subject's own components | Never edit in a lesson: edit the source, run `python scripts/sync_shared.py`. |
+| `subjects/<subject>/theme/lesson-theme.css` | The subject's one colour for the Lesson Frame (English: blue, Arabic: terracotta) | Five values only; copied only into that subject's lessons. |
 | `subjects/<subject>/components/` | Modules that only make sense in that subject's language (English: Writing Workshop with Harper; Arabic: the writing checker with Ayaspell) | Copied only into that subject's lessons. |
 | `subjects/<subject>/knowledge/` | The subject's teaching sources (English: ELT cards, `build_index.py --query <topic>`) | Read before storyboarding. |
 

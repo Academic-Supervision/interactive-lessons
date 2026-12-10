@@ -17,7 +17,7 @@ META = ('.stage-badge,.guide-pill-btn,.mcq-live-pill,.qm-tab,.video-tab-btn,.min
         '.hotspot-pin,.situation-float-speaker,.sign-hotspot,.fslot-block small,.fmodel-tag,.hots-active-tag,.audio-btn,.sp-privacy,'
         '.mission-save-note,.tile-zone-label,.btn,.slide-no,.hots-step-no,.sz-play,.cc-play,.drag-ghost,.demo-ghost-tile,.mmap,.tun-col-label .guide-hand,.tile-bank-hdr,.vt-meta,.machine-media-tag,.rs-tag,.sp-btn')
 LABEL = ('.cue-pill,.task-line,.hots-step-title,.fac-col-title,.tun-col-label,.tun-round,.fslot-ph,.sz-head,.ss-empty,.qm-caption,.build-placeholder,'
-         '.feedback-box,.cc-note,.fac-board-title,.tile-slot-pill,.tile-placeholder,.sp-check-q,.finale-message,.create-cards .opt-btn,'
+         '.feedback-box,.qa-tray-placeholder,.cc-note,.fac-board-title,.tile-slot-pill,.tile-placeholder,.sp-check-q,.finale-message,.create-cards .opt-btn,'
          '.type-base-arrow,.bucket-box span,.q-clue-label,.screen-title,.cc-question,.ss-caption,.formula-pick-btn,.sp-hint,.ss-tag,'
          '.mast-intro,.label-sm,.fac-done,.cc-wrap h2,.sp-label,.mission-card,.finale-wrap,.recap-list,.wb-invite,.fslot-block,.mission-recap,.context-banner,.mastery-gate-card,.recheck-topic,.rs-title,.rs-detail')
 JS = r"""([META, LABEL, en, lab, meta]) => {

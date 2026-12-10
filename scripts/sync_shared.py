@@ -27,9 +27,14 @@ SHARED = [
     ('.agents/skills/lab-module-skill/scripts/scorm.js', 'js/scorm.js'),   # SCORM bridge v2 (ARCHITECTURE §4.14)
     ('.agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js', 'js/lesson-kit.js'),     # option order, task line, slots (§4.13)
     ('.agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css', 'css/lesson-kit.css'),
+    ('.agents/skills/lab-module-skill/assets/lesson-frame/lesson-frame.css', 'css/lesson-frame.css'),  # one look: 16:9 canvas, tokens, slide templates (§4.19)
+    ('.agents/skills/lab-module-skill/assets/lesson-frame/lesson-frame.js', 'js/lesson-frame.js'),
     ('.agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js', 'js/speech-engine-router.js'),  # on-device pronunciation match (§4.15)
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.js', 'js/ajyal-reader.js'),     # AjyalReader v1.5 (§4.11c, §4.17)
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.css', 'css/ajyal-reader.css'),
+    # Subject colour for the lesson frame: each subject's own file, copied only into that subject's lessons (§4.19)
+    ('subjects/english/theme/lesson-theme.css', 'css/lesson-theme.css'),
+    ('subjects/arabic/theme/lesson-theme.css', 'css/lesson-theme.css'),
     # English only (Harper, en-GB): copied only into subjects/english lessons
     ('subjects/english/components/writing-workshop/writing-workshop.js', 'js/writing-workshop.js'),   # WritingWorkshop (§4.17)
     ('subjects/english/components/writing-workshop/writing-workshop.css', 'css/writing-workshop.css'),

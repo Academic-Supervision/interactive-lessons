@@ -1,0 +1,464 @@
+/* Ajyal Lesson Frame v1.0.0 — one look for every lesson screen
+   (source: .agents/skills/lab-module-skill/assets/lesson-frame/; copy with scripts/sync_shared.py; ARCHITECTURE §4.19).
+
+   1. Tokens      colour, type, space, radius, shadow and motion. A subject changes only --lf-primary* in
+                  subjects/<subject>/theme/lesson-theme.css; nothing else is coloured by subject.
+   2. Stage       a fixed 16:9 canvas (1366 x 768, the school laptop size) that keeps its layout on every
+                  screen and only grows or shrinks as a whole (lesson-frame.js sets --lf-scale).
+   3. Chrome      header, progress and footer: same place on every slide.
+   4. Parts       tag, title, task line, panel, option, chip, feedback, buttons.
+   5. Templates   [data-lf-template="…"]: the registered slide layouts (list and how to add one: README.md).
+   6. Motion      one quiet entrance and a stagger; nothing moves when the learner asks for reduced motion.
+
+   Load order in a lesson: lesson-frame.css → lesson-theme.css (subject) → the lesson's own CSS. */
+
+/* ------------------------------------------------------------------ 1. tokens */
+:root {
+  /* subject colour (overridden per subject; English default) */
+  --lf-primary: #1f4fbf;
+  --lf-primary-ink: #173c93;      /* text on white, 7:1 */
+  --lf-primary-soft: #e8eefb;     /* chips, selected rows */
+  --lf-primary-tint: #f4f7fd;     /* large quiet areas */
+  --lf-on-primary: #ffffff;
+
+  /* school brand (fixed in every subject; .agents/rules/school-identity.md) */
+  --lf-brand-navy: #0a1544;
+  --lf-brand-red: #eb3c0b;
+  --lf-brand-green: #039a79;
+  --lf-brand-gold: #f1c40f;
+
+  /* neutrals: the page is mostly these */
+  --lf-ink: #14213a;
+  --lf-ink-2: #44526a;
+  --lf-ink-3: #5d697d;
+  --lf-line: #dde4ee;
+  --lf-line-2: #edf1f6;
+  --lf-surface: #ffffff;
+  --lf-canvas: #f3f5f9;
+  --lf-backdrop: #e4e8ef;
+
+  /* feedback: the one accent pair, used only to answer the learner */
+  --lf-ok: #0d7a53;
+  --lf-ok-soft: #e4f4ec;
+  --lf-retry: #a35400;
+  --lf-retry-soft: #fdf1e1;
+
+  /* type (sizes are canvas pixels; the canvas is scaled as a whole) */
+  --lf-font: "Lexend", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --lf-font-ar: "Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, "Geeza Pro", sans-serif;
+  --lf-fs-display: 44px;   /* cover and summary titles */
+  --lf-fs-title: 30px;     /* every slide title */
+  --lf-fs-focus: 36px;     /* the one key sentence of a focus slide */
+  --lf-fs-body: 24px;      /* language the learner reads or uses */
+  --lf-fs-label: 18px;     /* task line, labels, feedback */
+  --lf-fs-meta: 14px;      /* tags, slide number, buttons' small print */
+  --lf-lh-tight: 1.2;
+  --lf-lh-body: 1.45;
+
+  /* space: an 8 px scale */
+  --lf-s1: 4px;
+  --lf-s2: 8px;
+  --lf-s3: 12px;
+  --lf-s4: 16px;
+  --lf-s5: 24px;
+  --lf-s6: 32px;
+  --lf-s7: 48px;
+  --lf-s8: 64px;
+
+  --lf-radius-sm: 10px;
+  --lf-radius: 16px;
+  --lf-radius-lg: 22px;
+  --lf-shadow-1: 0 1px 2px rgba(20, 33, 58, 0.05), 0 2px 10px rgba(20, 33, 58, 0.05);
+  --lf-shadow-2: 0 10px 32px rgba(20, 33, 58, 0.09);
+
+  --lf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --lf-dur-1: 160ms;
+  --lf-dur-2: 260ms;
+  --lf-dur-3: 420ms;
+
+  /* canvas */
+  --lf-w: 1366;
+  --lf-h: 768;
+  --lf-header-h: 56px;
+  --lf-footer-h: 72px;
+}
+
+[dir="rtl"], :lang(ar) {
+  --lf-font: var(--lf-font-ar);
+  --lf-fs-body: 26px;      /* Arabic letters read smaller at the same size */
+  --lf-lh-body: 1.7;
+}
+
+/* ------------------------------------------------------------------ 2. stage */
+.lf-viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--lf-backdrop);
+}
+
+.lf-stage {
+  --lf-vw: calc(var(--lf-w) * 1px / 100);   /* lesson CSS written in vw/vh uses these instead (stable on every screen) */
+  --lf-vh: calc(var(--lf-h) * 1px / 100);
+  position: relative;
+  width: calc(var(--lf-w) * 1px);
+  height: calc(var(--lf-h) * 1px);
+  zoom: var(--lf-scale, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--lf-canvas);
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+  line-height: var(--lf-lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+/* browsers without CSS zoom: scale with a transform from the centre */
+.lf-no-zoom .lf-stage {
+  zoom: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--lf-scale, 1));
+}
+/* letterbox: when the window is not 16:9 the canvas floats on the backdrop */
+.lf-viewport.is-letterboxed .lf-stage { box-shadow: 0 18px 60px rgba(20, 33, 58, 0.16); }
+
+.lf-stage button,
+.lf-stage input,
+.lf-stage select,
+.lf-stage textarea { font-family: inherit; }   /* family only: sizes stay with each control */
+
+/* ------------------------------------------------------------------ 3. chrome */
+.lf-header {
+  flex: none;
+  height: var(--lf-header-h);
+  display: flex;
+  align-items: center;
+  gap: var(--lf-s4);
+  padding: 0 var(--lf-s6);
+  background: var(--lf-surface);
+  border-bottom: 1px solid var(--lf-line);
+}
+.lf-header .lf-logo { height: 36px; width: auto; }
+.lf-header .lf-heading { display: flex; flex-direction: column; min-width: 0; }
+.lf-header .lf-heading strong { font-size: 17px; font-weight: 700; color: var(--lf-ink); line-height: 1.2; }
+.lf-header .lf-heading span { font-size: 13px; color: var(--lf-ink-3); }
+.lf-header .lf-tools { margin-inline-start: auto; display: flex; gap: var(--lf-s2); }
+
+.lf-progress {
+  flex: none;
+  height: 4px;
+  background: var(--lf-line-2);
+}
+.lf-progress > i {
+  display: block;
+  height: 100%;
+  width: var(--lf-progress, 0%);
+  background: var(--lf-primary);
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  transition: width var(--lf-dur-3) var(--lf-ease);
+}
+
+.lf-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: var(--lf-s4) var(--lf-s6);
+}
+
+.lf-footer {
+  flex: none;
+  height: var(--lf-footer-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lf-s4);
+  padding: 0 var(--lf-s6);
+}
+.lf-slide-no {
+  min-width: 32px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--lf-line-2);
+  color: var(--lf-ink-3);
+  font-size: var(--lf-fs-meta);
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ 4. parts */
+.lf-slide {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--lf-s6) var(--lf-s7);
+  background: var(--lf-slide-bg, var(--lf-surface));   /* a template sets --lf-slide-bg for its own mood */
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius-lg);
+  box-shadow: var(--lf-shadow-1);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lf-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--lf-s2); margin-bottom: var(--lf-s5); }
+.lf-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+  font-size: var(--lf-fs-meta);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.lf-tag.is-support { background: var(--lf-retry-soft); color: var(--lf-retry); }
+.lf-tag.is-challenge { background: #efe9fb; color: #5b3a9e; }
+.lf-tag.is-check { background: var(--lf-ok-soft); color: var(--lf-ok); }
+
+.lf-title {
+  margin: 0;
+  font-size: var(--lf-fs-title);
+  font-weight: 700;
+  line-height: var(--lf-lh-tight);
+  letter-spacing: -0.01em;
+  color: var(--lf-ink);
+}
+.lf-task {
+  margin: 0;
+  font-size: var(--lf-fs-label);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--lf-ink-2);
+}
+
+.lf-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--lf-s4); }
+.lf-aside { min-width: 0; }
+.lf-text { margin: 0; font-size: var(--lf-fs-body); line-height: var(--lf-lh-body); color: var(--lf-ink); }
+.lf-note { margin: 0; font-size: var(--lf-fs-label); color: var(--lf-ink-2); }
+
+.lf-panel {
+  padding: var(--lf-s5);
+  border-radius: var(--lf-radius);
+  background: var(--lf-primary-tint);
+  border: 1px solid var(--lf-line-2);
+}
+.lf-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--lf-radius);
+  background: var(--lf-line-2);
+  aspect-ratio: 16 / 9;
+}
+.lf-media > img, .lf-media > video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.lf-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 18px;
+  border-radius: var(--lf-radius-sm);
+  border: 1.5px solid var(--lf-line);
+  background: var(--lf-surface);
+  font-size: var(--lf-fs-body);
+  font-weight: 500;
+  color: var(--lf-ink);
+  box-shadow: 0 1px 0 var(--lf-line);
+}
+
+.lf-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--lf-s3); }
+.lf-option {
+  display: flex;
+  align-items: center;
+  gap: var(--lf-s3);
+  min-height: 64px;
+  padding: var(--lf-s3) var(--lf-s5);
+  border-radius: var(--lf-radius);
+  border: 1.5px solid var(--lf-line);
+  background: var(--lf-surface);
+  color: var(--lf-ink);
+  font-size: var(--lf-fs-body);
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--lf-dur-1) var(--lf-ease), background-color var(--lf-dur-1) var(--lf-ease), transform var(--lf-dur-1) var(--lf-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lf-option:hover { border-color: var(--lf-primary); background: var(--lf-primary-tint); }
+}
+.lf-option:active { transform: scale(0.99); }
+.lf-option.is-selected { border-color: var(--lf-primary); background: var(--lf-primary-soft); }
+.lf-option.is-correct { border-color: var(--lf-ok); background: var(--lf-ok-soft); }
+.lf-option.is-wrong { border-color: var(--lf-retry); background: var(--lf-retry-soft); }
+
+.lf-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lf-s3);
+  padding: var(--lf-s3) var(--lf-s4);
+  border-radius: var(--lf-radius-sm);
+  font-size: var(--lf-fs-label);
+  line-height: 1.45;
+  border-inline-start: 4px solid currentColor;
+}
+.lf-feedback.is-ok { background: var(--lf-ok-soft); color: var(--lf-ok); }
+.lf-feedback.is-retry { background: var(--lf-retry-soft); color: var(--lf-retry); }
+.lf-feedback > span { color: var(--lf-ink); }
+
+.lf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lf-s2);
+  min-height: 48px;
+  padding: 0 var(--lf-s5);
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--lf-dur-1) var(--lf-ease), border-color var(--lf-dur-1) var(--lf-ease), transform var(--lf-dur-1) var(--lf-ease);
+}
+.lf-btn:active { transform: scale(0.98); }
+.lf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.lf-btn-primary { background: var(--lf-primary); color: var(--lf-on-primary); }
+.lf-btn-next { background: var(--lf-brand-navy); color: #fff; }
+.lf-btn-ghost { background: transparent; color: var(--lf-ink-2); border-color: var(--lf-line); }
+@media (hover: hover) and (pointer: fine) {
+  .lf-btn-primary:hover:not(:disabled) { background: var(--lf-primary-ink); }
+  .lf-btn-next:hover:not(:disabled) { background: #1b2a66; }
+  .lf-btn-ghost:hover:not(:disabled) { background: var(--lf-line-2); }
+}
+.lf-stage :focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; }
+
+/* the school's four-colour ribbon (cover and summary only) */
+.lf-ribbon { display: flex; width: 120px; height: 5px; border-radius: 3px; overflow: hidden; }
+.lf-ribbon > i { flex: 1; }
+.lf-ribbon > i:nth-child(1) { background: var(--lf-brand-navy); }
+.lf-ribbon > i:nth-child(2) { background: var(--lf-brand-red); }
+.lf-ribbon > i:nth-child(3) { background: var(--lf-brand-green); }
+.lf-ribbon > i:nth-child(4) { background: var(--lf-brand-gold); }
+
+/* auto-fit (LessonFrame.autoFit): children shrink together when the slide content is a little too tall */
+.lf-fit > * { zoom: var(--lf-fit, 1); }
+
+/* ------------------------------------------------------------------ 5. templates
+   Each template only arranges the regions .lf-head, .lf-main and .lf-aside and adds one quiet motif,
+   so slides look related but not identical. Grid columns follow the page direction, so RTL mirrors itself. */
+
+/* cover — the lesson or mission opens */
+[data-lf-template="cover"] .lf-main { justify-content: center; align-items: flex-start; padding-inline: var(--lf-s6); }
+[data-lf-template="cover"] .lf-title { font-size: var(--lf-fs-display); max-width: 18ch; }
+[data-lf-template="cover"] .lf-task { font-size: 22px; max-width: 46ch; }
+[data-lf-template="cover"] .lf-head { gap: var(--lf-s4); margin: 0; }
+[data-lf-template="cover"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: -20%;
+  inset-inline-end: -12%;
+  width: 52%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--lf-primary-soft), transparent);
+}
+
+/* scene — a picture, video or game leads; text sits beside it */
+[data-lf-template="scene"] .lf-main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--lf-s6); align-items: center; }
+
+/* concept — explain: words on one side, the example or picture on the other */
+[data-lf-template="concept"] .lf-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--lf-s6); align-items: center; }
+[data-lf-template="concept"] .lf-aside { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+
+/* focus — one key sentence or rule, centred, nothing else competing */
+[data-lf-template="focus"] .lf-main { align-items: center; justify-content: center; text-align: center; }
+[data-lf-template="focus"] .lf-focus-line { margin: 0; font-size: var(--lf-fs-focus); font-weight: 600; line-height: 1.3; max-width: 26ch; }
+[data-lf-template="focus"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  top: 46%;
+  height: 34%;
+  background: linear-gradient(180deg, transparent, var(--lf-primary-tint) 30%, var(--lf-primary-tint) 70%, transparent);
+}
+
+/* choice — a question and its options */
+[data-lf-template="choice"] .lf-main { justify-content: center; }
+[data-lf-template="choice"] .lf-prompt { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.35; }
+[data-lf-template="choice"]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--lf-s6);
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--lf-primary);
+  opacity: 0.85;
+}
+[dir="rtl"] [data-lf-template="choice"]::before { border-radius: 4px 0 0 4px; }
+
+/* build — hands-on workspace: a bank of pieces and the place they go */
+[data-lf-template="build"] .lf-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-s4);
+  padding: var(--lf-s5);
+  border-radius: var(--lf-radius);
+  background:
+    radial-gradient(circle, var(--lf-line) 1px, transparent 1.5px) 0 0 / 18px 18px,
+    var(--lf-primary-tint);
+  border: 1px solid var(--lf-line-2);
+}
+[data-lf-template="build"] .lf-bank { display: flex; flex-wrap: wrap; gap: var(--lf-s3); }
+[data-lf-template="build"] .lf-target {
+  display: flex; flex-wrap: wrap; gap: var(--lf-s3); align-items: center;
+  min-height: 72px; padding: var(--lf-s3); border-radius: var(--lf-radius-sm);
+  border: 2px dashed color-mix(in srgb, var(--lf-primary) 40%, var(--lf-line)); background: var(--lf-surface);
+}
+
+/* reflect — a value, a feeling, a pause: warm and spacious */
+[data-lf-template="reflect"] { --lf-slide-bg: linear-gradient(160deg, #fff8ec 0%, var(--lf-surface) 60%); }
+[data-lf-template="reflect"] .lf-main { align-items: center; justify-content: center; text-align: center; }
+[data-lf-template="reflect"] .lf-quote { margin: 0; font-size: 30px; font-weight: 500; line-height: 1.45; max-width: 30ch; color: var(--lf-ink); }
+[data-lf-template="reflect"] .lf-quote::before { content: "“"; display: block; font-size: 64px; line-height: 0.6; color: var(--lf-brand-gold); }
+[dir="rtl"] [data-lf-template="reflect"] .lf-quote::before { content: "”"; }
+
+/* check — a mastery or review question: the same as choice, but framed as a check */
+[data-lf-template="check"] .lf-main { justify-content: center; }
+[data-lf-template="check"] { --lf-slide-bg: linear-gradient(180deg, var(--lf-ok-soft), var(--lf-surface) 120px); }
+
+/* summary — what was learned, and what comes next */
+[data-lf-template="summary"] { --lf-slide-bg: linear-gradient(180deg, var(--lf-primary-soft), var(--lf-surface) 62%); }
+[data-lf-template="summary"] .lf-main { justify-content: center; align-items: center; text-align: center; }
+[data-lf-template="summary"] .lf-head { align-items: center; }
+[data-lf-template="summary"] .lf-title { font-size: var(--lf-fs-display); }
+[data-lf-template="summary"] .lf-recap { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--lf-s3); text-align: start; }
+[data-lf-template="summary"] .lf-recap li { display: flex; gap: var(--lf-s3); align-items: center; font-size: 22px; }
+[data-lf-template="summary"] .lf-recap li::before {
+  content: ""; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--lf-ok-soft) center / 14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%230d7a53' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------ 6. motion */
+@keyframes lf-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.lf-slide.lf-entering { animation: lf-enter var(--lf-dur-2) var(--lf-ease) both; }
+.lf-stagger > * { animation: lf-enter var(--lf-dur-2) var(--lf-ease) both; }
+.lf-stagger > *:nth-child(2) { animation-delay: 60ms; }
+.lf-stagger > *:nth-child(3) { animation-delay: 120ms; }
+.lf-stagger > *:nth-child(4) { animation-delay: 180ms; }
+.lf-stagger > *:nth-child(n+5) { animation-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) {
+  .lf-slide.lf-entering, .lf-stagger > * { animation: none; }
+  .lf-progress > i, .lf-option, .lf-btn { transition: none; }
+}
