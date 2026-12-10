@@ -25,4 +25,4 @@ This folder provides the **technical implementation scripts and templates** for 
 - [scripts/voice_review_template.html](./scripts/voice_review_template.html) — Teacher audio QA review template.
 - [scripts/bundle_single_html.py](./scripts/bundle_single_html.py) — Bundles assets into a standalone offline single HTML file via blob URLs.
 
-Before delivery, run `python scripts/lesson_check.py lessons/<lesson> --browser` from the repository root (0 errors in all four QA layers).
+Before delivery, run `python scripts/lesson_check.py subjects/<subject>/lessons/<lesson> --browser` from the repository root (0 errors in all four QA layers).

@@ -3,12 +3,26 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.7.2",
+  "version": "2.8.0",
   "last_updated": "2026-12-10",
   "last_updated_by": "Claude",
   "pedagogy_ssot": "PEDAGOGY.md",
+  "subjects": {
+    "rules": "subjects/README.md",
+    "english": {
+      "path": "subjects/english",
+      "lessons": ["ew5-u3-grammar", "ew5-u3-reading", "ew5-u3-writing"],
+      "components": ["writing-workshop"],
+      "knowledge": "subjects/english/knowledge"
+    },
+    "arabic": {
+      "path": "subjects/arabic",
+      "lessons": [],
+      "components": ["arabic-writing"]
+    }
+  },
   "reference_lesson": {
-    "path": "lessons/ew5-u3-grammar",
+    "path": "subjects/english/lessons/ew5-u3-grammar",
     "title": "EW5 Unit 3 Grammar — Present Simple Passive (v2.6: marker-sentence speaking step with on-device pronunciation match)",
     "gsap_version": "3.15.1",
     "verified_screens": 38,
@@ -160,8 +174,8 @@
     "spec": "ARCHITECTURE.md §4.12",
     "pedagogy": "PEDAGOGY.md A7",
     "used_in": [
-      "lessons/ew5-u3-grammar",
-      "lessons/ew5-u3-writing"
+      "subjects/english/lessons/ew5-u3-grammar",
+      "subjects/english/lessons/ew5-u3-writing"
     ],
     "version": "3.2.0-noro",
     "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)"
@@ -175,10 +189,10 @@
       ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js": "res/js/lesson-kit.js",
       ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css": "res/css/lesson-kit.css",
       ".agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js": "res/js/speech-engine-router.js",
-      ".agents/skills/lab-module-skill/assets/arabic-writing/arabic-writing-rules.js": "res/js/arabic-writing-rules.js",
-      ".agents/skills/lab-module-skill/assets/arabic-writing/arabic-writing-ladder.js": "res/js/arabic-writing-ladder.js",
-      ".agents/skills/lab-module-skill/assets/arabic-writing/arabic-writing-ladder.css": "res/css/arabic-writing-ladder.css",
-      ".agents/skills/lab-module-skill/assets/arabic-writing/arabic-spell.js": "res/js/arabic-spell.js (+ vendor/arabic-writing/ bundles)"
+      "subjects/arabic/components/arabic-writing/arabic-writing-rules.js": "res/js/arabic-writing-rules.js",
+      "subjects/arabic/components/arabic-writing/arabic-writing-ladder.js": "res/js/arabic-writing-ladder.js",
+      "subjects/arabic/components/arabic-writing/arabic-writing-ladder.css": "res/css/arabic-writing-ladder.css",
+      "subjects/arabic/components/arabic-writing/arabic-spell.js": "res/js/arabic-spell.js (+ vendor/arabic-writing/ bundles)"
     },
     "stage_2_planned": "move the generic player core (audio, pointers, guide, navigation, footer) into a shared file so each lesson keeps only its data and special screens"
   },
@@ -229,25 +243,26 @@
     "spec": "ARCHITECTURE.md §4.15",
     "privacy": "on-device only (PEDAGOGY B5)",
     "used_in": [
-      "lessons/ew5-u3-grammar (scr_say_marker, scr_speak)"
+      "subjects/english/lessons/ew5-u3-grammar (scr_say_marker, scr_speak)"
     ]
   },
-  "layout": "README.md (lessons/, design/, archive/skill-imports/, dist/); scripts/tidy-workspace.ps1 for local folders",
+  "layout": "README.md + subjects/README.md: global (root docs, .agents/, scripts/, design/, archive/skill-imports/, dist/) vs subjects/<subject>/ (lessons/, components/, knowledge/); scripts/tidy-workspace.ps1 for local folders",
   "writing_checker": {
     "main": "Harper (harper.js WASM, Dialect.British) via res/js/vendor/harper/harper-adapter.js v1.2.0",
     "fallback": "nspell en-GB + Ajyal rule pack (writing-workshop-engine.js) while Harper loads or if it cannot load",
     "http": "res/js/vendor/harper/harper.wasm (fetched)",
     "file_protocol": "res/js/vendor/harper/harper-wasm-gz.js (gzip+base64, loaded on demand, blob: URL)",
     "used_in": [
-      "lessons/ew5-u3-writing"
+      "subjects/english/lessons/ew5-u3-writing"
     ],
-    "spec": ".agents/skills/lab-module-skill/assets/writing-workshop/README.md"
+    "spec": "subjects/english/components/writing-workshop/README.md",
+    "feedback_ladder": "code only -> clue on tap (no fix) -> answer after 2 tries, logged (telemetry hint_requested, payload revisionSupport)"
   },
   "arabic_writing_checker": {
-    "module": ".agents/skills/lab-module-skill/assets/arabic-writing/",
+    "module": "subjects/arabic/components/arabic-writing/",
     "version": "1.0.0",
     "spec": "ARCHITECTURE.md §4.18",
-    "pedagogy": "PEDAGOGY global guardrail: Arabic writing feedback",
+    "pedagogy": "subjects/arabic/PEDAGOGY.md (Writing: Arabic writing feedback)",
     "spelling": "Hunspell 1.7 WASM + Ayaspell (MPL-1.1), offline",
     "codes": [
       "إملاء",
@@ -256,9 +271,7 @@
       "نحو"
     ],
     "online_layer": "interface only (Gemini via Supabase Edge Function planned)",
-    "pilot": "assets/arabic-writing/demo/index.html",
+    "pilot": "subjects/arabic/components/arabic-writing/demo/index.html",
     "used_in": []
-    "spec": ".agents/skills/lab-module-skill/assets/writing-workshop/README.md",
-    "feedback_ladder": "code only -> clue on tap (no fix) -> answer after 2 tries, logged (telemetry hint_requested, payload revisionSupport)"
   }
 }

@@ -1,0 +1,405 @@
+{
+  "schema_version": "1.1",
+  "drive_folder_name": "Reference books",
+  "drive_folder_url": "https://drive.google.com/drive/folders/11ap_RHIdAsinOg7EhS8eMMG1MJkRGY0s",
+  "total_books": 29,
+  "status_legend": {
+    "extracted-w1": "Distilled into subjects/english/knowledge/ during Wave 1",
+    "extracted-w2": "Distilled into subjects/english/knowledge/ during Wave 2",
+    "extracted-w1-w2": "Distilled across Waves 1 and 2 (Grammar, Functions, Vocabulary, Mechanics, Prompts)",
+    "pending-local-ocr": "Scanned PDF >10 MB without Drive OCR; extract locally if extra grammar drills are needed",
+    "optional-w2-supplement": "Additional games/resource packs available in Drive if more topic prompts are needed later",
+    "reference-only-w3": "Heavy grammar/methodology reference kept in Drive for on-demand edge-case lookup",
+    "archive-live-classroom": "Live-classroom facilitation book; kept in Drive for teacher guides rather than solo SCORM lessons",
+    "extracted-methodology": "Distilled into all-skills methodology and lesson-staging standards (Wave 3)"
+  },
+  "books": [
+    {
+      "id": "learner-english",
+      "title": "Learner English (2nd ed.) — Michael Swan & Bernard Smith",
+      "filename": "Learner English.pdf",
+      "size_mb": 1.44,
+      "category": "l1-interference",
+      "status": "extracted-w1",
+      "mapped_cards": [
+        "l1-arabic/arabic-l1-error-bank.md",
+        "standards/arabic-learner-pedagogy-notes.md",
+        "grammar/*"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1L4LnP-QB7tgO8z5x9XnlDxnAVIAsblzk/view?usp=drivesdk"
+    },
+    {
+      "id": "concept-questions-timelines",
+      "title": "Concept Questions and Time Lines — Graham Workman",
+      "filename": "Concept Questions and Timelines - Workman.pdf",
+      "size_mb": 3.26,
+      "category": "ccq-and-timelines",
+      "status": "extracted-w1",
+      "mapped_cards": [
+        "standards/ccq-and-timeline-design.md",
+        "grammar/*",
+        "mechanics/02-timeline-match-and-pin.md",
+        "mechanics/03-ccq-concept-gate.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/14B3x86YX95BcgjLSTz2AbR5JXRfVA22T/view?usp=drivesdk"
+    },
+    {
+      "id": "how-to-teach-grammar",
+      "title": "How to Teach Grammar — Scott Thornbury",
+      "filename": "How to Teach Grammar.PDF",
+      "size_mb": 7.38,
+      "category": "methodology",
+      "status": "extracted-w1",
+      "mapped_cards": [
+        "standards/grammar-teaching-principles.md",
+        "mechanics/01-minimal-pair-contrast.md",
+        "mechanics/04-garden-path-trap.md",
+        "mechanics/11-guided-discovery-sort.md",
+        "mechanics/26-dictogloss-audio-rebuild.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1frHvxap-xGfDRs_5GSuyAXksUJ8QXqlW/view?usp=drivesdk"
+    },
+    {
+      "id": "teaching-tenses",
+      "title": "Teaching Tenses: Ideas for Presenting and Practicing Tenses in English — Rosemary Aitken",
+      "filename": "Rosemary Aitken - Teaching Tenses_ Ideas for Presenting and Practicing Tenses in English.pdf",
+      "size_mb": 28.03,
+      "category": "grammar-and-tenses",
+      "status": "extracted-w1",
+      "mapped_cards": [
+        "standards/cassial-lesson-planning.md",
+        "grammar/*",
+        "mechanics/07-process-flowchart-passive.md",
+        "mechanics/10-evidence-prediction-freeze.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1TbMwjnTGXo3pziS2GEfuckn9sxoxePyB/view?usp=drivesdk"
+    },
+    {
+      "id": "700-classroom-activities",
+      "title": "700 Classroom Activities — David Seymour & Maria Popova",
+      "filename": "700 Classroom Activities.PDF",
+      "size_mb": 9.93,
+      "category": "activities-and-prompts",
+      "status": "extracted-w1-w2",
+      "mapped_cards": [
+        "mechanics/09-frequency-and-scale-slider.md",
+        "mechanics/26-dictogloss-audio-rebuild.md",
+        "mechanics/28-branching-functional-roleplay.md",
+        "mechanics/29-odd-one-out-with-reason.md",
+        "mechanics/30-word-family-affix-lab.md",
+        "mechanics/31-collocation-and-phrasal-web.md",
+        "mechanics/32-bluff-and-two-truths.md",
+        "mechanics/33-missing-vowels-and-word-ladder.md",
+        "mechanics/36-two-by-two-matrix-classifier.md",
+        "mechanics/37-paraphrase-and-register-flipper.md",
+        "mechanics/38-lateral-thinking-enigma.md",
+        "prompts/*"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1rHDgGk5HmNlLwX30qKyAKtX2HESv81ek/view?usp=drivesdk"
+    },
+    {
+      "id": "elementary-vocabulary-games",
+      "title": "Elementary Vocabulary Games — Jill Hadfield",
+      "filename": "3_Elementary_VOCABULARY_Games.pdf",
+      "size_mb": 9.92,
+      "category": "vocabulary-games",
+      "status": "extracted-w2",
+      "mapped_cards": [
+        "standards/vocabulary-3-stage-progression.md",
+        "mechanics/13-pelmanism-memory-flip.md",
+        "mechanics/18-twenty-questions-deduction.md",
+        "mechanics/20-barter-and-set-collector.md",
+        "mechanics/23-describe-and-build-avatar.md",
+        "mechanics/24-personalise-my-card.md",
+        "prompts/vocabulary-sets-and-wordplay.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1empkBRxY6562L6yWiJQS9kfbCp5g36-1/view?usp=drivesdk"
+    },
+    {
+      "id": "communication-games-elementary",
+      "title": "Elementary Communication Games — Jill Hadfield",
+      "filename": "Communication_Games_(Elementary).pdf",
+      "size_mb": 3.22,
+      "category": "communication-games",
+      "status": "extracted-w2",
+      "mapped_cards": [
+        "standards/vocabulary-3-stage-progression.md",
+        "mechanics/16-spot-the-difference-scene.md",
+        "mechanics/19-map-route-navigator.md",
+        "mechanics/20-barter-and-set-collector.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1t6HenigNYSsiQeKuqufb3f582K0QJbtC/view?usp=drivesdk"
+    },
+    {
+      "id": "communication-games-intermediate",
+      "title": "Intermediate Communication Games — Jill Hadfield",
+      "filename": "Communication_Games_Intermediate_(2006).pdf",
+      "size_mb": 2.65,
+      "category": "communication-games",
+      "status": "extracted-w2",
+      "mapped_cards": [
+        "mechanics/14-domino-chain-connect.md",
+        "mechanics/15-rapid-snap-reflex.md",
+        "mechanics/17-jigsaw-mystery-board.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1-XDh4rLzyGdvQyzQ5P2kRo8tviqC0PRz/view?usp=drivesdk"
+    },
+    {
+      "id": "reward-intermediate-resource-pack",
+      "title": "Reward Intermediate Resource Pack — Susan Kay",
+      "filename": "Reward_Intermediate_Resource_Pack.pdf",
+      "size_mb": 8.0,
+      "category": "resource-pack",
+      "status": "extracted-w2",
+      "mapped_cards": [
+        "mechanics/14-domino-chain-connect.md",
+        "mechanics/21-board-game-quest-path.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1RYIclKb6Q6SI0JtjPN1Br3bdSIeWnjEq/view?usp=drivesdk"
+    },
+    {
+      "id": "keep-talking",
+      "title": "Keep Talking: Communicative Fluency Activities — Friederike Klippel",
+      "filename": "Keep_Talking Fluency Activities.pdf",
+      "size_mb": 6.9,
+      "category": "fluency-activities",
+      "status": "extracted-w2",
+      "mapped_cards": [
+        "mechanics/17-jigsaw-mystery-board.md",
+        "mechanics/18-twenty-questions-deduction.md",
+        "mechanics/22-ranking-and-priority-ladder.md",
+        "prompts/warmers-and-mystery-riddles.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1uuz0cxueVTUn6T3KtUdxoOSrz6o_IA3m/view?usp=drivesdk"
+    },
+    {
+      "id": "teaching-english-pronunciation",
+      "title": "Teaching English Pronunciation — Joanne Kenworthy",
+      "filename": "teaching English pronunciation -JOANNE KENWORTHY.pdf",
+      "size_mb": 4.44,
+      "category": "pronunciation",
+      "status": "extracted-w2",
+      "mapped_cards": [
+        "standards/pronunciation-and-sulafat-audio-standards.md",
+        "standards/arabic-pronunciation-and-spelling-profile.md",
+        "mechanics/25-word-stress-and-phonics-tap.md",
+        "mechanics/33-missing-vowels-and-word-ladder.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1T3J4M3sp4BijcPBxsBNDUZTD7Y1_pUfS/view?usp=drivesdk"
+    },
+    {
+      "id": "grammar-practice-activities",
+      "title": "Grammar Practice Activities: A Practical Guide for Teachers — Penny Ur",
+      "filename": "Grammar Practice Activities- A Practical Guide for Teachers.pdf",
+      "size_mb": 33.02,
+      "category": "grammar-activities",
+      "status": "pending-local-ocr",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1SHcGbUpljgaFt-qwzrxVgMMa9JQ4Rgth/view?usp=drivesdk"
+    },
+    {
+      "id": "communication-games-beginner",
+      "title": "Beginners' Communication Games — Jill Hadfield",
+      "filename": "Communication_Games_-_Beginner_.pdf",
+      "size_mb": 9.41,
+      "category": "communication-games",
+      "status": "optional-w2-supplement",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1L82APdrnXR_lxpq_mV2-MgY9LCImRVqi/view?usp=drivesdk"
+    },
+    {
+      "id": "intermediate-vocabulary-games",
+      "title": "Intermediate Vocabulary Games — Jill Hadfield",
+      "filename": "Intermediate Vocabulary Games.pdf",
+      "size_mb": 25.33,
+      "category": "vocabulary-games",
+      "status": "optional-w2-supplement",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1HjkZQ3BDKo5KfuXLOsxfS1uv6rFHjFUe/view?usp=drivesdk"
+    },
+    {
+      "id": "reward-elementary-resource-pack",
+      "title": "Reward Elementary Resource Pack",
+      "filename": "Reward Elementary Resource Pack (z-lib.org).pdf",
+      "size_mb": 67.76,
+      "category": "resource-pack",
+      "status": "optional-w2-supplement",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1WiB1UbVYBP1rLM2a25N7tXh6Dd3fGiN0/view?usp=drivesdk"
+    },
+    {
+      "id": "practical-english-usage",
+      "title": "Practical English Usage (3rd ed.) — Michael Swan",
+      "filename": "Swan - Practical English Usage 3e.pdf",
+      "size_mb": 254.77,
+      "category": "grammar-reference",
+      "status": "reference-only-w3",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1sW8YOP9COB3KMZ8q1Z7WAHQo6mjZd7o0/view?usp=drivesdk"
+    },
+    {
+      "id": "english-grammar-in-use",
+      "title": "English Grammar in Use (3rd ed. with Answers) — Raymond Murphy",
+      "filename": "English Grammar In Use - Cambridge University Press (3Rd Edition With Answers).pdf",
+      "size_mb": 76.62,
+      "category": "grammar-reference",
+      "status": "reference-only-w3",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1W0D3P7vBpZ7_oHcePDr8E1B8hc443SgD/view?usp=drivesdk"
+    },
+    {
+      "id": "grammar-for-english-language-teachers",
+      "title": "Grammar for English Language Teachers — Martin Parrott",
+      "filename": "Martin Parrott-Grammar for English Language Teachers  -Cambridge University Press (2010).pdf",
+      "size_mb": 24.74,
+      "category": "grammar-reference",
+      "status": "reference-only-w3",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1aHSzH2u4b66-yk8hdScRGzGAOjlPciQu/view?usp=drivesdk"
+    },
+    {
+      "id": "a-to-z-english-grammar",
+      "title": "An A–Z of English Grammar & Usage — Geoffrey Leech",
+      "filename": "An A to Z of English Grammar and Usage.PDF",
+      "size_mb": 16.09,
+      "category": "grammar-reference",
+      "status": "reference-only-w3",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1zjEj1HUJuL7aTybwlK-u7HQVfoTVkI1o/view?usp=drivesdk"
+    },
+    {
+      "id": "how-english-works",
+      "title": "How English Works — Michael Swan & Catherine Walter",
+      "filename": "How english wokrs grammar.pdf",
+      "size_mb": 13.71,
+      "category": "grammar-reference",
+      "status": "reference-only-w3",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1efrPtHPQUIZN_n0CgzhflJ3Y6uu3vF-p/view?usp=drivesdk"
+    },
+    {
+      "id": "longman-elementary-grammar-practice",
+      "title": "Longman English Grammar Practice for Elementary Students",
+      "filename": "longman_-_english_grammar_practice_-_for_elementary_students.pdf",
+      "size_mb": 2.03,
+      "category": "grammar-reference",
+      "status": "reference-only-w3",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1UCqGOOJs_JbgoxcS9oO4rYwreBKJQpkU/view?usp=drivesdk"
+    },
+    {
+      "id": "how-to-teach-english",
+      "title": "How to Teach English — Jeremy Harmer",
+      "filename": "How to Teach English.PDF",
+      "size_mb": 25.87,
+      "category": "methodology",
+      "status": "extracted-methodology",
+      "mapped_cards": [
+        "standards/lesson-staging-esa-and-ttt.md",
+        "standards/reading-methodology.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1WStPXjFy5ZqgR_i8tBiRhx9vyXb6KPmP/view?usp=drivesdk",
+      "notes": "Chapters 1-7 read via Drive text layer; ESA (Straight Arrows, Boomerang, Patchwork) and language study staging distilled."
+    },
+    {
+      "id": "practice-of-elt",
+      "title": "The Practice of English Language Teaching (3rd ed.) — Jeremy Harmer",
+      "filename": "The Practice of English Language Teaching, 3rd Edition by Jeremy Harmer.pdf",
+      "size_mb": 10.83,
+      "category": "methodology",
+      "status": "extracted-methodology",
+      "mapped_cards": [
+        "standards/vocabulary-mpf-methodology.md",
+        "standards/lesson-staging-esa-and-ttt.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1tk3PlOyV_pFzlNtVzFADEQyW24DY-oUe/view?usp=drivesdk",
+      "notes": "Chapters 1-4 read via Drive text layer; Vocabulary semantics/chunks and Young vs. Teen learner calibration distilled."
+    },
+    {
+      "id": "learning-teaching",
+      "title": "Learning Teaching — Jim Scrivener",
+      "filename": "Learning Teaching.PDF",
+      "size_mb": 27.19,
+      "category": "methodology",
+      "status": "reference-only-w3",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1BhpgxodEYfvpw6bzNYaUf6ABNHlIgu0L/view?usp=drivesdk",
+      "notes": "Scanned PDF >10 MB with no Drive OCR layer; kept in Drive archive (equivalent methodology covered via Riddell, Harmer, Lewis & Hill, and Gower)."
+    },
+    {
+      "id": "practical-techniques-language-teaching",
+      "title": "Practical Techniques for Language Teaching — Michael Lewis & Jimmie Hill",
+      "filename": "Practical techniques for language teaching by M Lewis Jimmie Hill.pdf",
+      "size_mb": 5.35,
+      "category": "methodology",
+      "status": "extracted-methodology",
+      "mapped_cards": [
+        "mechanics/41-red-pen-detective-error-clinic.md",
+        "standards/listening-methodology.md",
+        "standards/reading-methodology.md",
+        "standards/speaking-methodology.md",
+        "standards/vocabulary-mpf-methodology.md",
+        "standards/writing-methodology.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1i8pnuPPS2zTUonqJFK97XANlspV_4NlO/view?usp=drivesdk",
+      "notes": "Full text extracted locally; Chapters 5, 6, 8-11 distilled into listening, speechwork, correction, vocabulary, texts, and conversation standards."
+    },
+    {
+      "id": "teaching-practice-handbook",
+      "title": "Teaching Practice Handbook — Roger Gower, Steve Walters & Diane Phillips",
+      "filename": "Teaching Practice Handbook 1995 by Roger Gower, Steve Walters, Diane Phillips.pdf",
+      "size_mb": 19.34,
+      "category": "methodology",
+      "status": "extracted-methodology",
+      "mapped_cards": [
+        "standards/lesson-staging-esa-and-ttt.md",
+        "standards/listening-methodology.md",
+        "standards/speaking-methodology.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/15TUXWVJqOdyiK228JwYE0frCqo_vFn5L/view?usp=drivesdk",
+      "notes": "Chapters 1-3 read via Drive text layer; Controlled->Guided->Free progression, instruction grading, and natural audio pacing distilled."
+    },
+    {
+      "id": "teach-english-riddell",
+      "title": "Teach English as a Foreign Language — David Riddell",
+      "filename": "Teach English as a Foreign Language by Riddell David.pdf",
+      "size_mb": 1.53,
+      "category": "methodology",
+      "status": "extracted-methodology",
+      "mapped_cards": [
+        "mechanics/39-paragraph-architect-sequencer.md",
+        "mechanics/40-sentence-combiner-and-punctuation-lab.md",
+        "mechanics/41-red-pen-detective-error-clinic.md",
+        "mechanics/42-guided-frame-to-model-builder.md",
+        "standards/lesson-staging-esa-and-ttt.md",
+        "standards/listening-methodology.md",
+        "standards/reading-methodology.md",
+        "standards/speaking-methodology.md",
+        "standards/vocabulary-mpf-methodology.md",
+        "standards/writing-methodology.md"
+      ],
+      "drive_url": "https://drive.google.com/file/d/1bshreRZ6aaccglA3t0UVaVQc4OdhdlNh/view?usp=drivesdk",
+      "notes": "Full text extracted locally; Units 6, 7, 11-16 distilled into all-skills, Test-Teach-Test, Mistakes/Correction standards, and SCORM writing mechanics."
+    },
+    {
+      "id": "classroom-management-scrivener",
+      "title": "Classroom Management Techniques — Jim Scrivener",
+      "filename": "Classroom Management by Jim Scrivener.pdf",
+      "size_mb": 36.17,
+      "category": "classroom-management",
+      "status": "archive-live-classroom",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1OTrbv7IAO_O5rEsT3fcNWpb5HnX1yqhJ/view?usp=drivesdk"
+    },
+    {
+      "id": "classroom-dynamics",
+      "title": "Classroom Dynamics",
+      "filename": "Classroom Dynamics.PDF",
+      "size_mb": 1.0,
+      "category": "classroom-management",
+      "status": "archive-live-classroom",
+      "mapped_cards": [],
+      "drive_url": "https://drive.google.com/file/d/1f5wQZdWu9zKaslEPTNvkgS2BVtn7d3j_/view?usp=drivesdk"
+    }
+  ]
+}

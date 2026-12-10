@@ -22,6 +22,16 @@ foreach ($doc in @("AGENTS.md", "PEDAGOGY.md", "ARCHITECTURE.md", "STATE.json", 
   }
 }
 
+# Subject sheets: subjects/README.md and subjects/<subject>/README.md (+ PEDAGOGY.md when a subject has one)
+Get-ChildItem (Join-Path $repoRoot "subjects") -Recurse -Depth 1 -Include "README.md", "PEDAGOGY.md" -ErrorAction SilentlyContinue | Sort-Object FullName | ForEach-Object {
+  $rel = $_.FullName.Substring($repoRoot.Length + 1).Replace('\', '/')
+  $null = $sb.AppendLine("---")
+  $null = $sb.AppendLine("## File: $rel")
+  $null = $sb.AppendLine("")
+  $null = $sb.AppendLine((Get-Content $_.FullName -Raw -Encoding UTF8))
+  $null = $sb.AppendLine("")
+}
+
 $null = $sb.AppendLine("---")
 $null = $sb.AppendLine("## Rules (.agents/rules/)")
 Get-ChildItem (Join-Path $repoRoot ".agents\rules") -Filter "*.md" | Sort-Object Name | ForEach-Object {

@@ -7,9 +7,13 @@ Usage (from the repository root):
   python scripts/sync_shared.py            copy the sources into each lesson that loads them; report what changed
   python scripts/sync_shared.py --check    change nothing; exit 1 if any lesson copy differs from its source (drift)
   python scripts/sync_shared.py --lesson ew5-u3-grammar    only that lesson
+  python scripts/sync_shared.py --subject english          only that subject's lessons
 
+Lessons live in subjects/<subject>/lessons/<lesson>/ (layout: subjects/README.md).
 A lesson "uses" a shared file when its res/index.html references it (script src / link href).
-Never edit these copies inside a lesson: edit the source under .agents/skills/…, then run this script.
+Global sources (under .agents/skills/…) go to every subject; a source under subjects/<subject>/
+goes only to that subject's lessons.
+Never edit these copies inside a lesson: edit the source, then run this script.
 SCORM packages must be self-contained, so each lesson keeps its own copy — this script keeps them identical.
 """
 import argparse, glob, os, re, sys
@@ -26,17 +30,19 @@ SHARED = [
     ('.agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js', 'js/speech-engine-router.js'),  # on-device pronunciation match (§4.15)
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.js', 'js/ajyal-reader.js'),     # AjyalReader v1.5 (§4.11c, §4.17)
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.css', 'css/ajyal-reader.css'),
-    ('.agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop.js', 'js/writing-workshop.js'),   # WritingWorkshop (§4.17)
-    ('.agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop.css', 'css/writing-workshop.css'),
-    ('.agents/skills/lab-module-skill/assets/writing-workshop/writing-workshop-engine.js', 'js/writing-workshop-engine.js'),
-    # Arabic writing checker (§4.18). The two vendor bundles are loaded on demand, so index.html never names
+    # English only (Harper, en-GB): copied only into subjects/english lessons
+    ('subjects/english/components/writing-workshop/writing-workshop.js', 'js/writing-workshop.js'),   # WritingWorkshop (§4.17)
+    ('subjects/english/components/writing-workshop/writing-workshop.css', 'css/writing-workshop.css'),
+    ('subjects/english/components/writing-workshop/writing-workshop-engine.js', 'js/writing-workshop-engine.js'),
+    # Arabic only (copied only into subjects/arabic lessons): the Arabic writing checker (§4.18).
+    # The two vendor bundles are loaded on demand, so index.html never names
     # them: they are copied whenever the lesson loads js/arabic-spell.js (third field = the file that triggers the copy).
-    ('.agents/skills/lab-module-skill/assets/arabic-writing/arabic-writing-rules.js', 'js/arabic-writing-rules.js'),
-    ('.agents/skills/lab-module-skill/assets/arabic-writing/arabic-writing-ladder.js', 'js/arabic-writing-ladder.js'),
-    ('.agents/skills/lab-module-skill/assets/arabic-writing/arabic-writing-ladder.css', 'css/arabic-writing-ladder.css'),
-    ('.agents/skills/lab-module-skill/assets/arabic-writing/arabic-spell.js', 'js/arabic-spell.js'),
-    ('.agents/skills/lab-module-skill/assets/arabic-writing/vendor/hunspell-wasm.js', 'js/vendor/arabic-writing/hunspell-wasm.js', 'js/arabic-spell.js'),
-    ('.agents/skills/lab-module-skill/assets/arabic-writing/vendor/ayaspell-ar.js', 'js/vendor/arabic-writing/ayaspell-ar.js', 'js/arabic-spell.js'),
+    ('subjects/arabic/components/arabic-writing/arabic-writing-rules.js', 'js/arabic-writing-rules.js'),
+    ('subjects/arabic/components/arabic-writing/arabic-writing-ladder.js', 'js/arabic-writing-ladder.js'),
+    ('subjects/arabic/components/arabic-writing/arabic-writing-ladder.css', 'css/arabic-writing-ladder.css'),
+    ('subjects/arabic/components/arabic-writing/arabic-spell.js', 'js/arabic-spell.js'),
+    ('subjects/arabic/components/arabic-writing/vendor/hunspell-wasm.js', 'js/vendor/arabic-writing/hunspell-wasm.js', 'js/arabic-spell.js'),
+    ('subjects/arabic/components/arabic-writing/vendor/ayaspell-ar.js', 'js/vendor/arabic-writing/ayaspell-ar.js', 'js/arabic-spell.js'),
 ]
 
 
@@ -45,13 +51,20 @@ def version_of(data):
     return m.group(1).decode() if m else '?'
 
 
+def subject_of(src_rel):
+    """'english' for a source under subjects/english/…, None for a global source."""
+    parts = src_rel.split('/')
+    return parts[1] if len(parts) > 2 and parts[0] == 'subjects' else None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--check', action='store_true', help='report drift and exit 1; change nothing')
     ap.add_argument('--lesson', help='only this lesson folder name')
+    ap.add_argument('--subject', help='only this subject (folder name under subjects/)')
     a = ap.parse_args()
 
-    lessons = sorted(glob.glob(os.path.join(ROOT, 'lessons', a.lesson or '*', 'res', 'index.html')))
+    lessons = sorted(glob.glob(os.path.join(ROOT, 'subjects', a.subject or '*', 'lessons', a.lesson or '*', 'res', 'index.html')))
     if not lessons:
         sys.exit('no lessons found')
     drift, copied, checked = [], [], 0
@@ -65,6 +78,8 @@ def main():
         for index in lessons:
             res = os.path.dirname(index)
             lesson = os.path.basename(os.path.dirname(res))
+            if subject_of(src_rel) and os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(res)))) != subject_of(src_rel):
+                continue  # a subject's own component never goes into another subject's lessons
             html = open(index, 'rb').read().decode('utf-8', 'replace')
             if trigger not in html:
                 continue  # this lesson does not use the file

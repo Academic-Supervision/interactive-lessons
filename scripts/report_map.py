@@ -4,8 +4,8 @@ shipped inside the package and read once by the template, gives each code its ti
 and fixes the colour bands. Nothing in it travels while the student works.
 
 Usage (from the repository root):
-  python scripts/report_map.py lessons/<lesson>            write res/report-map.json from lesson-data.js
-  python scripts/report_map.py lessons/<lesson> --check    change nothing; exit 1 if missing or out of date
+  python scripts/report_map.py subjects/<subject>/lessons/<lesson>            write res/report-map.json from lesson-data.js
+  python scripts/report_map.py subjects/<subject>/lessons/<lesson> --check    change nothing; exit 1 if missing or out of date
 """
 import argparse, json, os, sys
 

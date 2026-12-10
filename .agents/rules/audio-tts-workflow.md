@@ -26,7 +26,7 @@ When generating narration, dialogue, or vocabulary voice-overs for interactive l
 
 4. **Word timings after every audio change:**
 
-   * Run `python scripts/audio_timings.py lessons/<lesson>/res` (or `--clips <id> …` for changed clips only). It writes `res/js/audio-timings.js`: the loudness envelope always, and exact spoken word times from Parakeet when it is installed.
+   * Run `python scripts/audio_timings.py subjects/<subject>/lessons/<lesson>/res` (or `--clips <id> …` for changed clips only). It writes `res/js/audio-timings.js`: the loudness envelope always, and exact spoken word times from Parakeet when it is installed.
 
    * Parakeet setup, once per machine: `npx -y hyperframes@0.9.79 models install parakeet` (Node 22+; downloads the model from https://huggingface.co). Without it, run with `--no-words`; words still light up from the envelope.
 

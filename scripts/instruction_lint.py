@@ -5,9 +5,9 @@ the task line (`cue`), the title, the spoken guide line (`guideIntro` + its clip
 the answer options with their feedback and hints, and the lesson language.
 
 Usage (from the repository root):
-  python scripts/instruction_lint.py lessons/<lesson>            report; exit 1 if any error
-  python scripts/instruction_lint.py lessons/<lesson> --json     machine-readable (used by lesson_check.py)
-  python scripts/instruction_lint.py lessons/<lesson> --rule T2  only some rules (repeatable)
+  python scripts/instruction_lint.py subjects/<subject>/lessons/<lesson>            report; exit 1 if any error
+  python scripts/instruction_lint.py subjects/<subject>/lessons/<lesson> --json     machine-readable (used by lesson_check.py)
+  python scripts/instruction_lint.py subjects/<subject>/lessons/<lesson> --rule T2  only some rules (repeatable)
 
 Rule ids (T = task line, H = title, G = guide line, Q = questions, L = language) are listed in RULES below
 and in ARCHITECTURE §4.13. Errors break the rules; warnings ask a person to look.
@@ -289,7 +289,7 @@ def lint(lesson_dir, data):
 
 def main():
     ap = argparse.ArgumentParser(description='Instruction and question lint (PEDAGOGY A8 + A9)')
-    ap.add_argument('lesson', help='lesson folder, e.g. lessons/ew5-u3-grammar')
+    ap.add_argument('lesson', help='lesson folder, e.g. subjects/english/lessons/ew5-u3-grammar')
     ap.add_argument('--json', action='store_true')
     ap.add_argument('--rule', action='append', help='only these rule ids')
     a = ap.parse_args()

@@ -21,7 +21,7 @@ interactive-lessons/
 │   └── skills/               # 36 canonical interactive-lessons skills (1-level deep)
 │       ├── lab-module-skill/ # Technical SCORM 1.2, single-HTML, intro iframe, voice scripts; shared sources in assets/:
 │       │                     #   guide-spark/ (Noro v3.3 bridge + vendor/compa.scorm.js), lesson-kit/, reading-stage/ (AjyalReader),
-│       │                     #   writing-workshop/ (WritingWorkshop), arabic-writing/ (Arabic checker), speech-engine/ — copied into lessons by scripts/sync_shared.py
+│       │                     #   sim-board/, speech-engine/, intro/ — GLOBAL: used by every subject (scripts/sync_shared.py keeps lesson copies)
 │       ├── video-explainer/  # Code-rendered explainer clips for video screens (upstream, unmodified)
 │       ├── ui-ux-pro-max/    # Design intelligence + Python BM25 search
 │       ├── emil-design-eng/  # UI polish & micro-interaction craft
@@ -34,8 +34,19 @@ interactive-lessons/
 │       └── animate/ … design-motion-principles/ (7) # Motion craft & review (emilkowalski, kylezantos)
 ├── .claude/skills/           # Local NTFS Junction -> ../.agents/skills (gitignored)
 ├── .cursor/skills/           # Local NTFS Junction -> ../.agents/skills (gitignored)
-├── knowledge/                # Teaching sources: standards, grammar, mechanics, prompts, L1-Arabic error bank (index.json, sources.json)
-├── lessons/                  # Interactive lesson source & build workspaces
+├── subjects/                 # SUBJECT-SPECIFIC files (rules: subjects/README.md)
+│   ├── README.md             # Global vs subject: what goes where, how to add a subject
+│   ├── english/
+│   │   ├── README.md         # Subject sheet: en-GB, Sulafat voice, lessons, components, sources
+│   │   ├── lessons/          # ew5-u3-grammar (reference), ew5-u3-reading, ew5-u3-writing
+│   │   ├── components/
+│   │   │   └── writing-workshop/  # WritingWorkshop + Harper (en-GB) — copied only into English lessons
+│   │   └── knowledge/        # ELT sources: standards, grammar, mechanics, prompts, L1-Arabic error bank (index.json, sources.json)
+│   └── arabic/
+│       ├── README.md         # Subject sheet (RTL, Arabic writing checker home)
+│       ├── lessons/          # (first Arabic lesson goes here)
+│       └── components/
+│           └── arabic-writing/    # Arabic writing checker (Hunspell WASM + Ayaspell, Ajyal rules) — copied only into Arabic lessons
 ├── ROADMAP.md                # Decisions and the work plan in priority order
 └── scripts/
     ├── setup-links.ps1       # Recreates project & optional global NTFS junctions
@@ -45,13 +56,15 @@ interactive-lessons/
     ├── gate_audit.py         # Screen gate: every screen, before and after the right answer, desktop + tablet profiles, Chromium + WebKit (§4.16)
     ├── media_check.py        # Clips referenced vs present, timings present and current, unused clips, package size, outside hosts (§4.16)
     ├── audit_server.py       # Quiet local server on a free port, shared by the browser audits (they can run in parallel)
-    ├── sync_shared.py        # Copies shared files (Guide Spark + Noro engine, Lesson Kit, reader, workshop, speech engine, SCORM bridge) into every lesson; --check fails on drift
+    ├── sync_shared.py        # Copies shared files into lessons: global sources into every subject, subjects/<s>/components/ only into subject <s>; --check fails on drift
     ├── lesson_check.py       # One check before delivery: runs everything below, sorted into four QA layers
     ├── instruction_lint.py   # Task lines, titles, guide lines, questions, options, language (PEDAGOGY A8–A9, §4.13)
     ├── report_map.py         # Writes / checks res/report-map.json, the key the LMS template reads (§4.14)
     ├── scorm_bridge_test.js  # Tests js/scorm.js against a strict fake SCORM 1.2 LMS (node)
     └── audio_timings.py      # Builds res/js/audio-timings.js (loudness envelope + Parakeet word times)
 ```
+
+> **Global vs subject rule:** a file is global when every subject can use it unchanged (the player kit, Noro, the SCORM bridge, the reading stage, the speech engine with its `lang` setting, the scripts, the skills and rules). A file is subject-specific when it only works in one language or teaches one subject's content (lessons, language checkers and dictionaries, subject knowledge cards, subject teaching notes): it lives under `subjects/<subject>/`. When a subject component turns out to be useful for all subjects, move it to `.agents/skills/lab-module-skill/assets/` and make its language a setting. Details: `subjects/README.md`.
 
 > **Isolation Rule:** School exam and academic report skills (`academic-report-designer`, `ajyal-exams`, `exam-paper`) are strictly **excluded** from this repository and remain isolated in global user configuration.
 
@@ -79,10 +92,10 @@ interactive-lessons/
 - **Audio Generation Tools:** Follow `.agents/rules/audio-tts-workflow.md` (`generate-speech` + `ffmpeg` `-16 LUFS`, or `elevenlabs` MCP).
 - **Image & Video Tools & Cultural Screening:** Follow `.agents/rules/media-generation-workflow.md` (`canva` MCP, Gemini / AI Studio / Google Flow via `custom-browser` MCP, hybrid real-footage + 2.5D programmatic videos in §4, and mandatory Islamic cultural visual screening in §5).
 - **Lesson video pipelines:** Use either **Hybrid Real-Footage + 2.5D Programmatic Video** (§4.11b — preferred default for factual, documentary, and accuracy-critical conceptual videos) or the `video-explainer` skill (§4.11a — short motion-graphics clips), only for the four video places allowed in PEDAGOGY A4 — never to build a lesson.
-- **Word timings:** `python scripts/audio_timings.py lessons/<lesson>/res` after any clip is added or replaced (§4.6).
+- **Word timings:** `python scripts/audio_timings.py subjects/<subject>/lessons/<lesson>/res` after any clip is added or replaced (§4.6).
 
 ### Stage E: Automated Verification Stack
-- **One command before delivery:** `python scripts/lesson_check.py lessons/<lesson> --browser --out report.md`. It runs every check and sorts the findings into four QA layers; deliver only at **0 errors**, and read every warning.
+- **One command before delivery:** `python scripts/lesson_check.py subjects/<subject>/lessons/<lesson> --browser --out report.md`. It runs every check and sorts the findings into four QA layers; deliver only at **0 errors**, and read every warning.
   - **Mandatory Pre-Delivery Headless Browser Gate (Even on Isolated/ZIP Edits — 2026-12-09):** `node --check` only verifies syntax, never runtime exceptions or layout clipping. Before delivering any lesson package or ZIP after *any* JS/CSS/data edit, open `index.html?test=1` in headless Chrome/Playwright at `1366×768` and `1024×768` and verify on **every screen** (both initial state and interactive completed state): (1) `0` `pageerror` / `console.error` exceptions, (2) `.card-footer` and `Continue →` (or `Practice Again`) render and activate cleanly, and (3) `0` vertical or horizontal overflow (`scrollHeight <= innerHeight`, `scrollWidth <= innerWidth`). `gate_audit.py` runs this gate automatically on every device profile of §4.16.
   - *Functional:* shared files in sync (`sync_shared.py --check`), the SCORM bridge against a strict fake LMS (`scorm_bridge_test.js`), the package check (`make_scorm.py --check`), the report map (`report_map.py --check`), the player sends the final report, nothing but `js/scorm.js` talks to the LMS, guide clips exist, test hook present.
   - *Instructional:* `instruction_lint.py` question and option rules (Q, PEDAGOGY A9).
@@ -147,7 +160,7 @@ interactive-lessons/
 - Clips at `audio/<clip>.mp3`, produced per `.agents/rules/audio-tts-workflow.md`.
 - Unlock audio on first gesture (`pointerdown` / intro gate); cancel playing audio cleanly on navigation.
 - Never bake the student's LMS name into a recorded clip.
-- Word timings: `python scripts/audio_timings.py lessons/<lesson>/res` writes `res/js/audio-timings.js` with `AUDIO_ENV` (20 ms loudness envelope, always) and `AUDIO_WORDS` (spoken word start/end from Parakeet, when installed; see `audio-tts-workflow.md` §3). `wordStartTimes` uses `AUDIO_WORDS` when its word count matches the words on screen, otherwise it snaps to quiet gaps in `AUDIO_ENV`. Use `--clips <id> …` to redo only changed clips.
+- Word timings: `python scripts/audio_timings.py subjects/<subject>/lessons/<lesson>/res` writes `res/js/audio-timings.js` with `AUDIO_ENV` (20 ms loudness envelope, always) and `AUDIO_WORDS` (spoken word start/end from Parakeet, when installed; see `audio-tts-workflow.md` §3). `wordStartTimes` uses `AUDIO_WORDS` when its word count matches the words on screen, otherwise it snaps to quiet gaps in `AUDIO_ENV`. Use `--clips <id> …` to redo only changed clips.
 
 ### 4.7 Mastery, telemetry and SCORM
 - Mastery items: `maxAttempts: 1`, no hints; result evaluated after the learner action gate (`scr_mastery_gate`).
@@ -181,8 +194,8 @@ interactive-lessons/
 
 ### 4.11a Video screens made with `video-explainer` (2026-12-02)
 - **Where:** only the four video places in PEDAGOGY A4 (hook, in-context input with checkpoints, mission review, remedial replay). The skill renders one clip; the lesson player shows it (`interactive_video` scene with `mode: 'video'` and a checkpoint, or the hook / review / remedial video). It never makes screens, questions or the lesson flow. Keep the skill's own files unmodified; lesson limits live here and in `media-generation-workflow.md` §3.
-- **Source folder:** `lessons/<lesson>/video-src/<slug>/` (`script.md`, `graphics/`, `media/`, `captures/`, narration audio). `work/`, `hf/` and `renders/` are build output and are git-ignored; only the final clip is copied to `res/assets/video/<slug>.mp4`.
-- **`script.md` header:** `Mode: motion` · `Aspect: 16:9` · `Audience: eli5` · `Style: ../../../../.agents/presets/video-explainer/ajyal-lesson.json` · `Voice: narration.wav` · `Captions: on` · `Music: none` · `Sound effects: subtle` · `Max duration: 60`.
+- **Source folder:** `subjects/<subject>/lessons/<lesson>/video-src/<slug>/` (`script.md`, `graphics/`, `media/`, `captures/`, narration audio). `work/`, `hf/` and `renders/` are build output and are git-ignored; only the final clip is copied to `res/assets/video/<slug>.mp4`.
+- **`script.md` header:** `Mode: motion` · `Aspect: 16:9` · `Audience: eli5` · `Style: ../../../../../../.agents/presets/video-explainer/ajyal-lesson.json` · `Voice: narration.wav` · `Captions: on` · `Music: none` · `Sound effects: subtle` · `Max duration: 60`.
 - **Voice:** the narration is the lesson's teacher voice (PEDAGOGY A7), generated with the approved tools in `audio-tts-workflow.md` and saved as `narration.wav` in the source folder; the skill only aligns it. Never `kokoro:` or `gemini:` voices from the skill.
 - **Words:** the book's language and level; about 2 spoken words per second (not the skill's 2.5), so a 60 s clip carries ≤ 120 words.
 - **Look:** the preset sets Lexend, Ajyal navy and caption size. Sentence parts in graphics use the dark-board role colours from `lesson.css` (`.sz-board`): object `#a9c7ff` · be `#ffd27a` · V3 `#ffb48a` · rest `#e9e2c8`, so a sentence looks the same in the video and on the lesson screens.
@@ -230,7 +243,7 @@ interactive-lessons/
 - **Pointer:** the dual-leaf luminous pointer and dart (turquoise `#40B4B4` + gold `#D4B46C`, navy edge `#184478`). Sizes: `.guide-hand` 44 px · `.inline-hand` 34 px · `.hand-cue` 56 px.
 - **Motion:** form change = fold 0.14 s + unfold 0.2 s `back.out(1.7)`; speaking follows the clip's loudness (`AUDIO_ENV`); when the line ends the dart flies 0.62 s on a soft arc and the pointer arrives with a ripple. Idle reminder: no tap or key for 8 s → one pulse + ripple, at most twice per screen. `motion-style="minimal"` under reduced motion: no flight, pulses, ripples or reminders; pointers stay visible.
 - **Pointer handover:** `GuideSpark.hold()` hides the screen's pointers in the same frame the line is queued; `done()` delivers them, `cancel()` (navigation, another clip, error) shows them at once; `interrupt()` keeps them held when the next guide line follows straight away.
-- **Check:** `python scripts/spark_audit.py lessons/<lesson>/res` → `problems: 0`. It walks every screen (Continue, then the test hook for screens behind a locked Continue) at 1366, 1024 and reduced motion, and reports screens it could not reach.
+- **Check:** `python scripts/spark_audit.py subjects/<subject>/lessons/<lesson>/res` → `problems: 0`. It walks every screen (Continue, then the test hook for screens behind a locked Continue) at 1366, 1024 and reduced motion, and reports screens it could not reach.
 
 ### 4.13 Instruction system (implements PEDAGOGY A8–A9, 2026-12-02)
 - **Data fields per screen:** `title` · `cue` = the task line · `guideIntro` = the guide line, with its clip `guideAudio` (default `guide_<screen id>`) · `prompt` / `question` = the stem · `options[]` with `text`, `isCorrect`, `misconception`, `hint` (wrong options), `feedback` (right option). `noTask: true` on a screen where the learner only watches; `noGuide: "<reason>"` on a screen with no guide line by design; `fixedOrder: true` on an item whose option order carries meaning. `meta.lang` is `en` or `ar`. Objective titles go in `title`, in the lesson language.
@@ -239,7 +252,7 @@ interactive-lessons/
 - **Blanks:** written `___` in the data; the player draws the gap.
 - **Progress inside a task:** `LessonKit.slotsHtml(done, total, label)` — slots that fill (six on the tunnel screen), never "0 / 6". Stage badges carry no "n of m" either.
 - **Test hook:** every lesson sets `window.__T = { STATE, DATA, renderCurrentScreen }` when the URL has `?test=1`, and only then.
-- **Lint:** `scripts/instruction_lint.py lessons/<lesson>` checks the rules by id — T1–T6 task line, H1 title, G1–G5 guide line and clip, Q1–Q12 questions and options, L1–L2 language. Errors block delivery; warnings ask a person to look.
+- **Lint:** `scripts/instruction_lint.py subjects/<subject>/lessons/<lesson>` checks the rules by id — T1–T6 task line, H1 title, G1–G5 guide line and clip, Q1–Q12 questions and options, L1–L2 language. Errors block delivery; warnings ask a person to look.
 
 ### 4.14 LMS report and contact points (SCORM 1.2, bridge v2, 2026-12-02)
 - **Four contact points only**, all inside `js/scorm.js`: (1) start — `LMSInitialize`, `lesson_status = incomplete` unless already completed or passed; (2) the mission save point — `suspend_data` + `lesson_location`; (3) the final report, once, at the end; (4) exit — `session_time`, `exit = suspend` if the learner leaves before the end, `LMSFinish`. Each ends with one `LMSCommit`. No timers, no commit per question, no other file calls the LMS. In `review` / `browse` mode nothing is written.
@@ -260,7 +273,7 @@ interactive-lessons/
 - **Matching:** `evaluatePhrase(target, spoken, 75, keyWords)` — word-by-word Levenshtein similarity (ok ≥ 0.85, near ≥ 0.55), extra-word penalty, contractions expanded. `keyWords` (the target form, e.g. `are` + `designed`) must be `ok`, so *design* never passes for *designed*.
 - **On screen:** word chips only (green clear, amber nearly, grey not heard; key words outlined) and one short line (`Clear and correct.` / `Listen to the end of designed, then say it again.`). No percentages (A6). After two tries without a pass the learner may move on: a speaking step never blocks the lesson.
 - **Telemetry:** `pronunciation_match` (engine, passed, match_score, key_words_ok, word statuses, try, `stored: false`) and `speech_engine_fallback` (reason). No audio and no transcript leave the device; the LMS report is unchanged (§4.14).
-- **Screen data** (`type: 'speak'`): `listenTimes` (listen gate before the mic unlocks, shown as slots), `autoCheck`, `retryAudio`, and per item `keyWords`. Reference: `lessons/ew5-u3-grammar` `scr_say_marker` (Meaning → **Pronunciation** → Form) and `scr_speak`.
+- **Screen data** (`type: 'speak'`): `listenTimes` (listen gate before the mic unlocks, shown as slots), `autoCheck`, `retryAudio`, and per item `keyWords`. Reference: `subjects/english/lessons/ew5-u3-grammar` `scr_say_marker` (Meaning → **Pronunciation** → Form) and `scr_speak`.
 - **Test note:** headless Chromium crashes on `SpeechRecognition.available()`; browser tests stub it to `'unavailable'` (desktop Chrome answers normally).
 
 ### 4.16 Devices, connection and load (decisions 2026-12-09)
@@ -268,22 +281,22 @@ interactive-lessons/
 - **Real-device try** before a lesson is first delivered: one pass on an iPad and one on an Android tablet (sound, recording, drag and tap, full screen), noted in the lesson's delivery notes.
 - **Connection:** an internet connection is allowed during lessons (YouTube embeds and the on-device speech model download may stay). The lesson must still open and teach if an outside host fails: no screen may depend on an outside host to show its task or its Continue.
 - **Load budget:** start-up download ≤ 8 MB (`STARTUP_BUDGET_MB`, warning); whole package ≤ 60 MB (`PACKAGE_BUDGET_MB`, warning). Heavy modules load on demand, only on the screen that needs them — e.g. the Harper writing checker (≈ 21 MB) loads when the writing workshop opens.
-- **Timings:** every clip the lesson plays has an `AUDIO_ENV` entry, and the entry matches the clip length within 0.25 s; rebuild with `python scripts/audio_timings.py lessons/<lesson>/res` after adding or replacing a clip (§4.6).
+- **Timings:** every clip the lesson plays has an `AUDIO_ENV` entry, and the entry matches the clip length within 0.25 s; rebuild with `python scripts/audio_timings.py subjects/<subject>/lessons/<lesson>/res` after adding or replacing a clip (§4.6).
 
 ### 4.17 Implementation details for PEDAGOGY rules (moved 2026-12-09, meaning unchanged)
 - **Noro on vocabulary and visual-pointing screens (PEDAGOGY B2):** always mount the official shared `<luminous-sprite>` Web Component (`vendor/compa.scorm.js` / `guide-spark.js`); never draw a custom companion SVG. Single-Noro continuity: empty the header home dock (`.is-noro-out`) while the one Noro flies out to point at visual anchors (`state="speaking"`), then return it to the dock (`state="idle"`); tapping the dock always replays the active step. Borderless: no circular box, medallion border or extra wave badges — the sprite's own `state="speaking"` visor shows speech.
 - **Recording bar (PEDAGOGY B2):** when recording starts (first try or re-record via `↻`), swap the voice container (`#mpfVoiceZone`) in place with a full-width 5-second countdown bar (`⏹ Recording… 5s`, tap early to finish) — never re-render the screen mid-recording and never put status text into compact icon buttons. When it stops, show **`🔊 Teacher`** vs **`🎙️ You`** plus `↻`.
 - **Short-clip loudness (PEDAGOGY B2):** never apply single-pass `ffmpeg loudnorm` to isolated word clips under 1.5 s (it lowers short words by 15–34 dB). Normalise them by measured peak gain to exactly `-1.5 dBFS`, so every word matches the prompts.
 - **Tap-any-word word bank (PEDAGOGY B3, `AjyalReader` v1.5):** for every reading text, one lesson word-bank sprite — `res/audio/read_ar_wordbank.mp3` + `res/js/wordbank.js` exposing `window.AJYAL_WORDBANK = { src, words }` — holding every unique passage word in isolated Sulafat citation form, peak-normalised to `-1.5 dBFS`, separated by 250 ms of digital silence; never browser `speechSynthesis`. Full-passage `🔊 Listen` plays the natural Sulafat section recordings synced with Parakeet `AUDIO_WORDS` (`scripts/audio_timings.py`). AjyalReader is a shared source (`assets/reading-stage/`, synced by `sync_shared.py`).
-- **Writing Workshop (PEDAGOGY global guardrails, `WritingWorkshop` v1.3, `assets/writing-workshop/`):** pure-browser Harper WASM (`en-GB`, no Node `fs`/`path` imports), loaded on demand, with the offline `nspell` fallback; feedback badges `P`, `SP`, `G`; the Nonsense / Real-English Gate blocks a draft under 60 % real English or with 2 or more gibberish words; smart highlight gating; the five-measure student-vs-model dashboard (word count, sentence count and P1/P2 balance, sentence complexity and target grammar, topic coverage %, English validity %). Shared source, synced by `sync_shared.py`; Draft opens only after the Plan facts are sorted.
+- **Writing Workshop (PEDAGOGY global guardrails, `WritingWorkshop` v1.3, `subjects/english/components/writing-workshop/`):** pure-browser Harper WASM (`en-GB`, no Node `fs`/`path` imports), loaded on demand, with the offline `nspell` fallback; feedback badges `P`, `SP`, `G`; the Nonsense / Real-English Gate blocks a draft under 60 % real English or with 2 or more gibberish words; smart highlight gating; the five-measure student-vs-model dashboard (word count, sentence count and P1/P2 balance, sentence complexity and target grammar, topic coverage %, English validity %). Shared source, synced by `sync_shared.py`; Draft opens only after the Plan facts are sorted.
 
-### 4.18 Arabic writing checker (shared, v1.0.0, 2026-12-10)
-- **Source:** `.agents/skills/lab-module-skill/assets/arabic-writing/` (README there is the full spec). `sync_shared.py` copies `arabic-writing-rules.js`, `arabic-writing-ladder.js`, `arabic-spell.js` to `res/js/` and `arabic-writing-ladder.css` to `res/css/`; when a lesson loads `js/arabic-spell.js` it also copies the two bundles to `res/js/vendor/arabic-writing/`.
+### 4.18 Arabic writing checker (Arabic subject component, v1.0.0, 2026-12-10)
+- **Source:** `subjects/arabic/components/arabic-writing/` (README there is the full spec). `sync_shared.py` copies `arabic-writing-rules.js`, `arabic-writing-ladder.js`, `arabic-spell.js` to `res/js/` and `arabic-writing-ladder.css` to `res/css/`; when a lesson loads `js/arabic-spell.js` it also copies the two bundles to `res/js/vendor/arabic-writing/`.
 - **Offline, three parts:** (1) spelling — Hunspell 1.7 in WebAssembly with the Ayaspell dictionary (`vendor/hunspell-wasm.js` 0.65 MB + `vendor/ayaspell-ar.js` 2.05 MB, MPL-1.1, `vendor/LICENSES.md`); classic scripts loaded on demand, unpacked with `DecompressionStream`, ready in ~0.5 s, so the same files work on `file://` and http; (2) the Ajyal rule pack (`ArabicWritingRules.check`) — text rules plus dictionary-confirmed variants (a rule names an error only when the dictionary rejects the child's word and accepts the variant); (3) an online layer for deeper grammar, **interface only** (`registerOnlineLayer`, `checkAll`, `normalizeExternal`).
 - **Why not nspell** (the English fallback): it expands every word at load time and does not follow Ayaspell's alias flags and two-level prefixes (`المدرسة`, `الطلاب` came out misspelled).
 - **Codes:** `إملاء` · `همزة` · `ترقيم` · `نحو`. Issue shape `{ start, end, word, code, rule, title, clue, explain, answer, suggestions, allowKeep, source }`; the clue never contains the answer (`clueLeaks`).
-- **Ladder (PEDAGOGY global guardrail):** `ArabicWritingLadder.mount(el, cfg, { onSupport })` — code only → clue on tap → «أرني الإجابة» after two tries on the same highlight → rule + answer; `onSupport` levels `hint_opened`, `answer_revealed`, `answer_applied`, `word_kept`; `getSupport()` for the save point. Without the dictionary (old browser, load error) the text rules still run and the legend says so.
-- **Checks:** `node .agents/skills/lab-module-skill/assets/arabic-writing/tests/run-tests.mjs` (child errors that must be flagged; correct school writing that must not be; clue leaks) and `tests/run-ladder-test.mjs` (ladder end to end at 1366×768 and 1024×768 from `file://`).
+- **Ladder (`subjects/arabic/PEDAGOGY.md`, Writing):** `ArabicWritingLadder.mount(el, cfg, { onSupport })` — code only → clue on tap → «أرني الإجابة» after two tries on the same highlight → rule + answer; `onSupport` levels `hint_opened`, `answer_revealed`, `answer_applied`, `word_kept`; `getSupport()` for the save point. Without the dictionary (old browser, load error) the text rules still run and the legend says so.
+- **Checks:** `node subjects/arabic/components/arabic-writing/tests/run-tests.mjs` (child errors that must be flagged; correct school writing that must not be; clue leaks) and `tests/run-ladder-test.mjs` (ladder end to end at 1366×768 and 1024×768 from `file://`).
 
 ### 4.8 Pre-delivery verification
 Ambient canvas scenes run at ≤30 fps and freeze under reduced motion (`sceneFrameDue`). Short landscape screens (`max-height: 820px`) use tighter card padding so no screen scrolls.

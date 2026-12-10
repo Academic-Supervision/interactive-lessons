@@ -1,10 +1,10 @@
 """Generate res/js/audio-timings.js for a lesson: loudness envelopes and word timings.
 
 Usage:
-  python scripts/audio_timings.py lessons/<lesson>/res                 # all clips (Parakeet + DP script align + 10ms snap)
-  python scripts/audio_timings.py lessons/<lesson>/res --refine        # re-align/snap using existing AUDIO_WORDS (fast)
-  python scripts/audio_timings.py lessons/<lesson>/res --no-words      # loudness envelope only (no Parakeet)
-  python scripts/audio_timings.py lessons/<lesson>/res --clips id1 ... # re-align only these clips, keep the rest
+  python scripts/audio_timings.py subjects/<subject>/lessons/<lesson>/res                 # all clips (Parakeet + DP script align + 10ms snap)
+  python scripts/audio_timings.py subjects/<subject>/lessons/<lesson>/res --refine        # re-align/snap using existing AUDIO_WORDS (fast)
+  python scripts/audio_timings.py subjects/<subject>/lessons/<lesson>/res --no-words      # loudness envelope only (no Parakeet)
+  python scripts/audio_timings.py subjects/<subject>/lessons/<lesson>/res --clips id1 ... # re-align only these clips, keep the rest
 
 Writes three globals (read by GuideSpark, AjyalReader, and lesson-player.js):
   window.AUDIO_ENV_HOP = 0.02

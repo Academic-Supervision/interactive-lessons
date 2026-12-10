@@ -1,6 +1,7 @@
 # Claude Code Instructions — Interactive Lessons
 
 Read [AGENTS.md](./AGENTS.md) and [PEDAGOGY.md](./PEDAGOGY.md) first and follow them completely.
+Lessons are grouped by subject: global files serve every subject, and each subject's lessons, components and sources live in `subjects/<subject>/` (rules: [subjects/README.md](./subjects/README.md)).
 
 ## Claude Code Specifics
 - Project skills are exposed in `.claude/skills/` (junctioned to `.agents/skills/`).

@@ -38,9 +38,9 @@ python scripts/sync_shared.py --check  # before delivery: must say "no drift"
    `LESSON_DATA.guideForms = { clipId: 'insight' }`. Forms: `speaking`, `question`, `insight`, `encourage`, `praise`
    (a varied gesture each time), `directing`, `mastery` (finale after mastery only — elsewhere it becomes `praise`).
 6. **Demos:** `GuideSpark.demoPointer()` → `{ el, tip }`; move `el` so `tip` lands on the target.
-7. **Check:** `python scripts/spark_audit.py lessons/<lesson>/res` → `problems: 0`.
+7. **Check:** `python scripts/spark_audit.py subjects/<subject>/lessons/<lesson>/res` → `problems: 0`.
 
-The reference wiring is `lessons/ew5-u3-grammar/res/js/lesson-player.js` (search `GuideSpark`).
+The reference wiring is `subjects/english/lessons/ew5-u3-grammar/res/js/lesson-player.js` (search `GuideSpark`).
 
 ## Surfaces
 The sprite uses its dark theme inside `[data-surface="dark"]`, `.sz-board` or `.top-bar`, and its light theme elsewhere.
