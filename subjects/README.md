@@ -14,6 +14,7 @@ subjects/<subject>/
 ├── README.md        # the subject sheet: language and direction, teacher voice, lessons, components, sources, open decisions
 ├── PEDAGOGY.md      # (optional) this subject's strand rules; PEDAGOGY.md Part A at the root still applies
 ├── lessons/<id>/    # one lesson: imsmanifest.xml, VOICE_SCRIPT.md, voice_lines.json, res/ (the SCO), optional video-src/
+├── theme/           # lesson-theme.css: the subject's one colour for the Lesson Frame (ARCHITECTURE §4.19)
 ├── components/<c>/  # modules only this subject uses (a language checker, its dictionary and rules)
 └── knowledge/       # this subject's teaching sources (cards, error banks, mechanics)
 ```
@@ -32,8 +33,9 @@ Only `README.md` and `lessons/` are required; add the other folders when the sub
 
 1. Create `subjects/<subject>/README.md` (copy the headings of `english/README.md`) and `subjects/<subject>/lessons/`.
 2. Write down the subject's language, direction (`.agents/rules/arabic-rtl-direction.md` for Arabic) and teacher voice before the first lesson.
-3. Add any subject component to the `SHARED` list in `scripts/sync_shared.py` with its `subjects/<subject>/components/…` source path.
-4. Log it in `CHANGELOG.md` and `STATE.json` (`subjects`).
+3. Create `theme/lesson-theme.css` with the subject's colour (copy English's five values; Lesson Frame README, *Adding a subject colour*) and add it to `SHARED` in `scripts/sync_shared.py`.
+4. Add any subject component to the `SHARED` list in `scripts/sync_shared.py` with its `subjects/<subject>/components/…` source path.
+5. Log it in `CHANGELOG.md` and `STATE.json` (`subjects`).
 
 ## Subjects today
 

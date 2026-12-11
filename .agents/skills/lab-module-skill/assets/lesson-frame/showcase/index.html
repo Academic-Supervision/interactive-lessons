@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson Frame — templates showcase | Ajyal Al-Mawaheb Schools</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../lesson-frame.css" />
+  <link rel="stylesheet" id="subjectTheme" href="../../../../../../subjects/english/theme/lesson-theme.css" />
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("../../../../../presets/video-explainer/fonts/lexend-latin-wght.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    body { margin: 0; font-family: "Lexend", "Segoe UI", system-ui, sans-serif; background: var(--lf-backdrop); }
+    .sc-bar {
+      position: fixed; inset: 0 0 auto 0; height: 56px; z-index: 5;
+      display: flex; align-items: center; gap: 12px; padding: 0 16px;
+      background: #0a1544; color: #fff; font-size: 14px; direction: ltr;
+    }
+    .sc-bar strong { font-size: 15px; margin-right: 8px; }
+    .sc-bar select, .sc-bar button {
+      font: inherit; color: #fff; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px; padding: 6px 14px; cursor: pointer;
+    }
+    .sc-bar select option { color: #14213a; }
+    .sc-bar button[aria-pressed="true"] { background: #fff; color: #0a1544; }
+    .sc-bar .sc-gap { flex: 1; }
+    .sc-bar .sc-info { color: #c9d4ee; font-size: 13px; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sc-view { position: fixed; inset: 56px 0 0 0; }
+    .sc-view.lf-viewport { padding: 0; }
+    .sc-grid { position: fixed; inset: 56px 0 0 0; overflow: auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 24px; align-content: start; }
+    .sc-thumb { background: none; border: 0; padding: 0; cursor: pointer; text-align: start; font: inherit; color: #14213a; }
+    .sc-thumb .lf-stage { --lf-scale: 0.3; border-radius: 6px; box-shadow: 0 6px 22px rgba(20,33,58,0.12); pointer-events: none; }
+    .sc-thumb span { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; }
+    .sc-thumb small { display: block; color: #5d697d; font-size: 12px; }
+    .sc-missing { padding: 32px; border: 2px dashed var(--lf-line); border-radius: 16px; color: var(--lf-ink-2); font-size: 20px; }
+  </style>
+</head>
+<body>
+  <div class="sc-bar">
+    <strong>Lesson Frame</strong>
+    <label>Subject <select id="scSubject"><option value="english">English (LTR)</option><option value="arabic">Arabic (RTL)</option></select></label>
+    <button type="button" id="scGridBtn" aria-pressed="false">All templates</button>
+    <button type="button" id="scPrev" aria-label="Previous template">‹</button>
+    <select id="scTemplate" aria-label="Template"></select>
+    <button type="button" id="scNext" aria-label="Next template">›</button>
+    <span class="sc-gap"></span>
+    <span class="sc-info" id="scInfo"></span>
+  </div>
+
+  <div class="lf-viewport sc-view" id="scView">
+    <div class="lf-stage" id="scStage"></div>
+  </div>
+  <div class="sc-grid" id="scGrid" hidden></div>
+
+  <script src="../lesson-frame.js"></script>
+  <script src="samples.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var ROOT = '../../../../../../';
+    var LOGO = ROOT + 'subjects/english/lessons/ew5-u3-grammar/res/assets/logo.png';
+    var TEXT = {
+      english: { dir: 'ltr', lang: 'en', title: 'Unit 3 · Present Simple Passive', sub: 'Ajyal Al-Mawaheb Schools · English World 5', back: '← Back', next: 'Continue →', sound: '🔊 Sound', missing: 'No sample yet for this template: add one in showcase/samples.js.' },
+      arabic: { dir: 'rtl', lang: 'ar', title: 'الوحدة الثالثة · الجملة الاسمية', sub: 'مدارس أجيال المواهب · لغتي', back: 'السابق →', next: '← التالي', sound: '🔊 الصوت', missing: 'لا نموذج لهذا القالب بعد: أضفه في showcase/samples.js.' }
+    };
+    var state = { subject: 'english', index: 0, grid: false };
+    var list = LessonFrame.list();
+    var stage = document.getElementById('scStage');
+    var tplSel = document.getElementById('scTemplate');
+
+    list.forEach(function (t, i) {
+      var o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + '. ' + t.label; tplSel.appendChild(o);
+    });
+
+    function stageHtml(t, i) {
+      var tx = TEXT[state.subject];
+      var sample = (window.LF_SAMPLES[t.name] || {})[tx.lang];
+      var pct = Math.round(((i + 1) / list.length) * 100);
+      return '<header class="lf-header"><img class="lf-logo" src="' + LOGO + '" alt="">' +
+        '<div class="lf-heading"><strong>' + tx.title + '</strong><span>' + tx.sub + '</span></div>' +
+        '<div class="lf-tools"><button class="lf-btn lf-btn-ghost" type="button" style="min-height:36px;font-size:14px">' + tx.sound + '</button></div></header>' +
+        '<div class="lf-progress" style="--lf-progress:' + pct + '%"><i></i></div>' +
+        '<div class="lf-body"><section class="lf-slide" data-lf-template="' + t.name + '">' +
+        (sample || '<div class="lf-main"><p class="sc-missing">' + tx.missing + '</p></div>') + '</section></div>' +
+        '<footer class="lf-footer"><button class="lf-btn lf-btn-ghost" type="button">' + tx.back + '</button>' +
+        '<span class="lf-slide-no">' + (i + 1) + '</span><button class="lf-btn lf-btn-next" type="button">' + tx.next + '</button></footer>';
+    }
+
+    function setSubject() {
+      var tx = TEXT[state.subject];
+      document.documentElement.lang = tx.lang;
+      document.getElementById('subjectTheme').href = ROOT + 'subjects/' + state.subject + '/theme/lesson-theme.css';
+      document.getElementById('scView').setAttribute('dir', tx.dir);
+    }
+
+    function render() {
+      setSubject();
+      var t = list[state.index];
+      tplSel.value = state.index;
+      document.getElementById('scInfo').textContent = t.label + ' (' + t.labelAr + ') — ' + t.purpose;
+      document.getElementById('scView').hidden = state.grid;
+      document.getElementById('scGrid').hidden = !state.grid;
+      document.getElementById('scGridBtn').setAttribute('aria-pressed', String(state.grid));
+      if (state.grid) {
+        var g = document.getElementById('scGrid');
+        g.innerHTML = '';
+        list.forEach(function (tt, i) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'sc-thumb';
+          b.innerHTML = '<div class="lf-stage" dir="' + TEXT[state.subject].dir + '" lang="' + TEXT[state.subject].lang + '">' + stageHtml(tt, i) + '</div><span>' + (i + 1) + '. ' + tt.label + ' · ' + tt.labelAr + '</span><small>' + tt.purpose + '</small>';
+          b.onclick = function () { state.grid = false; state.index = i; render(); };
+          g.appendChild(b);
+        });
+        return;
+      }
+      stage.innerHTML = stageHtml(t, state.index);
+      LessonFrame.apply(stage.querySelector('.lf-slide'), t.name);
+      LessonFrame.fit();
+    }
+
+    document.getElementById('scSubject').onchange = function (e) { state.subject = e.target.value; render(); };
+    tplSel.onchange = function () { state.index = +tplSel.value; render(); };
+    document.getElementById('scPrev').onclick = function () { state.index = (state.index + list.length - 1) % list.length; render(); };
+    document.getElementById('scNext').onclick = function () { state.index = (state.index + 1) % list.length; render(); };
+    document.getElementById('scGridBtn').onclick = function () { state.grid = !state.grid; render(); };
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight') document.getElementById('scNext').click();
+      if (e.key === 'ArrowLeft') document.getElementById('scPrev').click();
+    });
+    var q = new URLSearchParams(location.search);
+    if (q.get('subject') && TEXT[q.get('subject')]) { state.subject = q.get('subject'); document.getElementById('scSubject').value = state.subject; }
+    if (q.get('t')) { var k = list.findIndex(function (t) { return t.name === q.get('t'); }); if (k >= 0) state.index = k; }
+    if (q.get('grid') === '1') state.grid = true;
+    LessonFrame.mount({ stage: stage });
+    render();
+  })();
+  </script>
+</body>
+</html>

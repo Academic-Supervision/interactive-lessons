@@ -17,6 +17,7 @@ This folder provides the **technical implementation scripts and templates** for 
 - [INSTRUCTIONS.md](./INSTRUCTIONS.md) — Technical SCORM 1.2 contract, intro iframe API, 3D docking, voice-kit helper script CLI specs, single-HTML bundling, and Playwright verification checks.
 - [assets/intro/](./assets/intro/) — Portal intro iframe template (`intro.html`, `ajyal_portal.mp4`, `img/tri.webp`).
 - [assets/guide-spark/](./assets/guide-spark/) — Guide Spark, the lesson guide character for every subject: `guide-spark.js`, `guide-spark.css`, SVG forms and wiring steps (`README.md`).
+- [assets/lesson-frame/](./assets/lesson-frame/) — Lesson Frame (shared): the fixed 16:9 canvas, design tokens, header/progress/footer and the nine registered slide templates; subject colour in `subjects/<subject>/theme/`; showcase page and *Adding a template* in its README (`ARCHITECTURE.md` §4.19).
 - [assets/lesson-kit/](./assets/lesson-kit/) — Lesson Kit (shared): answer-option order with the anti-streak rule, the task line under the title, progress slots (`ARCHITECTURE.md` §4.13).
 - [scripts/scorm.js](./scripts/scorm.js) — SCORM 1.2 LMS bridge v2, a shared source copied to `res/js/scorm.js` by `scripts/sync_shared.py`: four contact points, save guard, final report with colour-banded objectives (`ARCHITECTURE.md` §4.14).
 - [scripts/make_scorm.py](./scripts/make_scorm.py) — Checks the lesson, then builds the SCORM 1.2 zip (`imsmanifest.xml` targeting `res/index.html`, identifier kept from the lesson); `--check` only checks.

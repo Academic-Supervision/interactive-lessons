@@ -32,7 +32,8 @@
    - **`scripts/openrouter_tts_runner.js`**: Chrome Console batch helper (`keyBox()`, `window.__STY`, `window.__VL`, `start()`, `zipAll()`). Never share or store API keys in chat or Git.
 
 3. **Guide Spark (guide character):** wire `assets/guide-spark/` as its `README.md` describes — the home button (`GuideSpark.attachHome`), pointers via `GuideSpark.pointerSvg()`, and `hold()` / `say()` / `done()` / `cancel()` around every guide (narrator) clip. The lesson's copies come from `python scripts/sync_shared.py` — never edit them in the lesson. Forms and rules: `ARCHITECTURE.md` §4.12, `PEDAGOGY.md` A7.
-4. **Lesson Kit:** load `css/lesson-kit.css` after the lesson CSS and `js/lesson-kit.js` after `guide-spark.js`. Draw every choose item's options through `LessonKit.order()`, call `LessonKit.placeTaskLine(body)` after each render (and `watchTaskLines(card)` once), and show task progress with `LessonKit.slotsHtml()`. Expose `window.__T = { STATE, DATA, renderCurrentScreen }` only behind `?test=1`.
+4. **Lesson Frame (look of every screen):** link `css/lesson-frame.css` then `css/lesson-theme.css` before the lesson CSS, load `js/lesson-frame.js` before the player, wrap the lesson in `.lf-viewport > .lf-stage#lfStage`, call `LessonFrame.mount({ stage: '#lfStage' })` once and `LessonFrame.apply(card, LessonFrame.templateFor(scr.type, scr.template))` on every render. Templates, tokens and *Adding a template*: `assets/lesson-frame/README.md`.
+5. **Lesson Kit:** load `css/lesson-kit.css` after the lesson CSS and `js/lesson-kit.js` after `guide-spark.js`. Draw every choose item's options through `LessonKit.order()`, call `LessonKit.placeTaskLine(body)` after each render (and `watchTaskLines(card)` once), and show task progress with `LessonKit.slotsHtml()`. Expose `window.__T = { STATE, DATA, renderCurrentScreen }` only behind `?test=1`.
 
 ---
 

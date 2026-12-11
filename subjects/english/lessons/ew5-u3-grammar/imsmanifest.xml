@@ -182,6 +182,10 @@
       <file href="res/js/lesson-kit.js"/>
       <file href="res/js/speech-engine-router.js"/>
       <file href="res/css/lesson-kit.css"/>
+      <file href="res/css/lesson-frame.css"/>
+      <file href="res/css/lesson-theme.css"/>
+      <file href="res/css/frame-bridge.css"/>
+      <file href="res/js/lesson-frame.js"/>
       <file href="res/report-map.json"/>
       <file href="res/fonts/lexend-latin-wght.woff2"/>
       <file href="res/fonts/OFL-Lexend.txt"/>
