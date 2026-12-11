@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-11] | Model: Claude Code | Scope: audio-tts-workflow rule — Gemini 3.8 TTS in AI Studio
+- **Why:** the rule opened AI Studio on `gemini-2.5-flash-preview-tts`, which Google's Gemini API deprecations page lists as shut down on 2026-11-17 (replacement `gemini-3.8-flash-tts` or `gemini-3.8-flash-lite-tts`). Google Cloud also emailed retirement dates for the 2.5 TTS models on 2026-12-09.
+- **Change:** `.agents/rules/audio-tts-workflow.md` now opens `generate-speech?model=gemini-3.8-flash-tts`, says why, and asks for a by-ear check of `Sulafat` (British RP) on 3.8 before a full batch. The scripts (`narrate.py`, `openrouter_tts_runner.js`) were already on `gemini-3.8-flash-tts`; no code changed.
+- **Not verified here:** the AI Studio page itself was not opened from this session.
+
+---
+
 ## [2026-12-10] | Model: Claude Code | Scope: Lesson Frame — one calm visual identity for every screen (pilot)
 - **Why:** screens in a lesson had different sizes (cards from 538 to 744 px high at 1366×768) and no two looked alike; the user asked for a calm, attractive, professional identity that does not bore pupils, and for room to add templates later.
 - **New shared module `.agents/skills/lab-module-skill/assets/lesson-frame/` v1.0.0** (ARCHITECTURE §4.19, README there):

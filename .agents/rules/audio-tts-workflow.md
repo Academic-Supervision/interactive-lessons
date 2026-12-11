@@ -4,7 +4,8 @@ When generating narration, dialogue, or vocabulary voice-overs for interactive l
 
 1. **Primary Option — Google AI Studio in the Browser (`aistudio.google.com/generate-speech`)**:
 
-   * Open `https://aistudio.google.com/generate-speech?model=gemini-2.5-flash-preview-tts` in the built-in browser Composer tab.
+   * Open `https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts` in the built-in browser Composer tab.
+   * `gemini-2.5-flash-preview-tts` was shut down in the Gemini API on 17 November 2026 (Google's deprecations page); use `gemini-3.8-flash-tts`, the model `video-explainer/scripts/narrate.py` and `lab-module-skill/scripts/openrouter_tts_runner.js` already call. Re-check by ear that `Sulafat` (British RP) still sounds as expected on 3.8 before a full batch.
 
    * Use role-cast Gemini voices (`Sulafat` with `British (RP)` accent for warm British teacher/narrator lines; `Puck` / `Orus` in Multi-speaker mode for boy/dad dialogues).
 
