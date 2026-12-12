@@ -1,6 +1,6 @@
 # Build request for Gemini — EG10 Unit 1, Lesson 1: Taking Pride in Our Beloved Egypt
 
-> Prepared by Claude as the link between the school's **English teacher** (its persona, now in this repository) and the **interactive-lessons** rules. Paste everything below the line into Gemini (Antigravity) opened on this repository. Status: **waiting for the supervisor's review**; nothing has been sent to Gemini.
+> Prepared by Claude as the link between the school's **English teacher** (its persona, now in this repository) and the **interactive-lessons** rules. Paste everything below the line into Gemini (Antigravity) opened on this repository. Status: **approved by the supervisor on 2026-12-12** for Gemini (step 1: plan only).
 
 ---
 
@@ -93,13 +93,41 @@ The blocking words come from what this lesson's vocabulary questions focus on, a
 - Mark each distractor with its root-cause tag in the data, so the remedial loop and the teacher report can use it.
 - Language: one language per lesson (A7). English everywhere; brief Arabic only inside remedial hints, and only if the supervisor approves it in the plan.
 
+### Audio and multimedia — part of this request (follow `.agents/rules/audio-tts-workflow.md` and `media-generation-workflow.md`)
+
+**Audio — one generated teacher voice**
+- Every spoken line is **`Sulafat` (`en-GB`, British RP)**, generated in Google AI Studio on `gemini-3.8-flash-tts` (open `generate-speech?model=gemini-3.8-flash-tts`); if AI Studio hits its daily limit, use the `elevenlabs` MCP. Check Sulafat by ear on 3.8 before the full batch. No staff recordings, no browser speech, no buzzer sounds (A7).
+- Lines to generate, each with an id, written first in `VOICE_SCRIPT.md` and `voice_lines.json` as the EW5 lessons do:
+  - a guide line for every screen that has a task line (≤ 30 words, A8), plus CCQs, every practice hint and the right-answer feedback;
+  - for each of the 5 blockers: the meaning line, the 3-square sound discovery (the target and two familiar words), the isolated word for *Listen 3×* and the syllable sweep, and the 1-tap CCQ;
+  - a short meaning clip for every popover word (the 5 blockers plus *pride / proud, trade, neighborhood, ancestors*), reusing the isolated word clips;
+  - the full passage, one clip per paragraph, for read-along **after** the silent first read (B3);
+  - the AjyalReader **word bank**: every unique word of the passage as one sprite (`res/audio/…_wordbank.mp3` + `res/js/wordbank.js`, `window.AJYAL_WORDBANK`), each word peak-normalised to −1.5 dBFS with 250 ms of silence between words;
+  - the mastery and remedial lines, and Noro's varied praise lines (never the same twice in a row).
+- Batch 8–12 lines per AI Studio *Run* with ~1.5 s pauses, then slice. Normalise sentences and passages to −16 LUFS; clips under 1.5 s by peak gain to −1.5 dBFS (never single-pass loudnorm on them); 24 kHz mono, 48 kbps MP3.
+- After audio: `python scripts/audio_timings.py subjects/english/lessons/eg10-u1-l1-reading/res` **with Parakeet words** (no `--no-words` for the passage), so the words light up as Sulafat reads.
+
+**Images — real where the place is real**
+- **Verified real photographs** (Wikimedia Commons or another clear licence, credited; `media.py image wikimedia:<query>`): the Pyramids of Giza, the Grand Egyptian Museum, hieroglyphs carved into a temple wall, feluccas on the Nile, a modern Egyptian city or new bridge. The ancient Library of Alexandria has no photograph: use a clearly marked reconstruction illustration, never a photo of another building passed off as it (A4 visual facts rule).
+- **Generated pictures** (Canva MCP, or AI Studio / Gemini through `custom-browser`): flip-card meaning pictures where no photo fits (*merchant* with a caravan of goods; *crossroads for trade* as a clear map of routes meeting in Egypt), and the hook scene. One consistent style across the lesson.
+- The two image slots the Bayan text already plans (merchants on the Nile after ¶2; the Grand Egyptian Museum with the Pyramids after ¶4) are kept.
+
+**Video — only where A4 allows, proposed in the plan**
+- Propose one of: a hook clip (≤ ~60 s), or an in-context documentary clip on *Egypt as a crossroads for trade* (≤ ~2 min, paused at checkpoints the learner answers, *↺ Replay this part* at each).
+- Route: the **hybrid real footage + 2.5D** pipeline (ARCHITECTURE §4.11b) is the default for this factual content: licensed real shots of the Nile, desert and monuments, plus a 2.5D animated map of trade routes. Narration in Sulafat at −16 LUFS, a 1.5 s silent hold at each checkpoint, exact `.vtt` captions for the English taught. `video-explainer` (`Mode: motion`) only for a short pure motion-graphics beat.
+
+**Screening and tools**
+- Islamic cultural screening on **every** image and clip: women only in hijab and modest, loose dress (say so in every image prompt and check the result); no unsuitable people, animals or symbols; inspect real clips frame by frame (start, middle, end, every cut); prefer person-free shots of places.
+- Use `custom-browser` for AI Studio, Gemini and Flow; if it is disconnected, stop and ask rather than switching tools silently.
+- In step 1, the media list gives for each item: screen, real or generated, source and licence, and the prompt for generated ones. Run `scripts/media_check.py` (it is part of `lesson_check.py --browser`) for clips, timings, package size and outside hosts.
+
 ## Step 1 — the plan only (then stop)
 
 Send back, for the supervisor's approval, and build nothing yet (A1):
 1. The screen-by-screen flow (stage, template from the Lesson Frame, task line, guide line, interaction).
 2. The objective map (every graded item → one objective).
 3. The question plan: each item's stem, options, key, distractor root-cause tags and hints.
-4. The image and audio list (what is real photography, what is generated, every Sulafat line).
+4. The audio script (every Sulafat line with its id) and the media list (screen, real or generated, source and licence, prompt), as the section above asks.
 5. Anything you could not verify, above all the passage against Student Book p. 12.
 
 ## Step 2 — only after the supervisor writes «نفّذ»
