@@ -56,16 +56,30 @@ Images the Bayan text already plans: merchants sailing feluccas on the Nile past
 
 The book's own outcome for this lesson is reading for gist and specific detail in a text about Egypt's heritage; O3 and O4 come from the exam's named reading skills (main idea, scanning, inferring vocabulary meaning from context, explaining).
 
-### Vocabulary
+### Vocabulary — how the blocking words were chosen
 
-- **Pre-teach (stage 2), at most 5 blocking words**, one flip-card each (B2): suggested *civilization, ancestors, crossroads (for trade), merchant, monument*. Justify each against the tasks; drop any that the tasks do not need.
-- **Deduce after reading (stage 5), not pre-taught:** *heritage, harmony, determination, sacrifices, neighborhood*, plus the rest of the book list (identity, preserve, restore, pride / proud, trade) where the text supports them.
-- Teacher lens: add one interactive word-family map (*proud / pride / take pride in*, *civilization / civilized*, *history / historic / historical* — the classic *historic vs historical* trap) and one short mnemonic where a form is easy to forget.
+The blocking words come from what this lesson's vocabulary questions focus on, across the sources available: the Student Book's key vocabulary for Lessons 1–2 (SB 12–16), the Bayan cards for this lesson (`lesson_1_U1.PRIDE_cards.json`), the school's Unit 1 Lesson 1 vocabulary study (`NotebookLM_Source_Unit1_Lesson1_Vocabulary.md`) and the Unit 1 guide's vocabulary exercise (33 multiple-choice items). A word is a blocker when it is in the book's key list, in **this** passage, and among the most tested words:
+
+| Blocker | In the passage | Why it blocks |
+|---|---|---|
+| **crossroads (for trade)** | ¶3 | Idiom tested twice in the guide and in the school study; singular despite the *-s*; needed for the gist of ¶3 |
+| **merchant** | ¶3 | Key word, tested; needed to scan what merchants carried; trap *merchant / merchandise* |
+| **monument** | ¶4 | Key word, tested twice; needed for the past-and-present idea of ¶4 |
+| **civilization** | ¶2, ¶3 | Key word, tested; needed for the main idea of ¶2; trap *civilization / civilian* |
+| **heritage** | ¶5 | Unit title word, key word, tested twice; needed for the values task; trap *heritage / inheritance / legacy* |
+
+- **Their meaning is made clear during reading, not only before it.** Pre-teach the five on flip-cards (stage 2, B2 gated M → P → Oral → F). Then, in AjyalReader, mark **every occurrence** of each blocker in the passage and give it a tap-to-recall popover: the meaning in a short English phrase, the picture from its flip-card, and its model audio. Use one look for all blockers so learners recognise them while reading, and a popover never covers the line being read.
+- **Also clarified during reading (popover only, not pre-taught):** the other key words that are in this passage, *pride / proud (take pride in), trade, neighborhood*, and *ancestors* (needed for the detail question on ¶2).
+- **Deduce after reading (stage 5):** *harmony, determination, sacrifices, exchanged, honor* from their sentences; then the collocations the questions test: *be proud to + verb / be proud of + noun / take pride in*, *a crossroads for trade*, *along* the Nile vs *across* the deserts.
+- **Not in this lesson:** *identity, preserve, restore* are on the same key list but do not occur in this passage; they occur in the Lesson 2 listening (the interview about Philae), so they wait for that lesson.
+- **Mastery check:** its vocabulary items follow the same focus (meaning in context, the collocations above, the traps in the table), in exam style.
+- Teacher lens: one interactive word-family map (*proud / pride / take pride in*, *civilization / civilized / civilian*, *history / historic / historical*) and one short mnemonic, for example *Ancestors come before, Descendants go down*.
+- The Student Book's own vocabulary exercise for p. 12 was not in the sources read; if it names other words, follow the book.
 
 ### Flow to propose (PEDAGOGY A3 + B3; ≤ 20 screens per mission, or split into missions with a save point)
 
 1. **Hook / context lead-in:** a real photograph from the text (the Grand Egyptian Museum with the Pyramids) and a prediction question from the title: *What makes people proud of a country?*
-2. **Pre-teach blocking words** (≤ 5 flip-cards, gated M → P → Oral → F).
+2. **Pre-teach blocking words** (the 5 in the table, flip-cards, gated M → P → Oral → F), then recall them during reading through the popovers.
 3. **First read — gist (task before text):** match the title's idea or choose the best summary; then match paragraphs to headings.
 4. **Second read — detail and inference:** true / false **with the evidence highlighted** in AjyalReader; scanning for listed facts; one *why* item on "a bridge" and "a source of inspiration"; the writer's attitude. Detail items follow the text order.
 5. **After reading:** deduce non-blocking words from context; a personal response (*Which part of Egypt's heritage would you show a visitor, and why?*) as a short spoken answer (record and compare, nothing stored); a light noticing of the past simple verbs in ¶2–3 (*built, gave, gathered, traveled*) as a bridge to the unit grammar in Lesson 3 — noticing only, not tested.
