@@ -6,6 +6,9 @@
   <resources><resource identifier="res1" type="webcontent" adlcp:scormtype="sco" href="res/index.html">
       <file href="res/assets/cover-bridge.jpg"/>
       <file href="res/assets/direction-craft.jpg"/>
+      <file href="res/assets/drill-clock.jpg"/>
+      <file href="res/assets/drill-fisherman.jpg"/>
+      <file href="res/assets/drill-volcano.jpg"/>
       <file href="res/assets/protection-shell.jpg"/>
       <file href="res/audio/guide_scr_bridge_sim.mp3"/>
       <file href="res/audio/guide_scr_cover.mp3"/>

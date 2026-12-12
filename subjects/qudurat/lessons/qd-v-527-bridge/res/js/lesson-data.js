@@ -385,6 +385,9 @@
         voiceClipId: 'guide_scr_drill_1',
         hintClipId: 'hint_drill_1',
         prompt: 'صيّاد : شبكة',
+        image: 'assets/drill-fisherman.jpg',
+        imageAlt: 'قارب صيد خشبي مع شبكة صيد',
+        skillBadge: 'مهارة: الفاعل والأداة',
         options: [
           {
             id: 'd1_ok',
@@ -430,6 +433,9 @@
         voiceClipId: 'guide_scr_drill_2',
         hintClipId: 'hint_drill_2',
         prompt: 'بركان : حمم',
+        image: 'assets/drill-volcano.jpg',
+        imageAlt: 'قمة بركان تتدفق منها الحمم',
+        skillBadge: 'مهارة: اتجاه المصدر',
         options: [
           {
             id: 'd2_ok',
@@ -475,6 +481,9 @@
         voiceClipId: 'guide_scr_drill_3',
         hintClipId: 'hint_drill_3',
         prompt: 'ساعة : وقت',
+        image: 'assets/drill-clock.jpg',
+        imageAlt: 'ساعة يد بجانب ساعة رملية لقياس الوقت',
+        skillBadge: 'مهارة: تضييق القيد',
         options: [
           {
             id: 'd3_ok',

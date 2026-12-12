@@ -952,3 +952,595 @@ body { margin: 0; background: var(--lf-backdrop); }
     animation-duration: 0.01ms !important;
   }
 }
+
+/* =====================================================================
+   Visual Redesign Layer (v3 — Structured 16:9 Visual Hierarchy)
+   ===================================================================== */
+
+/* Clean subtle dot-ring for Noro pointer landing target (replaces '+') */
+.hand-cue {
+  width: 14px;
+  height: 14px;
+  margin-inline-start: 8px;
+}
+.hand-cue-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.72;
+  box-shadow: 0 0 0 3px rgba(31, 79, 191, 0.18);
+}
+
+/* Cover KPI fact cards */
+.cover-kpi-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--lf-s3);
+}
+.cover-kpi {
+  padding: 12px 14px;
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-primary-tint);
+  border: 1px solid var(--lf-line);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cover-kpi-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cover-kpi strong {
+  font-size: 16px;
+  color: var(--lf-ink);
+}
+.cover-kpi span {
+  font-size: 13.5px;
+  color: var(--lf-ink-2);
+  line-height: 1.35;
+}
+.cover-media {
+  max-height: 410px;
+  overflow: hidden;
+  border-radius: var(--lf-radius);
+}
+.cover-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Hook CCQ visual contrast header */
+.hook-contrast {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--lf-s3);
+  align-items: center;
+  margin-bottom: var(--lf-s3);
+}
+.hook-pair-card {
+  padding: 14px 18px;
+  border-radius: var(--lf-radius);
+  border: 1.5px solid var(--lf-primary);
+  background: var(--lf-primary-tint);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lf-s2);
+}
+.hook-pair-card.is-trap {
+  border-color: #d97706;
+  background: #fff8ed;
+}
+.hook-pair-card .hp-label {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+}
+.hook-pair-card.is-trap .hp-label {
+  background: #fde6c4;
+  color: #9a3412;
+}
+.hook-pair-card .hp-words {
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--lf-ink);
+}
+.hook-vs-pill {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--lf-ink-3);
+}
+
+/* Skill Card Visual Formula Infographic */
+.formula-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--lf-radius);
+  background: var(--lf-primary-tint);
+  border: 1.5px solid var(--lf-primary-soft);
+}
+.formula-node {
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: var(--lf-surface);
+  border: 1.5px solid var(--lf-line);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--lf-ink);
+}
+.formula-node.is-verb {
+  background: var(--lf-primary);
+  border-color: var(--lf-primary);
+  color: var(--lf-on-primary);
+}
+.formula-arrow {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--lf-primary);
+}
+.pillar-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.pillar-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* Fix worked-example image height so stem-banner never clips at bottom */
+.scene-visual-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.scene-visual-col .lf-media {
+  max-height: 280px;
+  overflow: hidden;
+  border-radius: var(--lf-radius);
+  border: 1px solid var(--lf-line);
+}
+.scene-visual-col .lf-media img {
+  width: 100%;
+  height: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  display: block;
+}
+.stem-banner {
+  padding: 12px 16px;
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-primary-tint);
+  border: 1.5px solid var(--lf-primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.stem-pair-tokens {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--lf-ink);
+}
+.stem-arrow-pill {
+  font-size: 14px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lf-primary);
+  color: var(--lf-on-primary);
+}
+.narrow-funnel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+.nf-box {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.nf-box.is-broad {
+  background: #fff8ed;
+  border: 1px solid #f5c27a;
+  color: #9a3412;
+}
+.nf-box.is-narrow {
+  background: #e4f4ec;
+  border: 1px solid #6ec7a0;
+  color: #0d7a53;
+}
+
+/* Native HTML RTL Similar-Relations Comparison Board (replaces clipped SVG) */
+.simrel-board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.simrel-board-title {
+  margin: 0 0 2px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--lf-primary-ink);
+  text-align: center;
+}
+.simrel-card {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--lf-primary-tint);
+  border: 1px solid var(--lf-line);
+  display: grid;
+  gap: 6px;
+}
+.simrel-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--lf-ink);
+}
+.simrel-badge {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.simrel-badge.is-a {
+  background: #e4f4ec;
+  color: #0d7a53;
+}
+.simrel-badge.is-b {
+  background: #fdf1e1;
+  color: #a35400;
+}
+
+/* Mind map visual formula inside detail card */
+.rd-formula {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.rd-chip {
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-line);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--lf-ink);
+}
+.rd-chip.is-rel {
+  background: var(--lf-primary);
+  border-color: var(--lf-primary);
+  color: var(--lf-on-primary);
+}
+
+/* 2-Column Visual Practice Studio for Drills 1-3 */
+.drill-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: var(--lf-s5);
+  align-items: start;
+}
+.drill-visual-card {
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.drill-img-wrap {
+  height: 225px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--lf-line);
+}
+.drill-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.drill-stem-panel {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--lf-primary-tint);
+}
+.drill-skill-pill {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.drill-formula-scaffold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--lf-surface);
+  border: 1.5px solid var(--lf-primary-soft);
+}
+.dfs-word {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--lf-ink);
+}
+.dfs-gap {
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--lf-primary);
+  background: var(--lf-primary-tint);
+  color: var(--lf-primary-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.drill-options-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.drill-options-col .lf-options {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.drill-options-col .lf-option {
+  padding: 14px 18px;
+}
+
+/* Values / Checkpoint 4-card icon grid */
+.values-quote-card {
+  width: 100%;
+  max-width: 940px;
+  padding: 16px 24px;
+  border-radius: var(--lf-radius);
+  background: var(--lf-primary-tint);
+  border: 1.5px solid var(--lf-primary-soft);
+  border-inline-start: 5px solid var(--lf-primary);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--lf-ink);
+  text-align: center;
+}
+.values-cards-grid {
+  width: 100%;
+  max-width: 940px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.value-item-card {
+  padding: 16px 18px;
+  border-radius: var(--lf-radius);
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-line);
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  text-align: start;
+}
+.value-ico-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+}
+.value-item-card strong {
+  display: block;
+  font-size: 18px;
+  color: var(--lf-ink);
+}
+.value-item-card span {
+  display: block;
+  font-size: 14px;
+  color: var(--lf-ink-2);
+  margin-top: 2px;
+}
+
+/* Mastery Check prominent dual-token stem */
+.mastery-stem-card {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 8px;
+  padding: 18px 24px;
+  border-radius: var(--lf-radius);
+  background: var(--lf-primary-tint);
+  border: 1.5px solid var(--lf-primary-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.mastery-q-pill {
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+}
+.mastery-pair-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--lf-ink);
+}
+.mastery-colon {
+  color: var(--lf-primary);
+  font-weight: 800;
+}
+
+/* Remedial Diagnostic Cards */
+.rem-header-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: var(--lf-radius-sm);
+  background: #fff8ed;
+  border: 1px solid #f5c27a;
+  color: #9a3412;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.rem-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rem-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rem-right-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e4f4ec;
+  color: #0d7a53;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+/* Summary Visual Mastery Dashboard */
+.summary-dash {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--lf-s5);
+  align-items: stretch;
+}
+.summary-score-card {
+  padding: 20px;
+  border-radius: var(--lf-radius);
+  background: var(--lf-primary-tint);
+  border: 1.5px solid var(--lf-primary-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+.summary-score-ring {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--lf-surface);
+  border: 6px solid var(--lf-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.summary-score-ring.is-passed {
+  border-color: #0d7a53;
+}
+.summary-score-ring strong {
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--lf-ink);
+}
+.summary-score-ring span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lf-ink-3);
+}
+.summary-takeaways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.st-card {
+  padding: 14px 16px;
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-surface);
+  border: 1px solid var(--lf-line);
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  text-align: start;
+}
+.st-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #e4f4ec;
+  color: #0d7a53;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+.st-card p {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--lf-ink);
+  line-height: 1.45;
+}

@@ -127,14 +127,24 @@
   }
 
   function handCueHtml() {
-    if (global.GuideSpark && typeof global.GuideSpark.pointerHtml === 'function') {
-      return global.GuideSpark.pointerHtml('hand-cue');
-    }
-    return '<span class="hand-cue" aria-hidden="true">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<circle cx="12" cy="12" r="9" opacity="0.22" fill="currentColor"/>' +
-      '<path d="M12 8v8M8 12h8"/>' +
-      '</svg></span>';
+    return '<span class="hand-cue" aria-hidden="true"><span class="hand-cue-dot"></span></span>';
+  }
+
+  function splitPair(str) {
+    var parts = String(str || '').split(':');
+    return parts.length >= 2 ? [parts[0].trim(), parts.slice(1).join(':').trim()] : [String(str || ''), ''];
+  }
+
+  function svgIco(kind) {
+    var map = {
+      clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+      compass: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+      filter: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
+      shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      doc: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+      check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>'
+    };
+    return map[kind] || map.check;
   }
 
   function screenList() {
@@ -286,6 +296,7 @@
   function attachHeaderNoro(card, scr) {
     var slot = card.querySelector('.lf-noro-slot');
     if (!slot || !global.GuideSpark) return;
+    slot.innerHTML = '';
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'guideReplayBtn';
@@ -416,19 +427,21 @@
   }
 
   function similarRelationsSvg() {
+    var rows = [
+      { aTag: 'جزء من', aTxt: 'الغصن جزء من الشجرة', bTag: 'نوع من', bTxt: 'الذهب نوع من المعادن (ليس قطعة منفصلة)' },
+      { aTag: 'غطاء حماية', aTxt: 'شوك القنفذ · صدفة السلحفاة', bTag: 'غطاء زينة', bTxt: 'ريش الطاووس (يُكشف بقيد الوظيفة)' },
+      { aTag: 'صفة لازمة', aTxt: 'الفحم أسود · العسل حلو دائماً', bTag: 'صفة عارضة', bTxt: 'الشاي قد يُحلّى وقد لا يُحلّى' }
+    ];
     return (
-      '<svg class="diagram-svg" viewBox="0 0 540 280" role="img" aria-label="الفرق بين العلاقات المتشابهة">' +
-      '<text x="270" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#173c93">كيف نميّز بين العلاقات المتشابهة؟</text>' +
-      '<g class="simrel-row"><rect x="16" y="44" width="508" height="66" rx="12" fill="#f4f7fd" stroke="#dde4ee" stroke-width="1.5"/>' +
-      '<text x="498" y="70" text-anchor="end" font-size="15" font-weight="700" fill="#0d7a53">جزء من: الغصن جزء من الشجرة</text>' +
-      '<text x="498" y="94" text-anchor="end" font-size="14" fill="#a35400">نوع من: الذهب نوع من المعادن (لا يُفصل عنها كقطعة)</text></g>' +
-      '<g class="simrel-row"><rect x="16" y="122" width="508" height="66" rx="12" fill="#f4f7fd" stroke="#dde4ee" stroke-width="1.5"/>' +
-      '<text x="498" y="148" text-anchor="end" font-size="15" font-weight="700" fill="#0d7a53">غطاء للحماية: شوك القنفذ / صدفة السلحفاة</text>' +
-      '<text x="498" y="172" text-anchor="end" font-size="14" fill="#a35400">غطاء للزينة: ريش الطاووس (يُكشف بقيد الوظيفة)</text></g>' +
-      '<g class="simrel-row"><rect x="16" y="200" width="508" height="66" rx="12" fill="#f4f7fd" stroke="#dde4ee" stroke-width="1.5"/>' +
-      '<text x="498" y="226" text-anchor="end" font-size="15" font-weight="700" fill="#0d7a53">صفة لازمة دائماً: الفحم أسود / العسل حلو</text>' +
-      '<text x="498" y="250" text-anchor="end" font-size="14" fill="#a35400">صفة عارضة: الشاي قد يُحلّى وقد لا يُحلّى</text></g>' +
-      '</svg>'
+      '<div class="simrel-board" role="region" aria-label="الفرق بين العلاقات المتشابهة">' +
+      '<h3 class="simrel-board-title">كيف نميّز بين العلاقات المتشابهة؟</h3>' +
+      rows.map(function (r) {
+        return '<div class="simrel-card simrel-row">' +
+          '<div class="simrel-line"><span class="simrel-badge is-a">' + r.aTag + '</span><span>' + r.aTxt + '</span></div>' +
+          '<div class="simrel-line"><span class="simrel-badge is-b">' + r.bTag + '</span><span>' + r.bTxt + '</span></div>' +
+          '</div>';
+      }).join('') +
+      '</div>'
     );
   }
 
@@ -463,10 +476,12 @@
       '</div>' +
       '<div class="lf-noro-slot"></div>' +
       '</div>' +
-      '<p class="cover-lead" data-stage="lead">' + esc(scr.lead) + '</p>' +
-      '<ul class="cover-facts">' +
-      scr.metaFacts.map(function (f, i) { return '<li data-stage="fact-' + i + '">' + esc(f) + '</li>'; }).join('') +
-      '</ul>' +
+      '<p class="cover-lead" data-stage="lead">جملة قصيرة تصوغها قبل الخيارات تحفظ وقتك وتكشف العلاقة الدقيقة فوراً.</p>' +
+      '<div class="cover-kpi-grid">' +
+      '<div class="cover-kpi" data-stage="fact-0"><span class="cover-kpi-ico">' + svgIco('clock') + '</span><strong>دقيقة للسؤال</strong><span>ثوانٍ للجملة وتوفير للباقي</span></div>' +
+      '<div class="cover-kpi" data-stage="fact-1"><span class="cover-kpi-ico">' + svgIco('compass') + '</span><strong>ضبط الاتجاه</strong><span>الكلمة الأولى دائماً أولاً</span></div>' +
+      '<div class="cover-kpi" data-stage="fact-2"><span class="cover-kpi-ico">' + svgIco('filter') + '</span><strong>قيد التضييق</strong><span>يفصل بين الخيارين المتقاربين</span></div>' +
+      '</div>' +
       '<div class="hand-cue-anchor"><button type="button" class="lf-btn lf-btn-next" id="coverStartBtn">ابدأ الدرس ' + handCueHtml() + '</button></div>' +
       '</div>' +
       '<div class="lf-media cover-media" data-stage="media">' +
@@ -495,11 +510,18 @@
       '<div class="lf-main">' +
       '<div class="focus-stack">' +
       '<p class="lf-focus-line" data-stage="focus-line">' + esc(scr.focusLine) + '</p>' +
-      '<p class="focus-def" data-stage="focus-def">' + esc(scr.definition) + '</p>' +
+      '<div class="formula-bar" data-stage="focus-def">' +
+      '<span class="formula-node">الكلمة الأولى</span>' +
+      '<span class="formula-arrow" aria-hidden="true">←</span>' +
+      '<span class="formula-node is-verb">فعل العلاقة / القيد</span>' +
+      '<span class="formula-arrow" aria-hidden="true">←</span>' +
+      '<span class="formula-node">الكلمة الثانية</span>' +
+      '</div>' +
       '<div class="focus-question-pill" data-stage="focus-q">' + esc(scr.keyQuestion) + ' ' + handCueHtml() + '</div>' +
       '<div class="focus-pillars">' +
       scr.pillars.map(function (p, i) {
-        return '<div class="pillar-card" data-stage="pillar-' + i + '"><strong>' + esc(p.label) + '</strong><p>' + esc(p.desc) + '</p></div>';
+        var ico = i === 0 ? svgIco('compass') : svgIco('filter');
+        return '<div class="pillar-card" data-stage="pillar-' + i + '"><span class="pillar-ico">' + ico + '</span><div><strong>' + esc(p.label) + '</strong><p>' + esc(p.desc) + '</p></div></div>';
       }).join('') +
       '</div>' +
       '</div>' +
@@ -582,7 +604,11 @@
         mindmapSvg() +
         '<div class="rel-detail-card" id="relDetailCard">' +
         '<span class="lf-tag" id="rdTag">' + esc(active.group) + ' · ' + esc(active.rel) + '</span>' +
-        '<div class="rd-pair" id="rdPair">' + esc(active.pair) + '</div>' +
+        '<div class="rd-formula" id="rdFormula">' +
+        '<span class="rd-chip">' + esc(splitPair(active.pair)[0]) + '</span>' +
+        '<span class="rd-chip is-rel">' + esc(active.rel) + '</span>' +
+        '<span class="rd-chip">' + esc(splitPair(active.pair)[1]) + '</span>' +
+        '</div>' +
         '<div class="rd-sent" id="rdSent">' + esc(active.sentence) + '</div>' +
         '</div>' +
         '</div>' +
@@ -619,7 +645,11 @@
           });
           var dc = card.querySelector('#relDetailCard');
           card.querySelector('#rdTag').textContent = r.group + ' · ' + r.rel;
-          card.querySelector('#rdPair').textContent = r.pair;
+          var sp = splitPair(r.pair);
+          card.querySelector('#rdFormula').innerHTML =
+            '<span class="rd-chip">' + esc(sp[0]) + '</span>' +
+            '<span class="rd-chip is-rel">' + esc(r.rel) + '</span>' +
+            '<span class="rd-chip">' + esc(sp[1]) + '</span>';
           card.querySelector('#rdSent').textContent = r.sentence;
           highlightBranch(r.group);
           animateRevealEl(dc, { y: 8, opacity: 0.3 });
@@ -761,13 +791,16 @@
     var isNarrowExample = scr.id === 'scr_example_narrowing';
     var pred = STATE.examplePredicted[scr.id] || { done: false, pickedId: null, ok: false };
 
+    var spStem = splitPair(scr.stemPair);
+    var stemTokens = '<span class="stem-pair-tokens"><span>' + esc(spStem[0]) + '</span><span class="stem-arrow-pill">←</span><span>' + esc(spStem[1]) + '</span></span>';
     var topBlock = scr.bridgeSentence
-      ? '<div class="stem-banner"><strong>' + esc(scr.stemPair) + '</strong><span>' + (pred.done ? esc(scr.bridgeSentence) : 'توقّع العلاقة أولاً لظهور جملة الربط') + '</span></div>'
-      : '<div class="stem-banner"><strong>' + esc(scr.stemPair) + '</strong><span>مثال التضييق</span></div>' +
+      ? '<div class="stem-banner">' + stemTokens + '<span>' + (pred.done ? esc(scr.bridgeSentence) : 'توقّع العلاقة أولاً') + '</span></div>'
+      : '<div class="stem-banner">' + stemTokens + '<span>مثال التضييق بقيد</span></div>' +
         (pred.done
-          ? '<div class="narrow-compare">' +
-            '<div class="nc-row is-broad"><span>' + esc(scr.broadSentence) + '</span></div>' +
-            '<div class="nc-row is-narrow"><span>' + esc(scr.narrowSentence) + '</span></div>' +
+          ? '<div class="narrow-funnel">' +
+            '<div class="nf-box is-broad">واسعة (خياران): للقنفذ شوك</div>' +
+            '<span class="formula-arrow" aria-hidden="true">←</span>' +
+            '<div class="nf-box is-narrow">مضيّقة (خيار واحد): غطاء يحميه</div>' +
             '</div>'
           : '');
 
@@ -1054,33 +1087,64 @@
     STATE.mcqState[scr.id] = st;
     var opts = global.LessonKit ? global.LessonKit.order(scr.id, scr.options) : scr.options;
 
-    var promptBlock = scr.prompt.indexOf(':') > -1 && scr.prompt.length < 36
-      ? '<div class="pair-stem-box">' + esc(scr.prompt) + '</div>'
-      : '<p class="lf-prompt">' + esc(scr.prompt) + '</p>';
-
     var fbHtml = st.feedback
       ? '<div class="lf-feedback ' + (st.isOk ? 'is-ok' : 'is-retry') + '">' + (st.isOk ? '✓' : '!') + ' <span>' + esc(st.feedback) + '</span></div>'
       : '';
 
-    card.innerHTML =
-      headHtml(scr) +
-      '<div class="lf-main">' +
-      promptBlock +
-      '<div class="lf-options">' +
-      opts.map(function (o, i) {
-        var cls = 'lf-option';
-        if (st.selectedId === o.id) cls += o.isCorrect ? ' is-correct' : ' is-wrong';
-        else if (st.solved && o.isCorrect) cls += ' is-correct';
-        else if (st.attempts >= 2 && o.isCorrect) cls += ' is-correct';
-        return '<button type="button" class="' + cls + '" data-oid="' + esc(o.id) + '"' + (st.solved ? ' disabled' : '') + '>' +
-          '<span class="opt-letter">' + ARABIC_LETTERS[i] + '</span>' +
-          '<span>' + esc(o.text) + '</span>' +
-          (i === 0 && !st.solved ? handCueHtml() : '') +
-          '</button>';
-      }).join('') +
-      '</div>' +
-      fbHtml +
-      '</div>';
+    var optsHtml = opts.map(function (o, i) {
+      var cls = 'lf-option';
+      if (st.selectedId === o.id) cls += o.isCorrect ? ' is-correct' : ' is-wrong';
+      else if (st.solved && o.isCorrect) cls += ' is-correct';
+      else if (st.attempts >= 2 && o.isCorrect) cls += ' is-correct';
+      return '<button type="button" class="' + cls + '" data-oid="' + esc(o.id) + '"' + (st.solved ? ' disabled' : '') + '>' +
+        '<span class="opt-letter">' + ARABIC_LETTERS[i] + '</span>' +
+        '<span>' + esc(o.text) + '</span>' +
+        (i === 0 && !st.solved ? handCueHtml() : '') +
+        '</button>';
+    }).join('');
+
+    if (scr.image) {
+      // 2-Column Visual Practice Studio for Drills 1-3
+      var spDrill = splitPair(scr.prompt);
+      card.innerHTML =
+        headHtml(scr) +
+        '<div class="lf-main">' +
+        '<div class="drill-grid">' +
+        '<div class="drill-visual-card">' +
+        '<div class="drill-img-wrap"><img src="' + esc(scr.image) + '" alt="' + esc(scr.imageAlt || scr.title) + '" /></div>' +
+        '<div class="drill-stem-panel">' +
+        (scr.skillBadge ? '<span class="drill-skill-pill">' + esc(scr.skillBadge) + '</span>' : '') +
+        '<div class="drill-formula-scaffold">' +
+        '<span class="dfs-word">' + esc(spDrill[0]) + '</span>' +
+        '<span class="dfs-gap">← جملة الربط ←</span>' +
+        '<span class="dfs-word">' + esc(spDrill[1]) + '</span>' +
+        '</div>' +
+        '</div>' +
+        '</div>' +
+        '<div class="drill-options-col">' +
+        '<div class="lf-options">' + optsHtml + '</div>' +
+        fbHtml +
+        '</div>' +
+        '</div>' +
+        '</div>';
+    } else {
+      // Hook CCQ with visual contrast banner (طبّاخ : طعام VS قدر : مطبخ)
+      var hookVisual = scr.id === 'scr_hook_ccq'
+        ? '<div class="hook-contrast">' +
+          '<div class="hook-pair-card"><span class="hp-words">طبّاخ : طعام</span><span class="hp-label">زوج السؤال</span></div>' +
+          '<span class="hook-vs-pill">≠</span>' +
+          '<div class="hook-pair-card is-trap"><span class="hp-words">قدر : مطبخ</span><span class="hp-label">فخ الموضوع المشترك</span></div>' +
+          '</div>'
+        : '';
+      card.innerHTML =
+        headHtml(scr) +
+        '<div class="lf-main">' +
+        hookVisual +
+        '<p class="lf-prompt">' + esc(scr.prompt) + '</p>' +
+        '<div class="lf-options">' + optsHtml + '</div>' +
+        fbHtml +
+        '</div>';
+    }
 
     card.querySelectorAll('.lf-option').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1117,12 +1181,23 @@
   }
 
   function renderValues(card, scr) {
+    var vCards = [
+      { ico: 'doc', head: 'الجملة قبل الخيارات', sub: 'صُغها في ذهنك قبل قراءة الأربعة' },
+      { ico: 'compass', head: 'الكلمة الأولى أولاً', sub: 'ثبّت الاتجاه ليكشف المقلوب فوراً' },
+      { ico: 'filter', head: 'ضيّق عند الالتباس', sub: 'خياران صالحان = الجملة واسعة' },
+      { ico: 'shield', head: 'الموضوع ليس علاقة', sub: 'المعيار صلاحية جملة الربط وحدها' }
+    ];
     card.innerHTML =
       headHtml(scr) +
       '<div class="lf-main">' +
-      '<p class="lf-quote" data-stage="quote">' + esc(scr.quote) + '</p>' +
-      '<div class="recap-chips">' +
-      scr.recapPoints.map(function (p, i) { return '<div class="recap-chip" data-stage="rc-' + i + '">' + esc(p) + '</div>'; }).join('') +
+      '<div class="values-quote-card" data-stage="quote">' + esc(scr.quote) + '</div>' +
+      '<div class="values-cards-grid">' +
+      vCards.map(function (vc, i) {
+        return '<div class="value-item-card" data-stage="rc-' + i + '">' +
+          '<span class="value-ico-badge">' + svgIco(vc.ico) + '</span>' +
+          '<div><strong>' + toArNum(i + 1) + '. ' + esc(vc.head) + '</strong><span>' + esc(vc.sub) + '</span></div>' +
+          '</div>';
+      }).join('') +
       '</div>' +
       '<div><button type="button" class="lf-btn lf-btn-primary" id="commitValBtn">' +
       (STATE.valuesCommitted ? 'تم التأكيد — انتقل إلى فحص الإتقان ✓' : esc(scr.commitLabel)) + ' ' + handCueHtml() +
@@ -1173,7 +1248,10 @@
       slots +
       '<span class="mastery-meta">الوقت الاسترشادي: ١٢ دقيقة · محاولة واحدة لكل سؤال</span>' +
       '</div>' +
-      '<div class="pair-stem-box">' + esc(q.prompt) + '</div>' +
+      '<div class="mastery-stem-card">' +
+      '<span class="mastery-q-pill">السؤال ' + toArNum(m.qIdx + 1) + ' من ' + toArNum(scr.questions.length) + '</span>' +
+      '<div class="mastery-pair-row"><span>' + esc(splitPair(q.prompt)[0]) + '</span><span class="mastery-colon">:</span><span>' + esc(splitPair(q.prompt)[1]) + '</span></div>' +
+      '</div>' +
       '<div class="lf-options">' +
       opts.map(function (o, i) {
         var cls = 'lf-option';
@@ -1298,9 +1376,19 @@
     card.innerHTML =
       headHtml(scr, 'is-support') +
       '<div class="lf-main">' +
+      '<div class="rem-header-strip">' +
+      '<span>أبرز الأسئلة التي تحتاج تثبيتاً قبل المحاولة الثانية</span>' +
+      '<span>' + toArNum(missedQs.length) + ' أسئلة للمراجعة</span>' +
+      '</div>' +
       '<div class="remedial-list">' +
       preview.map(function (q) {
-        return '<div class="rem-item"><strong>' + esc(q.prompt) + '</strong><p>' + esc(q.explanation) + '</p></div>';
+        var okOpt = q.options.find(function (o) { return o.isCorrect; });
+        return '<div class="rem-item">' +
+          '<div class="rem-item-top"><strong>' + esc(q.prompt) + '</strong>' +
+          (okOpt ? '<span class="rem-right-pill">← ' + esc(okOpt.text) + '</span>' : '') +
+          '</div>' +
+          '<p>' + esc(q.explanation) + '</p>' +
+          '</div>';
       }).join('') +
       '</div>' +
       '<div><button type="button" class="lf-btn lf-btn-primary" id="startRecheckBtn">أعد التحقق من الأسئلة الفائتة ' + handCueHtml() + '</button></div>' +
@@ -1353,20 +1441,32 @@
         '</div>';
     }
 
+    var finalScore = m.initialScore;
+    if (m.finalStatus === 'mastered_after_remedial' || (m.recheckAnswers && Object.keys(m.recheckAnswers).length)) {
+      var rec = Object.keys(m.recheckAnswers).filter(function (k) { return m.recheckAnswers[k] && m.recheckAnswers[k].isCorrect; }).length;
+      finalScore = Math.min(m.initialTotal, m.initialScore + rec);
+    }
+    var pctDisp = m.initialTotal ? Math.round((100 * finalScore) / m.initialTotal) : 0;
+
     card.innerHTML =
+      headHtml(scr) +
       '<div class="lf-main">' +
-      '<div class="lf-ribbon" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
-      '<div class="lf-head-row" style="justify-content:center;">' +
-      '<div class="lf-head-meta" style="align-items:center;">' +
-      '<span class="lf-tag">' + esc(scr.tag) + '</span>' +
-      '<h2 class="lf-title">' + esc(scr.title) + '</h2>' +
-      '</div>' +
-      '<div class="lf-noro-slot"></div>' +
-      '</div>' +
-      starsHtml +
-      '<div class="summary-status-banner ' + (mastered ? 'is-passed' : 'is-encourage') + '">' + esc(bannerText) + '</div>' +
       (STATE.showReview ? reviewHtml :
-        '<ul class="lf-recap">' + scr.recap.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>') +
+        '<div class="summary-dash">' +
+        '<div class="summary-score-card">' +
+        starsHtml +
+        '<div class="summary-score-ring' + (mastered ? ' is-passed' : '') + '">' +
+        '<strong>' + toArNum(pctDisp) + '٪</strong>' +
+        '<span>' + toArNum(finalScore) + ' / ' + toArNum(m.initialTotal) + '</span>' +
+        '</div>' +
+        '<div class="summary-status-banner ' + (mastered ? 'is-passed' : 'is-encourage') + '" style="font-size:15px;padding:10px 12px;">' + esc(bannerText) + '</div>' +
+        '</div>' +
+        '<div class="summary-takeaways">' +
+        scr.recap.map(function (r) {
+          return '<div class="st-card"><span class="st-ico">' + svgIco('check') + '</span><p>' + esc(r) + '</p></div>';
+        }).join('') +
+        '</div>' +
+        '</div>') +
       '<div class="summary-actions">' +
       '<button type="button" class="lf-btn lf-btn-primary" id="toggleReviewBtn">' +
       (STATE.showReview ? 'إخفاء الشروح' : 'مراجعة شروح الأسئلة العشرين') + ' ' + handCueHtml() +
@@ -1516,15 +1616,15 @@
       global.LessonFrame.mount(shell, { canvas: { w: 1366, h: 768 } });
     }
 
-    // Contact 1 — resume from the SCORM 1.2 save point. The shared bridge (scorm.js v2.0.1) opens the LMS session
-    // when it loads and closes it on pagehide/beforeunload, so the player only reads the saved progress here.
-    if (global.SCORM && global.SCORM.loadProgress && !(global.SCORM.done && global.SCORM.done())) {
-      var saved = null;
-      try { saved = JSON.parse(global.SCORM.loadProgress() || 'null'); } catch (e) { saved = null; }
-      if (saved && typeof saved.idx === 'number' && saved.idx >= 0 && saved.idx < DATA.screenOrder.length) {
-        STATE.idx = saved.idx;
-        STATE.valuesCommitted = Boolean(saved.valuesCommitted);
-      }
+    // Contact 1 — SCORM 1.2 resume check (scorm.js v2.0.1 opens/closes session automatically)
+    if (global.SCORM && typeof global.SCORM.loadProgress === 'function' && !global.SCORM.done()) {
+      try {
+        var saved = JSON.parse(global.SCORM.loadProgress() || 'null');
+        if (saved && typeof saved.idx === 'number' && saved.idx >= 0 && saved.idx < DATA.screenOrder.length) {
+          STATE.idx = saved.idx;
+          STATE.valuesCommitted = Boolean(saved.valuesCommitted);
+        }
+      } catch (e) {}
     }
 
     var prevBtn = document.getElementById('prevBtn');

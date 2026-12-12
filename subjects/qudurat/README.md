@@ -12,7 +12,7 @@
 
 | Lesson | Bayan lesson | Status |
 |---|---|---|
-| `qd-v-527-bridge` — جملة الربط (verbal analogy) | 527 | Draft v3, built by Gemini (Neon): Lesson Frame v1.0.0, Guide Spark v3.3.0-noro with an adult layer (`noro-adult.css/js`, see the lesson's `NORO_ADULT.md`), SVG diagrams and mind map, a bridge-building simulation, 25 studio clips (`Charon`), GSAP motion. Awaiting the owner's review; browser audits not run. |
+| `qd-v-527-bridge` — جملة الربط (verbal analogy) | 527 | Draft v4, built by Gemini (Neon): visual redesign of the text-heavy screens, Lesson Frame v1.0.0, Guide Spark v3.3.0-noro with an adult layer (`noro-adult.css/js`, see the lesson's `NORO_ADULT.md`), SVG diagrams and mind map, a bridge-building simulation, 25 studio clips (`Charon`), GSAP motion. Awaiting the owner's review; browser audits not run. |
 
 ## Components (`components/`)
 
