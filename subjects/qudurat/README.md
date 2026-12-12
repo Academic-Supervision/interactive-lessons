@@ -12,7 +12,7 @@
 
 | Lesson | Bayan lesson | Status |
 |---|---|---|
-| `qd-v-527-bridge` — جملة الربط (verbal analogy) | 527 | First draft, built by Gemini (Neon) from the lesson 527 explanation and quiz. Audio not recorded; shared files are older versions (see CHANGELOG 2026-12-12); not on the Lesson Frame yet. |
+| `qd-v-527-bridge` — جملة الربط (verbal analogy) | 527 | First draft, built by Gemini (Neon) from the lesson 527 explanation and quiz. Audio not recorded; Guide Spark is the older v2.0.0 (see CHANGELOG 2026-12-12); not on the Lesson Frame yet. |
 
 ## Components (`components/`)
 
