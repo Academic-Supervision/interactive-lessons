@@ -1,135 +1,152 @@
 [
   {
     "n": 1,
-    "id": "guide_scr_hook_intro",
-    "screen": "scr_hook_intro",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "في التناظر اللفظي نصوغ جملة قصيرة قبل النظر في الخيارات. افتح البطاقات الثلاث لتعرف القاعدة الأساسية."
+    "id": "guide_scr_cover",
+    "voice": "Charon",
+    "say": "أهلاً بك في درس جملة الربط. سنبني معاً أداة قصيرة تختصر وقت السؤال وتضبط الإجابة بدقة."
   },
   {
     "n": 2,
-    "id": "guide_scr_discover_direction",
-    "screen": "scr_discover_direction",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "لاحظ كيف نبدأ بالكلمة الأولى: الكاتب يصنع الرواية. جرّب الجملة على كل خيار لتكتشف أثر الاتجاه."
+    "id": "guide_scr_hook_ccq",
+    "voice": "Charon",
+    "say": "قبل البدء بالتفاصيل، فكر في الزوج طبّاخ وطعام. لماذا يغري خيار قدر ومطبخ بعض الطلاب رغم أنه غير صحيح؟"
   },
   {
     "n": 3,
-    "id": "guide_scr_discover_narrowing",
-    "screen": "scr_discover_narrowing",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "عندما يصلح خياران معاً فالمشكلة في اتساع الجملة لا في السؤال. جرّب الجملة الواسعة ثم ضيّقها."
+    "id": "guide_scr_skill_card",
+    "voice": "Charon",
+    "say": "هذه هي القاعدة الجامعة للدرس: جملة تامة تبدأ بالكلمة الأولى وتصف علاقتها بالثانية بدقة."
   },
   {
     "n": 4,
-    "id": "guide_scr_common_bridges",
-    "screen": "scr_common_bridges",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "تعرّف أشهر صيغ الربط في التناظر اللفظي، وتذكّر أنها أمثلة تساعدك وليست قوالب جامدة."
+    "id": "guide_scr_diagram_steps",
+    "voice": "Charon",
+    "say": "استعرض الخطوات الأربع في المخطط. التزامك بصياغة الجملة قبل قراءة الخيارات يحميك من التشتت."
   },
   {
     "n": 5,
-    "id": "guide_scr_errors_clinic",
-    "screen": "scr_errors_clinic",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "كثير من الأخطاء في التناظر تتكرر بالصورة نفسها. افتح كل عبارة لتكشف الخطأ وقاعدة تصحيحه."
+    "id": "guide_scr_mindmap_relations",
+    "voice": "Charon",
+    "say": "هذه الخريطة تجمع أشهر تسع علاقات في التناظر. تذكر أنها أمثلة مساعدة لا قوالب جامدة."
   },
   {
     "n": 6,
-    "id": "guide_scr_prac_1",
-    "screen": "scr_prac_1",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "ابدأ بالكلمة الأولى: ماذا يفعل الصيّاد بالشبكة؟ صُغ جملة الربط ثم اختر الزوج المطابق."
+    "id": "guide_scr_example_direction",
+    "voice": "Charon",
+    "say": "تأمل مثال كاتب ورواية. توقع العلاقة أولاً، ثم لاحظ كيف يكشف تثبيت الاتجاه الخيار المقلوب فوراً."
   },
   {
     "n": 7,
-    "id": "guide_scr_prac_2",
-    "screen": "scr_prac_2",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "انتبه إلى الاتجاه في «بركان : حمم»: ماذا يُخرج البركان من داخله؟ اختر الزوج المطابق."
+    "id": "guide_scr_example_narrowing",
+    "voice": "Charon",
+    "say": "في مثال قنفذ وشوك، توقع العلاقة أولاً، ثم لاحظ كيف يحسم القيد الجواب عندما تتقارب الخيارات."
   },
   {
     "n": 8,
-    "id": "guide_scr_prac_3",
-    "screen": "scr_prac_3",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "جملة «الساعة لها صلة بالوقت» واسعة جداً. ضيّقها بوظيفة الساعة الدقيقة ثم اختر الجواب."
+    "id": "guide_scr_diagram_distractors",
+    "voice": "Charon",
+    "say": "معرفة كيف تُبنى المشتّتات الأربعة تجعلك تكشف الفخ قبل أن تقع فيه. خمّن نوع كل حيلة ثم اكشفها."
   },
   {
     "n": 9,
-    "id": "guide_scr_hots_distractors",
-    "screen": "scr_hots_distractors",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "في التناظر أربعة أنواع رئيسة من المشتّتات. اختر نوع المشتّت ثم طابقه بطريقة كشفه الصحيحة."
+    "id": "guide_scr_bridge_sim",
+    "voice": "Charon",
+    "say": "في هذا المختبر، كوّن جملة الربط بسحب أجزائها أو لمسها، وجرّبها مباشرة على الخيارات لترى أثر الاتجاه والتضييق."
   },
   {
     "n": 10,
-    "id": "guide_scr_values_recall",
-    "screen": "scr_values_recall",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "قبل الدخول إلى فحص الإتقان، راجع القواعد الأربع وحدّد الخطوة الأولى التي ستلتزم بها في كل سؤال."
+    "id": "guide_scr_drill_1",
+    "voice": "Charon",
+    "say": "ابدأ بالتدريب الأول. ضع الصيّاد في أول الجملة وحدّد ما يفعله بالشبكة قبل اختيار الجواب."
   },
   {
     "n": 11,
-    "id": "guide_scr_mastery_intro",
-    "screen": "scr_mastery_intro",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "أنت الآن مستعد لفحص الإتقان المكوّن من عشرين سؤالاً دون تلميحات وبمحاولة واحدة لكل سؤال. ابدأ بهدوء."
+    "id": "guide_scr_drill_2",
+    "voice": "Charon",
+    "say": "في التدريب الثاني، انتبه للاتجاه جيداً: البركان هو المصدر الذي يُخرج الحمم من داخله."
   },
   {
     "n": 12,
-    "id": "guide_scr_mastery_test",
-    "screen": "scr_mastery_test",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "صُغ جملة الربط في ذهنك أولاً ثم اختر الإجابة الأدق."
+    "id": "guide_scr_drill_3",
+    "voice": "Charon",
+    "say": "هذا التدريب يحتاج تضييقاً. جملة لها صلة بالوقت واسعة؛ حدّد الوظيفة الدقيقة للساعة."
   },
   {
     "n": 13,
-    "id": "guide_scr_mastery_gate",
-    "screen": "scr_mastery_gate",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "أنهيت جميع أسئلة فحص الإتقان. اضغط على الزر أدناه للتحقق من النتيجة وتحديد خطوتك التالية."
+    "id": "guide_scr_values",
+    "voice": "Charon",
+    "say": "قبل فحص الإتقان، ثبّت هذه القواعد الأربع. التمهّل ثواني لصياغة الجملة يمنع التسرّع."
   },
   {
     "n": 14,
-    "id": "guide_scr_mastery_remedial",
-    "screen": "scr_mastery_remedial",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "لا بأس، هذه المراجعة السريعة تريك جملة الربط الدقيقة لكل سؤال فاتك قبل إعادة التحقق."
+    "id": "guide_scr_mastery_check",
+    "voice": "Charon",
+    "say": "الآن فحص الإتقان: عشرون سؤالاً بلا تلميحات، بمحاولة واحدة لكل سؤال. طبّق جملة الربط بهدوء."
   },
   {
     "n": 15,
-    "id": "guide_scr_mastery_recheck",
-    "screen": "scr_mastery_recheck",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "طبّق ما راجعته الآن على الأسئلة التي فاتتك لتؤكد إتقانك للمهارة."
+    "id": "guide_scr_mastery_remedial",
+    "voice": "Charon",
+    "say": "توقّف قصيراً عند الأسئلة التي لم تصبها، ولاحظ أين كان الاتجاه أو القيد، ثم جرّب محاولة ثانية."
   },
   {
     "n": 16,
-    "id": "guide_scr_finale_pass",
-    "screen": "scr_finale",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "أحسنت! أتممت درس جملة الربط بنجاح وحققت معيار الإتقان."
+    "id": "guide_scr_summary",
+    "voice": "Charon",
+    "say": "أنهيت درس جملة الربط. يمكنك مراجعة شروح الأسئلة العشرين في أي وقت لترسيخ المهارة."
   },
   {
     "n": 17,
-    "id": "guide_scr_finale_support",
-    "screen": "scr_finale",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "جهد طيّب! راجع شرح الأسئلة وتدرّب مع معلمك على تضييق جملة الربط، وستتقنها سريعاً."
+    "id": "hint_hook_ccq",
+    "voice": "Charon",
+    "say": "لا تنخدع بتشابه الموضوع. جرّب الجملة نفسها على الكلمتين وانظر هل تستقيم العلاقة."
   },
   {
     "n": 18,
-    "id": "praise_spot_on",
-    "screen": "feedback",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "إجابة دقيقة."
+    "id": "hint_drill_1",
+    "voice": "Charon",
+    "say": "أعد قراءة الجملة من الصيّاد إلى الشبكة. هل الكلمة الأولى في اختيارك تستعمل الثانية أداة لعملها؟"
   },
   {
     "n": 19,
-    "id": "try_again_clue",
-    "screen": "feedback",
-    "voice": "Arabic MSA Teacher (ar-SA, calm high-school Qudurat tone)",
-    "say": "ليس بعد؛ راجع اتجاه الجملة أو ضيّقها بقيد أدق ثم جرّب مجدداً."
+    "id": "hint_drill_2",
+    "voice": "Charon",
+    "say": "راجع الاتجاه بهدوء. البركان هو المصدر الذي يُخرج الحمم من داخله، فابدأ بالمصدر أولاً."
+  },
+  {
+    "n": 20,
+    "id": "hint_drill_3",
+    "voice": "Charon",
+    "say": "جملتك لا تزال واسعة. اسأل نفسك: ما الوظيفة الدقيقة التي تؤديها الساعة للوقت؟"
+  },
+  {
+    "n": 21,
+    "id": "hint_sim_retry",
+    "voice": "Charon",
+    "say": "جملتك لم تعزل خياراً واحداً بعد. راجع اتجاه الكلمتين أو أضف قيداً أدق ثم أعد التجربة."
+  },
+  {
+    "n": 22,
+    "id": "praise_1",
+    "voice": "Charon",
+    "say": "إجابة دقيقة. ضبطت العلاقة والاتجاه معاً."
+  },
+  {
+    "n": 23,
+    "id": "praise_2",
+    "voice": "Charon",
+    "say": "ممتاز. الجملة المحكمة حسمت الاختيار."
+  },
+  {
+    "n": 24,
+    "id": "praise_3",
+    "voice": "Charon",
+    "say": "أحسنت. هكذا يُكشف المشتّت بثقة."
+  },
+  {
+    "n": 25,
+    "id": "praise_4",
+    "voice": "Charon",
+    "say": "صحيح تماماً. اختيار موفق ومنهجي."
   }
 ]

@@ -1,29 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest identifier="ajyal_qd_v_527_bridge" version="1.0" xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2" xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
   <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>
-  <organizations default="org1"><organization identifier="org1"><title>القدرات العامة · الدرس 527: جملة الربط</title>
-    <item identifier="item1" identifierref="res1" isvisible="true"><title>القدرات العامة · الدرس 527: جملة الربط</title></item></organization></organizations>
+  <organizations default="org1"><organization identifier="org1"><title>مدارس أجيال المواهب — القدرات العامة (اللفظي): جملة الربط</title>
+    <item identifier="item1" identifierref="res1" isvisible="true"><title>مدارس أجيال المواهب — القدرات العامة (اللفظي): جملة الربط</title></item></organization></organizations>
   <resources><resource identifier="res1" type="webcontent" adlcp:scormtype="sco" href="res/index.html">
+      <file href="res/assets/cover-bridge.jpg"/>
+      <file href="res/assets/direction-craft.jpg"/>
+      <file href="res/assets/protection-shell.jpg"/>
+      <file href="res/audio/guide_scr_bridge_sim.mp3"/>
+      <file href="res/audio/guide_scr_cover.mp3"/>
+      <file href="res/audio/guide_scr_diagram_distractors.mp3"/>
+      <file href="res/audio/guide_scr_diagram_steps.mp3"/>
+      <file href="res/audio/guide_scr_drill_1.mp3"/>
+      <file href="res/audio/guide_scr_drill_2.mp3"/>
+      <file href="res/audio/guide_scr_drill_3.mp3"/>
+      <file href="res/audio/guide_scr_example_direction.mp3"/>
+      <file href="res/audio/guide_scr_example_narrowing.mp3"/>
+      <file href="res/audio/guide_scr_hook_ccq.mp3"/>
+      <file href="res/audio/guide_scr_mastery_check.mp3"/>
+      <file href="res/audio/guide_scr_mastery_remedial.mp3"/>
+      <file href="res/audio/guide_scr_mindmap_relations.mp3"/>
+      <file href="res/audio/guide_scr_skill_card.mp3"/>
+      <file href="res/audio/guide_scr_summary.mp3"/>
+      <file href="res/audio/guide_scr_values.mp3"/>
+      <file href="res/audio/hint_drill_1.mp3"/>
+      <file href="res/audio/hint_drill_2.mp3"/>
+      <file href="res/audio/hint_drill_3.mp3"/>
+      <file href="res/audio/hint_hook_ccq.mp3"/>
+      <file href="res/audio/hint_sim_retry.mp3"/>
+      <file href="res/audio/praise_1.mp3"/>
+      <file href="res/audio/praise_2.mp3"/>
+      <file href="res/audio/praise_3.mp3"/>
+      <file href="res/audio/praise_4.mp3"/>
       <file href="res/css/guide-spark.css"/>
+      <file href="res/css/lesson-frame.css"/>
       <file href="res/css/lesson-kit.css"/>
+      <file href="res/css/lesson-theme.css"/>
       <file href="res/css/lesson.css"/>
-      <file href="res/fonts/Alexandria-Bold.ttf"/>
-      <file href="res/fonts/Alexandria-Medium.ttf"/>
-      <file href="res/fonts/Alexandria-Regular.ttf"/>
-      <file href="res/fonts/Alexandria-SemiBold.ttf"/>
-      <file href="res/fonts/IBMPlexSansArabic-Bold.ttf"/>
-      <file href="res/fonts/IBMPlexSansArabic-Medium.ttf"/>
-      <file href="res/fonts/IBMPlexSansArabic-Regular.ttf"/>
-      <file href="res/fonts/IBMPlexSansArabic-SemiBold.ttf"/>
+      <file href="res/css/noro-adult.css"/>
       <file href="res/index.html"/>
-      <file href="res/intro/intro.html"/>
+      <file href="res/js/audio-timings.js"/>
       <file href="res/js/guide-spark.js"/>
       <file href="res/js/lesson-data.js"/>
+      <file href="res/js/lesson-frame.js"/>
       <file href="res/js/lesson-kit.js"/>
       <file href="res/js/lesson-player.js"/>
+      <file href="res/js/noro-adult.js"/>
       <file href="res/js/scorm.js"/>
       <file href="res/js/telemetry.js"/>
+      <file href="res/js/vendor/compa.scorm.js"/>
       <file href="res/js/vendor/gsap.min.js"/>
       <file href="res/report-map.json"/>
-  </resource></resources>
-</manifest>
+    </resource></resources></manifest>

@@ -1,0 +1,122 @@
+/* =====================================================================
+   Noro Adult / High-School Mentor Overlay — qd-v-527-bridge
+   Loaded AFTER shared guide-spark.css (never modifies shared files).
+   Tunes Guide Spark v3.3.0-noro for mature high-school Qudrat learners:
+   calmer footprint, subtler motion, understated pointers, RTL pip alignment.
+   ===================================================================== */
+
+/* 1. Composed 54px header footprint instead of 76px children's mascot size */
+.gs-home,
+.gs-home.gs-home-noro {
+  width: 54px;
+  height: 54px;
+  margin: 0;
+  margin-inline-start: 4px;
+  filter: drop-shadow(0 2px 6px rgba(20, 33, 58, 0.10));
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+/* Scale the 74px luminous-sprite cleanly inside the 54px mentor slot */
+.gs-home.gs-home-noro .gs-home-art {
+  width: 54px;
+  height: 54px;
+  filter: none;
+}
+
+.gs-home.gs-home-noro luminous-sprite.gs-noro {
+  transform: scale(0.72);
+  transform-origin: 50% 50%;
+}
+
+/* Calmer speaking lift (no exaggerated zoom) */
+.gs-home.is-speaking .gs-home-art {
+  transform: scale(1.02);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gs-home:not(.gs-home-quiet):hover .gs-home-art {
+    transform: translateY(-1px) scale(1.02);
+  }
+}
+
+.gs-home:not(.gs-home-quiet):active .gs-home-art {
+  transform: scale(0.97);
+}
+
+/* Subtle RTL-friendly audio replay pip */
+.gs-home .gs-home-pip {
+  width: 18px;
+  height: 18px;
+  inset-inline-end: 0;
+  right: auto;
+  bottom: 0;
+  background: var(--lf-brand-navy, #0a1544);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(10, 21, 68, 0.22);
+}
+
+.gs-home .gs-home-pip svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* 2. Restrained perch fallback */
+.gs-perch.gs-perch-noro {
+  width: 58px;
+  height: 58px;
+}
+
+.gs-perch.gs-perch-noro luminous-sprite.gs-noro {
+  transform: scale(0.74);
+  transform-origin: 50% 50%;
+}
+
+/* 3. Understated pointers and ripples (no bouncy 1.12x pulsing) */
+@keyframes gsAdultFade {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes gsAdultNudge {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
+.guide-hand .ptr-spark {
+  width: 32px;
+  height: 22px;
+  filter: drop-shadow(0 1px 3px rgba(24, 68, 120, 0.18));
+}
+
+.hand-cue .ptr-spark {
+  width: 38px;
+  height: 26px;
+  filter: drop-shadow(0 1px 3px rgba(24, 68, 120, 0.18));
+}
+
+.guide-hand.gs-arrive,
+.hand-cue.gs-arrive {
+  animation: gsAdultFade 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.guide-hand.gs-nudge,
+.hand-cue.gs-nudge {
+  animation: gsAdultNudge 480ms ease-in-out 2;
+}
+
+.gs-ripple {
+  width: 42px;
+  height: 42px;
+  border-width: 1.5px;
+  opacity: 0.45;
+}
+
+.gs-dart {
+  width: 32px;
+  height: 20px;
+}
+
+/* Quiet resting state when audio clip is pending studio recording */
+.gs-home.noro-adult-mentor[data-noro-mode="adult"] {
+  opacity: 0.96;
+}

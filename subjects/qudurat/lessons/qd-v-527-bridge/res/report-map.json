@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "lesson_id": "QD.V.527.BRIDGE",
- "title": "جملة الربط",
+ "title": "الدرس 527 · جملة الربط",
  "lang": "ar",
  "score": "first-try final check, 0-100; 100 + passed = mastered first try; under 100 + passed = mastered after extra practice",
  "bands": [
@@ -43,22 +43,22 @@
  "order": "show objectives that are not green first",
  "objectives": [
   {
-   "id": "O1",
-   "full_id": "QD.V.527.O1",
+   "id": "ANA.BRIDGE",
+   "full_id": "QD.V.527.ANA.BRIDGE",
    "type": "skill",
-   "title": "صياغة جملة ربط دقيقة بالاتجاه الصحيح تبدأ بالكلمة الأولى"
+   "title": "صياغة جملة ربط دقيقة بالاتجاه الصحيح للكشف عن العلاقة في التناظر اللفظي"
   },
   {
-   "id": "O2",
-   "full_id": "QD.V.527.O2",
+   "id": "ANA.REFINE",
+   "full_id": "QD.V.527.ANA.REFINE",
    "type": "skill",
-   "title": "تضييق جملة الربط بإضافة قيد دقيق حين يصلح لها أكثر من خيار"
+   "title": "تضييق جملة الربط بقيد محدد عند صلاحية أكثر من خيار للتمييز الدقيق"
   },
   {
    "id": "A1",
    "full_id": "QD.V.527.A1",
    "type": "affective",
-   "title": "الالتزام بصياغة جملة الربط قبل النظر في الخيارات وإدارة وقت السؤال بهدوء"
+   "title": "الالتزام بالدقة المنهجية والتثبت قبل الحكم وتجنب التسرع بالانطباع الأول"
   }
  ]
 }

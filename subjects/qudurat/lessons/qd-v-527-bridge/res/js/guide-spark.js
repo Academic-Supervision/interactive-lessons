@@ -1,174 +1,65 @@
 /**
- * Guide Spark — "The Luminous Sprite" (Ajyal Al-Mawaheb lesson companion). @version 2.0.0
- * SHARED FILE. Source: .agents/skills/lab-module-skill/assets/guide-spark/guide-spark.js
- * Do not edit the copy inside a lesson: edit the source, then run `python scripts/sync_shared.py`.
- * Design: The Luminous Sprite 10-State Design Kit (1:1 BAYAN leaf silhouette) · ARCHITECTURE.md §4.12 · PEDAGOGY.md A7.
+ * Guide Spark v3.3.0 — Noro ("The Luminous Sprite") Companion Bridge
+ * Powered by @bayan-edu/compa (res/js/vendor/compa.scorm.js — shared source: assets/guide-spark/vendor/)
  *
- * Rig states & GuideSpark forms:
- *   resting   (02_idle)         — floating gently at home, blinking every 3.2–5.4s ("Hear the guide again")
- *   parked    (01_parked)       — calm reading mode, sleep eyes, leaves folded gently in front
- *   speaking  (07_listening)    — guide voice playing; wide attentive eyes + audio-reactive leaf flutter (AUDIO_ENV)
- *   question  (04_thinking)     — guide asks (CCQs, predictions, "?"); tilted -8°, golden spark accent
- *   insight   (08_insight)      — "notice this" at a discovery reveal; elevated, overhead golden spark accent
- *   encourage (06_gentle_nudge) — after a miss, with the guiding hint; empathetic tilt +11°, gentle nudge eyes
- *   praise    (10_welcome)      — spoken / written praise; happy arc eyes, waving gold leaf
- *   mastery   (05_mastery)      — final screen after mastery only (PEDAGOGY A6); high float, celebratory leaves + sparkles
- *   directing (03_directing)    — brief directional glance when sending a dart toward the next target
- *   loading   (09_loading)      — three pulsing turquoise visor dots
- *   pointer / dart              — turquoise + gold BAYAN dual-leaf pointer & flying dart
- *
- * API (100% compatible with v1.x):
- *   attachHome(button)            mounts the Sprite in the screen-header replay button; call after every render
- *   formFor(clipId, text, ctx)    → form; ctx = { screenType, override }
- *   hold()                        hide the screen's pointers until the Sprite sends them (same frame as render)
- *   say({ form, audio, clipId })  the guide line started playing
- *   done()                        the line ended: glance & send a dart to the first pointer, or settle to idle
- *   interrupt()                   the next guide line follows at once (keep pointers held)
- *   cancel()                      stop now (navigation, another clip, error); pointers shown again
- *   react(form, durationMs)       brief non-audio micro-reaction (e.g., 'praise' or 'encourage') when idle
- *   pointerSvg(cls, style) · dartSvg() · formSvg(form) · demoPointer()
+ * v3.3.0 (2026-12-09): praise after a right answer is a varied gesture (star, like, thumbs up, applause,
+ * high five), never the same one twice in a row (PEDAGOGY A6–A7). Noro is borderless (no medallion).
  */
 (function (global) {
   'use strict';
 
-  const VERSION = '2.0.0';
+  const VERSION = '3.3.0-noro';
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const PERCH_W = 64;
-  const PERCH_H = 52;
-  const TIMING = {
-    morph: 0.26,
-    leafLag: 0.06,      // +60ms leaf follow-through lag from luminous_sprite_rig_spec.json
-    travel: 0.62,
-    glance: 0.16,
-    keep: 0.55,
-    fade: 0.18
-  };
+  const HOME_SIZE = 74;
+  const PERCH_SIZE = 76;
+  const TIMING = { fold: 0.14, unfold: 0.2, travel: 0.62, glance: 0.16, keep: 0.65, fade: 0.2 };
   const NUDGE = { idleMs: 8000, max: 2 };
-  const BLINK_MIN = 3200;
-  const BLINK_MAX = 5400;
 
-  // Exact 1:1 traced BAYAN leaf silhouette from The_Luminous_Sprite_Full_Design_Kit
-  const LEAF_PATH = 'M -37.4,-100.0 L -39.0,-87.9 L -39.0,-75.3 L -39.0,-62.6 L -36.3,-50.0 L -31.9,-37.9 L -24.7,-25.3 L -14.8,-12.6 L -0.5,0.0 L 0.5,0.0 L 0.5,-12.6 L -1.1,-25.3 L -3.8,-37.9 L -7.1,-50.0 L -12.1,-62.6 L -18.1,-75.3 L -25.8,-87.9 L -35.2,-100.0 Z';
-  const BODY_PATH = 'M 0,-74 C 46,-74 62,-32 54,18 C 46,66 20,96 0,96 C -20,96 -46,66 -54,18 C -62,-32 -46,-74 0,-74 Z';
-  const VISOR_PATH = 'M 0,-54 C 33,-54 44,-34 42,-8 C 40,12 24,18 0,18 C -24,18 -40,12 -42,-8 C -44,-34 -33,-54 0,-54 Z';
-  const VISOR_SPECULAR = 'M -28,-38 C -12,-48 12,-48 28,-38 C 14,-42 -14,-42 -28,-38 Z';
-
-  // Exact 10-state rig table from luminous_sprite_rig_spec.json, keyed by GuideSpark form names
-  const RIG = {
-    parked:    { tx: 200, ty: 214, rot: 0,   l: [-44, 72, -16, 0.88],  r: [44, 72, 16, 0.88],   eyes: 'sleep',   edx: 0,  edy: 0,  sh: 1.08, front: true,  spark: null },
-    resting:   { tx: 200, ty: 198, rot: 0,   l: [-56, 26, -34, 0.92],  r: [56, 26, 34, 0.92],   eyes: 'normal',  edx: 0,  edy: 0,  sh: 0.95, front: false, spark: null },
-    directing: { tx: 196, ty: 196, rot: 14,  l: [-48, 36, -68, 0.88],  r: [54, 18, 72, 0.95],   eyes: 'normal',  edx: 10, edy: 0,  sh: 0.94, front: true,  spark: null },
-    question:  { tx: 200, ty: 194, rot: -8,  l: [-52, 54, -142, 0.9],  r: [56, 24, 58, 0.9],    eyes: 'normal',  edx: 5,  edy: -5, sh: 0.92, front: false, spark: [48, -64] },
-    mastery:   { tx: 200, ty: 172, rot: 0,   l: [-58, 12, -24, 1.05],  r: [58, 12, 24, 1.05],   eyes: 'happy',   edx: 0,  edy: 0,  sh: 0.78, front: false, spark: [0, -96], sparkles: true },
-    encourage: { tx: 200, ty: 202, rot: 11,  l: [-54, 48, -120, 0.88], r: [54, 48, 120, 0.88],  eyes: 'nudge',   edx: 2,  edy: 2,  sh: 0.98, front: false, spark: null },
-    speaking:  { tx: 200, ty: 194, rot: -4,  l: [-54, 10, -14, 0.94],  r: [54, 10, 14, 0.94],   eyes: 'wide',    edx: 0,  edy: -2, sh: 0.92, front: false, spark: null },
-    insight:   { tx: 200, ty: 178, rot: 0,   l: [-56, 14, -18, 0.98],  r: [56, 14, 18, 0.98],   eyes: 'wide',    edx: 0,  edy: -3, sh: 0.82, front: false, spark: [0, -96] },
-    loading:   { tx: 200, ty: 196, rot: 0,   l: [-60, 22, -46, 0.9],   r: [60, 22, 46, 0.9],    eyes: 'loading', edx: 0,  edy: 0,  sh: 0.94, front: false, spark: null },
-    praise:    { tx: 200, ty: 188, rot: -6,  l: [-54, 34, -42, 0.92],  r: [56, -4, 18, 1.0],    eyes: 'happy',   edx: 0,  edy: 0,  sh: 0.88, front: false, spark: null }
-  };
-
-  let uidN = 0;
-  const uid = () => 'ls' + (++uidN) + '_' + Math.floor(Math.random() * 1e6).toString(36);
   const f2 = (n) => Math.round(n * 100) / 100;
   const gsap = () => global.gsap || null;
   const reduced = () => Boolean(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const isTeen = () => document.documentElement.dataset.ageGroup === 'teen';
 
-  function eyesMarkup(kind) {
-    switch (kind) {
-      case 'sleep':
-        return '<path d="M -28,2 Q -18,11 -8,2" fill="none" stroke="var(--ls-glow, #5EF2DF)" stroke-width="4.5" stroke-linecap="round"/>' +
-          '<path d="M 8,2 Q 18,11 28,2" fill="none" stroke="var(--ls-glow, #5EF2DF)" stroke-width="4.5" stroke-linecap="round"/>';
-      case 'happy':
-        return '<path d="M -28,5 Q -18,-8 -8,5" fill="none" stroke="var(--ls-glow, #5EF2DF)" stroke-width="4.8" stroke-linecap="round"/>' +
-          '<path d="M 8,5 Q 18,-8 28,5" fill="none" stroke="var(--ls-glow, #5EF2DF)" stroke-width="4.8" stroke-linecap="round"/>';
-      case 'nudge':
-        return '<ellipse cx="-18" cy="1" rx="8.5" ry="7" transform="rotate(-10 -18 1)" fill="var(--ls-glow, #5EF2DF)"/>' +
-          '<ellipse cx="18" cy="1" rx="8.5" ry="7" transform="rotate(10 18 1)" fill="var(--ls-glow, #5EF2DF)"/>';
-      case 'wide':
-        return '<ellipse cx="-18" cy="0" rx="9" ry="11.5" fill="var(--ls-glow, #5EF2DF)"/>' +
-          '<ellipse cx="18" cy="0" rx="9" ry="11.5" fill="var(--ls-glow, #5EF2DF)"/>';
-      case 'loading':
-        return '<circle class="ls-dot ls-dot-1" cx="-22" cy="1" r="5" fill="var(--ls-glow, #5EF2DF)" opacity="0.5"/>' +
-          '<circle class="ls-dot ls-dot-2" cx="0" cy="1" r="6" fill="var(--ls-glow, #5EF2DF)"/>' +
-          '<circle class="ls-dot ls-dot-3" cx="22" cy="1" r="5" fill="var(--ls-glow, #5EF2DF)" opacity="0.5"/>';
-      case 'normal':
-      default:
-        return '<ellipse cx="-18" cy="0" rx="8" ry="9.5" fill="var(--ls-glow, #5EF2DF)"/>' +
-          '<ellipse cx="18" cy="0" rx="8" ry="9.5" fill="var(--ls-glow, #5EF2DF)"/>';
-    }
+  // ---------- Noro Dual-Leaf Luminous Pointer & Dart (BAYAN Turquoise + Gold) ----------
+  function pointerSvg(cls, style) {
+    return (
+      `<svg class="${cls || 'ptr-img'}"${style ? ` style="${style}"` : ''} viewBox="0 0 96 64" aria-hidden="true" focusable="false" xmlns="${SVG_NS}">` +
+      '<defs>' +
+      '<linearGradient id="noroPtrTeal" x1="0%" y1="0%" x2="100%" y2="100%">' +
+      '<stop offset="0%" stop-color="#5EF2DF"/><stop offset="55%" stop-color="#40B4B4"/><stop offset="100%" stop-color="#184478"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="noroPtrGold" x1="0%" y1="0%" x2="100%" y2="100%">' +
+      '<stop offset="0%" stop-color="#F6DF98"/><stop offset="100%" stop-color="#D4B46C"/>' +
+      '</linearGradient>' +
+      '</defs>' +
+      '<path d="M12 18 C34 8, 66 12, 88 32 C64 34, 34 32, 12 18 Z" fill="url(#noroPtrTeal)" stroke="#184478" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M12 46 C34 56, 66 52, 88 32 C64 30, 34 32, 12 46 Z" fill="url(#noroPtrGold)" stroke="#184478" stroke-width="2" stroke-linejoin="round"/>' +
+      '<circle cx="84" cy="32" r="4.2" fill="#5EF2DF" opacity="0.92"/>' +
+      '</svg>'
+    );
+  }
+
+  function dartSvg() {
+    return (
+      `<svg viewBox="0 0 104 64" aria-hidden="true" focusable="false" xmlns="${SVG_NS}">` +
+      '<defs>' +
+      '<linearGradient id="noroDartTeal" x1="0%" y1="0%" x2="100%" y2="100%">' +
+      '<stop offset="0%" stop-color="#5EF2DF"/><stop offset="65%" stop-color="#40B4B4"/><stop offset="100%" stop-color="#184478"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="noroDartGold" x1="0%" y1="0%" x2="100%" y2="100%">' +
+      '<stop offset="0%" stop-color="#F6DF98"/><stop offset="100%" stop-color="#D4B46C"/>' +
+      '</linearGradient>' +
+      '</defs>' +
+      '<path d="M8 14 C36 6, 72 14, 98 32 C68 33, 38 29, 8 14 Z" fill="url(#noroDartTeal)" stroke="#184478" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M8 50 C36 58, 72 50, 98 32 C68 31, 38 35, 8 50 Z" fill="url(#noroDartGold)" stroke="#184478" stroke-width="2" stroke-linejoin="round"/>' +
+      '<circle cx="94" cy="32" r="4.8" fill="#5EF2DF"/>' +
+      '</svg>'
+    );
   }
 
   function formSvg(form) {
-    const key = RIG[form] ? form : 'resting';
-    const st = RIG[key];
-    const id = uid();
-    const lLeaf = `<g class="ls-leaf ls-leaf-l" transform="translate(${st.l[0]},${st.l[1]}) rotate(${st.l[2]}) scale(${st.l[3]})">` +
-      `<path d="${LEAF_PATH}" fill="var(--ls-turquoise, #40B4B4)"/></g>`;
-    const rLeaf = `<g class="ls-leaf ls-leaf-r" transform="translate(${st.r[0]},${st.r[1]}) rotate(${st.r[2]}) scale(${-st.r[3]},${st.r[3]})">` +
-      `<path d="${LEAF_PATH}" fill="var(--ls-gold, #D4B46C)"/></g>`;
-    const body = `<g class="ls-body-ceramic"><path d="${BODY_PATH}" fill="url(#${id}_cer)" stroke="#DCE2EA" stroke-width="1.5"/></g>` +
-      `<g class="ls-visor"><path d="${VISOR_PATH}" fill="url(#${id}_vis)"/>` +
-      `<path d="${VISOR_SPECULAR}" fill="#FFFFFF" opacity="0.22"/></g>` +
-      `<g class="gs-eyes ls-eyes" transform="translate(${st.edx},${-18 + st.edy})" filter="url(#${id}_glow)">` +
-      `<g class="ls-eyes-blink">${eyesMarkup(st.eyes)}</g></g>`;
-    const spark = st.spark
-      ? `<g class="ls-spark" transform="translate(${st.spark[0]},${st.spark[1]})">` +
-        `<circle class="ls-spark-halo" r="14" fill="var(--ls-gold-glow, #F5D076)" opacity="0.38"/>` +
-        `<circle class="ls-spark-core" r="6.5" fill="var(--ls-gold, #D4B46C)"/></g>`
-      : '';
-    const flecks = st.sparkles
-      ? `<g class="ls-flecks">` +
-        `<polygon class="gs-fleck" points="-78,-62 -72,-56 -78,-50 -84,-56" fill="#F5D076" stroke="#D4B46C" stroke-width="1.2"/>` +
-        `<polygon class="gs-fleck" points="78,-54 83,-49 78,-44 73,-49" fill="#5EF2DF" stroke="#40B4B4" stroke-width="1.2"/>` +
-        `<polygon class="gs-fleck" points="64,34 69,39 64,44 59,39" fill="#F5D076" stroke="#D4B46C" stroke-width="1.2"/>` +
-        `</g>`
-      : '';
-    const layers = st.front ? (body + lLeaf + rLeaf) : (lLeaf + rLeaf + body);
-
-    // Tight crop viewBox (65 55 270 290) gives the Sprite crisp legibility inside 64x52 home button
-    return `<svg class="gs-svg ls-svg" data-form="${key}" viewBox="65 55 270 290" aria-hidden="true" focusable="false" xmlns="${SVG_NS}">` +
-      `<defs>` +
-        `<radialGradient id="${id}_cer" cx="38%" cy="28%" r="70%">` +
-          `<stop offset="0%" stop-color="#FFFFFF"/><stop offset="62%" stop-color="#F1F3F6"/><stop offset="100%" stop-color="#D7DDE6"/>` +
-        `</radialGradient>` +
-        `<linearGradient id="${id}_vis" x1="0%" y1="0%" x2="0%" y2="100%">` +
-          `<stop offset="0%" stop-color="#204D84"/><stop offset="48%" stop-color="#14355E"/><stop offset="100%" stop-color="#0B203B"/>` +
-        `</linearGradient>` +
-        `<filter id="${id}_glow" x="-40%" y="-40%" width="180%" height="180%">` +
-          `<feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>` +
-        `</filter>` +
-        `<radialGradient id="${id}_flr" cx="50%" cy="50%" r="50%">` +
-          `<stop offset="0%" stop-color="#184478" stop-opacity="0.22"/><stop offset="100%" stop-color="#184478" stop-opacity="0"/>` +
-        `</radialGradient>` +
-      `</defs>` +
-      `<g class="ls-ground-shadow" transform="translate(200,328) scale(${st.sh},1)">` +
-        `<ellipse cx="0" cy="0" rx="58" ry="9" fill="url(#${id}_flr)"/>` +
-      `</g>` +
-      `<g class="ls-rig" transform="translate(${st.tx},${st.ty}) rotate(${st.rot})">` +
-        layers + spark + flecks +
-      `</g></svg>`;
+    return `<luminous-sprite class="gs-noro" data-form="${form || 'resting'}" size="${HOME_SIZE}" state="${mapFormToNoroState(form)}" motion-style="${reduced() ? 'minimal' : 'playful'}" theme="light"></luminous-sprite>`;
   }
 
-  // Luminous Sprite dual-leaf pointer (turquoise + gold BAYAN wings, high-contrast navy rim)
-  function pointerSvg(cls, style) {
-    return `<svg class="${cls || 'ptr-img'}"${style ? ` style="${style}"` : ''} viewBox="0 0 96 64" aria-hidden="true" focusable="false" xmlns="${SVG_NS}">` +
-      `<path d="M 8,8 Q 48,14 90,32 L 28,32 Z" fill="var(--ls-turquoise, #40B4B4)" stroke="var(--ls-navy-deep, #0D2747)" stroke-width="2.2" stroke-linejoin="round"/>` +
-      `<path d="M 8,56 Q 48,50 90,32 L 28,32 Z" fill="var(--ls-gold, #D4B46C)" stroke="var(--ls-navy-deep, #0D2747)" stroke-width="2.2" stroke-linejoin="round"/>` +
-      `<circle cx="28" cy="32" r="5" fill="var(--ls-glow, #5EF2DF)" stroke="var(--ls-navy-deep, #0D2747)" stroke-width="1.8"/>` +
-    `</svg>`;
-  }
-
-  // Luminous Sprite flying dart (streamlined turquoise & gold chevron dart)
-  function dartSvg() {
-    return `<svg viewBox="0 0 104 64" aria-hidden="true" focusable="false" xmlns="${SVG_NS}">` +
-      `<path d="M 6,12 Q 52,18 98,32 L 36,34 Z" fill="var(--ls-turquoise, #40B4B4)" stroke="var(--ls-navy-deep, #0D2747)" stroke-width="2" stroke-linejoin="round"/>` +
-      `<path d="M 22,52 Q 58,46 98,32 L 36,34 Z" fill="var(--ls-gold, #D4B46C)" stroke="var(--ls-navy-deep, #0D2747)" stroke-width="2" stroke-linejoin="round"/>` +
-      `<circle cx="44" cy="33" r="4" fill="var(--ls-glow, #5EF2DF)"/>` +
-    `</svg>`;
-  }
-
-  // Pointer for tap / drag demos: points up-left; tip at (7.4, 7.4) in 42x42 box (preserves v1 geometry)
   function demoPointer() {
     const el = document.createElement('div');
     el.className = 'demo-hand gs-demo';
@@ -177,8 +68,17 @@
     return { el, tip: { x: 7.4, y: 7.4 } };
   }
 
-  // ---------- form routing ----------
-  const FORMS = Object.keys(RIG);
+  // ---------- Form & Noro 24-State Mapping ----------
+  const FORMS = ['speaking', 'question', 'insight', 'encourage', 'praise', 'mastery', 'resting', 'directing'];
+  // PEDAGOGY A6–A7 (2026-12-09): varied positive reinforcement after a right answer; never the same gesture twice in a row.
+  const PRAISE_GESTURES = ['14_giving_star', '13_giving_like', '12_thumbs_up', '15_applause', '16_high_five'];
+  let lastPraise = null;
+  function nextPraise() {
+    const pool = PRAISE_GESTURES.filter((g) => g !== lastPraise);
+    lastPraise = pool[Math.floor(Math.random() * pool.length)];
+    return lastPraise;
+  }
+
   function formFor(clipId, text, ctx) {
     const c = ctx || {};
     const id = String(clipId || '');
@@ -188,218 +88,219 @@
     }
     if (c.screenType === 'finale' && id === 'mast_pass_praise') return 'mastery';
     if (/^hint_/.test(id) || id === 'formula_arrange_demo') return 'encourage';
-    if (/praise/.test(id) || id === 'hots_fixed' || /^(great|well done|fantastic|awesome|wonderful|nice|excellent|brilliant|perfect|yes|right|exactly|spot on|smart|correct|good|super|master engineer)\b/i.test(line) || /\bcomplete!/i.test(line)) return 'praise';
+    if (
+      /praise/.test(id) ||
+      id === 'hots_fixed' ||
+      /^(great|well done|fantastic|awesome|wonderful|nice|excellent|brilliant|perfect|yes|right|exactly|spot on|smart|correct|good|super|master engineer)\b/i.test(line) ||
+      /\bcomplete!/i.test(line)
+    ) return 'praise';
     if (/ccq|_q\d*$|^qm_/.test(id) || /\?\s*$/.test(line)) return 'question';
     if (/stage_\d|q_morph|machine_\d/.test(id) || /\b(notice|look closely|watch how|watch out)\b/i.test(line)) return 'insight';
     return 'speaking';
   }
 
-  // ---------- state ----------
-  const S = {
-    home: null, perch: null, body: null, form: null,
-    audio: null, clip: null, raf: 0, loud: 0,
-    holding: false, speaking: false, tweens: [], dart: null,
-    blinkTimer: 0, reactTimer: 0
-  };
-  function track(t) { if (t) S.tweens.push(t); return t; }
-  function killTweens() { S.tweens.forEach((t) => { try { t.kill(); } catch (e) {} }); S.tweens = []; }
-  const homeLive = () => Boolean(S.home && S.home.isConnected);
-
-  // ---------- organic blinking (3.2–5.4s interval from rig spec) ----------
-  function scheduleBlink() {
-    if (S.blinkTimer) clearTimeout(S.blinkTimer);
-    if (reduced()) return;
-    const delay = BLINK_MIN + Math.random() * (BLINK_MAX - BLINK_MIN);
-    S.blinkTimer = global.setTimeout(() => {
-      const container = homeLive() && !S.perch ? S.home : S.perch;
-      const eyes = container && container.querySelector('.ls-eyes-blink');
-      const form = S.form || 'resting';
-      if (eyes && (form === 'resting' || form === 'speaking' || form === 'question' || form === 'insight' || form === 'directing')) {
-        const g = gsap();
-        if (g) {
-          g.timeline()
-            .to(eyes, { scaleY: 0.08, transformOrigin: '50% 50%', duration: 0.06, ease: 'power2.in' })
-            .to(eyes, { scaleY: 1, transformOrigin: '50% 50%', duration: 0.09, ease: 'power2.out' });
-        }
+  function mapFormToNoroState(form, clipId) {
+    const id = String(clipId || '');
+    switch (form) {
+      case 'speaking':  return '11_speaking';
+      case 'question':  return '04_thinking';
+      case 'insight':   return '08_insight';
+      case 'encourage':
+        if (/trap|not_v3|question_order|word_order|uncountable|check_be/.test(id)) return '18_misconception';
+        return '06_gentle_nudge';
+      case 'praise': {
+        return nextPraise();
       }
-      scheduleBlink();
-    }, delay);
+      case 'mastery':   return '05_mastery';
+      case 'directing': return '03_directing';
+      case 'resting':
+      default:          return '02_idle';
+    }
   }
 
-  // ---------- home button ----------
+  // ---------- Internal State ----------
+  const S = {
+    home: null,
+    perch: null,
+    body: null,
+    sprite: null,
+    form: 'resting',
+    audio: null,
+    clip: null,
+    raf: 0,
+    loud: 0,
+    holding: false,
+    speaking: false,
+    tweens: [],
+    dart: null
+  };
+
+  function track(t) { if (t) S.tweens.push(t); return t; }
+  function killTweens() {
+    S.tweens.forEach((t) => { try { t.kill(); } catch (e) {} });
+    S.tweens = [];
+  }
+  const homeLive = () => Boolean(S.home && S.home.isConnected);
+
+  function detectSurfaceTheme(el) {
+    if (!el || !el.closest) return 'light';
+    return el.closest('[data-surface="dark"], .sz-board, .top-bar') ? 'dark' : 'light';
+  }
+
+  function createNoroEl(size, theme, form, clipId) {
+    const el = document.createElement('luminous-sprite');
+    el.className = 'gs-noro';
+    el.setAttribute('size', String(size || HOME_SIZE));
+    el.setAttribute('state', mapFormToNoroState(form || 'resting', clipId));
+    el.setAttribute('motion-style', reduced() ? 'minimal' : 'playful');
+    el.setAttribute('theme', theme || 'light');
+    el.setAttribute('data-form', form || 'resting');
+    return el;
+  }
+
+  const REPLAY_PIP_SVG =
+    '<span class="gs-home-pip" aria-hidden="true">' +
+    '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/>' +
+    '<path d="M15.5 8.5a5 5 0 0 1 0 7"/>' +
+    '<path d="M18.8 5.8a9 9 0 0 1 0 12.4"/>' +
+    '</svg></span>';
+
+  // ---------- Home Button ----------
   function attachHome(btn) {
     if (!btn) return;
     S.home = btn;
-    btn.classList.add('gs-home');
-    if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', 'Hear the guide again');
-    if (!btn.title) btn.title = 'Hear the guide again';
-    btn.innerHTML = '<span class="gs-home-art" aria-hidden="true"></span>';
-    const art = btn.firstChild;
+    btn.classList.add('gs-home', 'gs-home-noro');
+    if (!btn.getAttribute('aria-label')) btn.setAttribute('aria-label', 'Hear Noro again');
+    if (!btn.title) btn.title = 'Hear Noro again';
+
+    const theme = detectSurfaceTheme(btn);
     const form = S.speaking && S.form ? S.form : 'resting';
-    art.innerHTML = formSvg(form);
+
+    btn.innerHTML = '<span class="gs-home-art" aria-hidden="true"></span>' + REPLAY_PIP_SVG;
+    const art = btn.querySelector('.gs-home-art');
+    const sprite = createNoroEl(HOME_SIZE, theme, form, S.clip);
+    art.appendChild(sprite);
+
     btn.classList.toggle('is-speaking', S.speaking);
-    if (S.speaking && !S.perch) { S.body = art; S.form = form; }
-    else { S.body = art; S.form = form; }
+    if (!S.perch) {
+      S.body = art;
+      S.sprite = sprite;
+      S.form = form;
+    }
     startNudgeWatcher();
-    scheduleBlink();
   }
 
-  // ---------- perch (fallback when a lesson has no home button) ----------
-  function rectsOverlap(a, b, pad) {
-    return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
-  }
-  function obstacleRects() {
-    const card = document.getElementById('screenCard');
-    const out = [];
-    const take = (el) => {
-      if (!el || el.closest('.gs-perch')) return;
-      const cs = global.getComputedStyle(el);
-      if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return;
-      const r = el.getBoundingClientRect();
-      if (r.width >= 2 && r.height >= 2) out.push(r);
-    };
-    if (card) {
-      card.querySelectorAll('button, a, input, select, textarea, [role="button"], img, video, canvas, label, .stage-badge, .cue-pill, .task-line').forEach(take);
-      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
-      let n;
-      while ((n = walker.nextNode())) {
-        const range = document.createRange();
-        range.selectNodeContents(n);
-        Array.from(range.getClientRects()).forEach((r) => { if (r.width > 1 && r.height > 1) out.push(r); });
-      }
-    }
-    document.querySelectorAll('.progress-inner > *, .top-bar .hud-group').forEach(take);
-    return out;
-  }
+  // ---------- Perch Fallback (screens without a header button) ----------
   function choosePerch() {
     const card = document.getElementById('screenCard');
-    const vw = global.innerWidth, vh = global.innerHeight;
-    if (!card) return { x: vw - PERCH_W - 16, y: 16, clear: true };
-    const r = card.getBoundingClientRect();
-    const W = PERCH_W, H = PERCH_H;
-    const strip = document.querySelector('.progress-strip');
-    const stripBottom = strip ? strip.getBoundingClientRect().bottom : 0;
-    const cands = [[r.right + 6, r.top + 10]];
-    const gutter = vw - r.right;
-    if (gutter >= W + 6) cands.push([r.right + gutter / 2, r.top + H / 2 + 4]);
-    if (r.top - stripBottom >= H + 4) cands.push([r.right - W / 2 - 8, (stripBottom + r.top) / 2]);
-    cands.push([r.left - 6, r.top + 10]);
-    for (let cx = r.right - 40; cx >= r.left + 40; cx -= 12) cands.push([cx, r.top + 6]);
-    for (let cx = r.left + 40; cx <= r.right - 40; cx += 12) cands.push([cx, r.bottom - 6]);
-    const obs = obstacleRects();
-    const box = (c) => {
-      const x = Math.max(2, Math.min(vw - W - 2, c[0] - W / 2));
-      const y = Math.max(2, Math.min(vh - H - 2, c[1] - H / 2));
-      return { left: x, top: y, right: x + W, bottom: y + H, x, y };
-    };
-    for (const c of cands) { const b = box(c); if (!obs.some((o) => rectsOverlap(b, o, 3))) return { x: b.x, y: b.y, clear: true }; }
-    const b = box(cands[0]);
-    return { x: b.x, y: b.y, clear: false };
+    const vw = global.innerWidth;
+    if (card) {
+      const r = card.getBoundingClientRect();
+      const x = Math.max(12, Math.min(vw - 98, r.right - 94));
+      const y = Math.max(12, r.top + 10);
+      return { x, y };
+    }
+    return { x: vw - 98, y: 14 };
   }
+
   function ensurePerch() {
     if (S.perch && S.perch.isConnected) return;
     const p = document.createElement('div');
-    p.className = 'gs-perch';
+    p.className = 'gs-perch gs-perch-noro';
     p.setAttribute('aria-hidden', 'true');
-    p.innerHTML = '<div class="gs-body"></div>';
-    document.body.appendChild(p);
-    S.perch = p;
+    const body = document.createElement('div');
+    body.className = 'gs-body';
+    const sprite = createNoroEl(PERCH_SIZE, 'light', S.form || 'speaking', S.clip);
+    body.appendChild(sprite);
+    p.appendChild(body);
     const pos = choosePerch();
     p.style.transform = `translate(${f2(pos.x)}px, ${f2(pos.y)}px)`;
-    p.dataset.clear = pos.clear ? '1' : '0';
+    document.body.appendChild(p);
+    S.perch = p;
+    S.body = body;
+    S.sprite = sprite;
   }
-  function removePerch() { if (S.perch) S.perch.remove(); S.perch = null; }
 
-  // ---------- state transitions with +60ms leaf follow-through ----------
-  function setForm(form, animate) {
-    if (!S.body) return;
-    const key = RIG[form] ? form : 'resting';
-    const g = gsap();
-    const body = S.body;
-    const overshoot = isTeen() ? 1.0 : 1.08;
-
-    const mount = () => {
-      body.innerHTML = formSvg(key);
-      S.form = key;
-      if (!animate || !g || reduced()) return;
-      const rig = body.querySelector('.ls-rig');
-      const leaves = body.querySelectorAll('.ls-leaf');
-      const spark = body.querySelector('.ls-spark');
-      const flecks = body.querySelectorAll('.gs-fleck');
-      const tl = g.timeline();
-      if (rig) {
-        tl.fromTo(rig,
-          { scale: 0.92, opacity: 0.85 },
-          { scale: 1, opacity: 1, duration: TIMING.morph, ease: overshoot > 1 ? 'back.out(1.6)' : 'power3.out', transformOrigin: '50% 50%' },
-          0
-        );
-      }
-      if (leaves.length) {
-        tl.fromTo(leaves,
-          { scale: 0.9, opacity: 0.9 },
-          { scale: 1, opacity: 1, duration: TIMING.morph, ease: 'power3.out', stagger: 0.02 },
-          TIMING.leafLag
-        );
-      }
-      if (spark) {
-        tl.fromTo(spark, { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'back.out(1.8)', transformOrigin: '50% 50%' }, 0.08);
-      }
-      if (key === 'mastery' && flecks.length) {
-        tl.fromTo(flecks, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.36, ease: 'back.out(1.9)', stagger: 0.07, transformOrigin: '50% 50%' }, 0.1);
-      }
-      track(tl);
-    };
-
-    if (!animate || !g || reduced() || (S.form === key && body.querySelector('.gs-svg'))) {
-      if (g) g.set(body, { scale: 1, opacity: 1 });
-      mount();
-      return;
+  function removePerch() {
+    if (S.perch) S.perch.remove();
+    S.perch = null;
+    if (homeLive()) {
+      S.body = S.home.querySelector('.gs-home-art');
+      S.sprite = S.body ? S.body.querySelector('luminous-sprite') : null;
+    } else {
+      S.body = null;
+      S.sprite = null;
     }
-    mount();
+  }
+
+  // ---------- State Updates ----------
+  function setForm(form, animate, clipId) {
+    S.form = form || 'resting';
+    if (homeLive() && !S.perch) {
+      S.body = S.home.querySelector('.gs-home-art');
+      S.sprite = S.body ? S.body.querySelector('luminous-sprite') : null;
+    }
+    const sprite = S.sprite;
+    if (!sprite) return;
+    const noroState = mapFormToNoroState(S.form, clipId || S.clip);
+    sprite.setAttribute('data-form', S.form);
+    if (typeof sprite.setState === 'function') {
+      sprite.setState(noroState);
+    } else {
+      sprite.setAttribute('state', noroState);
+    }
+    if (animate && gsap() && !reduced() && S.body) {
+      track(gsap().fromTo(
+        S.body,
+        { scale: 0.94 },
+        { scale: 1, duration: 0.24, ease: 'back.out(1.7)', clearProps: 'transform' }
+      ));
+    }
   }
 
   function markSpeaking(on) {
-    S.speaking = on;
-    if (homeLive()) S.home.classList.toggle('is-speaking', on);
-    if (S.perch) S.perch.classList.toggle('is-speaking', on);
+    S.speaking = Boolean(on);
+    if (homeLive()) S.home.classList.toggle('is-speaking', S.speaking);
   }
 
-  // ---------- audio-reactive voice modulation (AUDIO_ENV) ----------
+  // ---------- Audio Envelope Sync ----------
   function loudnessAt(clip, t) {
     const env = global.AUDIO_ENV && global.AUDIO_ENV[clip];
-    if (!env) return 0.45 + 0.25 * Math.sin(t * 9);
+    if (!env) return 0.45 + 0.25 * Math.sin(t * 8.5);
     const hop = global.AUDIO_ENV_HOP || 0.02;
     const i = Math.max(0, Math.min(env.length - 1, Math.floor(t / hop)));
-    const v = env.charCodeAt(i) - 48; // 0 loud ... 70 silent
+    const v = env.charCodeAt(i) - 48;
     return Math.max(0, Math.min(1, (44 - v) / 24));
   }
-  function stopLoop() { if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0; }
+
+  function stopLoop() {
+    if (S.raf) cancelAnimationFrame(S.raf);
+    S.raf = 0;
+    if (S.sprite) S.sprite.style.transform = '';
+  }
+
   function startLoop() {
     stopLoop();
     if (reduced()) return;
     const tick = () => {
       S.raf = requestAnimationFrame(tick);
       if (!S.audio) return;
-      if (homeLive() && !S.perch && S.body !== S.home.firstChild) S.body = S.home.firstChild;
-      const svg = S.body && S.body.querySelector('.gs-svg');
-      if (!svg) return;
+      if (homeLive() && !S.perch && S.body !== S.home.querySelector('.gs-home-art')) {
+        S.body = S.home.querySelector('.gs-home-art');
+        S.sprite = S.body ? S.body.querySelector('luminous-sprite') : null;
+      }
+      if (!S.sprite) return;
       const target = S.audio.paused ? 0 : loudnessAt(S.clip, S.audio.currentTime || 0);
       S.loud += (target - S.loud) * 0.32;
-      const st = RIG[S.form] || RIG.speaking;
-      const rig = svg.querySelector('.ls-rig');
-      const lLeaf = svg.querySelector('.ls-leaf-l');
-      const rLeaf = svg.querySelector('.ls-leaf-r');
-      const lift = f2(-5.5 * S.loud);
-      const scale = f2(1 + 0.032 * S.loud);
-      if (rig) rig.setAttribute('transform', `translate(${st.tx},${f2(st.ty + lift)}) rotate(${st.rot}) scale(${scale})`);
-      if (lLeaf) lLeaf.setAttribute('transform', `translate(${st.l[0]},${st.l[1]}) rotate(${f2(st.l[2] - 8 * S.loud)}) scale(${st.l[3]})`);
-      if (rLeaf) rLeaf.setAttribute('transform', `translate(${st.r[0]},${st.r[1]}) rotate(${f2(st.r[2] + 8 * S.loud)}) scale(${-st.r[3]},${st.r[3]})`);
+      S.sprite.style.transform = `scale(${f2(1 + 0.045 * S.loud)})`;
     };
     S.raf = requestAnimationFrame(tick);
   }
 
-  // ---------- pointers: held, sent, nudged ----------
+  // ---------- Pointers: Held, Sent, Nudged ----------
   const PTR_SEL = '#screenCard .guide-hand, #screenCard .hand-cue';
+
   function visiblePointers() {
     const vw = global.innerWidth, vh = global.innerHeight;
     return Array.from(document.querySelectorAll(PTR_SEL)).filter((el) => {
@@ -407,6 +308,7 @@
       return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < vw && r.top < vh;
     });
   }
+
   function ripple(el) {
     if (!el || reduced()) return;
     const r = el.getBoundingClientRect();
@@ -418,18 +320,24 @@
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 750);
   }
+
   function hold() {
     if (reduced()) return;
     S.holding = true;
     document.body.classList.add('gs-holding');
   }
+
   function release(arrive) {
     if (!S.holding) return;
     S.holding = false;
     const held = Array.from(document.querySelectorAll(PTR_SEL));
     document.body.classList.remove('gs-holding');
     if (arrive) {
-      held.forEach((el) => { el.classList.remove('gs-arrive', 'gs-nudge'); void el.offsetWidth; el.classList.add('gs-arrive'); });
+      held.forEach((el) => {
+        el.classList.remove('gs-arrive', 'gs-nudge');
+        void el.offsetWidth;
+        el.classList.add('gs-arrive');
+      });
       ripple(visiblePointers()[0]);
     }
     noteActivity();
@@ -437,6 +345,7 @@
 
   let lastActivity = Date.now(), lastNudge = 0, nudges = 0, nudgeScreen = null, nudgeTimer = 0;
   function noteActivity() { lastActivity = Date.now(); }
+
   function startNudgeWatcher() {
     if (nudgeTimer) return;
     document.addEventListener('pointerdown', noteActivity, true);
@@ -449,8 +358,16 @@
       if (Date.now() - Math.max(lastActivity, lastNudge) < NUDGE.idleMs) return;
       const ptrs = visiblePointers();
       if (!ptrs.length) return;
-      ptrs.forEach((el) => { el.classList.remove('gs-arrive', 'gs-nudge'); void el.offsetWidth; el.classList.add('gs-nudge'); });
+      ptrs.forEach((el) => {
+        el.classList.remove('gs-arrive', 'gs-nudge');
+        void el.offsetWidth;
+        el.classList.add('gs-nudge');
+      });
       ripple(ptrs[0]);
+      if (S.sprite && !S.speaking) {
+        setForm('encourage', true, 'idle_nudge');
+        if (gsap()) track(gsap().delayedCall(1.6, () => { if (!S.speaking) setForm('resting', false); }));
+      }
       nudges += 1;
       lastNudge = Date.now();
     }, 1000);
@@ -458,14 +375,15 @@
 
   function sendDart(target) {
     const g = gsap();
-    const anchor = homeLive() && !S.perch ? S.home : S.perch;
-    if (!anchor) { release(true); return; }
-    const from = anchor.getBoundingClientRect();
+    const fromEl = homeLive() && !S.perch ? S.home : S.perch;
+    if (!fromEl) { release(true); return; }
+    const from = fromEl.getBoundingClientRect();
     const tr = target.getBoundingClientRect();
     const P0 = [from.left + from.width / 2, from.top + from.height / 2];
     const P2 = [tr.left + tr.width / 2, tr.top + tr.height / 2];
     const dx = P2[0] - P0[0], dy = P2[1] - P0[1];
     const P1 = [(P0[0] + P2[0]) / 2 + dy * 0.2, (P0[1] + P2[1]) / 2 - dx * 0.2];
+
     const dart = document.createElement('div');
     dart.className = 'gs-dart';
     dart.setAttribute('aria-hidden', 'true');
@@ -473,7 +391,8 @@
     dart.style.opacity = '0';
     document.body.appendChild(dart);
     S.dart = dart;
-    const W = 46, H = W * 64 / 104;
+
+    const W = 44, H = W * 64 / 104;
     const at = (t) => {
       const u = 1 - t;
       const x = u * u * P0[0] + 2 * u * t * P1[0] + t * t * P2[0];
@@ -483,6 +402,7 @@
       dart.style.transform = `translate(${f2(x - W / 2)}px, ${f2(y - H / 2)}px) rotate(${f2(Math.atan2(ty, tx) * 180 / Math.PI)}deg)`;
     };
     at(0);
+
     const prog = { t: 0 };
     const fromPerch = Boolean(S.perch);
     const tl = g.timeline({
@@ -491,21 +411,20 @@
         S.dart = null;
         release(true);
         if (fromPerch) removePerch();
-        else setForm('resting', true);
+        else if (!S.speaking) setForm('resting', false);
       }
     });
-    if (!fromPerch) tl.add(() => setForm('directing', true));
-    tl.to({}, { duration: TIMING.glance });
-    if (fromPerch) tl.to(S.body, { scale: 0.88, opacity: 0, duration: 0.14, ease: 'power2.out' });
-    tl.set(dart, { opacity: 1 });
-    tl.to(prog, { t: 1, duration: TIMING.travel, ease: 'power2.inOut', onUpdate: () => at(prog.t) });
+
+    tl.add(() => setForm('directing', false));
+    tl.set(dart, { opacity: 1 }, 0.08);
+    tl.to(prog, { t: 1, duration: TIMING.travel, ease: 'power2.inOut', onUpdate: () => at(prog.t) }, 0.08);
     tl.to(dart, { opacity: 0, duration: 0.08, ease: 'none' });
+    if (fromPerch) tl.to(S.body, { scale: 0.9, opacity: 0, duration: TIMING.fold, ease: 'power3.out' }, '<');
     track(tl);
   }
 
-  // ---------- public API ----------
+  // ---------- Public Lifecycle ----------
   function say(o) {
-    if (S.reactTimer) { clearTimeout(S.reactTimer); S.reactTimer = 0; }
     killTweens();
     stopLoop();
     if (S.dart) { S.dart.remove(); S.dart = null; }
@@ -514,20 +433,25 @@
     S.loud = 0;
     const form = (o && o.form) || 'speaking';
     const g = gsap();
+
     if (homeLive()) {
       removePerch();
-      S.body = S.home.firstChild;
+      S.body = S.home.querySelector('.gs-home-art');
+      S.sprite = S.body ? S.body.querySelector('luminous-sprite') : null;
       markSpeaking(true);
-      setForm(form, true);
+      setForm(form, true, S.clip);
     } else {
       const fresh = !(S.perch && S.perch.isConnected);
       ensurePerch();
-      S.body = S.perch.firstChild;
       markSpeaking(true);
-      if (fresh) {
-        setForm(form, false);
-        if (g && !reduced()) track(g.fromTo(S.body, { scale: 0.88, opacity: 0 }, { scale: 1, opacity: 1, duration: TIMING.morph, ease: 'back.out(1.6)' }));
-      } else setForm(form, true);
+      setForm(form, !fresh, S.clip);
+      if (fresh && g && !reduced() && S.body) {
+        track(g.fromTo(
+          S.body,
+          { scale: 0.88, opacity: 0 },
+          { scale: 1, opacity: 1, duration: TIMING.unfold, ease: 'back.out(1.7)', clearProps: 'transform' }
+        ));
+      }
     }
     startLoop();
   }
@@ -537,13 +461,14 @@
     if (S.perch) {
       if (!g) { removePerch(); return; }
       const tl = g.timeline({ delay: keep, onComplete: removePerch });
-      tl.to(S.perch, { opacity: 0, duration: TIMING.fade, ease: 'power2.out' });
+      if (reduced()) tl.to(S.perch, { opacity: 0, duration: TIMING.fade, ease: 'none' });
+      else tl.to(S.body, { scale: 0.9, opacity: 0, duration: TIMING.fold, ease: 'power3.out' });
       track(tl);
       return;
     }
     if (!homeLive()) return;
     if (!g || keep <= 0) { setForm('resting', false); return; }
-    track(g.delayedCall(keep, () => setForm('resting', true)));
+    track(g.delayedCall(keep, () => setForm('resting', false)));
   }
 
   function done() {
@@ -551,9 +476,13 @@
     markSpeaking(false);
     S.audio = null;
     const target = S.holding ? visiblePointers()[0] : null;
-    if (target && gsap() && !reduced() && (homeLive() || S.perch)) { killTweens(); sendDart(target); return; }
+    if (target && gsap() && !reduced() && (homeLive() || S.perch)) {
+      killTweens();
+      sendDart(target);
+      return;
+    }
     release(false);
-    rest(S.form === 'praise' || S.form === 'mastery' ? 1.15 : TIMING.keep);
+    rest(S.form === 'praise' || S.form === 'mastery' ? 1.35 : TIMING.keep);
   }
 
   function interrupt() {
@@ -563,38 +492,41 @@
   }
 
   function cancel() {
-    if (S.reactTimer) { clearTimeout(S.reactTimer); S.reactTimer = 0; }
     stopLoop();
     killTweens();
     if (S.dart) { S.dart.remove(); S.dart = null; }
     release(false);
     markSpeaking(false);
     removePerch();
-    S.audio = null; S.clip = null;
-    if (homeLive()) { S.body = S.home.firstChild; setForm('resting', false); }
-  }
-
-  // Non-audio micro-reaction (e.g. instant 'praise' or 'encourage' on tap when silent)
-  function react(form, durationMs) {
-    if (S.speaking || !homeLive()) return;
-    if (S.reactTimer) clearTimeout(S.reactTimer);
-    S.body = S.home.firstChild;
-    setForm(form, true);
-    S.reactTimer = global.setTimeout(() => {
-      S.reactTimer = 0;
-      if (!S.speaking && homeLive()) {
-        S.body = S.home.firstChild;
-        setForm('resting', true);
-      }
-    }, durationMs || 1400);
+    S.audio = null;
+    S.clip = null;
+    if (homeLive()) {
+      S.body = S.home.querySelector('.gs-home-art');
+      S.sprite = S.body ? S.body.querySelector('luminous-sprite') : null;
+      setForm('resting', false);
+    }
   }
 
   global.addEventListener('resize', () => {
-    if (S.perch && !S.dart) { const pos = choosePerch(); S.perch.style.transform = `translate(${f2(pos.x)}px, ${f2(pos.y)}px)`; }
+    if (S.perch && !S.dart) {
+      const pos = choosePerch();
+      S.perch.style.transform = `translate(${f2(pos.x)}px, ${f2(pos.y)}px)`;
+    }
   });
 
   global.GuideSpark = {
-    VERSION, attachHome, formFor, pointerSvg, dartSvg, demoPointer, formSvg,
-    hold, say, done, interrupt, cancel, react, _state: S
+    VERSION,
+    attachHome,
+    formFor,
+    pointerSvg,
+    dartSvg,
+    demoPointer,
+    formSvg,
+    hold,
+    say,
+    done,
+    interrupt,
+    cancel,
+    _state: S
   };
 })(window);

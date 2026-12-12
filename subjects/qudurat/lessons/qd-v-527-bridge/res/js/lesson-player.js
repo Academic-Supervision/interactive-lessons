@@ -1,1339 +1,1579 @@
-/**
- * Lesson Player — القدرات العامة · القسم اللفظي · الدرس 527: جملة الربط
- * Implements PEDAGOGY.md A3–A9 + ARCHITECTURE.md §4.4–4.14:
- * - 16:9 Lesson Frame, strict RTL, zero scrolling
- * - GuideSpark v2.0 (Noro) attached to #guideReplayBtn on every screen
- * - LessonKit.order (anti-streak), LessonKit.placeTaskLine, LessonKit.slotsHtml
- * - SCORM 1.2 bridge v2 (4 contact points only; SCORM.report once on finale)
- * - Mastery Check (all 20 exact questions, 1 attempt, no hints, 60% pass) -> Remedial -> Recheck -> Finale
- * - Teacher Drawer (?teacher=1) & Test Hook (?test=1 -> window.__T)
- */
+/* =====================================================================
+   Lesson Player — الدرس 527 · جملة الربط (qd-v-527-bridge)
+   Built on:
+   - Ajyal Lesson Frame v1.0.0 (LessonFrame.mount / apply / autoFit)
+   - Guide Spark v3.3.0-noro (GuideSpark.attachHome / hold / say / done / cancel)
+   - NoroAdult overlay (calm high-school mentor tuning)
+   - GSAP purposeful adult motion (strict prefers-reduced-motion compliance)
+   - LessonKit v1.0.0 (order / slotsHtml)
+   - SCORM 1.2 bridge v2.0.1 (saveProgress at save point, report once at end)
+   ===================================================================== */
 (function (global) {
   'use strict';
 
-  const DATA = global.LESSON_DATA;
-  const telemetry = new global.AjyalTelemetry(DATA.meta, DATA.objectives);
+  var DATA = global.LESSON_DATA;
+  if (!DATA) return;
 
-  // Studio clips pending recording (ARCHITECTURE §4.7: silent gracefully until MP3s exist in res/audio/)
-  const STUDIO_AUDIO_IDS = [];
-  const PENDING_STUDIO_AUDIO = [
-    'guide_scr_hook_intro',
-    'guide_scr_discover_direction',
-    'guide_scr_discover_narrowing',
-    'guide_scr_common_bridges',
-    'guide_scr_errors_clinic',
-    'guide_scr_prac_1',
-    'guide_scr_prac_2',
-    'guide_scr_prac_3',
-    'guide_scr_hots_distractors',
-    'guide_scr_values_recall',
-    'guide_scr_mastery_intro',
-    'guide_scr_mastery_test',
-    'guide_scr_mastery_gate',
+  var telemetry = global.AjyalTelemetry.create(DATA);
+
+  var STUDIO_AUDIO_IDS = new Set([
+    'guide_scr_cover',
+    'guide_scr_hook_ccq',
+    'guide_scr_skill_card',
+    'guide_scr_diagram_steps',
+    'guide_scr_mindmap_relations',
+    'guide_scr_example_direction',
+    'guide_scr_example_narrowing',
+    'guide_scr_diagram_distractors',
+    'guide_scr_bridge_sim',
+    'guide_scr_drill_1',
+    'guide_scr_drill_2',
+    'guide_scr_drill_3',
+    'guide_scr_values',
+    'guide_scr_mastery_check',
     'guide_scr_mastery_remedial',
-    'guide_scr_mastery_recheck',
-    'guide_scr_finale_pass',
-    'guide_scr_finale_support',
-    'praise_spot_on',
-    'try_again_clue'
-  ];
+    'guide_scr_summary',
+    'hint_hook_ccq',
+    'hint_drill_1',
+    'hint_drill_2',
+    'hint_drill_3',
+    'hint_sim_retry',
+    'praise_1',
+    'praise_2',
+    'praise_3',
+    'praise_4'
+  ]);
 
-  const STATE = {
-    queue: DATA.screenOrder.slice(),
-    cursor: 0,
+  var PRAISE_CLIPS = ['praise_1', 'praise_2', 'praise_3', 'praise_4'];
+  var praiseCursor = 0;
+
+  var STATE = {
+    idx: 0,
     soundOn: true,
-    audioUnlocked: false,
+    teacherMode: /[?&]teacher=1\b/.test(global.location.search),
+    mindmapIdx: 0,
+    activeStepIdx: 0,
+    examplePredicted: {}, // screenId -> { done, pickedId, ok }
+    narrowStage: 1,       // 1 = broad (2 survive), 2 = narrow (1 survives)
+    distRevealed: {},     // idx -> true
+    distWrongGuess: {},   // idx -> lastWrongName
+    simCaseIdx: 0,
+    simDir: 'fwd',
+    simPred: 'broad',
+    simTested: false,
+    simCompletedCases: {},
+    mcqState: {},         // screenId -> { attempts, solved, selectedId, feedback, isOk }
+    valuesCommitted: false,
+    mastery: {
+      qIdx: 0,
+      answers: {},        // num -> { optId, isCorrect, objective }
+      initialDone: false,
+      initialScore: 0,
+      initialTotal: 20,
+      missedNums: [],
+      recheckActive: false,
+      recheckIdx: 0,
+      recheckAnswers: {},
+      finalStatus: null
+    },
+    showReview: false,
+    scormReported: false,
     activeAudio: null,
-    // Per-screen interaction state
-    hookOpened: {},
-    dirTested: {},
-    narrowStep: 'broad', // 'broad' | 'narrow'
-    bridgesOpened: {},
-    errorsSeen: {},
-    activeErrorId: 'err_1',
-    practiceState: {}, // { scrId: { attempts, solved, lastHint, lastPickedId } }
-    hotsSelectedLeft: null,
-    hotsMatched: {}, // { dist_id: true }
-    commitmentPicked: null,
-    // Mastery Check (20 questions)
-    masteryIndex: 0,
-    masteryAnswers: {}, // { qId: { pickedId, isCorrect, misconception, objectiveId } }
-    masteryTimerSec: DATA.meta.examMinutes * 60,
-    masteryTimerHandle: null,
-    masteryEvaluated: false,
-    initialScore: 0,
-    missedIds: [],
-    remedialIndex: 0,
-    recheckIndex: 0,
-    recheckAnswers: {},
-    finalStatus: null, // 'mastered_first_try' | 'mastered_after_remedial' | 'not_mastered'
-    showReviewInFinale: false,
-    scormReported: false
+    audioTimers: [],
+    screenTweens: []
   };
 
-  // DOM references
-  const $ = (id) => document.getElementById(id);
-  const introF = $('introF');
-  const screenCard = $('screenCard');
-  const stageBadge = $('stageBadge');
-  const headMeta = $('headMeta');
-  const screenTitle = $('screenTitle');
-  const taskLine = $('taskLine');
-  const screenBody = $('screenBody');
-  const slideNoEl = $('slideNo');
-  const studentGreetingEl = $('studentGreeting');
-  const prevBtn = $('prevBtn');
-  const nextBtn = $('nextBtn');
-  const soundBtn = $('soundBtn');
-  const fsBtn = $('fsBtn');
-  const replayIntroBtn = $('replayIntroBtn');
-  const teacherBtn = $('teacherBtn');
-  const teacherDrawer = $('teacherDrawer');
-  const teacherDrawerBody = $('teacherDrawerBody');
-  const closeTeacherBtn = $('closeTeacherBtn');
+  var ARABIC_LETTERS = ['أ', 'ب', 'ج', 'د'];
+  var ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
-  // Synthesized soft UI sound effects (no files, no buzzers, respects soundOn)
-  let audioCtx = null;
-  function unlockAudio() {
-    STATE.audioUnlocked = true;
-    try {
-      const AC = global.AudioContext || global.webkitAudioContext;
-      if (AC && !audioCtx) audioCtx = new AC();
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    } catch (e) {}
-  }
-  global.__ajyalUnlockAudio = unlockAudio;
-
-  function playSfx(kind) {
-    if (!STATE.soundOn || !audioCtx) return;
-    try {
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      if (kind === 'ok') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + 0.14);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.start(now);
-        osc.stop(now + 0.23);
-      } else if (kind === 'tap') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(420, now);
-        gain.gain.setValueAtTime(0.035, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now);
-        osc.stop(now + 0.09);
-      } else if (kind === 'nudge') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.linearRampToValueAtTime(280, now + 0.14);
-        gain.gain.setValueAtTime(0.04, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.start(now);
-        osc.stop(now + 0.19);
-      }
-    } catch (e) {}
+  function toArNum(n) {
+    return String(n).replace(/\d/g, function (d) { return ARABIC_DIGITS[Number(d)]; });
   }
 
-  function stopAllAudio() {
-    if (STATE.activeAudio) {
-      try { STATE.activeAudio.pause(); STATE.activeAudio.currentTime = 0; } catch (e) {}
-      STATE.activeAudio = null;
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function isReducedMotion() {
+    return Boolean(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function hasGsap() {
+    return Boolean(global.gsap) && !isReducedMotion();
+  }
+
+  function trackTween(t) {
+    if (t) STATE.screenTweens.push(t);
+    return t;
+  }
+
+  function clearMotionAndTimers() {
+    STATE.audioTimers.forEach(function (id) { clearTimeout(id); });
+    STATE.audioTimers = [];
+    STATE.screenTweens.forEach(function (t) {
+      try { if (t && t.kill) t.kill(); } catch (e) {}
+    });
+    STATE.screenTweens = [];
+  }
+
+  function later(fn, ms) {
+    var id = setTimeout(fn, ms);
+    STATE.audioTimers.push(id);
+    return id;
+  }
+
+  function handCueHtml() {
+    if (global.GuideSpark && typeof global.GuideSpark.pointerHtml === 'function') {
+      return global.GuideSpark.pointerHtml('hand-cue');
     }
-    if (global.GuideSpark) global.GuideSpark.cancel();
+    return '<span class="hand-cue" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="12" cy="12" r="9" opacity="0.22" fill="currentColor"/>' +
+      '<path d="M12 8v8M8 12h8"/>' +
+      '</svg></span>';
   }
 
-  function playGuideClip(clipId, form) {
-    stopAllAudio();
-    if (!STATE.soundOn || !clipId) return;
-    if (!STUDIO_AUDIO_IDS.includes(clipId)) {
-      // Pending studio audio: give subtle GuideSpark reaction without 404 request
-      if (global.GuideSpark && form && form !== 'speaking') {
-        global.GuideSpark.react(form, 1200);
-      }
-      return;
-    }
-    try {
-      const a = new Audio('audio/' + clipId + '.mp3');
-      STATE.activeAudio = a;
-      if (global.GuideSpark) global.GuideSpark.say({ form: form || 'speaking', audio: a, clipId });
-      a.addEventListener('ended', () => {
-        if (STATE.activeAudio === a) STATE.activeAudio = null;
-        if (global.GuideSpark) global.GuideSpark.done();
-      });
-      a.addEventListener('error', () => {
-        if (STATE.activeAudio === a) STATE.activeAudio = null;
-        if (global.GuideSpark) global.GuideSpark.cancel();
-      });
-      a.play().catch(() => {
-        if (global.GuideSpark) global.GuideSpark.cancel();
-      });
-    } catch (e) {}
-  }
-
-  function toArabicDigits(n) {
-    return String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
-  }
-
-  function formatTimer(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return toArabicDigits(m) + ':' + toArabicDigits(s < 10 ? '0' + s : s);
-  }
-
-  function getScreen(id) {
-    return DATA.screens.find((s) => s.id === id);
+  function screenList() {
+    var map = {};
+    DATA.screens.forEach(function (s) { map[s.id] = s; });
+    return DATA.screenOrder.map(function (id) { return map[id]; }).filter(Boolean);
   }
 
   function currentScreen() {
-    return getScreen(STATE.queue[STATE.cursor]);
+    return screenList()[STATE.idx] || DATA.screens[0];
   }
 
-  function stopMasteryTimer() {
-    if (STATE.masteryTimerHandle) {
-      clearInterval(STATE.masteryTimerHandle);
-      STATE.masteryTimerHandle = null;
+  /* ---------------- Audio, Audio-Synced Cues & GuideSpark Wiring ---------------- */
+  function stopAudio(keepSpark) {
+    if (STATE.activeAudio) {
+      try { STATE.activeAudio.pause(); } catch (e) {}
+      STATE.activeAudio = null;
+    }
+    if (global.GuideSpark) {
+      if (keepSpark) global.GuideSpark.interrupt();
+      else global.GuideSpark.cancel();
     }
   }
 
-  function startMasteryTimer() {
-    stopMasteryTimer();
-    STATE.masteryTimerHandle = setInterval(() => {
-      if (STATE.masteryTimerSec > 0) {
-        STATE.masteryTimerSec -= 1;
-        const el = $('masteryTimer');
-        if (el) el.textContent = 'الزمن المتبقي: ' + formatTimer(STATE.masteryTimerSec);
-      } else {
-        stopMasteryTimer();
-      }
-    }, 1000);
+  function nextPraiseClip() {
+    var id = PRAISE_CLIPS[praiseCursor % PRAISE_CLIPS.length];
+    praiseCursor += 1;
+    return id;
   }
 
-  function updateMissionMap(phase) {
-    const order = ['discover', 'practice', 'hots', 'mastery'];
-    const idx = order.indexOf(phase);
-    document.querySelectorAll('#missionMap .mmap-stop').forEach((el) => {
-      const pIdx = order.indexOf(el.dataset.phase);
-      el.classList.toggle('is-active', pIdx === idx);
-      el.classList.toggle('is-done', pIdx < idx);
-    });
-  }
-
-  function setPathTheme(pathType) {
-    document.body.classList.remove('theme-core', 'theme-remedial', 'theme-challenge', 'theme-mastery');
-    document.body.classList.add('theme-' + (pathType || 'core'));
-  }
-
-  function saveMissionCheckpoint(screenId) {
-    if (!global.SCORM || (global.SCORM.done && global.SCORM.done())) return;
-    const payload = {
-      at: screenId,
-      scores: telemetry.itemScores(),
-      commitment: STATE.commitmentPicked || ''
-    };
-    const ok = global.SCORM.saveProgress(payload, screenId);
-    if (!ok) {
-      // Fallback to compact payload if > 4096 chars
-      global.SCORM.saveProgress({ at: screenId }, screenId);
+  /**
+   * Schedule cues synced to audio.currentTime when audio plays, with graceful timer fallback
+   * when sound is muted, autoplay is blocked, or prefers-reduced-motion is enabled.
+   * cues: Array of { at: seconds, run: function() }
+   */
+  function bindAudioCues(audio, cues) {
+    if (!cues || !cues.length) return;
+    if (isReducedMotion()) {
+      cues.forEach(function (c) { c.run(true); });
+      return;
     }
-  }
+    var fired = cues.map(function () { return false; });
+    var usingAudio = false;
 
-  function goToScreenId(id) {
-    const idx = STATE.queue.indexOf(id);
-    if (idx >= 0) {
-      STATE.cursor = idx;
-      renderCurrentScreen();
+    function fireDue(sec) {
+      cues.forEach(function (c, i) {
+        if (!fired[i] && sec >= c.at) {
+          fired[i] = true;
+          c.run(false);
+        }
+      });
     }
-  }
 
-  function canAdvance(scr) {
-    switch (scr.type) {
-      case 'hook_cards':
-        return Object.keys(STATE.hookOpened).length >= 3;
-      case 'worked_direction':
-        return Object.keys(STATE.dirTested).length >= 2 && Boolean(STATE.dirTested['dir_2']);
-      case 'worked_narrowing':
-        return STATE.narrowStep === 'narrow';
-      case 'bridge_explorer':
-        return Object.keys(STATE.bridgesOpened).length >= 3;
-      case 'errors_clinic':
-        return Object.keys(STATE.errorsSeen).length >= 3;
-      case 'practice_mcq':
-        return Boolean(STATE.practiceState[scr.id] && STATE.practiceState[scr.id].solved);
-      case 'distractor_match':
-        return Object.keys(STATE.hotsMatched).length === scr.pairs.length;
-      case 'values_recall':
-        return Boolean(STATE.commitmentPicked);
-      case 'mastery_intro':
-        return true;
-      case 'mastery_runner':
-        return Object.keys(STATE.masteryAnswers).length === DATA.masteryQuestions.length;
-      case 'mastery_gate':
-        return false; // Gate button drives branching
-      case 'mastery_remedial':
-        return true;
-      case 'mastery_recheck':
-        return STATE.missedIds.every((id) => Boolean(STATE.recheckAnswers[id]));
-      case 'finale':
-        return false;
-      default:
-        return true;
+    function fallbackTimers() {
+      if (usingAudio) return;
+      cues.forEach(function (c, i) {
+        if (!fired[i]) {
+          later(function () {
+            if (!fired[i]) {
+              fired[i] = true;
+              c.run(false);
+            }
+          }, Math.max(0, Math.round(c.at * 1000)));
+        }
+      });
     }
-  }
 
-  function updateNavButtons(scr) {
-    const hidePrev =
-      STATE.cursor === 0 ||
-      scr.type === 'mastery_runner' ||
-      scr.type === 'mastery_gate' ||
-      scr.type === 'mastery_recheck' ||
-      scr.type === 'finale';
-    prevBtn.hidden = hidePrev;
-
-    if (scr.type === 'mastery_intro') {
-      nextBtn.hidden = false;
-      nextBtn.disabled = false;
-      nextBtn.textContent = 'ابدأ فحص الإتقان';
-    } else if (scr.type === 'mastery_gate' || scr.type === 'finale') {
-      nextBtn.hidden = true;
-    } else if (scr.type === 'mastery_remedial') {
-      nextBtn.hidden = false;
-      nextBtn.disabled = false;
-      nextBtn.textContent = 'ابدأ إعادة التحقق';
-    } else if (scr.type === 'mastery_runner' || scr.type === 'mastery_recheck') {
-      nextBtn.hidden = false;
-      nextBtn.disabled = !canAdvance(scr);
-      nextBtn.textContent = scr.type === 'mastery_runner' ? 'إنهاء الفحص' : 'اعتماد النتيجة';
+    if (audio) {
+      audio.addEventListener('playing', function () {
+        usingAudio = true;
+        fireDue(audio.currentTime || 0);
+      });
+      audio.addEventListener('timeupdate', function () {
+        if (usingAudio) fireDue(audio.currentTime || 0);
+      });
+      audio.addEventListener('ended', function () {
+        cues.forEach(function (c, i) {
+          if (!fired[i]) { fired[i] = true; c.run(false); }
+        });
+      });
+      audio.addEventListener('error', fallbackTimers);
+      // If autoplay doesn't start within 450ms, run calm fallback timers so elements never stay hidden
+      later(function () {
+        if (!usingAudio) fallbackTimers();
+      }, 450);
     } else {
-      nextBtn.hidden = false;
-      nextBtn.disabled = !canAdvance(scr);
-      nextBtn.textContent = 'التالي';
+      fallbackTimers();
     }
   }
 
-  function animateScreenEntrance() {
-    const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!global.gsap || reduced) return;
-    global.gsap.fromTo(
-      screenBody,
-      { opacity: 0, y: 8 },
-      { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out' }
+  function playClip(clipId, form, opts) {
+    opts = opts || {};
+    var cues = opts.cues || null;
+    var holdPointer = Boolean(opts.holdPointer);
+
+    if (STATE.soundOn && clipId && STUDIO_AUDIO_IDS.has(clipId)) {
+      stopAudio(true);
+      if (global.GuideSpark && holdPointer) global.GuideSpark.hold();
+      var audio = new Audio('audio/' + clipId + '.mp3');
+      STATE.activeAudio = audio;
+      bindAudioCues(audio, cues);
+
+      audio.addEventListener('playing', function () {
+        if (global.GuideSpark) {
+          global.GuideSpark.say({
+            form: global.GuideSpark.formFor(clipId, opts.text || '', { screenType: opts.screenType || '', override: form }),
+            audio: audio,
+            clipId: clipId
+          });
+        }
+      });
+      audio.addEventListener('ended', function () {
+        if (STATE.activeAudio === audio) STATE.activeAudio = null;
+        if (global.GuideSpark) global.GuideSpark.done();
+      });
+      audio.addEventListener('error', function () {
+        if (STATE.activeAudio === audio) STATE.activeAudio = null;
+        if (global.GuideSpark) global.GuideSpark.cancel();
+      });
+      var p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {
+          if (STATE.activeAudio === audio) STATE.activeAudio = null;
+          if (global.GuideSpark) global.GuideSpark.cancel();
+          if (cues) bindAudioCues(null, cues);
+        });
+      }
+      return;
+    }
+
+    if (cues) bindAudioCues(null, cues);
+    if (global.NoroAdult && form) {
+      global.NoroAdult.cueMentor(form, form === 'mastery' ? 0 : 1600);
+    }
+  }
+
+  function playGuideClip(scr, cues, overrideForm) {
+    if (!scr) return;
+    var clipId = scr.voiceClipId || ('guide_' + scr.id);
+    var form = overrideForm || (DATA.guideForms && DATA.guideForms[clipId]) || 'speaking';
+    playClip(clipId, form, {
+      text: scr.guideIntro || '',
+      screenType: scr.type,
+      holdPointer: true,
+      cues: cues
+    });
+  }
+
+  function attachHeaderNoro(card, scr) {
+    var slot = card.querySelector('.lf-noro-slot');
+    if (!slot || !global.GuideSpark) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'guideReplayBtn';
+    btn.setAttribute('aria-label', 'إعادة الاستماع إلى إرشاد نورو');
+    btn.title = 'إعادة الاستماع إلى الإرشاد';
+    btn.addEventListener('click', function () {
+      playGuideClip(scr);
+    });
+    slot.appendChild(btn);
+    global.GuideSpark.attachHome(btn);
+  }
+
+  /* ---------------- GSAP Micro-Motion Helpers ---------------- */
+  function animateScreenEntrance(card) {
+    if (!hasGsap() || !card) return;
+    trackTween(global.gsap.fromTo(
+      card,
+      { opacity: 0.4, y: 12 },
+      { opacity: 1, y: 0, duration: 0.36, ease: 'power2.out', clearProps: 'transform,opacity' }
+    ));
+  }
+
+  function animateRevealEl(el, fromVars) {
+    if (!el) return;
+    if (!hasGsap()) {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+      return;
+    }
+    var from = Object.assign({ opacity: 0, y: 12 }, fromVars || {});
+    trackTween(global.gsap.fromTo(
+      el,
+      from,
+      { opacity: 1, y: 0, x: 0, scale: 1, duration: 0.42, ease: 'power2.out', clearProps: 'transform' }
+    ));
+  }
+
+  function animateRightWrong(el, isOk) {
+    if (!hasGsap() || !el) return;
+    if (isOk) {
+      trackTween(global.gsap.fromTo(
+        el,
+        { scale: 0.98 },
+        { scale: 1.02, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out', clearProps: 'transform' }
+      ));
+    } else {
+      trackTween(global.gsap.fromTo(
+        el,
+        { x: 0 },
+        { keyframes: [{ x: -6, duration: 0.06 }, { x: 6, duration: 0.07 }, { x: -4, duration: 0.06 }, { x: 4, duration: 0.06 }, { x: 0, duration: 0.06 }], ease: 'power1.inOut', clearProps: 'transform' }
+      ));
+    }
+  }
+
+  /* ---------------- Real Arabic SVG Diagrams (Requirement ب) ---------------- */
+  function stepsFlowSvg() {
+    return (
+      '<svg class="diagram-svg" viewBox="0 0 540 320" role="img" aria-label="مخطط خطوات بناء جملة الربط">' +
+      '<defs>' +
+      '<marker id="arrL" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto">' +
+      '<path d="M8,1 L2,5 L8,9" fill="none" stroke="#1f4fbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</marker>' +
+      '<marker id="arrD" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">' +
+      '<path d="M1,2 L5,8 L9,2" fill="none" stroke="#1f4fbf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</marker>' +
+      '</defs>' +
+      '<g class="svg-step" data-svg-step="0">' +
+      '<rect x="295" y="18" width="225" height="66" rx="14" fill="#e8eefb" stroke="#1f4fbf" stroke-width="2"/>' +
+      '<text x="407" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#173c93">١. اقرأ الزوج وحدّد الأولى</text>' +
+      '<text x="407" y="68" text-anchor="middle" font-size="13" fill="#44526a">قبل النظر في الخيارات</text>' +
+      '</g>' +
+      '<g class="svg-step" data-svg-step="1">' +
+      '<line x1="293" y1="51" x2="249" y2="51" stroke="#1f4fbf" stroke-width="2.2" marker-end="url(#arrL)"/>' +
+      '<rect x="20" y="18" width="225" height="66" rx="14" fill="#f4f7fd" stroke="#1f4fbf" stroke-width="2"/>' +
+      '<text x="132" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#173c93">٢. صُغ جملة ربط تامة</text>' +
+      '<text x="132" y="68" text-anchor="middle" font-size="13" fill="#44526a">الأولى ← [فعل العلاقة] ← الثانية</text>' +
+      '</g>' +
+      '<g class="svg-step" data-svg-step="2">' +
+      '<line x1="132" y1="86" x2="132" y2="128" stroke="#1f4fbf" stroke-width="2.2" marker-end="url(#arrD)"/>' +
+      '<rect x="20" y="132" width="500" height="66" rx="14" fill="#ffffff" stroke="#1f4fbf" stroke-width="2"/>' +
+      '<text x="270" y="159" text-anchor="middle" font-size="16" font-weight="700" fill="#14213a">٣. جرّب الجملة بالاتجاه نفسه على كل خيار</text>' +
+      '<text x="270" y="182" text-anchor="middle" font-size="13" fill="#44526a">ضع الكلمة الأولى من الخيار في أول الجملة دائماً</text>' +
+      '</g>' +
+      '<g class="svg-step" data-svg-step="3">' +
+      '<line x1="390" y1="200" x2="390" y2="236" stroke="#0d7a53" stroke-width="2.2"/>' +
+      '<line x1="150" y1="200" x2="150" y2="236" stroke="#a35400" stroke-width="2.2"/>' +
+      '<rect x="285" y="238" width="235" height="64" rx="14" fill="#e4f4ec" stroke="#0d7a53" stroke-width="2"/>' +
+      '<text x="402" y="264" text-anchor="middle" font-size="15" font-weight="700" fill="#0d7a53">صلح خيار واحد فقط</text>' +
+      '<text x="402" y="286" text-anchor="middle" font-size="13" fill="#14213a">هذا هو الجواب الصحيح</text>' +
+      '<rect x="20" y="238" width="245" height="64" rx="14" fill="#fdf1e1" stroke="#a35400" stroke-width="2"/>' +
+      '<text x="142" y="264" text-anchor="middle" font-size="15" font-weight="700" fill="#a35400">٤. صلح خياران أو أكثر</text>' +
+      '<text x="142" y="286" text-anchor="middle" font-size="13" fill="#14213a">الجملة واسعة ← أضف قيداً يضيّقها</text>' +
+      '</g>' +
+      '</svg>'
     );
   }
 
-  // ---------- Renderers ----------
-
-  function renderHookCards(scr) {
-    const openedCount = Object.keys(STATE.hookOpened).length;
-    headMeta.innerHTML = global.LessonKit.slotsHtml(openedCount, scr.cards.length, 'تقدم البطاقات');
-
-    screenBody.innerHTML = `
-      <div class="lead-banner">${scr.lead}</div>
-      <div class="hook-grid">
-        ${scr.cards
-          .map((c) => {
-            const open = Boolean(STATE.hookOpened[c.id]);
-            return `
-              <button type="button" class="reveal-card ${open ? 'is-open' : ''}" data-card="${c.id}">
-                <span class="reveal-tag">${c.tag}</span>
-                <div class="reveal-heading">${c.heading}</div>
-                ${
-                  open
-                    ? `<div class="reveal-body">${c.body}</div>`
-                    : `<div class="reveal-cta">اضغط للكشف ←</div>`
-                }
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-      <div class="one-line-strip">
-        <span class="one-line-label">الفكرة في سطر</span>
-        <span>${scr.oneLineIdea}</span>
-      </div>
-    `;
-
-    screenBody.querySelectorAll('[data-card]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.hookOpened[btn.dataset.card] = true;
-        playSfx('tap');
-        if (global.GuideSpark && Object.keys(STATE.hookOpened).length === 3) {
-          global.GuideSpark.react('praise', 1200);
-        }
-        renderCurrentScreen(true);
-      });
-    });
-  }
-
-  function renderWorkedDirection(scr) {
-    const testedCount = Object.keys(STATE.dirTested).length;
-    headMeta.innerHTML = global.LessonKit.slotsHtml(testedCount, scr.options.length, 'تجربة الخيارات');
-
-    const lastId = Object.keys(STATE.dirTested).slice(-1)[0];
-    const lastOpt = scr.options.find((o) => o.id === lastId);
-
-    screenBody.innerHTML = `
-      <div class="analogy-hero">
-        <div class="stem-pair">${scr.wordA}<span class="stem-sep">:</span>${scr.wordB}</div>
-        <div class="bridge-pill">جملة الربط: ${scr.bridgeSentence}</div>
-      </div>
-      <div class="options-grid">
-        ${scr.options
-          .map((opt) => {
-            const tested = Boolean(STATE.dirTested[opt.id]);
-            const cls = tested ? (opt.verdict === 'accept' ? 'is-correct' : 'is-wrong') : '';
-            return `
-              <button type="button" class="opt-card ${cls}" data-dir-opt="${opt.id}">
-                <div class="opt-top">
-                  <span class="opt-pair">${opt.text}</span>
-                  ${tested ? `<span class="opt-tag">${opt.tag}</span>` : `<span class="opt-tag">جرّب الجملة</span>`}
-                </div>
-                ${tested ? `<div class="opt-diag">${opt.diagnosis}</div>` : ''}
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-      <div class="feedback-box ${lastOpt ? (lastOpt.verdict === 'accept' ? 'is-ok' : 'is-hint') : ''}">
-        <span>${
-          lastOpt
-            ? lastOpt.diagnosis
-            : 'اضغط على أي خيار لتجربة جملة «الكاتب يصنع الرواية» عليه وملاحظة الاتجاه.'
-        }</span>
-      </div>
-    `;
-
-    screenBody.querySelectorAll('[data-dir-opt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.dirOpt;
-        const opt = scr.options.find((o) => o.id === id);
-        STATE.dirTested[id] = true;
-        playSfx(opt.verdict === 'accept' ? 'ok' : 'tap');
-        if (global.GuideSpark) global.GuideSpark.react(opt.verdict === 'accept' ? 'praise' : 'insight', 1100);
-        renderCurrentScreen(true);
-      });
-    });
-  }
-
-  function renderWorkedNarrowing(scr) {
-    const isNarrow = STATE.narrowStep === 'narrow';
-    headMeta.innerHTML = global.LessonKit.slotsHtml(isNarrow ? 2 : 1, 2, 'خطوات التضييق');
-
-    screenBody.innerHTML = `
-      <div class="analogy-hero">
-        <div class="stem-pair">${scr.stem}</div>
-        <div class="bridge-pill ${isNarrow ? 'is-narrow' : ''}">
-          ${isNarrow ? 'بعد التضييق: ' + scr.narrowSentence : 'الجملة الأولى: ' + scr.broadSentence}
-        </div>
-      </div>
-      <div class="options-grid">
-        ${scr.options
-          .map((opt) => {
-            let cls = '';
-            let tag = '';
-            if (!isNarrow) {
-              cls = opt.fitsBroad ? 'is-warn' : 'is-dim';
-              tag = opt.fitsBroad ? 'يصلح للجملة الواسعة' : 'لا يصلح';
-            } else {
-              cls = opt.fitsNarrow ? 'is-correct' : 'is-wrong';
-              tag = opt.tagNarrow;
-            }
-            return `
-              <div class="opt-card ${cls}">
-                <div class="opt-top">
-                  <span class="opt-pair">${opt.text}</span>
-                  <span class="opt-tag">${tag}</span>
-                </div>
-                <div class="opt-diag">${isNarrow ? opt.diagnosis : opt.fitsBroad ? 'انطبقت الجملة العامة على هذا الزوج.' : opt.diagnosis}</div>
-              </div>
-            `;
-          })
-          .join('')}
-      </div>
-      <div class="feedback-box ${isNarrow ? 'is-ok' : 'is-hint'}">
-        <span>${isNarrow ? scr.narrowNote : scr.broadNote}</span>
-        <button type="button" class="btn btn-primary" id="toggleNarrowBtn">
-          ${isNarrow ? 'اعرض الجملة الواسعة مجدداً' : 'ضيّق الجملة بقيد الحماية'}
-        </button>
-      </div>
-    `;
-
-    $('toggleNarrowBtn').addEventListener('click', () => {
-      STATE.narrowStep = isNarrow ? 'broad' : 'narrow';
-      playSfx(STATE.narrowStep === 'narrow' ? 'ok' : 'tap');
-      if (global.GuideSpark && STATE.narrowStep === 'narrow') global.GuideSpark.react('insight', 1300);
-      renderCurrentScreen(true);
-    });
-  }
-
-  function renderBridgeExplorer(scr) {
-    const count = Math.min(Object.keys(STATE.bridgesOpened).length, 3);
-    headMeta.innerHTML = global.LessonKit.slotsHtml(count, 3, 'تصفح العلاقات');
-
-    screenBody.innerHTML = `
-      <div class="bridge-grid">
-        ${scr.items
-          .map((it, i) => {
-            const open = Boolean(STATE.bridgesOpened[i]);
-            return `
-              <button type="button" class="bridge-tile ${open ? 'is-open' : ''}" data-bridge="${i}">
-                <span class="bt-rel">${it.relation}</span>
-                <span class="bt-pair">${it.pair}</span>
-                <span class="bt-ex">${open ? it.example : 'اضغط لقراءة الجملة'}</span>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-      <div class="one-line-strip">
-        <span class="one-line-label">تنبيه مهم</span>
-        <span>${scr.principle}</span>
-      </div>
-    `;
-
-    screenBody.querySelectorAll('[data-bridge]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.bridgesOpened[btn.dataset.bridge] = true;
-        playSfx('tap');
-        renderCurrentScreen(true);
-      });
-    });
-  }
-
-  function renderErrorsClinic(scr) {
-    if (!STATE.errorsSeen[STATE.activeErrorId]) STATE.errorsSeen[STATE.activeErrorId] = true;
-    const seen = Object.keys(STATE.errorsSeen).length;
-    headMeta.innerHTML = global.LessonKit.slotsHtml(seen, scr.errors.length, 'الأخطاء الشائعة');
-    const active = scr.errors.find((e) => e.id === STATE.activeErrorId) || scr.errors[0];
-
-    screenBody.innerHTML = `
-      <div class="errors-layout">
-        <div class="errors-list">
-          ${scr.errors
-            .map((e) => {
-              const isAct = e.id === active.id;
-              const isSeen = Boolean(STATE.errorsSeen[e.id]);
-              return `<button type="button" class="err-btn ${isAct ? 'is-active' : ''} ${isSeen ? 'is-seen' : ''}" data-err="${e.id}"><span>«${e.myth}»</span></button>`;
-            })
-            .join('')}
-        </div>
-        <div class="err-detail">
-          <div class="err-myth">الخطأ الشائع: «${active.myth}»</div>
-          <div class="err-truth">${active.truth}</div>
-        </div>
-      </div>
-    `;
-
-    screenBody.querySelectorAll('[data-err]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.activeErrorId = btn.dataset.err;
-        STATE.errorsSeen[STATE.activeErrorId] = true;
-        playSfx('tap');
-        renderCurrentScreen(true);
-      });
-    });
-  }
-
-  function renderPracticeMcq(scr) {
-    const pState = (STATE.practiceState[scr.id] = STATE.practiceState[scr.id] || {
-      attempts: 0,
-      solved: false,
-      lastHint: '',
-      lastPickedId: null
-    });
-    const ordered = global.LessonKit.order(scr.id, scr.options);
-    const pracIds = ['scr_prac_1', 'scr_prac_2', 'scr_prac_3'];
-    const doneCount = pracIds.filter((id) => STATE.practiceState[id] && STATE.practiceState[id].solved).length;
-    headMeta.innerHTML = global.LessonKit.slotsHtml(doneCount, 3, 'التدريب المتدرج');
-
-    screenBody.innerHTML = `
-      <div class="analogy-hero">
-        <div class="stem-pair">${scr.stem}</div>
-        <div class="bridge-pill">${pState.solved ? 'جملة الربط: ' + scr.solutionBridge : 'صُغ جملة الربط في ذهنك قبل الاختيار'}</div>
-      </div>
-      <div class="options-grid">
-        ${ordered
-          .map((opt) => {
-            let cls = '';
-            let tag = '';
-            if (pState.solved && opt.isCorrect) {
-              cls = 'is-correct';
-              tag = 'إجابة صحيحة';
-            } else if (pState.lastPickedId === opt.id && !opt.isCorrect) {
-              cls = 'is-wrong';
-              tag = 'جرّب خياراً آخر';
-            } else if (!pState.solved && pState.attempts >= 2 && opt.isCorrect) {
-              // PEDAGOGY A5: highlight correct option after 2 misses
-              cls = 'is-warn';
-              tag = 'راجع هذا الخيار';
-            }
-            return `
-              <button type="button" class="opt-card ${cls}" data-prac-opt="${opt.id}" ${pState.solved ? 'disabled' : ''}>
-                <div class="opt-top">
-                  <span class="opt-pair">${opt.text}</span>
-                  ${tag ? `<span class="opt-tag">${tag}</span>` : ''}
-                </div>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-      <div class="feedback-box ${pState.solved ? 'is-ok' : pState.lastHint ? 'is-hint' : ''}">
-        <span>${
-          pState.solved
-            ? scr.options.find((o) => o.isCorrect).feedback
-            : pState.lastHint || 'اختر الزوج الذي تملؤه جملة الربط بالاتجاه الصحيح.'
-        }</span>
-      </div>
-    `;
-
-    screenBody.querySelectorAll('[data-prac-opt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (pState.solved) return;
-        const opt = scr.options.find((o) => o.id === btn.dataset.pracOpt);
-        pState.attempts += 1;
-        pState.lastPickedId = opt.id;
-        const isCorrect = Boolean(opt.isCorrect);
-
-        telemetry.track({
-          stage_id: scr.stage,
-          activity_id: scr.id,
-          objective_id: scr.objectiveId,
-          action_type: 'attempt_submitted',
-          attempt_number: pState.attempts,
-          used_hint: pState.attempts > 1,
-          is_correct: isCorrect,
-          misconception_code: opt.misconception || null
-        });
-
-        if (isCorrect) {
-          pState.solved = true;
-          pState.lastHint = '';
-          playSfx('ok');
-          if (global.GuideSpark) global.GuideSpark.react('praise', 1400);
-        } else {
-          pState.lastHint = opt.hint;
-          playSfx('nudge');
-          if (global.GuideSpark) global.GuideSpark.react('encourage', 1400);
-        }
-        renderCurrentScreen(true);
-      });
-    });
-  }
-
-  function renderDistractorMatch(scr) {
-    const matchedCount = Object.keys(STATE.hotsMatched).length;
-    headMeta.innerHTML = global.LessonKit.slotsHtml(matchedCount, scr.pairs.length, 'تشريح المشتتات');
-
-    const methodsOrdered = global.LessonKit.order(
-      'hots_methods',
-      scr.pairs.map((p) => ({ id: p.id, method: p.method }))
+  function mindmapSvg() {
+    return (
+      '<svg class="diagram-svg mindmap-svg" viewBox="0 0 540 240" role="img" aria-label="خريطة ذهنية لأنواع العلاقات في التناظر اللفظي">' +
+      '<path class="mm-path" data-mm-group="إنتاج وأثر" d="M270,56 C270,92 440,80 440,116" fill="none" stroke="#1f4fbf" stroke-width="2.4"/>' +
+      '<path class="mm-path" data-mm-group="تصنيف وتركيب" d="M270,56 L270,116" fill="none" stroke="#1f4fbf" stroke-width="2.4"/>' +
+      '<path class="mm-path" data-mm-group="وظيفة ومكان" d="M270,56 C270,92 100,80 100,116" fill="none" stroke="#1f4fbf" stroke-width="2.4"/>' +
+      '<g class="mm-hub">' +
+      '<rect x="175" y="10" width="190" height="46" rx="23" fill="#0a1544"/>' +
+      '<text x="270" y="39" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">أنواع جمل الربط</text>' +
+      '</g>' +
+      '<g class="mm-branch" data-mm-group="إنتاج وأثر">' +
+      '<rect x="360" y="116" width="160" height="108" rx="14" fill="#e8eefb" stroke="#1f4fbf" stroke-width="1.8"/>' +
+      '<text x="440" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#173c93">إنتاج وأثر</text>' +
+      '<text x="440" y="168" text-anchor="middle" font-size="14" fill="#14213a">يصنع · يسبب</text>' +
+      '<text x="440" y="192" text-anchor="middle" font-size="14" fill="#14213a">يُصنع من</text>' +
+      '</g>' +
+      '<g class="mm-branch" data-mm-group="تصنيف وتركيب">' +
+      '<rect x="190" y="116" width="160" height="108" rx="14" fill="#f4f7fd" stroke="#1f4fbf" stroke-width="1.8"/>' +
+      '<text x="270" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#173c93">تصنيف وتركيب</text>' +
+      '<text x="270" y="168" text-anchor="middle" font-size="14" fill="#14213a">جزء من · نوع من</text>' +
+      '<text x="270" y="192" text-anchor="middle" font-size="14" fill="#14213a">يتّصف دائماً بـ</text>' +
+      '</g>' +
+      '<g class="mm-branch" data-mm-group="وظيفة ومكان">' +
+      '<rect x="20" y="116" width="160" height="108" rx="14" fill="#e8eefb" stroke="#1f4fbf" stroke-width="1.8"/>' +
+      '<text x="100" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#173c93">وظيفة ومكان</text>' +
+      '<text x="100" y="168" text-anchor="middle" font-size="14" fill="#14213a">يُستعمل لـ · يحمي</text>' +
+      '<text x="100" y="192" text-anchor="middle" font-size="14" fill="#14213a">يعيش في</text>' +
+      '</g>' +
+      '</svg>'
     );
+  }
 
-    screenBody.innerHTML = `
-      <div class="match-layout">
-        <div class="match-col">
-          <div class="match-col-title">١ · اختر نوع المشتّت</div>
-          ${scr.pairs
-            .map((p) => {
-              const matched = Boolean(STATE.hotsMatched[p.id]);
-              const selected = STATE.hotsSelectedLeft === p.id;
-              return `
-                <button type="button" class="match-item ${matched ? 'is-matched' : selected ? 'is-selected' : ''}" data-m-left="${p.id}" ${matched ? 'disabled' : ''}>
-                  <span class="match-name">${p.name}</span>
-                  <span class="match-desc">${p.desc}</span>
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-        <div class="match-col">
-          <div class="match-col-title">٢ · طابقه بطريقة كشفه</div>
-          ${methodsOrdered
-            .map((m) => {
-              const matched = Boolean(STATE.hotsMatched[m.id]);
-              return `
-                <button type="button" class="match-item ${matched ? 'is-matched' : ''}" data-m-right="${m.id}" ${matched ? 'disabled' : ''}>
-                  <span class="match-name">${m.method}</span>
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-      </div>
-      <div class="feedback-box ${matchedCount === scr.pairs.length ? 'is-ok' : ''}" id="hotsFb">
-        <span>${
-          matchedCount === scr.pairs.length
-            ? 'ممتاز: أتقنت تشريح المشتّتات الأربعة وطريقة كشف كل منها.'
-            : STATE.hotsSelectedLeft
-            ? 'اختر الآن طريقة الكشف المطابقة من العمود المقابل.'
-            : 'ابدأ باختيار نوع مشتّت من العمود الأيمن.'
-        }</span>
-      </div>
-    `;
+  function similarRelationsSvg() {
+    return (
+      '<svg class="diagram-svg" viewBox="0 0 540 280" role="img" aria-label="الفرق بين العلاقات المتشابهة">' +
+      '<text x="270" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#173c93">كيف نميّز بين العلاقات المتشابهة؟</text>' +
+      '<g class="simrel-row"><rect x="16" y="44" width="508" height="66" rx="12" fill="#f4f7fd" stroke="#dde4ee" stroke-width="1.5"/>' +
+      '<text x="498" y="70" text-anchor="end" font-size="15" font-weight="700" fill="#0d7a53">جزء من: الغصن جزء من الشجرة</text>' +
+      '<text x="498" y="94" text-anchor="end" font-size="14" fill="#a35400">نوع من: الذهب نوع من المعادن (لا يُفصل عنها كقطعة)</text></g>' +
+      '<g class="simrel-row"><rect x="16" y="122" width="508" height="66" rx="12" fill="#f4f7fd" stroke="#dde4ee" stroke-width="1.5"/>' +
+      '<text x="498" y="148" text-anchor="end" font-size="15" font-weight="700" fill="#0d7a53">غطاء للحماية: شوك القنفذ / صدفة السلحفاة</text>' +
+      '<text x="498" y="172" text-anchor="end" font-size="14" fill="#a35400">غطاء للزينة: ريش الطاووس (يُكشف بقيد الوظيفة)</text></g>' +
+      '<g class="simrel-row"><rect x="16" y="200" width="508" height="66" rx="12" fill="#f4f7fd" stroke="#dde4ee" stroke-width="1.5"/>' +
+      '<text x="498" y="226" text-anchor="end" font-size="15" font-weight="700" fill="#0d7a53">صفة لازمة دائماً: الفحم أسود / العسل حلو</text>' +
+      '<text x="498" y="250" text-anchor="end" font-size="14" fill="#a35400">صفة عارضة: الشاي قد يُحلّى وقد لا يُحلّى</text></g>' +
+      '</svg>'
+    );
+  }
 
-    screenBody.querySelectorAll('[data-m-left]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        STATE.hotsSelectedLeft = btn.dataset.mLeft;
-        playSfx('tap');
-        renderCurrentScreen(true);
-      });
-    });
+  /* ---------------- Slide Header Builder ---------------- */
+  function headHtml(scr, extraTagClass) {
+    var tagCls = 'lf-tag' + (extraTagClass ? ' ' + extraTagClass : '');
+    return (
+      '<header class="lf-head">' +
+      '<div class="lf-head-row">' +
+      '<div class="lf-head-meta">' +
+      '<span class="' + tagCls + '">' + esc(scr.tag || scr.stage) + '</span>' +
+      '<h2 class="lf-title">' + esc(scr.title) + '</h2>' +
+      (scr.cue ? '<p class="lf-task">' + esc(scr.cue) + '</p>' : '') +
+      '</div>' +
+      '<div class="lf-noro-slot"></div>' +
+      '</div>' +
+      '</header>'
+    );
+  }
 
-    screenBody.querySelectorAll('[data-m-right]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!STATE.hotsSelectedLeft) return;
-        const rightId = btn.dataset.mRight;
-        const isMatch = STATE.hotsSelectedLeft === rightId;
-        telemetry.track({
-          stage_id: scr.stage,
-          activity_id: 'hots_' + STATE.hotsSelectedLeft,
-          objective_id: scr.objectiveId,
-          action_type: 'attempt_submitted',
-          attempt_number: 1,
-          is_correct: isMatch
+  /* ---------------- Renderers by Screen Type ---------------- */
+  function renderCover(card, scr) {
+    card.innerHTML =
+      '<div class="lf-main">' +
+      '<div class="cover-grid">' +
+      '<div class="cover-copy">' +
+      '<div class="lf-ribbon" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="lf-head-row">' +
+      '<div class="lf-head-meta">' +
+      '<span class="lf-tag">' + esc(scr.tag) + '</span>' +
+      '<h2 class="lf-title">' + esc(scr.title) + '</h2>' +
+      '</div>' +
+      '<div class="lf-noro-slot"></div>' +
+      '</div>' +
+      '<p class="cover-lead" data-stage="lead">' + esc(scr.lead) + '</p>' +
+      '<ul class="cover-facts">' +
+      scr.metaFacts.map(function (f, i) { return '<li data-stage="fact-' + i + '">' + esc(f) + '</li>'; }).join('') +
+      '</ul>' +
+      '<div class="hand-cue-anchor"><button type="button" class="lf-btn lf-btn-next" id="coverStartBtn">ابدأ الدرس ' + handCueHtml() + '</button></div>' +
+      '</div>' +
+      '<div class="lf-media cover-media" data-stage="media">' +
+      '<img src="' + esc(scr.image) + '" alt="' + esc(scr.imageAlt) + '" />' +
+      '</div>' +
+      '</div>' +
+      '</div>';
+
+    card.querySelector('#coverStartBtn').addEventListener('click', function () { goNext(); });
+
+    var stageEls = card.querySelectorAll('[data-stage]');
+    if (hasGsap()) global.gsap.set(stageEls, { opacity: 0, y: 12 });
+
+    return [
+      { at: 0.1, run: function () { animateRevealEl(card.querySelector('[data-stage="media"]'), { y: 8, scale: 0.98 }); } },
+      { at: 0.5, run: function () { animateRevealEl(card.querySelector('[data-stage="lead"]')); } },
+      { at: 2.2, run: function () { animateRevealEl(card.querySelector('[data-stage="fact-0"]')); } },
+      { at: 3.8, run: function () { animateRevealEl(card.querySelector('[data-stage="fact-1"]')); } },
+      { at: 5.2, run: function () { animateRevealEl(card.querySelector('[data-stage="fact-2"]')); } }
+    ];
+  }
+
+  function renderFocus(card, scr) {
+    card.innerHTML =
+      headHtml(scr) +
+      '<div class="lf-main">' +
+      '<div class="focus-stack">' +
+      '<p class="lf-focus-line" data-stage="focus-line">' + esc(scr.focusLine) + '</p>' +
+      '<p class="focus-def" data-stage="focus-def">' + esc(scr.definition) + '</p>' +
+      '<div class="focus-question-pill" data-stage="focus-q">' + esc(scr.keyQuestion) + ' ' + handCueHtml() + '</div>' +
+      '<div class="focus-pillars">' +
+      scr.pillars.map(function (p, i) {
+        return '<div class="pillar-card" data-stage="pillar-' + i + '"><strong>' + esc(p.label) + '</strong><p>' + esc(p.desc) + '</p></div>';
+      }).join('') +
+      '</div>' +
+      '</div>' +
+      '</div>';
+
+    var stageEls = card.querySelectorAll('[data-stage]');
+    if (hasGsap()) global.gsap.set(stageEls, { opacity: 0, y: 14 });
+
+    return [
+      { at: 0.2, run: function () { animateRevealEl(card.querySelector('[data-stage="focus-line"]')); } },
+      { at: 2.0, run: function () { animateRevealEl(card.querySelector('[data-stage="focus-def"]')); } },
+      { at: 4.0, run: function () { animateRevealEl(card.querySelector('[data-stage="focus-q"]'), { scale: 0.96, y: 8 }); } },
+      { at: 5.8, run: function () { animateRevealEl(card.querySelector('[data-stage="pillar-0"]')); } },
+      { at: 7.0, run: function () { animateRevealEl(card.querySelector('[data-stage="pillar-1"]')); } }
+    ];
+  }
+
+  function renderConcept(card, scr) {
+    /* ---- (ب) 4-Step Bridge Diagram: step-by-step synced with audio ---- */
+    if (scr.diagramKind === 'steps') {
+      card.innerHTML =
+        headHtml(scr) +
+        '<div class="lf-main">' +
+        '<div class="steps-list">' +
+        scr.steps.map(function (st, i) {
+          return '<div class="step-row" data-step-idx="' + i + '" tabindex="0" role="button">' +
+            '<span class="step-num">' + esc(st.n) + '</span>' +
+            '<div><strong>' + esc(st.head) + (i === 0 ? handCueHtml() : '') + '</strong><p>' + esc(st.body) + '</p></div>' +
+            '</div>';
+        }).join('') +
+        '<div class="callout-tip" data-stage="tip">' + esc(scr.tip) + '</div>' +
+        '</div>' +
+        '<div class="lf-aside"><div class="diagram-box">' + stepsFlowSvg() + '</div></div>' +
+        '</div>';
+
+      var rows = Array.from(card.querySelectorAll('.step-row'));
+      var svgSteps = Array.from(card.querySelectorAll('.svg-step'));
+      var tipEl = card.querySelector('[data-stage="tip"]');
+
+      function highlightStep(idx, reveal) {
+        STATE.activeStepIdx = idx;
+        rows.forEach(function (r, i) { r.classList.toggle('is-active', i === idx); });
+        if (reveal) {
+          animateRevealEl(rows[idx], { x: 14, y: 0 });
+          animateRevealEl(svgSteps[idx], { y: 10 });
+        } else if (hasGsap() && svgSteps[idx]) {
+          trackTween(global.gsap.fromTo(svgSteps[idx], { opacity: 0.72 }, { opacity: 1, duration: 0.25 }));
+        }
+      }
+
+      rows.forEach(function (row, i) {
+        row.addEventListener('click', function () { highlightStep(i, false); });
+        row.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); highlightStep(i, false); }
         });
-        if (isMatch) {
-          STATE.hotsMatched[rightId] = true;
-          STATE.hotsSelectedLeft = null;
-          playSfx('ok');
-          if (global.GuideSpark) global.GuideSpark.react('praise', 1200);
-          renderCurrentScreen(true);
-        } else {
-          playSfx('nudge');
-          if (global.GuideSpark) global.GuideSpark.react('encourage', 1200);
-          const fb = $('hotsFb');
-          if (fb) {
-            fb.className = 'feedback-box is-hint';
-            fb.innerHTML = '<span>ليست هذه طريقة الكشف الأدق لهذا المشتّت؛ أعد النظر في وصفه ثم جرّب مطابقة أخرى.</span>';
+      });
+
+      if (hasGsap()) {
+        global.gsap.set(rows, { opacity: 0, x: 14 });
+        global.gsap.set(svgSteps, { opacity: 0, y: 10 });
+        global.gsap.set(tipEl, { opacity: 0, y: 10 });
+      }
+
+      return [
+        { at: 0.2, run: function () { highlightStep(0, true); } },
+        { at: 2.0, run: function () { highlightStep(1, true); } },
+        { at: 3.8, run: function () { highlightStep(2, true); } },
+        { at: 5.6, run: function () { highlightStep(3, true); } },
+        { at: 6.9, run: function () { animateRevealEl(tipEl); } }
+      ];
+    }
+
+    /* ---- (ج) Mind Map: grows from center & opens branch examples on tap ---- */
+    if (scr.diagramKind === 'mindmap') {
+      var active = scr.relations[STATE.mindmapIdx] || scr.relations[0];
+      card.innerHTML =
+        headHtml(scr) +
+        '<div class="lf-main">' +
+        '<div class="diagram-box">' +
+        mindmapSvg() +
+        '<div class="rel-detail-card" id="relDetailCard">' +
+        '<span class="lf-tag" id="rdTag">' + esc(active.group) + ' · ' + esc(active.rel) + '</span>' +
+        '<div class="rd-pair" id="rdPair">' + esc(active.pair) + '</div>' +
+        '<div class="rd-sent" id="rdSent">' + esc(active.sentence) + '</div>' +
+        '</div>' +
+        '</div>' +
+        '<div class="lf-aside">' +
+        '<div class="mindmap-grid">' +
+        scr.relations.map(function (r, i) {
+          return '<button type="button" class="rel-node' + (i === STATE.mindmapIdx ? ' is-active' : '') + '" data-ri="' + i + '">' +
+            '<span class="rn-group">' + esc(r.group) + (i === 0 ? handCueHtml() : '') + '</span>' +
+            '<span class="rn-rel">' + esc(r.rel) + '</span>' +
+            '<span class="rn-pair">' + esc(r.pair) + '</span>' +
+            '</button>';
+        }).join('') +
+        '</div>' +
+        '<div class="callout-tip" style="margin-top:12px;">' + esc(scr.note) + '</div>' +
+        '</div>' +
+        '</div>';
+
+      function highlightBranch(groupName) {
+        card.querySelectorAll('.mm-branch').forEach(function (g) {
+          var on = g.getAttribute('data-mm-group') === groupName;
+          g.style.opacity = on ? '1' : '0.58';
+        });
+      }
+      highlightBranch(active.group);
+
+      // Update detail card smoothly in-place without resetting the mind map SVG
+      card.querySelectorAll('.rel-node').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = Number(btn.getAttribute('data-ri'));
+          STATE.mindmapIdx = idx;
+          var r = scr.relations[idx];
+          card.querySelectorAll('.rel-node').forEach(function (b, bi) {
+            b.classList.toggle('is-active', bi === idx);
+          });
+          var dc = card.querySelector('#relDetailCard');
+          card.querySelector('#rdTag').textContent = r.group + ' · ' + r.rel;
+          card.querySelector('#rdPair').textContent = r.pair;
+          card.querySelector('#rdSent').textContent = r.sentence;
+          highlightBranch(r.group);
+          animateRevealEl(dc, { y: 8, opacity: 0.3 });
+        });
+      });
+
+      var hub = card.querySelector('.mm-hub');
+      var paths = Array.from(card.querySelectorAll('.mm-path'));
+      var branches = Array.from(card.querySelectorAll('.mm-branch'));
+      var nodes = Array.from(card.querySelectorAll('.rel-node'));
+      if (hasGsap()) {
+        global.gsap.set(hub, { opacity: 0, scale: 0.72, transformOrigin: '270px 33px' });
+        paths.forEach(function (p) {
+          var len = p.getTotalLength ? p.getTotalLength() : 220;
+          global.gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+        });
+        global.gsap.set(branches, { opacity: 0, y: -10 });
+        global.gsap.set(nodes, { opacity: 0, y: 10 });
+      }
+
+      return [
+        {
+          at: 0.15,
+          run: function () {
+            if (!hasGsap()) return;
+            trackTween(global.gsap.to(hub, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.4)' }));
+          }
+        },
+        {
+          at: 0.9,
+          run: function () {
+            if (!hasGsap()) return;
+            trackTween(global.gsap.to(paths, { strokeDashoffset: 0, duration: 0.65, stagger: 0.14, ease: 'power2.out' }));
+          }
+        },
+        {
+          at: 1.7,
+          run: function () {
+            if (!hasGsap()) { highlightBranch(active.group); return; }
+            trackTween(global.gsap.to(branches, {
+              opacity: 1, y: 0, duration: 0.4, stagger: 0.14, ease: 'power2.out',
+              onComplete: function () { highlightBranch(active.group); }
+            }));
+          }
+        },
+        {
+          at: 2.8,
+          run: function () {
+            if (!hasGsap()) return;
+            trackTween(global.gsap.to(nodes, { opacity: 1, y: 0, duration: 0.3, stagger: 0.06, ease: 'power2.out', clearProps: 'transform' }));
           }
         }
-      });
-    });
-  }
+      ];
+    }
 
-  function renderValuesRecall(scr) {
-    headMeta.innerHTML = global.LessonKit.slotsHtml(STATE.commitmentPicked ? 1 : 0, 1, 'الالتزام بالطريقة');
+    /* ---- (هـ) Distractors: student guesses each trick before reveal ---- */
+    var names = scr.distractors.map(function (d) { return d.name; });
+    var revealedCount = scr.distractors.filter(function (_, i) { return Boolean(STATE.distRevealed[i]); }).length;
 
-    screenBody.innerHTML = `
-      <div class="values-layout">
-        <div class="rules-box">
-          <h3>للتذكّر</h3>
-          ${scr.rules.map((r) => `<div class="rule-item">${r}</div>`).join('')}
-        </div>
-        <div class="commit-box">
-          <div class="commit-prompt">${scr.commitmentPrompt}</div>
-          ${scr.commitments
-            .map((c, idx) => {
-              const picked = STATE.commitmentPicked === c;
-              return `<button type="button" class="commit-opt ${picked ? 'is-picked' : ''}" data-commit="${idx}">${c}</button>`;
-            })
-            .join('')}
-        </div>
-      </div>
-    `;
-
-    screenBody.querySelectorAll('[data-commit]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const chosen = scr.commitments[Number(btn.dataset.commit)];
-        STATE.commitmentPicked = chosen;
-        telemetry.setAffectiveChoice(chosen, scr.objectiveId);
-        // Save mission checkpoint (Contact 2 in SCORM bridge)
-        saveMissionCheckpoint('scr_mastery_intro');
-        playSfx('ok');
-        if (global.GuideSpark) global.GuideSpark.react('praise', 1200);
-        renderCurrentScreen(true);
-      });
-    });
-  }
-
-  function renderMasteryIntro(scr) {
-    headMeta.innerHTML = '';
-    screenBody.innerHTML = `
-      <div class="lead-banner">
-        يتكوّن فحص الإتقان من الأسئلة العشرين المرفقة للدرس ٥٢٧ دون تلميحات وبمحاولة واحدة لكل سؤال.
-      </div>
-      <div class="specs-grid">
-        ${scr.specs
-          .map(
-            (sp) => `
-          <div class="spec-card">
-            <span class="spec-label">${sp.label}</span>
-            <span class="spec-val">${sp.value}</span>
-          </div>`
-          )
-          .join('')}
-      </div>
-      <div class="feedback-box">
-        <span>لا تُعرض الدرجات أثناء الحل حتى تحافظ على تركيزك الكامل، ويظهر لك التوجيه المناسب بعد إنهاء جميع الأسئلة.</span>
-      </div>
-    `;
-  }
-
-  function renderMasteryRunner() {
-    const qs = DATA.masteryQuestions;
-    const q = qs[STATE.masteryIndex];
-    const answeredCount = Object.keys(STATE.masteryAnswers).length;
-    const ans = STATE.masteryAnswers[q.id];
-    const ordered = global.LessonKit.order('mast_' + q.id, q.options);
-
-    if (!STATE.masteryTimerHandle && answeredCount < qs.length) startMasteryTimer();
-
-    headMeta.innerHTML = `
-      <span class="mastery-slots">${global.LessonKit.slotsHtml(answeredCount, qs.length, 'تقدم فحص الإتقان')}</span>
-      <span class="mastery-timer" id="masteryTimer">الزمن المتبقي: ${formatTimer(STATE.masteryTimerSec)}</span>
-    `;
-
-    screenBody.innerHTML = `
-      <div class="analogy-hero">
-        <div class="stem-pair">${q.stem}</div>
-        <div class="bridge-pill">السؤال ${toArabicDigits(q.num)} من ${toArabicDigits(qs.length)}</div>
-      </div>
-      <div class="options-grid">
-        ${ordered
-          .map((opt) => {
-            const picked = ans && ans.pickedId === opt.id;
-            return `
-              <button type="button" class="opt-card ${picked ? 'is-selected' : ''}" data-mq-opt="${opt.id}" ${ans ? 'disabled' : ''}>
-                <div class="opt-top">
-                  <span class="opt-pair">${opt.text}</span>
-                  ${picked ? `<span class="opt-tag">تم اختيارك</span>` : ''}
-                </div>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-      <div class="feedback-box">
-        <span>${
-          ans
-            ? STATE.masteryIndex < qs.length - 1
-              ? 'تم حفظ إجابتك. انتقل إلى السؤال التالي.'
-              : 'أتممت جميع الأسئلة العشرين. اضغط «إنهاء الفحص» للتحقق من النتيجة.'
-            : 'محاولة واحدة دون تلميحات — صُغ جملة الربط في ذهنك ثم اختر.'
-        }</span>
-        ${
-          ans && STATE.masteryIndex < qs.length - 1
-            ? `<button type="button" class="btn btn-primary" id="nextQBtn">السؤال التالي</button>`
-            : ''
+    card.innerHTML =
+      headHtml(scr) +
+      '<div class="lf-main">' +
+      '<div>' +
+      '<div class="dist-header-bar">' +
+      '<span class="dist-progress">تم كشف ' + toArNum(revealedCount) + ' من ' + toArNum(scr.distractors.length) + ' حيل</span>' +
+      (revealedCount < scr.distractors.length
+        ? '<button type="button" class="lf-tool-btn" id="revealAllDistBtn">كشف الكل</button>'
+        : '') +
+      '</div>' +
+      '<div class="distractor-grid">' +
+      scr.distractors.map(function (d, i) {
+        var open = Boolean(STATE.distRevealed[i]);
+        if (open) {
+          return '<div class="dist-card is-revealed" data-dist-idx="' + i + '">' +
+            '<strong>✓ ' + esc(d.name) + '</strong>' +
+            '<p>' + esc(d.how) + '</p>' +
+            '<span class="dist-fix">' + esc(d.fix) + '</span>' +
+            '<span class="dist-ex">' + esc(d.example) + '</span>' +
+            '</div>';
         }
-      </div>
-    `;
+        var wrongName = STATE.distWrongGuess[i] || '';
+        return '<div class="dist-card is-locked" data-dist-idx="' + i + '">' +
+          '<div class="dist-guess-prompt">خمّن نوع الحيلة' + (i === 0 ? handCueHtml() : '') + '</div>' +
+          '<span class="dist-ex">' + esc(d.example) + '</span>' +
+          '<div class="dist-guess-row">' +
+          names.map(function (nm) {
+            var cls = 'dist-guess-btn' + (wrongName === nm ? ' is-wrong' : '');
+            return '<button type="button" class="' + cls + '" data-di="' + i + '" data-guess="' + esc(nm) + '">' + esc(nm) + '</button>';
+          }).join('') +
+          '</div>' +
+          '</div>';
+      }).join('') +
+      '</div>' +
+      '</div>' +
+      '<div class="lf-aside"><div class="diagram-box">' + similarRelationsSvg() + '</div></div>' +
+      '</div>';
 
-    screenBody.querySelectorAll('[data-mq-opt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (STATE.masteryAnswers[q.id]) return;
-        const opt = q.options.find((o) => o.id === btn.dataset.mqOpt);
-        STATE.masteryAnswers[q.id] = {
-          pickedId: opt.id,
-          isCorrect: Boolean(opt.isCorrect),
-          misconception: opt.misconception || null,
-          objectiveId: q.objectiveId
-        };
-        telemetry.track({
-          stage_id: 'stage_7_mastery',
-          activity_id: q.id,
-          objective_id: q.objectiveId,
-          action_type: 'mastery_item_submitted',
-          attempt_number: 1,
-          used_hint: false,
-          is_correct: Boolean(opt.isCorrect),
-          misconception_code: opt.misconception || null
-        });
-        playSfx('tap');
-        if (STATE.masteryIndex < qs.length - 1) {
-          STATE.masteryIndex += 1;
+    card.querySelectorAll('.dist-guess-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = Number(btn.getAttribute('data-di'));
+        var guess = btn.getAttribute('data-guess');
+        var correctName = scr.distractors[idx].name;
+        if (guess === correctName) {
+          STATE.distRevealed[idx] = true;
+          delete STATE.distWrongGuess[idx];
+          renderCurrentScreen(true);
+          var cardEl = document.querySelector('[data-dist-idx="' + idx + '"]');
+          animateRevealEl(cardEl, { scale: 0.96, y: 6 });
+          if (global.NoroAdult) global.NoroAdult.cueMentor('praise', 1200);
         } else {
-          stopMasteryTimer();
+          STATE.distWrongGuess[idx] = guess;
+          btn.classList.add('is-wrong');
+          animateRightWrong(btn, false);
+          if (global.NoroAdult) global.NoroAdult.cueMentor('encourage', 1200);
         }
-        renderCurrentScreen(true);
       });
     });
 
-    const nq = $('nextQBtn');
-    if (nq) {
-      nq.addEventListener('click', () => {
-        STATE.masteryIndex += 1;
+    var revAll = card.querySelector('#revealAllDistBtn');
+    if (revAll) {
+      revAll.addEventListener('click', function () {
+        scr.distractors.forEach(function (_, i) { STATE.distRevealed[i] = true; });
         renderCurrentScreen(true);
       });
     }
+
+    var simRows = Array.from(card.querySelectorAll('.simrel-row'));
+    if (hasGsap()) global.gsap.set(simRows, { opacity: 0, x: -12 });
+    return [
+      { at: 1.0, run: function () { animateRevealEl(simRows[0], { x: -12, y: 0 }); } },
+      { at: 2.8, run: function () { animateRevealEl(simRows[1], { x: -12, y: 0 }); } },
+      { at: 4.6, run: function () { animateRevealEl(simRows[2], { x: -12, y: 0 }); } }
+    ];
   }
 
-  function evaluateMasteryInitial() {
-    const qs = DATA.masteryQuestions;
-    let correct = 0;
-    const missed = [];
-    const missedObjs = new Set();
+  /* ---- (د + ز) Worked Examples: Predict-Before-Reveal + Direction Flip + Narrowing Elimination ---- */
+  function renderScene(card, scr) {
+    var isDirExample = scr.id === 'scr_example_direction';
+    var isNarrowExample = scr.id === 'scr_example_narrowing';
+    var pred = STATE.examplePredicted[scr.id] || { done: false, pickedId: null, ok: false };
 
-    qs.forEach((q) => {
-      const a = STATE.masteryAnswers[q.id];
-      if (a && a.isCorrect) {
-        correct += 1;
-      } else {
-        missed.push(q.id);
-        missedObjs.add(q.objectiveId);
-      }
-    });
+    var topBlock = scr.bridgeSentence
+      ? '<div class="stem-banner"><strong>' + esc(scr.stemPair) + '</strong><span>' + (pred.done ? esc(scr.bridgeSentence) : 'توقّع العلاقة أولاً لظهور جملة الربط') + '</span></div>'
+      : '<div class="stem-banner"><strong>' + esc(scr.stemPair) + '</strong><span>مثال التضييق</span></div>' +
+        (pred.done
+          ? '<div class="narrow-compare">' +
+            '<div class="nc-row is-broad"><span>' + esc(scr.broadSentence) + '</span></div>' +
+            '<div class="nc-row is-narrow"><span>' + esc(scr.narrowSentence) + '</span></div>' +
+            '</div>'
+          : '');
 
-    STATE.initialScore = correct;
-    STATE.missedIds = missed;
-    STATE.masteryEvaluated = true;
-
-    const pct = Math.round((correct / qs.length) * 100);
-    if (pct >= DATA.meta.passThresholdPct) {
-      STATE.finalStatus = 'mastered_first_try';
-      telemetry.setFinalMasteryResult({
-        status: 'mastered_first_try',
-        initial_score: correct,
-        initial_total: qs.length,
-        pass_threshold_pct: DATA.meta.passThresholdPct,
-        remedial_completed: false,
-        recheck_passed: null,
-        missed_objectives: Array.from(missedObjs)
-      });
-      goToScreenId('scr_finale');
+    var asideHtml = '';
+    if (!pred.done && scr.predictOptions) {
+      asideHtml =
+        '<div class="predict-box">' +
+        '<p class="predict-title"><span>' + esc(scr.predictPrompt) + '</span>' + handCueHtml() + '</p>' +
+        '<div class="predict-opts">' +
+        scr.predictOptions.map(function (po) {
+          var cls = 'predict-btn' + (pred.pickedId === po.id ? (po.isCorrect ? ' is-correct' : ' is-wrong') : '');
+          return '<button type="button" class="' + cls + '" data-poid="' + esc(po.id) + '">' + esc(po.text) + '</button>';
+        }).join('') +
+        '</div>' +
+        '</div>';
     } else {
-      telemetry.recordAdaptiveTrigger('mastery_remedial_loop', {
-        initial_score: correct,
-        initial_total: qs.length,
-        missed_count: missed.length
-      });
-      STATE.remedialIndex = 0;
-      goToScreenId('scr_mastery_remedial');
+      var narrowControls = isNarrowExample
+        ? '<div class="narrow-stage-bar">' +
+          '<button type="button" class="narrow-stage-btn' + (STATE.narrowStage === 1 ? ' is-active' : '') + '" data-nst="1">١. الجملة الواسعة (يبقى خياران)</button>' +
+          '<button type="button" class="narrow-stage-btn' + (STATE.narrowStage === 2 ? ' is-active' : '') + '" data-nst="2">٢. إضافة قيد الحماية (يبقى خيار واحد)</button>' +
+          '</div>'
+        : '';
+
+      asideHtml = narrowControls +
+        '<div class="analysis-list">' +
+        scr.analysis.map(function (a, i) {
+          var cls = 'an-card';
+          if (a.verdict === 'ok') cls += ' is-ok';
+          var isReversed = isDirExample && a.tag.indexOf('مقلوب') !== -1;
+
+          // Narrowing stage classes
+          if (isNarrowExample) {
+            if (STATE.narrowStage === 1) {
+              // In broad stage: سلحفاة and طاووس survive; درع and غابة eliminated
+              if (i >= 2) cls += ' is-eliminated';
+            } else {
+              // In narrow stage: only index 0 (سلحفاة : صدفة) survives
+              if (i >= 1) cls += ' is-eliminated';
+              else cls += ' is-narrow-winner';
+            }
+          }
+
+          var arrowHtml = isDirExample
+            ? '<span class="dir-arrow-chip' + (isReversed ? ' is-flipped' : '') + '" data-dir-flip="' + (isReversed ? '1' : '0') + '">' +
+              '<span class="dir-arrow-icon" aria-hidden="true">←</span> ' +
+              (isReversed ? 'اتجاه مقلوب' : (a.verdict === 'ok' ? 'نفس الاتجاه' : 'علاقة مختلفة')) +
+              '</span>'
+            : '';
+
+          return '<div class="' + cls + '" data-an-idx="' + i + '">' +
+            '<div class="an-top"><strong>' + esc(a.pair) + '</strong>' + arrowHtml + '<span class="an-badge">' + esc(a.tag) + '</span></div>' +
+            '<p class="an-why">' + esc(a.why) + '</p>' +
+            '</div>';
+        }).join('') +
+        '</div>';
     }
-  }
 
-  function renderMasteryGate() {
-    headMeta.innerHTML = '';
-    screenBody.innerHTML = `
-      <div class="center-panel">
-        <h2>أتممت أسئلة فحص الإتقان</h2>
-        <p>اضغط على الزر أدناه للتحقق من إجاباتك وتحديد الخطوة المناسبة لك.</p>
-        <button type="button" class="btn btn-primary" id="verifyMasteryBtn">تحقّق من الإتقان</button>
-      </div>
-    `;
-    $('verifyMasteryBtn').addEventListener('click', () => {
-      playSfx('ok');
-      evaluateMasteryInitial();
-    });
-  }
+    card.innerHTML =
+      headHtml(scr) +
+      '<div class="lf-main">' +
+      '<div class="scene-visual-col">' +
+      '<div class="lf-media"><img src="' + esc(scr.image) + '" alt="' + esc(scr.imageAlt) + '" /></div>' +
+      topBlock +
+      '</div>' +
+      '<div class="lf-aside">' + asideHtml + '</div>' +
+      '</div>';
 
-  function renderMasteryRemedial() {
-    const missedQs = STATE.missedIds.map((id) => DATA.masteryQuestions.find((q) => q.id === id)).filter(Boolean);
-    if (!missedQs.length) {
-      goToScreenId('scr_finale');
-      return;
-    }
-    const idx = Math.min(STATE.remedialIndex, missedQs.length - 1);
-    const q = missedQs[idx];
-    const rightOpt = q.options.find((o) => o.isCorrect);
+    // Bind prediction buttons
+    if (!pred.done && scr.predictOptions) {
+      card.querySelectorAll('.predict-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var poid = btn.getAttribute('data-poid');
+          var opt = scr.predictOptions.find(function (x) { return x.id === poid; });
+          if (!opt) return;
+          STATE.examplePredicted[scr.id] = { done: true, pickedId: poid, ok: Boolean(opt.isCorrect) };
+          if (isNarrowExample) STATE.narrowStage = 1;
+          if (global.NoroAdult) global.NoroAdult.cueMentor(opt.isCorrect ? 'praise' : 'insight', 1400);
+          renderCurrentScreen(true);
 
-    headMeta.innerHTML = global.LessonKit.slotsHtml(idx + 1, missedQs.length, 'المراجعة العلاجية');
-
-    screenBody.innerHTML = `
-      <div class="remedial-wrap">
-        <div class="lead-banner">
-          تذكّر القاعدتين: ابدأ بالكلمة الأولى في جملة الربط، وإذا صلح خياران أضِف قيداً يضيّق الجملة.
-        </div>
-        <div class="remedial-card">
-          <div class="remedial-stem">السؤال ${toArabicDigits(q.num)}: ${q.stem}</div>
-          <div class="remedial-ans">الجواب المطابق: ${rightOpt.text}</div>
-          <div class="remedial-exp">${q.explanation}</div>
-        </div>
-        <div class="remedial-pager">
-          <button type="button" class="btn btn-ghost" id="remPrevBtn" ${idx === 0 ? 'disabled' : ''}>السؤال السابق</button>
-          <span>مراجعة ${toArabicDigits(idx + 1)} من ${toArabicDigits(missedQs.length)}</span>
-          <button type="button" class="btn btn-ghost" id="remNextBtn" ${idx === missedQs.length - 1 ? 'disabled' : ''}>السؤال التالي</button>
-        </div>
-      </div>
-    `;
-
-    $('remPrevBtn').addEventListener('click', () => {
-      STATE.remedialIndex = Math.max(0, STATE.remedialIndex - 1);
-      renderCurrentScreen(true);
-    });
-    $('remNextBtn').addEventListener('click', () => {
-      STATE.remedialIndex = Math.min(missedQs.length - 1, STATE.remedialIndex + 1);
-      renderCurrentScreen(true);
-    });
-  }
-
-  function renderMasteryRecheck() {
-    const missedQs = STATE.missedIds.map((id) => DATA.masteryQuestions.find((q) => q.id === id)).filter(Boolean);
-    if (!missedQs.length) {
-      goToScreenId('scr_finale');
-      return;
-    }
-    const q = missedQs[Math.min(STATE.recheckIndex, missedQs.length - 1)];
-    const doneCount = missedQs.filter((x) => Boolean(STATE.recheckAnswers[x.id])).length;
-    const ans = STATE.recheckAnswers[q.id];
-    const ordered = global.LessonKit.order('recheck_' + q.id, q.options);
-
-    headMeta.innerHTML = global.LessonKit.slotsHtml(doneCount, missedQs.length, 'إعادة التحقق');
-
-    screenBody.innerHTML = `
-      <div class="analogy-hero">
-        <div class="stem-pair">${q.stem}</div>
-        <div class="bridge-pill">إعادة التحقق · سؤال ${toArabicDigits(STATE.recheckIndex + 1)} من ${toArabicDigits(missedQs.length)}</div>
-      </div>
-      <div class="options-grid">
-        ${ordered
-          .map((opt) => {
-            const picked = ans && ans.pickedId === opt.id;
-            return `
-              <button type="button" class="opt-card ${picked ? 'is-selected' : ''}" data-rq-opt="${opt.id}" ${ans ? 'disabled' : ''}>
-                <div class="opt-top">
-                  <span class="opt-pair">${opt.text}</span>
-                  ${picked ? `<span class="opt-tag">تم اختيارك</span>` : ''}
-                </div>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-      <div class="feedback-box">
-        <span>${
-          ans
-            ? STATE.recheckIndex < missedQs.length - 1
-              ? 'تم حفظ إجابتك.'
-              : 'أتممت إعادة التحقق. اضغط «اعتماد النتيجة» للانتقال للختام.'
-            : 'طبّق جملة الربط الدقيقة واختر الزوج المطابق دون تلميحات.'
-        }</span>
-      </div>
-    `;
-
-    screenBody.querySelectorAll('[data-rq-opt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (STATE.recheckAnswers[q.id]) return;
-        const opt = q.options.find((o) => o.id === btn.dataset.rqOpt);
-        STATE.recheckAnswers[q.id] = {
-          pickedId: opt.id,
-          isCorrect: Boolean(opt.isCorrect),
-          objectiveId: q.objectiveId
-        };
-        telemetry.track({
-          stage_id: 'stage_7_mastery',
-          activity_id: 'recheck_' + q.id,
-          objective_id: q.objectiveId,
-          action_type: 'mastery_item_submitted',
-          attempt_number: 2,
-          used_hint: false,
-          is_correct: Boolean(opt.isCorrect),
-          misconception_code: opt.misconception || null
+          // Animate revealed analysis cards
+          var anCards = Array.from(document.querySelectorAll('.an-card'));
+          if (hasGsap() && anCards.length) {
+            trackTween(global.gsap.fromTo(anCards, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.36, stagger: 0.14, ease: 'power2.out', clearProps: 'transform' }));
+          }
+          // (د) Direction arrow visible flip on reversed distractor
+          if (isDirExample && hasGsap()) {
+            var flipIcon = document.querySelector('[data-dir-flip="1"] .dir-arrow-icon');
+            if (flipIcon) {
+              trackTween(global.gsap.fromTo(flipIcon, { rotation: 0 }, { rotation: 180, duration: 0.75, delay: 0.45, ease: 'power2.inOut' }));
+            }
+          }
+          // (د) Narrowing auto-step from broad -> narrow elimination
+          if (isNarrowExample) {
+            later(function () {
+              if (currentScreen().id === 'scr_example_narrowing' && STATE.narrowStage === 1) {
+                STATE.narrowStage = 2;
+                renderCurrentScreen(true);
+                var elim = document.querySelectorAll('.an-card.is-eliminated');
+                var win = document.querySelector('.an-card.is-narrow-winner');
+                if (hasGsap()) {
+                  trackTween(global.gsap.fromTo(elim, { opacity: 1, x: 0 }, { opacity: 0.48, x: -6, duration: 0.35, stagger: 0.14, ease: 'power2.out' }));
+                  if (win) animateRightWrong(win, true);
+                }
+              }
+            }, 1800);
+          }
         });
-        playSfx('tap');
-        if (STATE.recheckIndex < missedQs.length - 1) {
-          STATE.recheckIndex += 1;
+      });
+      return null;
+    }
+
+    // Bind narrowing stage toggle buttons
+    card.querySelectorAll('[data-nst]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        STATE.narrowStage = Number(btn.getAttribute('data-nst'));
+        renderCurrentScreen(true);
+        if (hasGsap()) {
+          var elim = document.querySelectorAll('.an-card.is-eliminated');
+          trackTween(global.gsap.fromTo(elim, { opacity: 0.9 }, { opacity: 0.48, duration: 0.32, stagger: 0.12 }));
         }
+      });
+    });
+
+    return null;
+  }
+
+  /* ---- (و) Interactive Lab: Drag-or-Tap Sentence Assembly + Animated Option Sweep ---- */
+  function renderBridgeSim(card, scr) {
+    var c = scr.cases[STATE.simCaseIdx] || scr.cases[0];
+    var predObj = c.predicates.find(function (p) { return p.id === STATE.simPred; }) || c.predicates[0];
+    var cleanPred = predObj.label.replace(/\s*\([^)]*\)/g, '');
+    var slotFirst = STATE.simDir === 'fwd' ? c.w1 : c.w2;
+    var slotSecond = STATE.simDir === 'fwd' ? c.w2 : c.w1;
+
+    var matches = [];
+    var rowsHtml = c.options.map(function (o) {
+      var pass = false;
+      if (STATE.simDir === 'fwd' && predObj.quality === 'broad') pass = o.fwdBroad;
+      else if (STATE.simDir === 'fwd' && predObj.quality === 'exact') pass = o.fwdExact;
+      else if (STATE.simDir === 'fwd' && predObj.quality === 'wrong') pass = o.fwdWrong;
+      else if (STATE.simDir === 'rev' && predObj.quality === 'exact') pass = o.revExact;
+      if (pass) matches.push(o);
+      return { opt: o, pass: pass };
+    });
+
+    var verdictHtml = '';
+    if (STATE.simTested) {
+      if (STATE.simDir === 'fwd' && predObj.quality === 'exact' && matches.length === 1) {
+        STATE.simCompletedCases[c.id] = true;
+        verdictHtml = '<div class="lf-feedback is-ok">✓ <span>دقيق. جملتك مضبوطة الاتجاه وضيّقة بما يكفي، فبقي خيار واحد فقط هو الصحيح.</span></div>';
+      } else if (STATE.simDir === 'rev') {
+        verdictHtml = '<div class="lf-feedback is-retry">! <span>الاتجاه معكوس؛ عكس الترتيب يجعلك تنجذب إلى الخيار المقلوب. ابدأ بالكلمة الأولى دائماً.</span></div>';
+      } else if (predObj.quality === 'broad') {
+        verdictHtml = '<div class="lf-feedback is-retry">! <span>الجملة واسعة فقبلت أكثر من خيار. أضف قيداً دقيقاً ليبقى خيار واحد فقط.</span></div>';
+      } else {
+        verdictHtml = '<div class="lf-feedback is-retry">! <span>هذه علاقة قريبة لا تطابق زوج السؤال بدقة. جرّب الرابط الأدق.</span></div>';
+      }
+    }
+
+    card.innerHTML =
+      headHtml(scr) +
+      '<div class="lf-main">' +
+      '<div class="lf-workspace">' +
+      '<div class="sim-tabs">' +
+      scr.cases.map(function (cs, i) {
+        return '<button type="button" class="sim-tab' + (i === STATE.simCaseIdx ? ' is-active' : '') + '" data-ci="' + i + '">' +
+          esc(cs.label) + (STATE.simCompletedCases[cs.id] ? ' ✓' : '') + '</button>';
+      }).join('') +
+      '</div>' +
+      '<div class="sim-layout">' +
+      '<div class="sim-builder">' +
+      '<div><div class="sim-group-label">١. اسحب أو المس اتجاه الجملة (' + esc(c.pairDisplay) + '):</div><div class="sim-pills">' +
+      c.directions.map(function (d) {
+        return '<button type="button" draggable="true" class="sim-pill' + (d.id === STATE.simDir ? ' is-selected' : '') + '" data-dir="' + d.id + '">' + esc(d.label) + '</button>';
+      }).join('') +
+      '</div></div>' +
+      '<div><div class="sim-group-label">٢. اسحب أو المس رابط العلاقة:</div><div class="sim-pills">' +
+      c.predicates.map(function (p) {
+        return '<button type="button" draggable="true" class="sim-pill' + (p.id === STATE.simPred ? ' is-selected' : '') + '" data-pred="' + p.id + '">' + esc(p.label) + '</button>';
+      }).join('') +
+      '</div></div>' +
+      '<div class="sim-tray" id="simTray" aria-label="منطقة تركيب جملة الربط">' +
+      '<span class="sim-slot">' + esc(slotFirst) + '</span>' +
+      '<span class="sim-slot is-pred">' + esc(cleanPred) + '</span>' +
+      '<span class="sim-slot">' + esc(slotSecond) + '</span>' +
+      handCueHtml() +
+      '</div>' +
+      '<div class="sim-drag-hint">يمكنك سحب أي بطاقة وإفلاتها في شريط الجملة، أو النقر عليها مباشرة.</div>' +
+      '<div><button type="button" class="lf-btn lf-btn-primary" id="simTestBtn">جرّب الجملة على الخيارات</button></div>' +
+      '</div>' +
+      '<div class="sim-results">' +
+      '<div class="sim-group-label">نتيجة اختبار جملتك على الخيارات الأربعة:</div>' +
+      '<div class="sim-opt-list">' +
+      rowsHtml.map(function (r) {
+        var cls = 'sim-opt-row';
+        var stText = 'بانتظار التجربة';
+        if (STATE.simTested) {
+          if (r.pass && matches.length === 1 && r.opt.role === 'ok') { cls += ' is-match'; stText = 'تصلح وحيدة ✓'; }
+          else if (r.pass) { cls += ' is-ambiguous'; stText = 'تصلح للجملة (!)'; }
+          else { cls += ' is-reject'; stText = 'تُستبعد'; }
+        }
+        return '<div class="' + cls + '"><span class="sim-opt-pair">' + esc(r.opt.pair) + '</span><span class="sim-opt-status">' + esc(stText) + '</span></div>';
+      }).join('') +
+      '</div>' +
+      verdictHtml +
+      '</div>' +
+      '</div>' +
+      '</div>' +
+      '</div>';
+
+    function selectDir(val) {
+      STATE.simDir = val;
+      STATE.simTested = false;
+      renderCurrentScreen(true);
+      animateRevealEl(document.getElementById('simTray'), { scale: 0.98, y: 0 });
+    }
+    function selectPred(val) {
+      STATE.simPred = val;
+      STATE.simTested = false;
+      renderCurrentScreen(true);
+      animateRevealEl(document.getElementById('simTray'), { scale: 0.98, y: 0 });
+    }
+
+    card.querySelectorAll('.sim-tab').forEach(function (b) {
+      b.addEventListener('click', function () {
+        STATE.simCaseIdx = Number(b.getAttribute('data-ci'));
+        STATE.simDir = 'fwd';
+        STATE.simPred = 'broad';
+        STATE.simTested = false;
         renderCurrentScreen(true);
       });
     });
-  }
 
-  function finalizeRecheckAndGoFinale() {
-    const qs = DATA.masteryQuestions;
-    const recovered = STATE.missedIds.filter((id) => STATE.recheckAnswers[id] && STATE.recheckAnswers[id].isCorrect).length;
-    const combined = STATE.initialScore + recovered;
-    const combinedPct = Math.round((combined / qs.length) * 100);
-    const passed = combinedPct >= DATA.meta.passThresholdPct;
-
-    STATE.finalStatus = passed ? 'mastered_after_remedial' : 'not_mastered';
-    telemetry.setFinalMasteryResult({
-      status: STATE.finalStatus,
-      initial_score: STATE.initialScore,
-      initial_total: qs.length,
-      pass_threshold_pct: DATA.meta.passThresholdPct,
-      remedial_completed: true,
-      recheck_passed: passed,
-      missed_objectives: passed ? [] : ['QD.V.527.O1', 'QD.V.527.O2']
-    });
-    goToScreenId('scr_finale');
-  }
-
-  function sendScormFinalReportOnce() {
-    if (STATE.scormReported) return;
-    STATE.scormReported = true;
-    if (global.SCORM && typeof global.SCORM.report === 'function') {
-      global.SCORM.report(global.SCORM.buildReport(telemetry.getSnapshot()));
-    }
-  }
-
-  function renderFinale() {
-    stopMasteryTimer();
-    sendScormFinalReportOnce();
-    headMeta.innerHTML = '';
-
-    const mastered = STATE.finalStatus === 'mastered_first_try' || STATE.finalStatus === 'mastered_after_remedial';
-    if (global.GuideSpark) {
-      global.GuideSpark.react(mastered ? 'mastery' : 'encourage', 4000);
-    }
-
-    if (STATE.showReviewInFinale) {
-      screenBody.innerHTML = `
-        <div class="review-list">
-          ${DATA.masteryQuestions
-            .map((q) => {
-              const right = q.options.find((o) => o.isCorrect);
-              return `
-                <div class="review-item">
-                  <strong>${toArabicDigits(q.num)}. ${q.stem} ← ${right.text}</strong>
-                  <div>${q.explanation}</div>
-                </div>
-              `;
-            })
-            .join('')}
-        </div>
-        <div class="remedial-pager">
-          <button type="button" class="btn btn-ghost" id="backFinaleBtn">العودة لشاشة الختام</button>
-        </div>
-      `;
-      $('backFinaleBtn').addEventListener('click', () => {
-        STATE.showReviewInFinale = false;
-        renderCurrentScreen(true);
+    // Click + Drag-and-drop wiring
+    card.querySelectorAll('[data-dir]').forEach(function (b) {
+      b.addEventListener('click', function () { selectDir(b.getAttribute('data-dir')); });
+      b.addEventListener('dragstart', function (e) {
+        if (e.dataTransfer) e.dataTransfer.setData('text/plain', 'dir:' + b.getAttribute('data-dir'));
       });
-      return;
+    });
+    card.querySelectorAll('[data-pred]').forEach(function (b) {
+      b.addEventListener('click', function () { selectPred(b.getAttribute('data-pred')); });
+      b.addEventListener('dragstart', function (e) {
+        if (e.dataTransfer) e.dataTransfer.setData('text/plain', 'pred:' + b.getAttribute('data-pred'));
+      });
+    });
+
+    var tray = card.querySelector('#simTray');
+    if (tray) {
+      tray.addEventListener('dragover', function (e) { e.preventDefault(); tray.classList.add('is-over'); });
+      tray.addEventListener('dragleave', function () { tray.classList.remove('is-over'); });
+      tray.addEventListener('drop', function (e) {
+        e.preventDefault();
+        tray.classList.remove('is-over');
+        var payload = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+        if (payload.indexOf('dir:') === 0) selectDir(payload.slice(4));
+        else if (payload.indexOf('pred:') === 0) selectPred(payload.slice(5));
+      });
     }
 
-    const starSvg = `<svg class="star-svg" viewBox="0 0 24 24" fill="#f1c40f" stroke="#b78a00" stroke-width="1.4" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+    card.querySelector('#simTestBtn').addEventListener('click', function () {
+      STATE.simTested = true;
+      var ok = STATE.simDir === 'fwd' && predObj.quality === 'exact';
+      telemetry.emit('sim_tested', { caseId: c.id, dir: STATE.simDir, pred: STATE.simPred, exact: ok });
+      renderCurrentScreen(true);
 
-    screenBody.innerHTML = `
-      <div class="center-panel">
-        ${mastered ? `<div class="stars-row" aria-label="إتقان الدرس">${starSvg}${starSvg}${starSvg}</div>` : ''}
-        <h2>${mastered ? 'أحسنت! أتقنت مهارة جملة الربط' : 'جهد طيّب! أنت على الطريق الصحيح'}</h2>
-        <p>${
-          mastered
-            ? 'طبّقت جملة الربط بالاتجاه الصحيح وضيّقتها عند تشابه الخيارات. حافظ على هذه العادة في كل سؤال تناظر لفظي.'
-            : 'أنهيت الدرس والمراجعة العلاجية بنجاح. راجع شرح الأسئلة أدناه ثم أعد التدريب مع معلمك لتثبيت مهارة التضييق والاتجاه.'
-        }</p>
-        <div class="footer-actions">
-          <button type="button" class="btn btn-primary" id="openReviewBtn">مراجعة شرح الأسئلة العشرين</button>
-          <button type="button" class="btn btn-ghost" id="restartLessonBtn">إعادة الدرس</button>
-        </div>
-      </div>
-    `;
+      var optRows = Array.from(document.querySelectorAll('.sim-opt-row'));
+      if (hasGsap() && optRows.length) {
+        trackTween(global.gsap.fromTo(optRows, { opacity: 0.4, x: 10 }, { opacity: 1, x: 0, duration: 0.3, stagger: 0.09, ease: 'power2.out', clearProps: 'transform' }));
+      }
+      if (ok) {
+        playClip(nextPraiseClip(), 'praise');
+      } else if (scr.hintClipId) {
+        playClip(scr.hintClipId, 'encourage');
+      }
+    });
 
-    $('openReviewBtn').addEventListener('click', () => {
-      STATE.showReviewInFinale = true;
+    return null;
+  }
+
+  /* ---- Practice MCQ & Opening Hook CCQ (with audio hints & varied praise) ---- */
+  function renderMcq(card, scr) {
+    var st = STATE.mcqState[scr.id] || { attempts: 0, solved: false, selectedId: null, feedback: '', isOk: false };
+    STATE.mcqState[scr.id] = st;
+    var opts = global.LessonKit ? global.LessonKit.order(scr.id, scr.options) : scr.options;
+
+    var promptBlock = scr.prompt.indexOf(':') > -1 && scr.prompt.length < 36
+      ? '<div class="pair-stem-box">' + esc(scr.prompt) + '</div>'
+      : '<p class="lf-prompt">' + esc(scr.prompt) + '</p>';
+
+    var fbHtml = st.feedback
+      ? '<div class="lf-feedback ' + (st.isOk ? 'is-ok' : 'is-retry') + '">' + (st.isOk ? '✓' : '!') + ' <span>' + esc(st.feedback) + '</span></div>'
+      : '';
+
+    card.innerHTML =
+      headHtml(scr) +
+      '<div class="lf-main">' +
+      promptBlock +
+      '<div class="lf-options">' +
+      opts.map(function (o, i) {
+        var cls = 'lf-option';
+        if (st.selectedId === o.id) cls += o.isCorrect ? ' is-correct' : ' is-wrong';
+        else if (st.solved && o.isCorrect) cls += ' is-correct';
+        else if (st.attempts >= 2 && o.isCorrect) cls += ' is-correct';
+        return '<button type="button" class="' + cls + '" data-oid="' + esc(o.id) + '"' + (st.solved ? ' disabled' : '') + '>' +
+          '<span class="opt-letter">' + ARABIC_LETTERS[i] + '</span>' +
+          '<span>' + esc(o.text) + '</span>' +
+          (i === 0 && !st.solved ? handCueHtml() : '') +
+          '</button>';
+      }).join('') +
+      '</div>' +
+      fbHtml +
+      '</div>';
+
+    card.querySelectorAll('.lf-option').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (st.solved) return;
+        var oid = btn.getAttribute('data-oid');
+        var picked = scr.options.find(function (x) { return x.id === oid; });
+        if (!picked) return;
+        st.selectedId = oid;
+        st.attempts += 1;
+        if (picked.isCorrect) {
+          st.solved = true;
+          st.isOk = true;
+          st.feedback = picked.feedback || 'إجابة صحيحة.';
+          if (scr.objective) telemetry.recordItem(scr.objective, st.attempts === 1, { screen: scr.id, attempts: st.attempts });
+          renderCurrentScreen(true);
+          animateRightWrong(document.querySelector('[data-oid="' + oid + '"]'), true);
+          playClip(nextPraiseClip(), 'praise');
+        } else {
+          st.isOk = false;
+          st.feedback = picked.hint || 'جرّب صياغة جملة الربط بالاتجاه الصحيح.';
+          if (st.attempts >= 2 && scr.objective) {
+            telemetry.recordItem(scr.objective, false, { screen: scr.id, attempts: st.attempts });
+          }
+          renderCurrentScreen(true);
+          animateRightWrong(document.querySelector('[data-oid="' + oid + '"]'), false);
+          if (scr.hintClipId) playClip(scr.hintClipId, 'encourage');
+          else if (global.NoroAdult) global.NoroAdult.cueMentor('encourage', 1500);
+        }
+        updateTeacherDrawer();
+      });
+    });
+
+    return null;
+  }
+
+  function renderValues(card, scr) {
+    card.innerHTML =
+      headHtml(scr) +
+      '<div class="lf-main">' +
+      '<p class="lf-quote" data-stage="quote">' + esc(scr.quote) + '</p>' +
+      '<div class="recap-chips">' +
+      scr.recapPoints.map(function (p, i) { return '<div class="recap-chip" data-stage="rc-' + i + '">' + esc(p) + '</div>'; }).join('') +
+      '</div>' +
+      '<div><button type="button" class="lf-btn lf-btn-primary" id="commitValBtn">' +
+      (STATE.valuesCommitted ? 'تم التأكيد — انتقل إلى فحص الإتقان ✓' : esc(scr.commitLabel)) + ' ' + handCueHtml() +
+      '</button></div>' +
+      '</div>';
+
+    card.querySelector('#commitValBtn').addEventListener('click', function () {
+      if (!STATE.valuesCommitted) {
+        STATE.valuesCommitted = true;
+        telemetry.recordAffective('A1', 'committed_before_mastery');
+        // Contact 2 — SCORM Save Point before entering Mastery Check
+        if (global.SCORM && !global.SCORM.done()) {
+          global.SCORM.saveProgress({ idx: STATE.idx + 1, valuesCommitted: true }, 'scr_mastery_check');
+        }
+        updateTeacherDrawer();
+      }
+      goNext();
+    });
+
+    var stageEls = card.querySelectorAll('[data-stage]');
+    if (hasGsap()) global.gsap.set(stageEls, { opacity: 0, y: 12 });
+    return [
+      { at: 0.2, run: function () { animateRevealEl(card.querySelector('[data-stage="quote"]')); } },
+      { at: 1.6, run: function () { animateRevealEl(card.querySelector('[data-stage="rc-0"]')); } },
+      { at: 3.0, run: function () { animateRevealEl(card.querySelector('[data-stage="rc-1"]')); } },
+      { at: 4.4, run: function () { animateRevealEl(card.querySelector('[data-stage="rc-2"]')); } },
+      { at: 5.8, run: function () { animateRevealEl(card.querySelector('[data-stage="rc-3"]')); } }
+    ];
+  }
+
+  function renderMasteryCheck(card, scr) {
+    var m = STATE.mastery;
+    var q = scr.questions[m.qIdx];
+    if (!q) {
+      finishInitialMastery(scr);
+      return null;
+    }
+
+    var opts = global.LessonKit ? global.LessonKit.order('mast_' + q.num, q.options) : q.options;
+    var answered = m.answers[q.num];
+    var doneCount = Object.keys(m.answers).length;
+    var slots = global.LessonKit ? global.LessonKit.slotsHtml(doneCount, scr.questions.length, 'تقدم فحص الإتقان') : '';
+
+    card.innerHTML =
+      headHtml(scr, 'is-check') +
+      '<div class="lf-main">' +
+      '<div class="mastery-top-bar">' +
+      slots +
+      '<span class="mastery-meta">الوقت الاسترشادي: ١٢ دقيقة · محاولة واحدة لكل سؤال</span>' +
+      '</div>' +
+      '<div class="pair-stem-box">' + esc(q.prompt) + '</div>' +
+      '<div class="lf-options">' +
+      opts.map(function (o, i) {
+        var cls = 'lf-option';
+        if (answered && answered.optId === o.id) cls += ' is-selected';
+        return '<button type="button" class="' + cls + '" data-oid="' + esc(o.id) + '"' + (answered ? ' disabled' : '') + '>' +
+          '<span class="opt-letter">' + ARABIC_LETTERS[i] + '</span>' +
+          '<span>' + esc(o.text) + '</span>' +
+          (i === 0 && m.qIdx === 0 ? handCueHtml() : '') +
+          '</button>';
+      }).join('') +
+      '</div>' +
+      '</div>';
+
+    card.querySelectorAll('.lf-option').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (m.answers[q.num]) return;
+        var oid = btn.getAttribute('data-oid');
+        var picked = q.options.find(function (x) { return x.id === oid; });
+        if (!picked) return;
+        m.answers[q.num] = {
+          optId: oid,
+          isCorrect: Boolean(picked.isCorrect),
+          objective: q.objective
+        };
+        telemetry.recordItem(q.objective, Boolean(picked.isCorrect), { mastery_q: q.num, slot: q.slot });
+        updateTeacherDrawer();
+
+        if (m.qIdx + 1 < scr.questions.length) {
+          m.qIdx += 1;
+          renderCurrentScreen(true);
+        } else {
+          finishInitialMastery(scr);
+        }
+      });
+    });
+
+    return null;
+  }
+
+  function finishInitialMastery(scr) {
+    var m = STATE.mastery;
+    var correct = 0;
+    var missed = [];
+    scr.questions.forEach(function (q) {
+      var ans = m.answers[q.num];
+      if (ans && ans.isCorrect) correct += 1;
+      else missed.push(q.num);
+    });
+    m.initialDone = true;
+    m.initialScore = correct;
+    m.initialTotal = scr.questions.length;
+    m.missedNums = missed;
+
+    var pct = Math.round((100 * correct) / m.initialTotal);
+    if (pct >= (scr.passPct || 60)) {
+      m.finalStatus = 'mastered_first_try';
+      telemetry.setFinalMastery({
+        status: m.finalStatus,
+        initial_score: m.initialScore,
+        initial_total: m.initialTotal,
+        pass_pct: scr.passPct || 60
+      });
+      STATE.idx = screenList().findIndex(function (s) { return s.id === 'scr_summary'; });
+    } else {
+      STATE.idx = screenList().findIndex(function (s) { return s.id === 'scr_mastery_remedial'; });
+    }
+    renderCurrentScreen();
+    updateTeacherDrawer();
+  }
+
+  function renderRemedial(card, scr) {
+    var m = STATE.mastery;
+    var masteryScr = DATA.screens.find(function (s) { return s.id === 'scr_mastery_check'; });
+    var missedQs = masteryScr.questions.filter(function (q) { return m.missedNums.indexOf(q.num) !== -1; });
+
+    if (m.recheckActive) {
+      var rq = missedQs[m.recheckIdx];
+      if (!rq) {
+        var recovered = missedQs.filter(function (q) { return m.recheckAnswers[q.num] && m.recheckAnswers[q.num].isCorrect; }).length;
+        var totalAfter = m.initialScore + recovered;
+        var pctAfter = Math.round((100 * totalAfter) / m.initialTotal);
+        m.finalStatus = pctAfter >= (masteryScr.passPct || 60) ? 'mastered_after_remedial' : 'not_mastered';
+        telemetry.setFinalMastery({
+          status: m.finalStatus,
+          initial_score: m.initialScore,
+          initial_total: m.initialTotal,
+          after_remedial_score: totalAfter,
+          pass_pct: masteryScr.passPct || 60
+        });
+        STATE.idx = screenList().findIndex(function (s) { return s.id === 'scr_summary'; });
+        renderCurrentScreen();
+        updateTeacherDrawer();
+        return null;
+      }
+      var opts = global.LessonKit ? global.LessonKit.order('recheck_' + rq.num, rq.options) : rq.options;
+      var slots = global.LessonKit ? global.LessonKit.slotsHtml(m.recheckIdx, missedQs.length, 'تقدم المراجعة') : '';
+      card.innerHTML =
+        headHtml(scr, 'is-support') +
+        '<div class="lf-main">' +
+        slots +
+        '<div class="pair-stem-box">' + esc(rq.prompt) + '</div>' +
+        '<div class="lf-options">' +
+        opts.map(function (o, i) {
+          return '<button type="button" class="lf-option" data-oid="' + esc(o.id) + '">' +
+            '<span class="opt-letter">' + ARABIC_LETTERS[i] + '</span><span>' + esc(o.text) + '</span></button>';
+        }).join('') +
+        '</div></div>';
+
+      card.querySelectorAll('.lf-option').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var oid = btn.getAttribute('data-oid');
+          var picked = rq.options.find(function (x) { return x.id === oid; });
+          m.recheckAnswers[rq.num] = { optId: oid, isCorrect: Boolean(picked && picked.isCorrect) };
+          m.recheckIdx += 1;
+          renderCurrentScreen(true);
+        });
+      });
+      return null;
+    }
+
+    var preview = missedQs.slice(0, 4);
+    card.innerHTML =
+      headHtml(scr, 'is-support') +
+      '<div class="lf-main">' +
+      '<div class="remedial-list">' +
+      preview.map(function (q) {
+        return '<div class="rem-item"><strong>' + esc(q.prompt) + '</strong><p>' + esc(q.explanation) + '</p></div>';
+      }).join('') +
+      '</div>' +
+      '<div><button type="button" class="lf-btn lf-btn-primary" id="startRecheckBtn">أعد التحقق من الأسئلة الفائتة ' + handCueHtml() + '</button></div>' +
+      '</div>';
+
+    card.querySelector('#startRecheckBtn').addEventListener('click', function () {
+      m.recheckActive = true;
+      m.recheckIdx = 0;
       renderCurrentScreen(true);
     });
-    $('restartLessonBtn').addEventListener('click', () => {
-      global.location.reload();
-    });
+    return null;
   }
 
-  // ---------- Main Render Loop ----------
-  function renderCurrentScreen(skipAudio) {
-    const scr = currentScreen();
-    if (!scr) return;
+  function renderSummary(card, scr) {
+    var m = STATE.mastery;
+    var mastered = m.finalStatus === 'mastered_first_try' || m.finalStatus === 'mastered_after_remedial';
 
-    screenCard.dataset.screenId = scr.id;
-    setPathTheme(scr.pathType);
-    updateMissionMap(scr.phase);
-
-    stageBadge.textContent = scr.badge;
-    screenTitle.textContent = scr.title;
-    taskLine.textContent = scr.cue || '';
-    taskLine.hidden = !scr.cue;
-    slideNoEl.textContent = toArabicDigits(scr.slideNo);
-
-    // Mount official GuideSpark v2.0 (Noro) in #guideReplayBtn
-    const guideBtn = $('guideReplayBtn');
-    if (global.GuideSpark && guideBtn) {
-      global.GuideSpark.attachHome(guideBtn);
+    // Contact 3 — Send SCORM 1.2 final report ONCE at lesson end
+    if (!STATE.scormReported && m.initialDone && global.SCORM) {
+      STATE.scormReported = true;
+      global.SCORM.report(global.SCORM.buildReport(telemetry.getSnapshot()));
+      updateTeacherDrawer();
     }
 
+    var starsHtml = mastered
+      ? '<div class="summary-stars" aria-label="إتقان متحقق">' +
+        '<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9"/></svg>' +
+        '<svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9"/></svg>' +
+        '<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9"/></svg>' +
+        '</div>'
+      : '';
+
+    var bannerText = mastered
+      ? 'أتممت فحص الإتقان بنجاح وأتقنت مهارة جملة الربط.'
+      : 'أنهيت المحاولة بجهد واضح؛ مراجعة الشروح ستساعدك على ترسيخ الاتجاه والتضييق في المرة القادمة.';
+
+    var masteryScr = DATA.screens.find(function (s) { return s.id === 'scr_mastery_check'; });
+    var reviewHtml = '';
+    if (STATE.showReview && masteryScr) {
+      reviewHtml = '<div class="review-grid">' +
+        masteryScr.questions.map(function (q) {
+          var ans = m.answers[q.num];
+          var ok = ans && ans.isCorrect;
+          var rightOpt = q.options.find(function (o) { return o.isCorrect; });
+          return '<div class="rev-card ' + (ok ? 'is-ok' : 'is-miss') + '">' +
+            '<strong>' + toArNum(q.num) + '. ' + esc(q.prompt) + ' ← ' + esc(rightOpt.text) + '</strong>' +
+            '<span>' + esc(q.explanation) + '</span>' +
+            '</div>';
+        }).join('') +
+        '</div>';
+    }
+
+    card.innerHTML =
+      '<div class="lf-main">' +
+      '<div class="lf-ribbon" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="lf-head-row" style="justify-content:center;">' +
+      '<div class="lf-head-meta" style="align-items:center;">' +
+      '<span class="lf-tag">' + esc(scr.tag) + '</span>' +
+      '<h2 class="lf-title">' + esc(scr.title) + '</h2>' +
+      '</div>' +
+      '<div class="lf-noro-slot"></div>' +
+      '</div>' +
+      starsHtml +
+      '<div class="summary-status-banner ' + (mastered ? 'is-passed' : 'is-encourage') + '">' + esc(bannerText) + '</div>' +
+      (STATE.showReview ? reviewHtml :
+        '<ul class="lf-recap">' + scr.recap.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>') +
+      '<div class="summary-actions">' +
+      '<button type="button" class="lf-btn lf-btn-primary" id="toggleReviewBtn">' +
+      (STATE.showReview ? 'إخفاء الشروح' : 'مراجعة شروح الأسئلة العشرين') + ' ' + handCueHtml() +
+      '</button>' +
+      '</div>' +
+      '</div>';
+
+    card.querySelector('#toggleReviewBtn').addEventListener('click', function () {
+      STATE.showReview = !STATE.showReview;
+      renderCurrentScreen(true);
+    });
+
+    return null;
+  }
+
+  /* ---------------- Main Render Cycle ---------------- */
+  function updateChrome(scr) {
+    var list = screenList();
+    var total = list.length;
+    var pct = Math.round(((STATE.idx + 1) / total) * 100);
+    var prog = document.getElementById('lfProgress');
+    if (prog) prog.style.setProperty('--lf-progress', pct + '%');
+
+    var slideNo = document.getElementById('slideNo');
+    if (slideNo) slideNo.textContent = toArNum(STATE.idx + 1) + ' / ' + toArNum(total);
+
+    var stageLabel = document.getElementById('stageLabel');
+    if (stageLabel) stageLabel.textContent = scr.stage || '';
+
+    var prevBtn = document.getElementById('prevBtn');
+    var nextBtn = document.getElementById('nextBtn');
+    if (prevBtn) {
+      prevBtn.disabled = STATE.idx === 0 || scr.id === 'scr_mastery_check' || scr.id === 'scr_mastery_remedial';
+    }
+    if (nextBtn) {
+      var hideNext = scr.id === 'scr_cover' || scr.id === 'scr_mastery_check' || scr.id === 'scr_mastery_remedial' || scr.id === 'scr_summary';
+      nextBtn.style.visibility = hideNext ? 'hidden' : 'visible';
+      var needsMcq = scr.type === 'mcq' && !(STATE.mcqState[scr.id] && STATE.mcqState[scr.id].solved);
+      nextBtn.disabled = needsMcq;
+    }
+  }
+
+  function renderCurrentScreen(silentRerender) {
+    clearMotionAndTimers();
+    if (!silentRerender) stopAudio(false);
+
+    var scr = currentScreen();
+    var card = document.getElementById('screenCard');
+    var body = document.getElementById('lfBody');
+    if (!card || !scr) return;
+
+    card.dataset.screenId = scr.id;
+    if (global.LessonFrame) {
+      global.LessonFrame.apply(card, global.LessonFrame.templateFor(scr.type, scr.template), { animate: !silentRerender });
+    }
+
+    var cues = null;
     switch (scr.type) {
-      case 'hook_cards': renderHookCards(scr); break;
-      case 'worked_direction': renderWorkedDirection(scr); break;
-      case 'worked_narrowing': renderWorkedNarrowing(scr); break;
-      case 'bridge_explorer': renderBridgeExplorer(scr); break;
-      case 'errors_clinic': renderErrorsClinic(scr); break;
-      case 'practice_mcq': renderPracticeMcq(scr); break;
-      case 'distractor_match': renderDistractorMatch(scr); break;
-      case 'values_recall': renderValuesRecall(scr); break;
-      case 'mastery_intro': renderMasteryIntro(scr); break;
-      case 'mastery_runner': renderMasteryRunner(scr); break;
-      case 'mastery_gate': renderMasteryGate(scr); break;
-      case 'mastery_remedial': renderMasteryRemedial(scr); break;
-      case 'mastery_recheck': renderMasteryRecheck(scr); break;
-      case 'finale': renderFinale(scr); break;
+      case 'hero': cues = renderCover(card, scr); break;
+      case 'focus': cues = renderFocus(card, scr); break;
+      case 'concept': cues = renderConcept(card, scr); break;
+      case 'scene': cues = renderScene(card, scr); break;
+      case 'bridge_sim': cues = renderBridgeSim(card, scr); break;
+      case 'mcq': cues = renderMcq(card, scr); break;
+      case 'value': cues = renderValues(card, scr); break;
+      case 'mastery_check': cues = renderMasteryCheck(card, scr); break;
+      case 'mastery_remedial': cues = renderRemedial(card, scr); break;
+      case 'finale': cues = renderSummary(card, scr); break;
+      default: cues = renderFocus(card, scr);
     }
 
-    if (global.LessonKit) global.LessonKit.placeTaskLine(screenCard);
-    updateNavButtons(scr);
-    if (!skipAudio) {
-      animateScreenEntrance();
-      playGuideClip(scr.guideAudio, scr.guideForm);
+    attachHeaderNoro(card, scr);
+    updateChrome(scr);
+    if (global.LessonFrame && global.LessonFrame.autoFit) {
+      global.LessonFrame.autoFit(body);
     }
-    renderTeacherDrawer();
+
+    if (!silentRerender) {
+      animateScreenEntrance(card);
+      var overrideForm = null;
+      if (scr.type === 'finale') {
+        var m = STATE.mastery;
+        var mastered = m.finalStatus === 'mastered_first_try' || m.finalStatus === 'mastered_after_remedial';
+        overrideForm = mastered ? 'mastery' : 'encourage';
+      }
+      playGuideClip(scr, cues, overrideForm);
+    } else if (cues) {
+      // On in-screen re-renders, reveal staged elements immediately
+      cues.forEach(function (c) { c.run(true); });
+    }
   }
 
-  // ---------- Teacher Drawer (?teacher=1) ----------
-  function renderTeacherDrawer() {
-    if (teacherDrawer.hidden) return;
-    const snap = telemetry.getSnapshot();
-    const fm = snap.final_mastery_report;
-    const bandLabel = (obj) => {
-      if (obj.type === 'affective') {
-        return obj.status === 'internalized'
-          ? '<span class="band-pill band-green">أُنجِز</span>'
-          : '<span class="band-pill band-grey">لم يُحاوَل</span>';
+  function goNext() {
+    var list = screenList();
+    if (STATE.idx + 1 < list.length) {
+      STATE.idx += 1;
+      if (list[STATE.idx].id === 'scr_mastery_remedial' && STATE.mastery.finalStatus === 'mastered_first_try') {
+        STATE.idx += 1;
       }
-      if (!obj.items_completed) return '<span class="band-pill band-grey">لم يُحاوَل</span>';
-      if (obj.mastery_pct >= 85) return `<span class="band-pill band-green">متحقّق (${obj.mastery_pct}%)</span>`;
-      if (obj.mastery_pct >= 45) return `<span class="band-pill band-amber">قيد التطوّر (${obj.mastery_pct}%)</span>`;
-      return `<span class="band-pill band-red">يحتاج إلى دعم (${obj.mastery_pct}%)</span>`;
-    };
+      renderCurrentScreen(false);
+    }
+  }
 
-    const sortedObjs = snap.objectives.slice().sort((a, b) => {
-      const aGreen = (a.type === 'affective' && a.status === 'internalized') || a.mastery_pct >= 85;
-      const bGreen = (b.type === 'affective' && b.status === 'internalized') || b.mastery_pct >= 85;
-      return Number(aGreen) - Number(bGreen);
+  function goPrev() {
+    if (STATE.idx > 0) {
+      STATE.idx -= 1;
+      renderCurrentScreen(false);
+    }
+  }
+
+  /* ---------------- Teacher Telemetry Drawer ---------------- */
+  function updateTeacherDrawer() {
+    var countEl = document.getElementById('evtCount');
+    if (countEl) countEl.textContent = String(telemetry.getEventCount());
+
+    var drawer = document.getElementById('teacherDrawer');
+    if (!drawer || drawer.hidden) return;
+
+    var snap = telemetry.getSnapshot();
+    var m = STATE.mastery;
+    var pct = m.initialDone ? Math.round((100 * m.initialScore) / m.initialTotal) : '—';
+    var scormPreview = global.SCORM ? global.SCORM.buildReport(snap) : {};
+
+    var body = document.getElementById('tdBody');
+    if (!body) return;
+    body.innerHTML =
+      '<div class="td-card"><h4>حالة الإتقان والنتيجة</h4>' +
+      '<p>النسبة الأولية: <strong>' + esc(String(pct)) + (pct !== '—' ? '%' : '') + '</strong> (' + m.initialScore + ' / ' + m.initialTotal + ')</p>' +
+      '<p>الحالة النهائية: <strong>' + esc(m.finalStatus || 'قيد التنفيذ') + '</strong></p>' +
+      '<p>جسر SCORM: <strong>' + (global.SCORM && global.SCORM.done() ? 'تم الإرسال' : 'جاهز') + '</strong></p>' +
+      '</div>' +
+      '<div class="td-card"><h4>تغطية الأهداف</h4>' +
+      DATA.objectives.map(function (o) {
+        var st = snap.objectives[o.code] || { right: 0, total: 0 };
+        return '<p><strong>' + esc(o.code) + '</strong>: ' + st.right + ' / ' + st.total + '</p>';
+      }).join('') +
+      '</div>' +
+      '<div class="td-card"><h4>ملخص SCORM (cmi.suspend_data)</h4>' +
+      '<pre class="td-json">' + esc(JSON.stringify(scormPreview, null, 2)) + '</pre>' +
+      '</div>';
+  }
+
+  /* ---------------- Bootstrap ---------------- */
+  function init() {
+    var shell = document.getElementById('lessonShell');
+    if (global.LessonFrame && shell) {
+      global.LessonFrame.mount(shell, { canvas: { w: 1366, h: 768 } });
+    }
+
+    // Contact 1 — SCORM 1.2 session start & resume check
+    if (global.SCORM) {
+      global.SCORM.start();
+      var saved = global.SCORM.resumeState();
+      if (saved && typeof saved.idx === 'number' && saved.idx >= 0 && saved.idx < DATA.screenOrder.length) {
+        STATE.idx = saved.idx;
+        STATE.valuesCommitted = Boolean(saved.valuesCommitted);
+      }
+      global.addEventListener('beforeunload', function () {
+        global.SCORM.finish();
+      });
+    }
+
+    var prevBtn = document.getElementById('prevBtn');
+    var nextBtn = document.getElementById('nextBtn');
+    if (prevBtn) prevBtn.addEventListener('click', goPrev);
+    if (nextBtn) nextBtn.addEventListener('click', goNext);
+
+    var soundBtn = document.getElementById('soundBtn');
+    if (soundBtn) {
+      soundBtn.addEventListener('click', function () {
+        STATE.soundOn = !STATE.soundOn;
+        soundBtn.setAttribute('aria-pressed', String(STATE.soundOn));
+        soundBtn.textContent = STATE.soundOn ? 'الصوت: مفعل' : 'الصوت: صامت';
+        if (!STATE.soundOn) stopAudio(false);
+      });
+    }
+
+    var teacherBtn = document.getElementById('teacherBtn');
+    var drawer = document.getElementById('teacherDrawer');
+    var closeBtn = document.getElementById('closeDrawerBtn');
+    if (teacherBtn) {
+      if (STATE.teacherMode) teacherBtn.hidden = false;
+      teacherBtn.addEventListener('click', function () {
+        if (!drawer) return;
+        drawer.hidden = !drawer.hidden;
+        updateTeacherDrawer();
+      });
+    }
+    if (closeBtn && drawer) {
+      closeBtn.addEventListener('click', function () { drawer.hidden = true; });
+    }
+
+    global.addEventListener('keydown', function (e) {
+      if (e.altKey && (e.key === 't' || e.key === 'T')) {
+        if (teacherBtn) teacherBtn.hidden = false;
+        if (drawer) { drawer.hidden = !drawer.hidden; updateTeacherDrawer(); }
+      }
     });
 
-    teacherDrawerBody.innerHTML = `
-      <div class="td-card">
-        <strong>حالة الإتقان النهائي:</strong>
-        <div>${fm ? `${fm.status} — المحاولة الأولى: ${fm.initial_score} / ${fm.initial_total}` : 'لم يُستكمل فحص الإتقان بعد'}</div>
-      </div>
-      <div class="td-card">
-        <strong>الأهداف التعليمية (تظهر الأهداف غير المتحققة أولاً):</strong>
-        ${sortedObjs
-          .map(
-            (o) => `
-          <div style="margin-top:8px;padding-top:8px;border-top:1px solid #e5ebf5;">
-            <div><strong>${o.code}</strong> · ${o.title}</div>
-            <div style="margin-top:4px;">${bandLabel(o)}</div>
-          </div>`
-          )
-          .join('')}
-      </div>
-      <div class="td-card">
-        <strong>الأخطاء والمشتّتات المرصودة:</strong>
-        <div>${
-          Object.keys(snap.misconceptions).length
-            ? Object.entries(snap.misconceptions)
-                .map(([k, v]) => `${k}: ${v}`)
-                .join(' · ')
-            : 'لا توجد أخطاء مرصودة حتى الآن'
-        }</div>
-      </div>
-    `;
+    telemetry.emit('lesson_started', { lessonId: DATA.meta.id });
+    renderCurrentScreen(false);
+    updateTeacherDrawer();
   }
 
-  // ---------- Event Wiring ----------
-  prevBtn.addEventListener('click', () => {
-    if (STATE.cursor > 0) {
-      stopAllAudio();
-      STATE.cursor -= 1;
-      renderCurrentScreen();
-    }
-  });
-
-  nextBtn.addEventListener('click', () => {
-    const scr = currentScreen();
-    if (!canAdvance(scr)) return;
-    stopAllAudio();
-    if (scr.type === 'mastery_recheck') {
-      finalizeRecheckAndGoFinale();
-      return;
-    }
-    if (STATE.cursor < STATE.queue.length - 1) {
-      STATE.cursor += 1;
-      renderCurrentScreen();
-    }
-  });
-
-  $('guideReplayBtn').addEventListener('click', () => {
-    unlockAudio();
-    const scr = currentScreen();
-    if (scr) playGuideClip(scr.guideAudio, scr.guideForm);
-  });
-
-  soundBtn.addEventListener('click', () => {
-    STATE.soundOn = !STATE.soundOn;
-    soundBtn.setAttribute('aria-pressed', String(STATE.soundOn));
-    soundBtn.textContent = STATE.soundOn ? 'الصوت: يعمل' : 'الصوت: صامت';
-    if (!STATE.soundOn) stopAllAudio();
-  });
-
-  fsBtn.addEventListener('click', () => {
-    try {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
-    } catch (e) {}
-  });
-
-  replayIntroBtn.addEventListener('click', () => {
-    stopAllAudio();
-    introF.classList.remove('hidden-intro');
-    introF.hidden = false;
-    try { introF.contentWindow.postMessage({ ajyalIntroCmd: 'replay' }, '*'); } catch (e) {}
-  });
-
-  // Intro iframe message bridge
-  global.addEventListener('message', (ev) => {
-    if (!ev || !ev.data) return;
-    if (ev.data.ajyalIntro === 'start') {
-      unlockAudio();
-      introF.classList.add('hidden-intro');
-      setTimeout(() => { introF.hidden = true; }, 340);
-      renderCurrentScreen();
-    }
-  });
-
-  // Unlock audio on first pointer interaction
-  document.addEventListener('pointerdown', unlockAudio, { once: true });
-
-  // Teacher mode (?teacher=1)
-  const params = new URLSearchParams(global.location.search);
-  if (params.get('teacher') === '1') {
-    teacherBtn.hidden = false;
-    teacherBtn.addEventListener('click', () => {
-      teacherDrawer.hidden = !teacherDrawer.hidden;
-      renderTeacherDrawer();
-    });
-    closeTeacherBtn.addEventListener('click', () => {
-      teacherDrawer.hidden = true;
-    });
-  }
-
-  // Student name from SCORM (fallback if standalone)
-  const scormName = global.SCORM && global.SCORM.name ? global.SCORM.name() : '';
-  if (scormName) {
-    studentGreetingEl.textContent = 'مرحباً، ' + scormName;
-  }
-
-  // Resume saved checkpoint if SCORM suspend_data exists and lesson is not already done
-  if (global.SCORM && global.SCORM.active && global.SCORM.active() && !global.SCORM.done()) {
-    try {
-      const saved = global.SCORM.loadProgress();
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.scores) telemetry.restoreItemScores(parsed.scores);
-        if (parsed.commitment) STATE.commitmentPicked = parsed.commitment;
-        if (parsed.at && STATE.queue.includes(parsed.at)) {
-          STATE.cursor = STATE.queue.indexOf(parsed.at);
-        }
-      }
-    } catch (e) {}
-  }
-
-  // Watch task lines via LessonKit
-  if (global.LessonKit) global.LessonKit.watchTaskLines(screenCard);
-
-  // Initial render behind intro
-  renderCurrentScreen(true);
-
-  // Official test hook ONLY behind ?test=1 (ARCHITECTURE §4.13)
-  if (/[?&]test=1\b/.test(global.location.search)) {
-    global.__T = { STATE, DATA, renderCurrentScreen, telemetry, PENDING_STUDIO_AUDIO };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
 })(window);
