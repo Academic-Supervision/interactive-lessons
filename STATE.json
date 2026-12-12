@@ -3,9 +3,9 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "last_updated": "2026-12-12",
-  "last_updated_by": "Claude",
+  "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {
     "rules": "subjects/README.md",
@@ -20,7 +20,24 @@
         "writing-workshop"
       ],
       "knowledge": "subjects/english/knowledge",
-      "theme": "subjects/english/theme/lesson-theme.css"
+      "theme": "subjects/english/theme/lesson-theme.css",
+      "courses": {
+        "ew5": {
+          "title": "English World 5, Grade 5",
+          "level": "A2"
+        },
+        "eg10": {
+          "title": "Egyptian first secondary (New Thanawya Amma), term 1",
+          "level": "B1 (assumed)",
+          "course_sheet": "subjects/english/knowledge/curriculum/eg10-term1.md",
+          "teacher_lens": "subjects/english/knowledge/standards/egyptian-secondary-english-expert.md",
+          "lesson_id_pattern": "eg10-u<unit>-l<lesson>-<strand>",
+          "briefs": [
+            "subjects/english/knowledge/curriculum/briefs/eg10-u1-l1-reading.md"
+          ],
+          "lessons": []
+        }
+      }
     },
     "arabic": {
       "path": "subjects/arabic",

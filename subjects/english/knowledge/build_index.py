@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 INDEX_PATH = ROOT / "index.json"
-CARD_DIRS = ["l1-arabic", "grammar", "mechanics", "prompts", "standards"]
+CARD_DIRS = ["l1-arabic", "grammar", "mechanics", "prompts", "standards", "curriculum"]
 
 
 def parse_frontmatter(text: str) -> tuple[dict, str]:
@@ -121,7 +121,7 @@ def search_cards(index: dict, query: str = "", category: str = "", cefr: str = "
 def main():
     parser = argparse.ArgumentParser(description="Build or query the ELT Pedagogy Knowledge Index.")
     parser.add_argument("--query", "-q", default="", help="Keyword or grammar topic to search")
-    parser.add_argument("--category", "-c", default="", help="Filter by category: l1-arabic, grammar, mechanics, prompts, standards")
+    parser.add_argument("--category", "-c", default="", help="Filter by category: l1-arabic, grammar, mechanics, prompts, standards, curriculum")
     parser.add_argument("--cefr", default="", help="Filter by CEFR level: A1, A2, B1, B2")
     args = parser.parse_args()
 

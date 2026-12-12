@@ -1,13 +1,14 @@
 {
   "schema_version": "1.0.0",
   "wave": "Wave 1 + Wave 2 (Full Mechanics & Prompt Banks)",
-  "card_count": 91,
+  "card_count": 93,
   "categories": {
     "l1-arabic": 1,
     "grammar": 30,
     "mechanics": 42,
     "prompts": 4,
-    "standards": 14
+    "standards": 15,
+    "curriculum": 1
   },
   "cards": [
     {
@@ -3030,6 +3031,57 @@
       ]
     },
     {
+      "id": "standard-egyptian-secondary-english-expert",
+      "title": "The English Language Expert — Egyptian Secondary (Thanawya Amma) Teacher Lens",
+      "category": "standards",
+      "path": "standards/egyptian-secondary-english-expert.md",
+      "topics": [
+        "egypt",
+        "thanawya-amma",
+        "secondary",
+        "eg10",
+        "teacher-persona",
+        "learning-outcomes",
+        "exam-style-mcq",
+        "distractors",
+        "diagnostic-remediation",
+        "argumentative-reasoning",
+        "socratic",
+        "translation",
+        "reading-skills"
+      ],
+      "cefr": [
+        "B1",
+        "B2"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "reading",
+        "vocabulary",
+        "grammar",
+        "writing",
+        "translation"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "English teacher project (claude.ai) — project instructions written by the school's English supervisor",
+        "english-language-expert skill (SKILL.md + references: teaching-and-analysis, assessment-design, diagnostic-feedback), Drive LMS output/skills"
+      ],
+      "summary": "The school's English teacher persona for Egyptian New Thanawya Amma courses (first course: EG10, first secondary), turned into lesson-building rules: outcome-led analysis, simplification and mind maps, exam-style context MCQs with smart distractors, root-cause diagnostic remediation, and argumentative (claim-evidence-reasoning) rationales — reconciled with PEDAGOGY.md.",
+      "sections": [
+        "1. Who the teacher is",
+        "2. The four functions, as lesson-building rules",
+        "3. Argumentative reasoning (الأسلوب الحجاجي)",
+        "4. Alignment and honesty",
+        "5. Socratic guidance on screen",
+        "6. Reconciliation with `PEDAGOGY.md`",
+        "7. Exam lens for EG10 (first secondary)"
+      ]
+    },
+    {
       "id": "standard-grammar-teaching-principles",
       "title": "Core Grammar Pedagogy & Rule-Writing Standards",
       "category": "standards",
@@ -3439,6 +3491,56 @@
       "sources": [],
       "summary": "",
       "sections": []
+    },
+    {
+      "id": "curriculum-eg10-term1",
+      "title": "EG10 — Egyptian First Secondary English, Term 1 (course sheet)",
+      "category": "curriculum",
+      "path": "curriculum/eg10-term1.md",
+      "topics": [
+        "egypt",
+        "eg10",
+        "first-secondary",
+        "thanawya-amma",
+        "course-map",
+        "units",
+        "lessons",
+        "exam-specification",
+        "reading-skills",
+        "egypts-heritage",
+        "old-man-and-the-sea"
+      ],
+      "cefr": [
+        "B1"
+      ],
+      "age_bands": [
+        "Teen (12-18)"
+      ],
+      "skills": [
+        "reading",
+        "listening",
+        "speaking",
+        "writing",
+        "grammar",
+        "vocabulary",
+        "translation",
+        "literature"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "English teacher project (claude.ai): claude/curriculum/_structure-g10-term1.md, summarised from the uploaded Student Book units (2 Oct 2026)",
+        "Bayan platform texts: Drive LMS/Bayan-media/English/4-eg_eng_texts.json (course 4 = first secondary); course map bayan-content/maps/4-eg_eng.json"
+      ],
+      "summary": "Course map for EG10 (Egyptian first secondary, term 1): six units of five Student Book lessons each, two reviews and the novel, the language and writing focus of each unit, the 2026-27 exam specification (no listening in the paper) and the named reading skills; where each lesson's source text lives.",
+      "sections": [
+        "1. Scope of term 1",
+        "2. Unit pattern (the same in all six)",
+        "3. Units",
+        "4. The novel — The Old Man and the Sea",
+        "5. Exam specification 2026–27",
+        "6. Where the sources are"
+      ]
     }
   ]
 }

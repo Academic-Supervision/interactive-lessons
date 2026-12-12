@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-12] | Model: Claude Code | Scope: English — EG10 course sheet, the English teacher lens, and the first build request
+- **Why:** the user asked for the school's *English teacher* (a separate Claude project for Egyptian New Thanawya Amma, with its own instructions and curriculum sources) to prepare a Gemini request for an interactive lesson on Lesson 1 of first secondary, and to connect that teacher with this repository's rules. The teacher's instructions and the course were not in the repository or its Drive copy.
+- **New `subjects/english/knowledge/standards/egyptian-secondary-english-expert.md`:** the teacher persona (outcome-led linguistic analysis, simplification and mind maps, exam-style context MCQs with smart distractors, root-cause diagnostic remediation, argumentative claim-evidence-reasoning) as lesson-building rules, with a table reconciling it with `PEDAGOGY.md` (one language per lesson; 4 options in mastery and exam-style items, A9's 3 in practice; hints per root cause; report bands).
+- **New category `curriculum/`** (`build_index.py` `CARD_DIRS`; `index.json` rebuilt): `eg10-term1.md`, the EG10 course sheet (six units × five Student Book lessons, reviews, the novel, unit language and writing skills, exam specification 2026–27 with no listening, named reading skills, where each lesson text lives on Drive). `curriculum/briefs/` holds single-lesson build requests and is not indexed.
+- **New `curriculum/briefs/eg10-u1-l1-reading.md`:** the Gemini request for Unit 1 Lesson 1 *Taking Pride in Our Beloved Egypt* (reading, SB p. 12): reading order, passage (Bayan text `U1.PRIDE`, to check against the Student Book), objectives, blocking words, flow, question standard; plan first, build only after «نفّذ». Waiting for the supervisor's review; not sent to Gemini.
+- **Subject sheet and STATE:** `subjects/english/README.md` lists both courses and an EG10 section; `STATE.json` 2.11.0 adds `subjects.english.courses` (`ew5`, `eg10`).
+- **Checks:** `STATE.json` parses; `build_index.py --query eg10` finds both new cards; no lesson or shared file changed.
+
 ## [2026-12-12] | Model: Claude Code | Scope: cleanup — superseded settings, rules and files removed so agents follow only the current policies
 - **Why:** the user asked to clear the old settings out of the repository and keep only the newest policies, after an outside build (lesson 527) used an older guide and layout. `main` still carried retired guide colours, another product's fonts and colours in the RTL rule, a shut-down TTS model, duplicate rules and skills, and an old lesson studio in the archive.
 - **Rules (`.agents/rules/`; non-negotiable rules, so this waits for the user's approval per protocol §4.4):**
