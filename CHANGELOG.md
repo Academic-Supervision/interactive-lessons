@@ -4,6 +4,24 @@
 
 ---
 
+## [2026-12-12] | Model: Claude Code | Scope: cleanup — superseded settings, rules and files removed so agents follow only the current policies
+- **Why:** the user asked to clear the old settings out of the repository and keep only the newest policies, after an outside build (lesson 527) used an older guide and layout. `main` still carried retired guide colours, another product's fonts and colours in the RTL rule, a shut-down TTS model, duplicate rules and skills, and an old lesson studio in the archive.
+- **Rules (`.agents/rules/`; non-negotiable rules, so this waits for the user's approval per protocol §4.4):**
+  - `arabic-rtl-direction.md` rewritten for HTML lessons only: `lang="ar" dir="rtl"` on `<html>`, isolating English and numbers, logical CSS, mirrored direction icons, checks. Removed the Word `.docx` XML and WeasyPrint sections (documents and reports are outside this repository) and the INT eLearning fonts and colours (Alexandria, IBM Plex Sans Arabic, `#0A2D5F`, `#1260B8`…), which contradicted the school identity and the Lesson Frame; type and colour now point to the Lesson Frame tokens and `school-identity.md`.
+  - `school-identity.md`: the Guide Spark section now gives Noro's colours from `guide-spark.css` v3.3.0 (`#40B4B4`, `#5EF2DF`, `#D4B46C`, `#184478`) instead of the v1 folded aqua sheet, which is marked retired; a line on lessons that use the Lesson Frame; title spelling `Al-Mawaheb`.
+  - `audio-tts-workflow.md`: AI Studio on `gemini-3.8-flash-tts` (the 2026-12-11 entry below, from the unmerged branch `claude/gemini-3.8-tts-rule`).
+- **Docs:** PEDAGOGY global guardrails had two *Global Writing Workshop Standard* lines; the older one without the hint-first ladder (decision 2026-12-10) is removed. ARCHITECTURE §4.9 notes that on a lesson with the Lesson Frame, §4.19 sets canvas, type scale and colours. README shared-copies row now follows the `SHARED` list (adds Noro's engine, the frame, the reading stage, the subject theme). AGENTS.md rule lines updated. ROADMAP: plan A is on `main`, the `video-explainer-main.zip` item is ticked (deleted in 8b95e25), "Guide Spark v1.1" → Noro v3.3. STATE 2.10.0: guide 3.3.0-noro, used in all three English lessons, design source `design/noro-character/`, shared files list adds `compa.scorm.js` and AjyalReader.
+- **Removed (no lesson or script uses them):** `assets/guide-spark/forms/*.svg` (v1 folded-sheet pictures); `design/legacy-guide-images/` (old guide picture and hand; lessons keep their own `res/assets/pointing_hand.png` fallback); `.agents/skills/game-development/2d-games/` and `web-games/` (byte-identical copies of the top-level skills; references now point to `2d-games` and `web-games`); from `archive/skill-imports/` the packs ROADMAP marks *not adopted* (master-instructional-design, mafs, awesome-rive, edu-role-play, scorm-again), the `teach` skill, and `scorm-3d-interactive-lesson-studio-skill.zip` (the 2026-12-01 lesson studio with its own 12-slide player, superseded by `lab-module-skill`). The adopted sources (UX Writing, ID Skills, Web Typography) stay.
+- **Left on purpose:** the reading and writing lessons still run without the Lesson Frame and with their own player, `sim-board`, `ajyal-reader` and the portal intro; the medallion rules inside `guide-spark.css` (switched off by its borderless override; shared code, not changed here); CHANGELOG history.
+- **Checks:** `python scripts/sync_shared.py --check` no drift; `STATE.json` parses.
+
+## [2026-12-11] | Model: Claude Code | Scope: audio-tts-workflow rule — Gemini 3.8 TTS in AI Studio
+- **Why:** the rule opened AI Studio on `gemini-2.5-flash-preview-tts`, which Google's Gemini API deprecations page lists as shut down on 2026-11-17 (replacement `gemini-3.8-flash-tts` or `gemini-3.8-flash-lite-tts`). Google Cloud also emailed retirement dates for the 2.5 TTS models on 2026-12-09.
+- **Change:** `.agents/rules/audio-tts-workflow.md` now opens `generate-speech?model=gemini-3.8-flash-tts`, says why, and asks for a by-ear check of `Sulafat` (British RP) on 3.8 before a full batch. The scripts (`narrate.py`, `openrouter_tts_runner.js`) were already on `gemini-3.8-flash-tts`; no code changed.
+- **Not verified here:** the AI Studio page itself was not opened from this session.
+
+---
+
 ## [2026-12-10] | Model: Claude Code | Scope: Lesson Frame — one calm visual identity for every screen (pilot)
 - **Why:** screens in a lesson had different sizes (cards from 538 to 744 px high at 1366×768) and no two looked alike; the user asked for a calm, attractive, professional identity that does not bore pupils, and for room to add templates later.
 - **New shared module `.agents/skills/lab-module-skill/assets/lesson-frame/` v1.0.0** (ARCHITECTURE §4.19, README there):
