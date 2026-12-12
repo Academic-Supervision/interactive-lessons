@@ -1516,17 +1516,15 @@
       global.LessonFrame.mount(shell, { canvas: { w: 1366, h: 768 } });
     }
 
-    // Contact 1 — SCORM 1.2 session start & resume check
-    if (global.SCORM) {
-      global.SCORM.start();
-      var saved = global.SCORM.resumeState();
+    // Contact 1 — resume from the SCORM 1.2 save point. The shared bridge (scorm.js v2.0.1) opens the LMS session
+    // when it loads and closes it on pagehide/beforeunload, so the player only reads the saved progress here.
+    if (global.SCORM && global.SCORM.loadProgress && !(global.SCORM.done && global.SCORM.done())) {
+      var saved = null;
+      try { saved = JSON.parse(global.SCORM.loadProgress() || 'null'); } catch (e) { saved = null; }
       if (saved && typeof saved.idx === 'number' && saved.idx >= 0 && saved.idx < DATA.screenOrder.length) {
         STATE.idx = saved.idx;
         STATE.valuesCommitted = Boolean(saved.valuesCommitted);
       }
-      global.addEventListener('beforeunload', function () {
-        global.SCORM.finish();
-      });
     }
 
     var prevBtn = document.getElementById('prevBtn');
