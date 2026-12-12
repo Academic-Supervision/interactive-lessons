@@ -28,7 +28,7 @@ You are working on a game development project. This skill teaches PRINCIPLES and
 
 | If the game targets... | Use Sub-Skill |
 |------------------------|---------------|
-| Web browsers (HTML5, WebGL, WebGPU) | `game-development/web-games` |
+| Web browsers (HTML5, WebGL, WebGPU) | `web-games` |
 | Mobile (iOS, Android) | `game-development/mobile-games` |
 | PC (Steam, Desktop) | `game-development/pc-games` |
 | VR/AR headsets | `game-development/vr-ar` |
@@ -37,7 +37,7 @@ You are working on a game development project. This skill teaches PRINCIPLES and
 
 | If the game is... | Use Sub-Skill |
 |-------------------|---------------|
-| 2D (sprites, tilemaps) | `game-development/2d-games` |
+| 2D (sprites, tilemaps) | `2d-games` |
 | 3D (meshes, shaders) | `game-development/3d-games` |
 
 ### Architecture / tooling
@@ -141,10 +141,10 @@ Profile CPU and GPU paths on target hardware before choosing an optimization; th
 ## Routing Examples
 
 ### “Browser 2D platformer”
-→ `game-development/engine-selection` → `game-development/web-games` → `game-development/2d-games` → `game-development/game-design`
+→ `game-development/engine-selection` → `web-games` → `2d-games` → `game-development/game-design`
 
 ### “UI-heavy web game with small arcade challenges”
-→ `game-development/engine-selection` (shell vs guest) → `game-development/web-games` → `game-development/2d-games` for guests only
+→ `game-development/engine-selection` (shell vs guest) → `web-games` → `2d-games` for guests only
 
 ### “Mobile puzzle”
 → `game-development/mobile-games` → `game-development/game-design`

@@ -12,7 +12,6 @@ Rules: `PEDAGOGY.md` A6–A7 · spec: `ARCHITECTURE.md` §4.12.
 | `guide-spark.js` | `res/js/guide-spark.js` | `window.GuideSpark` (v3.3.0-noro): bridge from the player to the sprite — forms → sprite states, praise rotation, home button, voice, dart, pointer handover, idle reminder |
 | `guide-spark.css` | `res/css/guide-spark.css` | home button, perch, pointer sizes, ripple, reduced motion; the borderless override at the end |
 | `vendor/compa.scorm.js` | `res/js/vendor/compa.scorm.js` | the Noro engine (`@bayan-edu/compa` v1.7.0) that defines `<luminous-sprite>` |
-| `forms/*.svg` | — | archive of the v1 folded-sheet pictures; not used by lessons |
 
 Never edit the copies inside a lesson. Edit here, then from the repository root:
 ```
