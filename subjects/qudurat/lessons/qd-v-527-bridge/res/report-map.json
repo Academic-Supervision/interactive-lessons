@@ -1,0 +1,64 @@
+{
+ "schema": 1,
+ "lesson_id": "QD.V.527.BRIDGE",
+ "title": "جملة الربط",
+ "lang": "ar",
+ "score": "first-try final check, 0-100; 100 + passed = mastered first try; under 100 + passed = mastered after extra practice",
+ "bands": [
+  {
+   "band": "achieved",
+   "colour": "green",
+   "min": 85,
+   "status": "passed",
+   "label": "متحقّق"
+  },
+  {
+   "band": "developing",
+   "colour": "amber",
+   "min": 45,
+   "status": "incomplete",
+   "label": "قيد التطوّر"
+  },
+  {
+   "band": "needs-support",
+   "colour": "red",
+   "min": 0,
+   "status": "failed",
+   "label": "يحتاج إلى دعم"
+  },
+  {
+   "band": "skipped",
+   "colour": "grey",
+   "status": "not attempted",
+   "label": "لم يُحاوَل"
+  },
+  {
+   "band": "done",
+   "colour": "green",
+   "status": "completed",
+   "label": "أُنجِز",
+   "for": "affective objectives (no score)"
+  }
+ ],
+ "order": "show objectives that are not green first",
+ "objectives": [
+  {
+   "id": "O1",
+   "full_id": "QD.V.527.O1",
+   "type": "skill",
+   "title": "صياغة جملة ربط دقيقة بالاتجاه الصحيح تبدأ بالكلمة الأولى"
+  },
+  {
+   "id": "O2",
+   "full_id": "QD.V.527.O2",
+   "type": "skill",
+   "title": "تضييق جملة الربط بإضافة قيد دقيق حين يصلح لها أكثر من خيار"
+  },
+  {
+   "id": "A1",
+   "full_id": "QD.V.527.A1",
+   "type": "affective",
+   "title": "الالتزام بصياغة جملة الربط قبل النظر في الخيارات وإدارة وقت السؤال بهدوء"
+  }
+ ]
+}

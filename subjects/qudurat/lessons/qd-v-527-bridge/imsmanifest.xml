@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="ajyal_qd_v_527_bridge" version="1.0" xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2" xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
+  <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>
+  <organizations default="org1"><organization identifier="org1"><title>القدرات العامة · الدرس 527: جملة الربط</title>
+    <item identifier="item1" identifierref="res1" isvisible="true"><title>القدرات العامة · الدرس 527: جملة الربط</title></item></organization></organizations>
+  <resources><resource identifier="res1" type="webcontent" adlcp:scormtype="sco" href="res/index.html">
+      <file href="res/css/guide-spark.css"/>
+      <file href="res/css/lesson-kit.css"/>
+      <file href="res/css/lesson.css"/>
+      <file href="res/fonts/Alexandria-Bold.ttf"/>
+      <file href="res/fonts/Alexandria-Medium.ttf"/>
+      <file href="res/fonts/Alexandria-Regular.ttf"/>
+      <file href="res/fonts/Alexandria-SemiBold.ttf"/>
+      <file href="res/fonts/IBMPlexSansArabic-Bold.ttf"/>
+      <file href="res/fonts/IBMPlexSansArabic-Medium.ttf"/>
+      <file href="res/fonts/IBMPlexSansArabic-Regular.ttf"/>
+      <file href="res/fonts/IBMPlexSansArabic-SemiBold.ttf"/>
+      <file href="res/index.html"/>
+      <file href="res/intro/intro.html"/>
+      <file href="res/js/guide-spark.js"/>
+      <file href="res/js/lesson-data.js"/>
+      <file href="res/js/lesson-kit.js"/>
+      <file href="res/js/lesson-player.js"/>
+      <file href="res/js/scorm.js"/>
+      <file href="res/js/telemetry.js"/>
+      <file href="res/js/vendor/gsap.min.js"/>
+      <file href="res/report-map.json"/>
+  </resource></resources>
+</manifest>

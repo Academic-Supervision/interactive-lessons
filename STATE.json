@@ -5,7 +5,7 @@
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
   "version": "2.10.0",
   "last_updated": "2026-12-12",
-  "last_updated_by": "Claude",
+  "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {
     "rules": "subjects/README.md",
@@ -29,6 +29,14 @@
         "arabic-writing"
       ],
       "theme": "subjects/arabic/theme/lesson-theme.css"
+    },
+    "qudurat": {
+      "path": "subjects/qudurat",
+      "lessons": [
+        "qd-v-527-bridge"
+      ],
+      "components": [],
+      "theme": "subjects/qudurat/theme/lesson-theme.css"
     }
   },
   "reference_lesson": {

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-age-group="teen">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>القدرات العامة · الدرس 527: جملة الربط</title>
+  <!-- SCORM 1.2 bridge v2 MUST load first (lab-module-skill INSTRUCTIONS §3.1) -->
+  <script src="js/scorm.js"></script>
+  <link rel="stylesheet" href="css/lesson.css" />
+  <link rel="stylesheet" href="css/guide-spark.css" />
+  <link rel="stylesheet" href="css/lesson-kit.css" />
+  <script>
+    window.INTRO = {
+      lang: 'ar',
+      subject: 'القدرات العامة · القسم اللفظي',
+      unit: 'التناظر اللفظي · المرحلة الثانوية',
+      kind: 'الدرس ٥٢٧',
+      title: 'جملة الربط',
+      subtitle: 'اصغ علاقة دقيقة بالاتجاه الصحيح، وضيّقها حين يصلح لها خياران.',
+      autoEnterAfterVideo: true
+    };
+  </script>
+</head>
+<body dir="rtl" class="theme-core">
+  <!-- Fullscreen Portal Intro Iframe -->
+  <iframe id="introF" src="intro/intro.html" title="بوابة بدء الدرس" allow="autoplay"></iframe>
+
+  <!-- Portrait Phone Rotate Prompt -->
+  <div id="rotatePrompt" class="rotate-prompt" aria-hidden="true">
+    <div class="rotate-card">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="6" y="3" width="12" height="18" rx="2.5" stroke="#0a1544" stroke-width="2"/>
+        <path d="M12 18h.01" stroke="#0a1544" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <h2>أدِر الشاشة أفقياً</h2>
+      <p>يعمل إطار الدرس بنسبة ١٦:٩ بأفضل وضوح في الوضع الأفقي.</p>
+    </div>
+  </div>
+
+  <!-- 16:9 Responsive Lesson Frame -->
+  <div class="stage-viewport">
+    <div class="lesson-frame" id="lessonFrame" role="application" aria-label="درس جملة الربط في التناظر اللفظي">
+      <!-- 4-Color Ajyal Ribbon -->
+      <div class="ajyal-ribbon" aria-hidden="true"></div>
+
+      <!-- Top Bar: Lesson identity + Mission Map + Controls -->
+      <header class="top-bar">
+        <div class="brand-group">
+          <span class="lesson-code">٥٢٧</span>
+          <div class="brand-text">
+            <span class="brand-subject">القدرات العامة · التناظر اللفظي</span>
+            <span class="brand-title">جملة الربط</span>
+          </div>
+        </div>
+
+        <nav class="mission-map" id="missionMap" aria-label="مراحل الدرس">
+          <div class="mmap-stop" data-phase="discover"><span class="mmap-dot"></span><span>استكشف</span></div>
+          <div class="mmap-stop" data-phase="practice"><span class="mmap-dot"></span><span>تدرّب</span></div>
+          <div class="mmap-stop" data-phase="hots"><span class="mmap-dot"></span><span>حلّل</span></div>
+          <div class="mmap-stop" data-phase="mastery"><span class="mmap-dot"></span><span>تحقّق</span></div>
+        </nav>
+
+        <div class="hud-group">
+          <button type="button" class="hud-btn" id="teacherBtn" hidden aria-label="تقرير المعلم">تقرير المعلم</button>
+          <button type="button" class="hud-btn" id="soundBtn" aria-pressed="true" title="تبديل المؤثرات الصوتية">الصوت: يعمل</button>
+          <button type="button" class="hud-btn" id="fsBtn" title="ملء الشاشة">ملء الشاشة</button>
+          <button type="button" class="hud-btn" id="replayIntroBtn" title="إعادة المقدمة">المقدمة</button>
+        </div>
+      </header>
+
+      <!-- Main Screen Card (Zero Scroll Inside 16:9 Frame) -->
+      <main class="screen-stage">
+        <article class="screen-card" id="screenCard" data-screen-id="">
+          <div class="screen-head" id="screenHead">
+            <div class="head-right">
+              <button type="button" id="guideReplayBtn" class="gs-home" aria-label="إعادة توجيه المرشد" title="إعادة توجيه المرشد"></button>
+              <span class="stage-badge badge-core" id="stageBadge">التمهيد</span>
+            </div>
+            <div class="head-left" id="headMeta"></div>
+          </div>
+
+          <h1 class="screen-title" id="screenTitle"></h1>
+          <div class="task-line" id="taskLine"></div>
+
+          <div class="screen-body" id="screenBody"></div>
+        </article>
+      </main>
+
+      <!-- Bottom Navigation Footer -->
+      <footer class="frame-footer">
+        <div class="footer-right">
+          <span class="slide-no" id="slideNo" aria-label="رقم الشريحة">١</span>
+          <span class="student-greeting" id="studentGreeting"></span>
+        </div>
+        <div class="footer-actions">
+          <button type="button" class="btn btn-ghost" id="prevBtn">السابق</button>
+          <button type="button" class="btn btn-primary" id="nextBtn">التالي</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Teacher Report Drawer (visible only with ?teacher=1) -->
+  <aside class="teacher-drawer" id="teacherDrawer" hidden aria-label="تقرير المعلم">
+    <div class="td-head">
+      <h2>تقرير المعلم — جملة الربط (٥٢٧)</h2>
+      <button type="button" class="btn btn-ghost" id="closeTeacherBtn">إغلاق</button>
+    </div>
+    <div class="td-body" id="teacherDrawerBody"></div>
+  </aside>
+
+  <!-- Scripts (exact repo order: GSAP -> GuideSpark -> LessonKit -> Telemetry -> Data -> Player) -->
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/guide-spark.js"></script>
+  <script src="js/lesson-kit.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/lesson-data.js"></script>
+  <script src="js/lesson-player.js"></script>
+</body>
+</html>

@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-12] | Model: Claude Code | Scope: New subject Qudurat + first lesson draft qd-v-527-bridge
+- **Why:** the user asked for Bayan lesson 527 «جملة الربط» (General Aptitude, verbal analogy) as an interactive lesson. Gemini (Neon) built it from the lesson's explanation and quiz and delivered a ZIP without writing to the repository; this entry saves it as delivered.
+- **New subject `subjects/qudurat/`** (subjects/README.md *Adding a subject*): sheet `README.md`, `lessons/`, `theme/lesson-theme.css` (English's five values as a placeholder until a colour is chosen), added to `SHARED` in `scripts/sync_shared.py` and to `STATE.json` `subjects`.
+- **Lesson `subjects/qudurat/lessons/qd-v-527-bridge/`** as delivered by Gemini: Arabic RTL, seven PEDAGOGY stages, the 20 quiz questions unchanged as the mastery check (12 ANA.BRIDGE, 8 ANA.REFINE), pass 60 %, 12 minutes; local Alexandria and IBM Plex Sans Arabic fonts; light SVG intro gate instead of `ajyal_portal.mp4`; 19 guide lines written, audio not recorded (`PENDING_STUDIO_AUDIO`).
+- **Verification (`lesson_check.py`, no browser):** SCORM bridge 34/34, package 21 files 0 problems, instructional 0. **Open:** 5 shared copies differ from their sources (Guide Spark v2.0.0 in the lesson vs v3.3.0 source; `scorm.js` and `lesson-kit` edited copies) — not synced yet, because Guide Spark v3.3.0 needs the Noro engine and may not fit this player; the lesson does not use the Lesson Frame; 16 `G5` (no recorded clips) and 15 `T3` (the rule's pattern looks for English imperatives, a false positive on Arabic task lines). Browser audits not run (Playwright not installed in the session).
+
 ## [2026-12-12] | Model: Claude Code | Scope: cleanup — superseded settings, rules and files removed so agents follow only the current policies
 - **Why:** the user asked to clear the old settings out of the repository and keep only the newest policies, after an outside build (lesson 527) used an older guide and layout. `main` still carried retired guide colours, another product's fonts and colours in the RTL rule, a shut-down TTS model, duplicate rules and skills, and an old lesson studio in the archive.
 - **Rules (`.agents/rules/`; non-negotiable rules, so this waits for the user's approval per protocol §4.4):**
