@@ -3,8 +3,8 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.11.0",
-  "last_updated": "2026-12-12",
+  "version": "2.12.0",
+  "last_updated": "2026-12-13",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {
@@ -14,7 +14,8 @@
       "lessons": [
         "ew5-u3-grammar",
         "ew5-u3-reading",
-        "ew5-u3-writing"
+        "ew5-u3-writing",
+        "eg10-u1-l1-reading"
       ],
       "components": [
         "writing-workshop"
@@ -35,7 +36,9 @@
           "briefs": [
             "subjects/english/knowledge/curriculum/briefs/eg10-u1-l1-reading.md"
           ],
-          "lessons": []
+          "lessons": [
+            "eg10-u1-l1-reading"
+          ]
         }
       }
     },
@@ -203,7 +206,8 @@
     "used_in": [
       "subjects/english/lessons/ew5-u3-grammar",
       "subjects/english/lessons/ew5-u3-reading",
-      "subjects/english/lessons/ew5-u3-writing"
+      "subjects/english/lessons/ew5-u3-writing",
+      "subjects/english/lessons/eg10-u1-l1-reading"
     ],
     "version": "3.3.0-noro",
     "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)"

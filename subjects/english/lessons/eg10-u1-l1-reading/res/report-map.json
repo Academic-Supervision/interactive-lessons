@@ -1,0 +1,37 @@
+{
+  "lesson_id": "eg10-u1-l1-reading",
+  "title": "Taking Pride in Our Beloved Egypt",
+  "course": "EG10 — First Secondary English (Term 1)",
+  "unit": "Unit 1: Egypt's Heritage — Lesson 1 (Reading, SB p. 12)",
+  "bands": {
+    "achieved": 85,
+    "developing": 45
+  },
+  "objectives": [
+    {
+      "id": "O1",
+      "title": "Main Idea (Gist & Paragraph Headings)",
+      "type": "cognitive"
+    },
+    {
+      "id": "O2",
+      "title": "Specific Detail (Scanning & Evidence)",
+      "type": "cognitive"
+    },
+    {
+      "id": "O3",
+      "title": "Meaning from Context & Collocations",
+      "type": "cognitive"
+    },
+    {
+      "id": "O4",
+      "title": "Inference & Writer's Purpose",
+      "type": "cognitive"
+    },
+    {
+      "id": "A1",
+      "title": "Values & Civic Action (Protecting Heritage)",
+      "type": "affective"
+    }
+  ]
+}

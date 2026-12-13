@@ -15,6 +15,7 @@
 | [`ew5-u3-grammar`](./lessons/ew5-u3-grammar/) | Unit 3 Grammar — Present Simple Passive. The **reference lesson** for every subject (`STATE.json` `reference_lesson`). |
 | [`ew5-u3-reading`](./lessons/ew5-u3-reading/) | Unit 3 Reading — Building for Travel (AjyalReader passage and comprehension). |
 | [`ew5-u3-writing`](./lessons/ew5-u3-writing/) | Unit 3 Writing — The Channel Tunnel feature, with the Writing Workshop. |
+| [`eg10-u1-l1-reading`](./lessons/eg10-u1-l1-reading/) | EG10 Unit 1 Lesson 1 Reading — Taking Pride in Our Beloved Egypt (19 screens, built from the Gemini brief). **Not ready for delivery:** see *Open items* in the EG10 section. |
 
 Check a lesson: `python scripts/lesson_check.py subjects/english/lessons/<lesson> --browser` (0 errors before delivery).
 
@@ -38,4 +39,5 @@ Many mechanics cards are not tied to English; when a second subject needs one, c
 - **Teacher lens:** [`knowledge/standards/egyptian-secondary-english-expert.md`](./knowledge/standards/egyptian-secondary-english-expert.md), the school's English teacher persona for Thanawya Amma, reconciled with `PEDAGOGY.md`. Read it before planning any `eg10` lesson.
 - **Lesson ids:** `eg10-u<unit>-l<lesson>-<strand>`, for example `eg10-u1-l1-reading`.
 - **Spelling:** the book's American spelling in texts (*center, traveled*); the teacher voice stays `Sulafat` (`en-GB`).
-- **Build requests:** [`knowledge/curriculum/briefs/`](./knowledge/curriculum/briefs/) (first: Unit 1 Lesson 1, reading, waiting for the supervisor's review).
+- **Build requests:** [`knowledge/curriculum/briefs/`](./knowledge/curriculum/briefs/) (first: Unit 1 Lesson 1, reading, built 2026-12-13).
+- **Open items, `eg10-u1-l1-reading`:** it has its own player (`res/js/lesson-app.js`) with the screens listed there, not in `LESSON_DATA.screens`, so `lesson_check.py` cannot read its media, report map or instructions, and `--browser` stops; 16–18 of its 19 screens scroll on the four gate profiles and much of its text is 12–15 px; it is not on the Lesson Frame or the shared AjyalReader. After an audio change, pass the passage text to `audio_timings.py` with `--scripts` (one token per word on screen, no dash on its own).
