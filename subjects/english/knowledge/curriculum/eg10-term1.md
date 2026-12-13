@@ -67,4 +67,4 @@ Six chapters, about one after each unit: The Old Man and His Luck · Preparing f
 - **Lesson texts (clean):** Drive `LMS/Bayan-media/English/4-eg_eng_texts.json`, one entry per lesson (Unit 1 lesson 1 = `U1.PRIDE`, lesson 4 = `U1.PRIDEBEGINS`), with image slots.
 - **Bayan course map:** `LMS/bayan-content/maps/4-eg_eng.json` (8 branches: READ, LIST, SPEAK, WRITE, VOCAB, GRAM, TRANS, LIT; 46 lessons; title pattern "Skill: Topic").
 - **Unit OCR (English reliable, Arabic garbled):** the English teacher project's `claude/curriculum/ocr/unit-*.txt`, page markers `<<<<<PAGE U1 24>>>>>`; these come from a commercial guide that quotes the Student Book, so check wording against the Student Book page itself (`PEDAGOGY.md` A2 supervisor check).
-- **Lesson briefs for builders:** `curriculum/briefs/`.
+- **Lesson briefs for builders:** `curriculum/briefs/`. How a brief is sent to Gemini (Task mode, Neon model) is in `curriculum/briefs/README.md`.
