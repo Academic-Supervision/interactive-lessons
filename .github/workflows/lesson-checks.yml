@@ -102,6 +102,8 @@ jobs:
             echo "::group::$l"
             if python scripts/lesson_check.py "$l" --browser --out report.md; then r=pass; else r=FAIL; fail=1; fi
             echo "::endgroup::"
+            # The findings also go to the log, so they can be read where the run summary cannot (API, agents)
+            if [ "$r" = FAIL ]; then grep -F '**error**' report.md | sed "s|^|::error title=$l::|" || true; fi
             { echo "## $l — $r"; echo; cat report.md; echo; } >> "$GITHUB_STEP_SUMMARY"
           done
           exit $fail
