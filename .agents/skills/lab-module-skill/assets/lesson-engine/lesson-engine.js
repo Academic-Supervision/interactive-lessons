@@ -1025,9 +1025,10 @@
     if (global.LessonFrame && global.LessonFrame.autoFit) {
       global.LessonFrame.autoFit(body);
       // Fit again once late images and web fonts arrive (a slow machine can get them after the frame's last measure)
+      // (once each: a refit resets the scale, so refitting on every image load would keep the slide moving)
       const refit = () => { if (body.isConnected) global.LessonFrame.autoFit(body); };
-      body.addEventListener('load', refit, true);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+      if (document.fonts && document.fonts.status !== 'loaded' && document.fonts.ready) document.fonts.ready.then(refit);
+      setTimeout(refit, 1200);
     }
     triggerScreenGuide(scr, false);
   }

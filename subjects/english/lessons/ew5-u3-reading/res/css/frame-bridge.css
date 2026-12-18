@@ -223,3 +223,4 @@ body { background: var(--lf-backdrop); }
 .lf-stage .finale-can-do-list { gap: 4px; }
 .lf-stage .finale-hero-box .wb-invite { padding-block: 4px; }
 .lf-stage .s3-match-grid { grid-template-columns: 0.55fr 1.45fr; }
+.lf-stage .finale-hero-box > div:first-child { display: none; }  /* the star row: the celebration already fills the screen */
