@@ -1,5 +1,5 @@
 """Copy the shared lesson files (single source of truth) into every lesson that uses them:
-the Guide Spark (js + css + the Noro engine js/vendor/compa.scorm.js), the SCORM bridge (js/scorm.js), the Lesson Kit (js + css), the
+the Guide Spark (js + css + the Noro engine js/vendor/compa.scorm.js), the SCORM bridge (js/scorm.js), the Lesson Kit (js + css), the LessonEngine (js/lesson-engine.js), the
 Speech Engine Router (js/speech-engine-router.js), AjyalReader (js + css), the Writing Workshop (js + css + engine) and the
 Arabic writing checker (rules + ladder js/css + spell loader, and its two vendor bundles when js/arabic-spell.js is loaded).
 
@@ -30,6 +30,7 @@ SHARED = [
     ('.agents/skills/lab-module-skill/assets/lesson-frame/lesson-frame.css', 'css/lesson-frame.css'),  # one look: 16:9 canvas, tokens, slide templates (§4.19)
     ('.agents/skills/lab-module-skill/assets/lesson-frame/lesson-frame.js', 'js/lesson-frame.js'),
     ('.agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js', 'js/speech-engine-router.js'),  # on-device pronunciation match (§4.15)
+    ('.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js', 'js/lesson-engine.js'),   # LessonEngine: shell + core screens (§4.21)
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.js', 'js/ajyal-reader.js'),     # AjyalReader v1.5 (§4.11c, §4.17)
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.css', 'css/ajyal-reader.css'),
     # Subject colour for the lesson frame: each subject's own file, copied only into that subject's lessons (§4.19)

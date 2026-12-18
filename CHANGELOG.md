@@ -4,6 +4,18 @@
 
 ---
 
+## [2026-12-18] | Model: Claude Code | Scope: LessonEngine v1.0.0 — one shared player; reading lesson moved first
+- **Why:** phase 3 of the compliance plan. The three EW5 players repeated the same shell (the same functions matched 87–99 % between lessons), so a fix in one never reached the others and each agent re-wrote what the last one had.
+- **New `.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js`** (shared, synced to `res/js/lesson-engine.js`): queue and navigation, card, badge, guide button, footer and next cue, studio audio and word lighting, guide line on entry, the core types `mcq`, `value`, `ajyal_reader`, `mastery_gate`, `mastery_remedial`, `mastery_recheck`, `finale`, the mastery path, SCORM final report, teacher drawer, reset, and the `?test=1` hook. A lesson adds its exception screens with `LessonEngine.extend(fn(E))` → `registerScreen`, `addState`, `addIcons`, `on(stopAudio|clearVisuals|navigate)`, `configure`, `setIntroDone`.
+- **Hard-coded lesson facts now come from the data:** the mastery count (was a fixed 3 in five places), the gate/remedial/recheck ids, the clip list (now: every clip with timings), the guide-voice clips (every `guideAudio`), and the lesson words in the value, gate, remedial, recheck and finale screens (new optional fields with plain defaults; ARCHITECTURE §4.21).
+- **`ew5-u3-reading` moved:** its `lesson-player.js` keeps only its 16 exception screens, code unchanged (3195 → about 2150 lines); `index.html` and `imsmanifest.xml` load the engine. Before/after on all 25 screens (screenshot + `#screenCard` HTML at 1366×768): the HTML is the same on every screen once white space is set aside; pixels differ only in video frames and the 3D diagram board. The mastered path and the remedial → recheck path give the same queue, feedback, drawer banner, final mastery state and SCORM report as before.
+- **Fixed on the way:** G1 on `scr_hook_trip` (`welcomeLine` was never shown or spoken; it is now `guideIntro`, word for word what the `sim_intro` clip says).
+- **Tools:** `sync_shared.py` copies the engine; `lesson_check.py` reads the engine with the lesson's player (SCORM report and test hook live in the engine).
+- **Docs:** ARCHITECTURE §4.21; AGENTS.md shared files list; ROADMAP Phase 5 item 2 (in progress); STATE.json 2.15.0 (`lesson_engine`).
+- **Next:** grammar, writing and EG10 onto the engine, one pull request each, with the same before/after proof.
+
+---
+
 ## [2026-12-18] | Model: Claude Code | Scope: Automatic gate on GitHub + lesson status draft/ready (contract v1.1.0)
 - **Why:** phase 2 of the compliance plan. Until now the checks ran only when an agent remembered to run them.
 - **New `.github/workflows/lesson-checks.yml`:** on every pull request and every push to `main`. Job *tooling*: `sync_shared.py --check`, `contract_check_test.py`, `scorm_bridge_test.js` on the source bridge, and a contract report for every lesson in the run summary (not blocking). Job *lessons*: `lesson_check.py --browser` on each lesson folder the change touches (Chromium via Playwright, ffmpeg for clip lengths); one error fails the run; each lesson's report goes to the run summary. `workflow_dispatch` checks named lessons or all.

@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.14.0",
+  "version": "2.15.0",
   "last_updated": "2026-12-18",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -241,7 +241,8 @@
       "subjects/arabic/components/arabic-writing/arabic-spell.js": "res/js/arabic-spell.js (+ vendor/arabic-writing/ bundles)",
       ".agents/skills/lab-module-skill/assets/lesson-frame/lesson-frame.css": "res/css/lesson-frame.css",
       ".agents/skills/lab-module-skill/assets/lesson-frame/lesson-frame.js": "res/js/lesson-frame.js",
-      "subjects/<subject>/theme/lesson-theme.css": "res/css/lesson-theme.css (each subject's own file)"
+      "subjects/<subject>/theme/lesson-theme.css": "res/css/lesson-theme.css (each subject's own file)",
+      ".agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js": "res/js/lesson-engine.js"
     },
     "stage_2_planned": "move the generic player core (audio, pointers, guide, navigation, footer) into a shared file so each lesson keeps only its data and special screens"
   },
@@ -363,5 +364,28 @@
     "tooling": "sync_shared --check, contract_check_test, scorm_bridge_test, contract report (all lessons, non-blocking)",
     "lessons": "lesson_check.py --browser on each changed lesson (blocking)",
     "spec": "ARCHITECTURE.md Stage E"
+  },
+  "lesson_engine": {
+    "version": "1.0.0",
+    "source": ".agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js",
+    "core_types": [
+      "mcq",
+      "value",
+      "ajyal_reader",
+      "mastery_gate",
+      "mastery_remedial",
+      "mastery_recheck",
+      "finale"
+    ],
+    "lesson_api": "LessonEngine.extend(fn(E)): registerScreen, addState, addIcons, on(stopAudio|clearVisuals|navigate), configure, setIntroDone",
+    "migrated": [
+      "ew5-u3-reading"
+    ],
+    "to_migrate": [
+      "ew5-u3-grammar",
+      "ew5-u3-writing",
+      "eg10-u1-l1-reading"
+    ],
+    "spec": "ARCHITECTURE.md §4.21"
   }
 }

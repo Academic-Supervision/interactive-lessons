@@ -73,6 +73,7 @@
       <file href="res/intro/ajyal_portal.mp4"/>
       <file href="res/intro/intro.html"/>
       <file href="res/js/lesson-data.js"/>
+      <file href="res/js/lesson-engine.js"/>
       <file href="res/js/lesson-player.js"/>
       <file href="res/js/scorm.js"/>
       <file href="res/js/telemetry.js"/>

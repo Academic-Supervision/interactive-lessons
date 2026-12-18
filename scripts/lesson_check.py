@@ -105,8 +105,12 @@ def main():
             ok_lines.append(f"media: {media['clips']} clips, {media['size_mb']} MB")
     except ValueError:
         finding('functional', 'error', 'media', 'media_check.py did not finish: ' + ' '.join(tail(out, 2)))
-    player = os.path.join(res, 'js', 'lesson-player.js')
-    src = open(player, encoding='utf-8', errors='replace').read() if os.path.isfile(player) else ''
+    # The player is the lesson's own lesson-player.js plus, when the lesson runs on it, the shared LessonEngine (§4.21)
+    src = ''
+    for name in ('lesson-engine.js', 'lesson-player.js'):
+        f = os.path.join(res, 'js', name)
+        if os.path.isfile(f):
+            src += open(f, encoding='utf-8', errors='replace').read() + '\n'
     if 'SCORM.report(' not in src:
         finding('functional', 'error', 'LMS report', 'the player never calls SCORM.report(SCORM.buildReport(telemetry.getSnapshot())) at the end')
     for f in sorted(os.listdir(os.path.join(res, 'js'))) if os.path.isdir(os.path.join(res, 'js')) else []:
