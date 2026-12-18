@@ -1022,7 +1022,13 @@
     }
 
     renderTelemetryDrawer();
-    if (global.LessonFrame && global.LessonFrame.autoFit) global.LessonFrame.autoFit(body);
+    if (global.LessonFrame && global.LessonFrame.autoFit) {
+      global.LessonFrame.autoFit(body);
+      // Fit again once late images and web fonts arrive (a slow machine can get them after the frame's last measure)
+      const refit = () => { if (body.isConnected) global.LessonFrame.autoFit(body); };
+      body.addEventListener('load', refit, true);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+    }
     triggerScreenGuide(scr, false);
   }
 
