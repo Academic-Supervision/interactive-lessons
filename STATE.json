@@ -6,6 +6,9 @@
   "version": "2.9.0",
   "last_updated": "2026-12-11",
   "last_updated_by": "Claude",
+  "version": "2.12.0",
+  "last_updated": "2026-12-13",
+  "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {
     "rules": "subjects/README.md",
@@ -14,13 +17,33 @@
       "lessons": [
         "ew5-u3-grammar",
         "ew5-u3-reading",
-        "ew5-u3-writing"
+        "ew5-u3-writing",
+        "eg10-u1-l1-reading"
       ],
       "components": [
         "writing-workshop"
       ],
       "knowledge": "subjects/english/knowledge",
-      "theme": "subjects/english/theme/lesson-theme.css"
+      "theme": "subjects/english/theme/lesson-theme.css",
+      "courses": {
+        "ew5": {
+          "title": "English World 5, Grade 5",
+          "level": "A2"
+        },
+        "eg10": {
+          "title": "Egyptian first secondary (New Thanawya Amma), term 1",
+          "level": "B1 (assumed)",
+          "course_sheet": "subjects/english/knowledge/curriculum/eg10-term1.md",
+          "teacher_lens": "subjects/english/knowledge/standards/egyptian-secondary-english-expert.md",
+          "lesson_id_pattern": "eg10-u<unit>-l<lesson>-<strand>",
+          "briefs": [
+            "subjects/english/knowledge/curriculum/briefs/eg10-u1-l1-reading.md"
+          ],
+          "lessons": [
+            "eg10-u1-l1-reading"
+          ]
+        }
+      }
     },
     "arabic": {
       "path": "subjects/arabic",
@@ -179,15 +202,17 @@
   ],
   "guide_character": {
     "name": "Guide Spark (Noro)",
-    "design": "Figma 'Ajyal Guide Spark' v1 (https://www.figma.com/design/701Opa3cOv6RqI5La85Bwx), page 'Guide Spark'",
+    "design": "design/noro-character/ (The Luminous Sprite kit); the engine is vendor/compa.scorm.js (@bayan-edu/compa v1.7.0). The v1 folded aqua sheet (Figma 'Ajyal Guide Spark') is retired",
     "module": ".agents/skills/lab-module-skill/assets/guide-spark/",
     "spec": "ARCHITECTURE.md §4.12",
     "pedagogy": "PEDAGOGY.md A7",
     "used_in": [
       "subjects/english/lessons/ew5-u3-grammar",
-      "subjects/english/lessons/ew5-u3-writing"
+      "subjects/english/lessons/ew5-u3-reading",
+      "subjects/english/lessons/ew5-u3-writing",
+      "subjects/english/lessons/eg10-u1-l1-reading"
     ],
-    "version": "3.2.0-noro",
+    "version": "3.3.0-noro",
     "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)"
   },
   "shared_files": {
@@ -195,10 +220,13 @@
     "files": {
       ".agents/skills/lab-module-skill/assets/guide-spark/guide-spark.js": "res/js/guide-spark.js",
       ".agents/skills/lab-module-skill/assets/guide-spark/guide-spark.css": "res/css/guide-spark.css",
+      ".agents/skills/lab-module-skill/assets/guide-spark/vendor/compa.scorm.js": "res/js/vendor/compa.scorm.js",
       ".agents/skills/lab-module-skill/scripts/scorm.js": "res/js/scorm.js",
       ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.js": "res/js/lesson-kit.js",
       ".agents/skills/lab-module-skill/assets/lesson-kit/lesson-kit.css": "res/css/lesson-kit.css",
       ".agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js": "res/js/speech-engine-router.js",
+      ".agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.js": "res/js/ajyal-reader.js",
+      ".agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.css": "res/css/ajyal-reader.css",
       "subjects/arabic/components/arabic-writing/arabic-writing-rules.js": "res/js/arabic-writing-rules.js",
       "subjects/arabic/components/arabic-writing/arabic-writing-ladder.js": "res/js/arabic-writing-ladder.js",
       "subjects/arabic/components/arabic-writing/arabic-writing-ladder.css": "res/css/arabic-writing-ladder.css",
@@ -259,7 +287,7 @@
       "subjects/english/lessons/ew5-u3-grammar (scr_say_marker, scr_speak)"
     ]
   },
-  "layout": "README.md + subjects/README.md: global (root docs, .agents/, scripts/, design/, archive/skill-imports/, dist/) vs subjects/<subject>/ (lessons/, components/, knowledge/); scripts/tidy-workspace.ps1 for local folders",
+  "layout": "README.md + subjects/README.md: global (root docs, .agents/, scripts/, design/ (Noro kit), archive/skill-imports/ (adopted sources only), dist/) vs subjects/<subject>/ (lessons/, components/, knowledge/); scripts/tidy-workspace.ps1 for local folders",
   "writing_checker": {
     "main": "Harper (harper.js WASM, Dialect.British) via res/js/vendor/harper/harper-adapter.js v1.2.0",
     "fallback": "nspell en-GB + Ajyal rule pack (writing-workshop-engine.js) while Harper loads or if it cannot load",

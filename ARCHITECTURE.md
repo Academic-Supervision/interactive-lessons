@@ -28,7 +28,7 @@ interactive-lessons/
 │       ├── choreograph/      # Multi-element animation sequencing
 │       ├── gsap-*/ (8)       # GreenSock animation suite
 │       ├── threejs-*/ (13)   # Three.js WebGL/WebGPU suite
-│       ├── game-development/ # Game orchestrator (web-games & 2d-games)
+│       ├── game-development/ # Game orchestrator (routes to web-games and 2d-games below)
 │       ├── web-games/        # Browser 2D/3D/hybrid DOM+canvas game patterns
 │       ├── 2d-games/         # Sprites, tilemaps, 2D physics, cameras, genres
 │       └── animate/ … design-motion-principles/ (7) # Motion craft & review (emilkowalski, kylezantos)
@@ -174,6 +174,7 @@ interactive-lessons/
 - Learner name: read `cmi.core.student_name`, reorder `"Last, First"`; fallback `Junior Engineer` / `عالِم المستقبل`. No name-entry screen when SCORM is active.
 
 ### 4.9 v2 interface system (EW5 U3 reference lesson, 2026-12-01)
+> Describes the inner screens of the English lessons as built before the Lesson Frame. On a lesson that uses the frame, §4.19 sets the canvas, type scale and colours; the rest of §4.9–§4.10 still applies to those inner screens.
 - **Start:** a title card (subject · unit · lesson · Start; no logo, no school name). Start fades the card, then requests full screen on the parent page (`__ajyalEnterFullscreen`) and plays the portal. A top-right control switches *Exit full screen / Full screen*; if full screen is blocked (LMS frame without `allow="fullscreen"`, iPhone) the lesson simply stays in the window.
 - **Portal emerge:** the story scene grows from the tunnel centre, driven every frame by `video.currentTime` (`emergeStart` 5.6 s → `emergeFull` 8.6 s, `finishAt` 9.0 s in `intro.html` → `window.INTRO`), with a strong ease-in growth curve (an opening getting closer).
 - **Type:** Lexend (OFL), bundled at `res/fonts/`. Target sentences 32–42 px, fitted in JS so they stay on one line.

@@ -31,8 +31,8 @@ Select and read the relevant `SKILL.md` before writing code:
 
 ## 3. Non-Pedagogical Workspace Rules (`.agents/rules/`)
 - `00-shared-evolution-protocol.md` — Sync on startup, edit SSOT only, log every improvement to `CHANGELOG.md` + `STATE.json` + Git.
-- `school-identity.md` — Ajyal Al-Mawaheb naming and brand colors.
-- `arabic-rtl-direction.md` — Technical RTL markup (`dir="rtl"`, `unicode-bidi`, Arabic typography).
+- `school-identity.md` — Ajyal Al-Mawaheb naming, brand colors and Noro's colours.
+- `arabic-rtl-direction.md` — RTL in Arabic lessons (`lang="ar" dir="rtl"`, isolating English and numbers, logical CSS); type and colour come from the Lesson Frame and `school-identity.md`.
 - `audio-tts-workflow.md` — TTS generation tools (Google AI Studio / `elevenlabs` MCP), one generated teacher voice (videos included), audio normalization, and word timings (`scripts/audio_timings.py`).
 - `media-generation-workflow.md` — Image & video generation tools (`canva` / Gemini / Google Flow via `custom-browser`), code-rendered explainer clips (`video-explainer`), hybrid real-footage + 2.5D programmatic lesson videos (`ARCHITECTURE.md` §4.11b), and mandatory Islamic cultural visual screening.
 - `custom-browser-portals.md` — External authenticated portal access via `custom-browser` MCP.

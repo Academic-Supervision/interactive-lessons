@@ -11,7 +11,7 @@ date_added: "2026-02-27"
 
 # 2D Game Development
 
-> Principles for 2D game systems. Pair with `game-development/web-games` / `game-development/engine-selection` for framework choice.
+> Principles for 2D game systems. Pair with `web-games` / `game-development/engine-selection` for framework choice.
 
 ---
 

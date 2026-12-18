@@ -11,7 +11,8 @@ A structured, Git-friendly, agent-queryable knowledge base distilled from **16 c
 - `grammar/` — 30 target-structure cards covering the full K–12 grammar syllabus (tenses, passives, modals, conditionals, questions, tags, relative clauses, reported speech, conjunctions, articles, quantifiers, comparatives, word order, prepositions, `there is/are`, pronouns, `wish`, `causative`, `by/until`, `in case`, etc.).
 - `mechanics/` — **42 distinct, digital-ready interactive activity, game & writing blueprints** adapted for self-paced SCORM 1.2 / single-HTML lessons.
 - `prompts/` — 4 compact scenario & content banks (Functions, Vocabulary & Spelling Wordplay, Grammar Contexts, and Slide 1–2 Hooks/Riddles) ready to pair with any UI mechanic.
-- `standards/` — **13 actionable pedagogical standards** covering all four skills (Reading, Listening, Writing Process+Genre, Speaking), Vocabulary (Single-Slide MPF Flip-Card + Pure Vocabulary arc + 3-stage progression), Lesson Staging (ESA, Test–Teach–Test, CASSIAL), CCQs/Timelines, Grammar principles, Pronunciation/Sulafat audio, and Arabic-L1 calibration—ready to link into `PEDAGOGY.md`.
+- `curriculum/` — course sheets for the courses taught (first: `eg10-term1.md`, Egyptian first secondary) and, in `curriculum/briefs/`, build requests for single lessons (not indexed).
+- `standards/` — **14 actionable pedagogical standards** covering all four skills (Reading, Listening, Writing Process+Genre, Speaking), Vocabulary (Single-Slide MPF Flip-Card + Pure Vocabulary arc + 3-stage progression), Lesson Staging (ESA, Test–Teach–Test, CASSIAL), CCQs/Timelines, Grammar principles, Pronunciation/Sulafat audio, and Arabic-L1 calibration—ready to link into `PEDAGOGY.md`.
 
 ## Sources Processed
 
