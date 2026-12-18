@@ -49,6 +49,14 @@
         "arabic-writing"
       ],
       "theme": "subjects/arabic/theme/lesson-theme.css"
+    },
+    "qudurat": {
+      "path": "subjects/qudurat",
+      "lessons": [
+        "qd-v-527-bridge"
+      ],
+      "components": [],
+      "theme": "subjects/qudurat/theme/lesson-theme.css"
     }
   },
   "reference_lesson": {

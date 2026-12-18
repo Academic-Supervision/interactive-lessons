@@ -35,6 +35,7 @@ SHARED = [
     # Subject colour for the lesson frame: each subject's own file, copied only into that subject's lessons (§4.19)
     ('subjects/english/theme/lesson-theme.css', 'css/lesson-theme.css'),
     ('subjects/arabic/theme/lesson-theme.css', 'css/lesson-theme.css'),
+    ('subjects/qudurat/theme/lesson-theme.css', 'css/lesson-theme.css'),
     # English only (Harper, en-GB): copied only into subjects/english lessons
     ('subjects/english/components/writing-workshop/writing-workshop.js', 'js/writing-workshop.js'),   # WritingWorkshop (§4.17)
     ('subjects/english/components/writing-workshop/writing-workshop.css', 'css/writing-workshop.css'),

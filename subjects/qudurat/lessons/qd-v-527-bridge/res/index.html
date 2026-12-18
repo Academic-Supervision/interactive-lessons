@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الدرس 527 · جملة الربط | مدارس أجيال المواهب</title>
+  <script src="js/scorm.js"></script>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="css/lesson-frame.css" />
+  <link rel="stylesheet" href="css/lesson-theme.css" />
+  <link rel="stylesheet" href="css/lesson.css" />
+  <link rel="stylesheet" href="css/guide-spark.css" />
+  <link rel="stylesheet" href="css/lesson-kit.css" />
+  <link rel="stylesheet" href="css/noro-adult.css" />
+</head>
+<body>
+  <div class="lf-viewport" id="lfViewport">
+    <div class="lf-stage" id="lfStage">
+      <header class="lf-header">
+        <div class="lf-brand-mark" aria-hidden="true">
+          <span class="bm-bar"></span><span class="bm-bar"></span><span class="bm-bar"></span><span class="bm-bar"></span>
+        </div>
+        <div class="lf-heading">
+          <strong>الدرس 527 · جملة الربط</strong>
+          <span>مدارس أجيال المواهب · القدرات العامة · القسم اللفظي</span>
+        </div>
+        <div class="lf-tools">
+          <button type="button" id="soundToggleBtn" class="lf-tool-btn" aria-pressed="true">الصوت: مفعل</button>
+          <button type="button" id="telemetryToggleBtn" class="lf-tool-btn teacher-only" hidden>
+            تقرير المعلم <span id="evtCountBadge" class="evt-pill">0</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="lf-progress" id="lfProgress" style="--lf-progress: 6%"><i></i></div>
+
+      <main class="lf-body" id="lfBody">
+        <section class="lf-slide" id="screenCard" aria-live="polite"></section>
+      </main>
+
+      <footer class="lf-footer">
+        <button type="button" id="prevBtn" class="lf-btn lf-btn-ghost">السابق</button>
+        <div class="lf-footer-mid">
+          <span class="lf-slide-no" id="slideNo">١ / ١٦</span>
+          <span class="lf-stage-label" id="stageLabel">التمهيد</span>
+        </div>
+        <button type="button" id="nextBtn" class="lf-btn lf-btn-next">التالي</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Teacher Report Drawer (?teacher=1) -->
+  <aside class="telemetry-drawer" id="telemetryDrawer" aria-label="تقرير المعلم وبيانات SCORM" hidden>
+    <div class="td-head">
+      <h2>تقرير المعلم وبيانات SCORM</h2>
+      <button type="button" id="tdCloseBtn" class="td-btn">إغلاق</button>
+    </div>
+    <div class="td-body">
+      <div class="td-section">
+        <h3>١. حالة الأهداف (غير المتحققة أولاً)</h3>
+        <div id="tdObjectivesList"></div>
+      </div>
+      <div class="td-section">
+        <h3>٢. أدوات المعلم</h3>
+        <div class="td-actions">
+          <button type="button" id="tdDownloadBtn" class="td-btn">تصدير JSON</button>
+          <button type="button" id="tdResetBtn" class="td-btn">إعادة الجلسة</button>
+        </div>
+        <p class="td-note">يُرسل التقرير إلى نظام إدارة التعلم مرة واحدة عند نهاية الدرس عبر جسر SCORM 1.2.</p>
+      </div>
+      <div class="td-section">
+        <h3>٣. ملخص الجلسة</h3>
+        <pre class="td-json" id="tdSnapshotJson" dir="ltr"></pre>
+      </div>
+    </div>
+  </aside>
+
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/audio-timings.js"></script>
+  <script src="js/vendor/compa.scorm.js"></script>
+  <script src="js/guide-spark.js"></script>
+  <script src="js/noro-adult.js"></script>
+  <script src="js/lesson-kit.js"></script>
+  <script src="js/lesson-frame.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/lesson-data.js"></script>
+  <script src="js/lesson-player.js"></script>
+</body>
+</html>

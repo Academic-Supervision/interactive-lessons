@@ -1,0 +1,12 @@
+/* Qudurat — subject colour for the Ajyal Lesson Frame v1.0.0
+   (source: subjects/qudurat/theme/lesson-theme.css; copied only into Qudurat lessons by scripts/sync_shared.py).
+   PLACEHOLDER: English's five values until the subject colour is chosen (subjects/qudurat/README.md, Open decisions).
+   A subject changes these five values and nothing else (ARCHITECTURE §4.19). Contrast on white: --lf-primary at least 4.5:1 (buttons), --lf-primary-ink at least 7:1 (text).
+   Arabic pages also set <html lang="ar" dir="rtl">: the frame then switches to the Arabic type stack and mirrors itself. */
+:root {
+  --lf-primary: #1f4fbf;
+  --lf-primary-ink: #173c93;
+  --lf-primary-soft: #e8eefb;
+  --lf-primary-tint: #f4f7fd;
+  --lf-on-primary: #ffffff;
+}

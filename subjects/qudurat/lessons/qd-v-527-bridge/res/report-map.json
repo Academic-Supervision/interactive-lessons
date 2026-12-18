@@ -1,0 +1,64 @@
+{
+ "schema": 1,
+ "lesson_id": "QD.V.527.BRIDGE",
+ "title": "الدرس 527 · جملة الربط",
+ "lang": "ar",
+ "score": "first-try final check, 0-100; 100 + passed = mastered first try; under 100 + passed = mastered after extra practice",
+ "bands": [
+  {
+   "band": "achieved",
+   "colour": "green",
+   "min": 85,
+   "status": "passed",
+   "label": "متحقّق"
+  },
+  {
+   "band": "developing",
+   "colour": "amber",
+   "min": 45,
+   "status": "incomplete",
+   "label": "قيد التطوّر"
+  },
+  {
+   "band": "needs-support",
+   "colour": "red",
+   "min": 0,
+   "status": "failed",
+   "label": "يحتاج إلى دعم"
+  },
+  {
+   "band": "skipped",
+   "colour": "grey",
+   "status": "not attempted",
+   "label": "لم يُحاوَل"
+  },
+  {
+   "band": "done",
+   "colour": "green",
+   "status": "completed",
+   "label": "أُنجِز",
+   "for": "affective objectives (no score)"
+  }
+ ],
+ "order": "show objectives that are not green first",
+ "objectives": [
+  {
+   "id": "ANA.BRIDGE",
+   "full_id": "QD.V.527.ANA.BRIDGE",
+   "type": "skill",
+   "title": "صياغة جملة ربط دقيقة بالاتجاه الصحيح للكشف عن العلاقة في التناظر اللفظي"
+  },
+  {
+   "id": "ANA.REFINE",
+   "full_id": "QD.V.527.ANA.REFINE",
+   "type": "skill",
+   "title": "تضييق جملة الربط بقيد محدد عند صلاحية أكثر من خيار للتمييز الدقيق"
+  },
+  {
+   "id": "A1",
+   "full_id": "QD.V.527.A1",
+   "type": "affective",
+   "title": "الالتزام بالدقة المنهجية والتثبت قبل الحكم وتجنب التسرع بالانطباع الأول"
+  }
+ ]
+}
