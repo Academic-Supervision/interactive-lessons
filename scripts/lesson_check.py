@@ -1,5 +1,5 @@
 """One check before delivery (ARCHITECTURE Stage E). Runs every lesson check and sorts the findings into the four
-QA layers: functional, instructional, editorial, accessibility. Exit 1 if any layer has a problem.
+QA layers: contract, functional, instructional, editorial, accessibility. Exit 1 if any layer has a problem.
 
 Usage (from the repository root):
   python scripts/lesson_check.py subjects/<subject>/lessons/<lesson>               fast checks (no browser), about 5 seconds
@@ -8,6 +8,7 @@ Usage (from the repository root):
   python scripts/lesson_check.py subjects/<subject>/lessons/<lesson> --out report.md   also write the findings as a Markdown fix list
 
 What runs:
+  contract       contract_check (the lesson data against contract/lesson.schema.json + exceptions.json, §4.20)
   functional     shared files in sync · SCORM bridge test (strict fake LMS) · package check · report map ·
                  media (every clip present and timed, unused clips, size, outside hosts) ·
                  the player sends the final report · nothing but js/scorm.js talks to the LMS · test hook present
@@ -15,7 +16,7 @@ What runs:
   editorial      instruction_lint T, H, G, L rules (task lines, titles, guide lines, language)
   accessibility  (--browser, in parallel) type_audit --a11y, spark_audit (every screen), gate_audit (every screen on
                  desktop and tablet sizes, Chromium + WebKit when installed, also after the right answer)
-Needs: python 3, node; for --browser: pip install playwright (set CHROME to a Chrome / Chromium if needed).
+Needs: python 3, node, jsonschema (pip install jsonschema); for --browser: pip install playwright (set CHROME to a Chrome / Chromium if needed).
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -49,13 +50,23 @@ def main():
     lesson = os.path.abspath(a.lesson)
     name = os.path.basename(lesson)
     res = os.path.join(lesson, 'res')
-    layers = {k: [] for k in ('functional', 'instructional', 'editorial', 'accessibility')}
+    layers = {k: [] for k in ('contract', 'functional', 'instructional', 'editorial', 'accessibility')}
     ok_lines = []
 
     def finding(layer, level, check, msg):
         layers[layer].append({'level': level, 'check': check, 'msg': msg})
 
     py = sys.executable
+    # ---- contract: the shape of the lesson data (types, required fields, references)
+    code, out = run([py, os.path.join(HERE, 'contract_check.py'), lesson, '--json'])
+    try:
+        contract = json.loads(out[out.index('{'):])
+        for f in contract['findings']:
+            finding('contract', f['level'], f['rule'], f['msg'])
+        if not any(f['level'] == 'error' for f in contract['findings']):
+            ok_lines.append(f"contract v{contract['contract']}")
+    except ValueError:
+        finding('contract', 'error', 'contract', 'contract_check.py did not finish: ' + ' '.join(tail(out, 2)))
     # ---- functional
     code, out = run([py, os.path.join(HERE, 'sync_shared.py'), '--check', '--lesson', name])
     if code:
