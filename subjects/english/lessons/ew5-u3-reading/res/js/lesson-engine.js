@@ -380,7 +380,8 @@
 
     const qRow = document.createElement('div');
     qRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
-    qRow.innerHTML = `<p class="q-prompt-lg" style="margin:0;flex:1;">${esc(scr.prompt)}</p>`;
+    // Until the learner answers, a task pointer shows what to tap next (Noro darts to it and nudges it when idle)
+    qRow.innerHTML = `${!st.locked ? modernPointerHtml('mcqTaskHand', 'down', 'guide-hand inline-hand') : ''}<p class="q-prompt-lg" style="margin:0;flex:1;">${esc(scr.prompt)}</p>`;
     if (scr.guideAudio) {
       const hb = document.createElement('button');
       hb.type = 'button';
@@ -845,7 +846,7 @@
       <div class="finale-hero-box">
         <div style="font-size:2.4rem;line-height:1;">🌟🏆🌟</div>
         <h2 class="screen-title" style="margin:8px 0 4px;">${esc(titleText)}</h2>
-        <p style="margin:0;color:var(--muted);font-weight:700;font-size:0.96rem;">
+        <p class="finale-message" style="margin:0;color:var(--muted);font-weight:700;font-size:0.96rem;">
           You completed every step of <em>${esc(DATA.meta.title)}</em>${scr.sourceNote ? ` (${esc(scr.sourceNote)})` : ''}!
         </p>
         <div class="finale-can-do-list">
@@ -929,6 +930,8 @@
     card.dataset.screenId = scr.id;
     card.dataset.screenType = scr.type;
     card.dataset.pathType = pathType;
+    // Lesson Frame (§4.19), when the lesson loads it: each screen is a slide of one template (`template:` on a screen wins)
+    if (global.LessonFrame) global.LessonFrame.apply(card, global.LessonFrame.templateFor(scr.type, scr.template), { animate: false });
     card.innerHTML = '';
 
     const body = document.createElement('div');
@@ -952,18 +955,27 @@
         leftWrap.style.cssText = 'display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;';
         head.insertBefore(leftWrap, badgeEl);
         leftWrap.appendChild(badgeEl);
+        const hasGuide = Boolean(scr.guideAudio && AUDIO_IDS.has(scr.guideAudio)) || Boolean(SCREENS[scr.type] && SCREENS[scr.type].selfGuided);
         const gBtn = document.createElement('button');
         gBtn.type = 'button';
-        gBtn.className = 'guide-pill-btn';
         gBtn.id = 'guideReplayBtn';
-        gBtn.title = 'Hear teacher instructions';
-        gBtn.setAttribute('aria-label', 'Hear teacher instructions');
-        gBtn.onclick = () => triggerScreenGuide(scr, true);
-        leftWrap.appendChild(gBtn);
-        if (global.GuideSpark && typeof global.GuideSpark.attachHome === 'function') {
-          global.GuideSpark.attachHome(gBtn);
+        if (hasGuide) {
+          gBtn.onclick = () => triggerScreenGuide(scr, true);
         } else {
+          // No guide line on this screen: Noro stays as a quiet companion, not a replay button
+          gBtn.classList.add('gs-home-quiet');
+          gBtn.setAttribute('aria-label', 'Noro lesson companion');
+          gBtn.title = 'Noro lesson companion';
+        }
+        if (global.GuideSpark && typeof global.GuideSpark.attachHome === 'function') {
+          leftWrap.appendChild(gBtn);
+          global.GuideSpark.attachHome(gBtn);   // labels it "Hear Noro again"
+        } else if (hasGuide) {
+          gBtn.className = 'guide-pill-btn';
+          gBtn.title = 'Hear the guide again';
+          gBtn.setAttribute('aria-label', 'Hear the guide again');
           gBtn.innerHTML = '<span class="guide-char-label"><span class="guide-char-idle">🔊 Listen</span></span>';
+          leftWrap.appendChild(gBtn);
         }
       }
     }
@@ -1010,6 +1022,7 @@
     }
 
     renderTelemetryDrawer();
+    if (global.LessonFrame && global.LessonFrame.autoFit) global.LessonFrame.autoFit(body);
     triggerScreenGuide(scr, false);
   }
 
@@ -1025,6 +1038,7 @@
   }
 
   function init() {
+    if (global.LessonFrame) global.LessonFrame.mount({ stage: '#lfStage' });
     if (CONFIG.audioIds) AUDIO_IDS = new Set(CONFIG.audioIds);
     resetState();
     if (/[?&]teacher=1(?:&|$)/.test(global.location.search || '')) {

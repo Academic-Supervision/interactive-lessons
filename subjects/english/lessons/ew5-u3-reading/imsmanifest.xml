@@ -68,12 +68,16 @@
       <file href="res/audio/voc_ccq2.mp3"/>
       <file href="res/audio/voc_enormous.mp3"/>
       <file href="res/audio/voc_piers.mp3"/>
+      <file href="res/css/frame-bridge.css"/>
+      <file href="res/css/lesson-frame.css"/>
+      <file href="res/css/lesson-theme.css"/>
       <file href="res/css/lesson.css"/>
       <file href="res/index.html"/>
       <file href="res/intro/ajyal_portal.mp4"/>
       <file href="res/intro/intro.html"/>
       <file href="res/js/lesson-data.js"/>
       <file href="res/js/lesson-engine.js"/>
+      <file href="res/js/lesson-frame.js"/>
       <file href="res/js/lesson-player.js"/>
       <file href="res/js/scorm.js"/>
       <file href="res/js/telemetry.js"/>

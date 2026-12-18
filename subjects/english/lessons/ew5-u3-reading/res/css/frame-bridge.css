@@ -1,0 +1,196 @@
+/* EW5 Unit 3 Reading — bridge to the Ajyal Lesson Frame v1.0.0 (ARCHITECTURE §4.19), taken from the grammar lesson.
+   This lesson was built before the frame: its screens keep their own inner layouts, and this file
+   (loaded last) moves the shared parts onto the frame's tokens so every screen sits in the same place,
+   at the same size, with the same title, colours, buttons and footer. New lessons use the .lf-* classes
+   directly and need no bridge. */
+
+/* --- the lesson's own colour names now read the frame's tokens --- */
+:root {
+  --blue: var(--lf-primary);
+  --blue-soft: var(--lf-primary-soft);
+  --bg: var(--lf-canvas);
+  --card: var(--lf-surface);
+  --text: var(--lf-ink);
+  --muted: var(--lf-ink-2);
+  --border: var(--lf-line);
+  --radius: var(--lf-radius-lg);
+  --shadow: var(--lf-shadow-1);
+  --shadow-sm: var(--lf-shadow-1);
+}
+
+body { background: var(--lf-backdrop); }
+
+/* --- the canvas holds the whole lesson --- */
+.lf-stage .app-shell { height: 100%; min-height: 0; }
+
+/* header: light and quiet, the same height on every screen */
+.lf-stage .top-bar {
+  flex: none;
+  height: var(--lf-header-h);
+  padding: 0 var(--lf-s6);
+  flex-wrap: nowrap;
+  background: var(--lf-surface);
+  color: var(--lf-ink);
+  border-bottom: 1px solid var(--lf-line);
+  box-shadow: none;
+}
+.lf-stage .brand-logo { height: 36px; padding: 0; background: none; border-radius: 0; }
+.lf-stage .brand-meta h1 { font-size: 17px; font-weight: 700; color: var(--lf-ink); }
+.lf-stage .brand-meta p { font-size: 13px; color: var(--lf-ink-3); }
+.lf-stage .hud-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--lf-surface);
+  color: var(--lf-ink-2);
+  border: 1.5px solid var(--lf-line);
+  font-size: var(--lf-fs-meta);
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lf-stage .hud-btn:hover { background: var(--lf-line-2); }
+}
+.lf-stage .fs-toggle.in-hud { background: var(--lf-surface); color: var(--lf-ink-2); border: 1.5px solid var(--lf-line); }
+.lf-stage .top-bar button:focus-visible { outline-color: var(--lf-primary); }
+
+.lf-stage .progress-strip { flex: none; padding: 6px var(--lf-s6); border-bottom: 1px solid var(--lf-line); }
+.lf-stage .progress-inner { max-width: none; }
+.lf-stage .mmap-fill { background: var(--lf-primary); }
+
+/* the slide area: fixed, the card fills it */
+.lf-stage .main-stage {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  padding: var(--lf-s3) var(--lf-s6) var(--lf-s4);
+  justify-content: stretch;
+}
+
+.lf-stage .screen-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px var(--lf-s7) var(--lf-s3);
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius-lg);
+  box-shadow: var(--lf-shadow-1);
+  justify-content: flex-start;
+  overflow: hidden;
+}
+/* one card colour for every path: the tag says which path it is */
+.lf-stage .screen-card.theme-core,
+.lf-stage .screen-card.theme-remedial,
+.lf-stage .screen-card.theme-challenge,
+.lf-stage .screen-card.theme-mastery { border-top-color: var(--lf-line); background: var(--lf-slide-bg, var(--lf-surface)); }
+
+.lf-stage .screen-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.lf-stage .card-footer { flex: none; margin-top: var(--lf-s2); padding-top: var(--lf-s3); border-top: 1px solid var(--lf-line-2); }
+
+/* title row: tag, guide and title always in the same place */
+.lf-stage .screen-head { margin-bottom: var(--lf-s2); min-height: 40px; }
+/* the guide (Noro) home button is 76 px tall: the head keeps room for it so it never sits on the title */
+.lf-stage .screen-head:has(#guideReplayBtn) { min-height: 76px; }
+.lf-stage .screen-card .stage-badge {
+  padding: 4px 12px;
+  border: 0;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+  font-weight: 700;
+}
+.lf-stage .screen-card .stage-badge.badge-remedial,
+.lf-stage .screen-card .stage-badge.adaptive { background: var(--lf-retry-soft); color: var(--lf-retry); border: 0; }
+.lf-stage .screen-card .stage-badge.badge-challenge,
+.lf-stage .screen-card .stage-badge.hots { background: #efe9fb; color: #5b3a9e; border: 0; }
+.lf-stage .screen-card .stage-badge.badge-mastery { background: var(--lf-ok-soft); color: var(--lf-ok); border: 0; }
+.lf-stage .screen-title {
+  font-size: var(--lf-fs-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--lf-ink);
+  margin-bottom: var(--lf-s2);
+}
+.lf-stage .task-line { color: var(--lf-ink-2); font-weight: 500; }
+
+/* buttons: one family; the in-task action wears the subject colour, Continue stays school navy */
+.lf-stage .btn { border-radius: 999px; font-weight: 700; }
+.lf-stage .btn-primary { background: var(--lf-brand-navy); }
+.lf-stage .btn-secondary { background: var(--lf-surface); color: var(--lf-ink-2); border: 1.5px solid var(--lf-line); }
+.lf-stage .btn-accent { background: var(--lf-primary); color: var(--lf-on-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .lf-stage .btn-secondary:hover:not(:disabled) { background: var(--lf-line-2); }
+  .lf-stage .btn-accent:hover:not(:disabled) { background: var(--lf-primary-ink); filter: none; }
+}
+.lf-stage .slide-no { background: var(--lf-line-2); color: var(--lf-ink-3); }
+
+/* the finale and the mission break centre themselves inside the fixed card */
+.lf-stage [data-lf-template="summary"] .screen-body,
+.lf-stage [data-lf-template="cover"] .screen-body { justify-content: center; }
+
+/* games fill whatever room the slide has left, instead of a height taken from the window */
+.lf-stage .game-embed-wrap { flex: 1 1 auto; min-height: 0; }
+.lf-stage .game-embed-wrap:not(:fullscreen) .game-embed-iframe { height: 100%; min-height: 0; }
+
+/* =====================================================================
+   Type floor (PEDAGOGY A4), checked by scripts/type_audit.py. Keep this block last.
+   - English the learner reads or uses: 24px (titles of a block 26px)
+   - questions, task lines, labels, feedback: 18px
+   - tags, tabs, buttons' small print, step dots: 14px
+   ===================================================================== */
+:root {
+  --fs-en: 24px;
+  --fs-en-lg: 26px;
+  --fs-label: 18px;
+  --fs-meta: 14px;
+}
+/* meta */
+.lf-stage .screen-card .stage-badge, .lf-stage .screen-card .mini-step-btn, .lf-stage .screen-card .machine-media-tag,
+.lf-stage .screen-card .audio-btn, .lf-stage .screen-card .seq-dot, .lf-stage .screen-card .m-block,
+.lf-stage .screen-card .sb3-mlbl, .lf-stage .screen-card .sb3-slot-step, .lf-stage .screen-card .blueprint-kicker,
+.lf-stage .screen-card .norway-badge, .lf-stage .screen-card .sb3-pin, .lf-stage .screen-card .mpf-s-back-link,
+.lf-stage .screen-card .mpf-s-replay-btn, .lf-stage .screen-card .ar-stage-pill, .lf-stage .screen-card .ar-tip {
+  font-size: var(--fs-meta);
+}
+.lf-stage .screen-card .btn { font-size: 16px; }
+/* questions, task lines, labels, feedback */
+.lf-stage .screen-card .cue-pill, .lf-stage .screen-card .feedback-box, .lf-stage .screen-card .context-banner,
+.lf-stage .screen-card .mastery-gate-card, .lf-stage .screen-card .mastery-gate-card p, .lf-stage .screen-card .wb-invite,
+.lf-stage .screen-card .ar-q-text, .lf-stage .screen-card .mpf-s-clue, .lf-stage .screen-card .mpf-s-ccq-q,
+.lf-stage .screen-card .s3-frame-q, .lf-stage .screen-card .s3-panel-label, .lf-stage .screen-card .scan-sentence-row,
+.lf-stage .screen-card .sb3-goal-pill, .lf-stage .screen-card .sb3-obs-box, .lf-stage .screen-card .blueprint-fact-cap,
+.lf-stage .screen-card .s3-quad-head, .lf-stage .screen-card .finale-hero-box > p, .lf-stage .screen-card .finale-can-do-item,
+.lf-stage .screen-card .blueprint-preview-chips span {
+  font-size: var(--fs-label);
+}
+/* English the learner works with */
+.lf-stage .screen-card .opt-btn, .lf-stage .screen-card .opt-btn-inner, .lf-stage .screen-card .ar-w, .lf-stage .screen-card .ar-opt,
+.lf-stage .screen-card .mpf-s-m-btn, .lf-stage .screen-card .mpf-s-ccq-btn, .lf-stage .screen-card .mpf-ccq-hl, .lf-stage .screen-card .mpf-s-cline-lbl,
+.lf-stage .screen-card .s3-chip, .lf-stage .screen-card .s3-word-btn, .lf-stage .screen-card .s3-clue-btn, .lf-stage .screen-card .s3-quad-design,
+.lf-stage .screen-card .scan-token-btn, .lf-stage .screen-card .diag-slot-btn, .lf-stage .screen-card .diag-word-chip,
+.lf-stage .screen-card .sb3d-tag-box, .lf-stage .screen-card .sb3d-caption-text, .lf-stage .screen-card .sb3-mval,
+.lf-stage .screen-card .blueprint-fact-text {
+  font-size: var(--fs-en);
+}
+.lf-stage .screen-card .q-prompt-lg, .lf-stage .screen-card .ar-sec-heading {
+  font-size: var(--fs-en-lg);
+}
+/* text that the lesson code sizes inline (style="font-size:…") */
+.lf-stage .screen-card .finale-hero-box > p, .lf-stage .screen-card .mastery-gate-card > p { font-size: var(--fs-label) !important; }
+.lf-stage .screen-card .remedial-step-item strong, .lf-stage .screen-card .remedial-step-item div { font-size: var(--fs-label) !important; }
+.lf-stage .screen-card .remedial-step-item .m-block { font-size: var(--fs-meta) !important; }
+.lf-stage .screen-card .scan-sentence-row, .lf-stage .screen-card .scan-sentence-row > strong { font-size: var(--fs-label) !important; }
+
+/* =====================================================================
+   Fit the fixed slide (no screen scrolls; ARCHITECTURE §4.19). The reading text scrolls inside its paper.
+   ===================================================================== */
+.lf-stage .sb3-viewport { height: 290px; min-height: 0; }
+.lf-stage .blueprint-fact-figure { aspect-ratio: auto; height: 110px; }
+.lf-stage .blueprint-fact-panel { padding-block: 12px; }
+.lf-stage #ajyalReaderHost .ar-grid { height: 404px; }
+.lf-stage #ajyalReaderHost .ar-paper,
+.lf-stage #ajyalReaderHost .ar-task-panel { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.lf-stage #ajyalReaderHost .ar-banner { height: 96px; flex: none; }
+.lf-stage .finale-hero-box { padding: 10px 22px; }
+.lf-stage .finale-hero-box .screen-title { margin: 4px 0 2px !important; }
+.lf-stage .finale-can-do-list { gap: 6px; margin-top: 8px; }
+.lf-stage .finale-hero-box > div:first-child { font-size: 1.8rem !important; }
+.lf-stage .finale-can-do-item { padding: 6px 10px; }
+.lf-stage .finale-hero-box .wb-invite { margin-top: 8px !important; padding-block: 6px; }
+.lf-stage .finale-hero-box > div:last-child { margin-top: 8px !important; }
