@@ -1,0 +1,331 @@
+{
+  "version": "1.0.0",
+  "about": "Approved exceptions to lesson.schema.json. Each entry names the lessons it covers and why. Adding an entry needs the owner's approval (CODEOWNERS); scripts/contract_check.py reads this file.",
+  "types": {
+    "adaptive_challenge": {
+      "lessons": [
+        "ew5-u3-grammar",
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "adaptive_scanner": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "adaptive_sorter": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "adaptive_v3_match": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "bluff_detector": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "clause_combiner": {
+      "lessons": [
+        "ew5-u3-writing"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "collocations": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "context_vocab": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "create_sentence": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "diagram_matcher": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "factory": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "gist_scan": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "grammar_speak": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "headings_match": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "hook": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "hook_sign_predict": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "hook_tunnel": {
+      "lessons": [
+        "ew5-u3-writing"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "hook_valley": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "hots_decision": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "inference": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "machine": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "mast_order": {
+      "lessons": [
+        "ew5-u3-writing"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "mast_type": {
+      "lessons": [
+        "ew5-u3-writing"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "mastery_check": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "matrix_classifier": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "mission_break": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "para_architect": {
+      "lessons": [
+        "ew5-u3-writing"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "qa_workshop": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "question_morph": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "quick_round": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "reader_gist": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "reader_tf": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "red_pen_clinic": {
+      "lessons": [
+        "ew5-u3-writing"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "remedial": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "rule_anchor": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "scan_sort": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "situation_trip": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "tile_builder": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "tunnel_match": {
+      "lessons": [
+        "ew5-u3-grammar"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "values": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "video_doc": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "vocab_flip": {
+      "lessons": [
+        "eg10-u1-l1-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "vocab_mpf_card": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "vocab_personalise": {
+      "lessons": [
+        "ew5-u3-reading"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    },
+    "writing_workshop": {
+      "lessons": [
+        "ew5-u3-writing"
+      ],
+      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
+      "approved": "2026-12-18"
+    }
+  },
+  "lessons": {
+    "eg10-u1-l1-reading": {
+      "waive": [
+        "C9"
+      ],
+      "reason": "Screen ids S01…S18 and screen content kept in top-level blocks (gp01…gp08); the player reads both. Renamed when the lesson moves to the shared engine (ROADMAP Phase 5).",
+      "approved": "2026-12-18"
+    }
+  }
+}

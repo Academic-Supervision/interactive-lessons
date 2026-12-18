@@ -3,11 +3,8 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.9.0",
-  "last_updated": "2026-12-11",
-  "last_updated_by": "Claude",
-  "version": "2.12.0",
-  "last_updated": "2026-12-13",
+  "version": "2.13.0",
+  "last_updated": "2026-12-18",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {
@@ -172,6 +169,8 @@
   },
   "school_identity_en": "Ajyal Al-Mawaheb Schools",
   "tools": [
+    "scripts/contract_check.py (lesson data against contract/lesson.schema.json + exceptions.json; rules C1-C9; first layer of lesson_check.py; --all)",
+    "scripts/contract_check_test.py (breaks a real lesson 16 ways; each must be rejected)",
     "scripts/type_audit.py (Playwright; type floor + no-scroll check)",
     "scripts/audio_timings.py (res/js/audio-timings.js: AUDIO_ENV envelope + AUDIO_WORDS Parakeet word times)",
     "scripts/spark_audit.py (Playwright; Guide Spark perch overlap, pointer handover, leftovers, reduced motion)",
@@ -339,5 +338,13 @@
     },
     "pilot": "subjects/english/lessons/ew5-u3-grammar (css/frame-bridge.css)",
     "status": "pilot, awaiting user review before rollout"
+  },
+  "lesson_contract": {
+    "version": "1.0.0",
+    "path": ".agents/skills/lab-module-skill/contract/",
+    "spec": "ARCHITECTURE.md §4.20",
+    "core_types": 12,
+    "approved_exception_types": 45,
+    "checked_by": "scripts/contract_check.py (lesson_check.py layer 'contract')"
   }
 }
