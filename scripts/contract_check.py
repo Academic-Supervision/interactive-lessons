@@ -1,0 +1,204 @@
+"""Lesson data contract check (ARCHITECTURE §4.20).
+
+Reads a lesson's res/js/lesson-data.js (through node, like instruction_lint.py) and checks its SHAPE against
+.agents/skills/lab-module-skill/contract/lesson.schema.json and exceptions.json: required fields, allowed screen
+types, ids and references. The words on screen are not checked here (that is instruction_lint.py).
+
+Usage (from the repository root):
+  python scripts/contract_check.py subjects/<subject>/lessons/<lesson>           report; exit 1 if any error
+  python scripts/contract_check.py subjects/<subject>/lessons/<lesson> --json    machine-readable (used by lesson_check.py)
+  python scripts/contract_check.py --all                                         every lesson under subjects/*/lessons
+
+Rule ids:
+  C1  screen type is neither a core type nor an approved exception
+  C2  exception type used by a lesson the exception does not name
+  C3  a field is missing or has the wrong shape (from the schema)
+  C4  two screens (or a screen and a booster) share an id
+  C5  objective_id names no objective of this lesson
+  C6  recheckBank key names no objective of this lesson
+  C7  screenOrder names no screen of this lesson
+  C8  the lesson has no finale, or no mastery screen
+  C9  screen id does not start with scr_ (warning for boosters: they start with boost_ or challenge_)
+A lesson listed in exceptions.json "lessons" may waive named rules; each waiver says why.
+Needs: python 3, node, jsonschema (pip install jsonschema).
+"""
+import argparse, glob, json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+CONTRACT = os.path.join(ROOT, '.agents', 'skills', 'lab-module-skill', 'contract')
+sys.path.insert(0, HERE)
+from instruction_lint import load_data  # noqa: E402  (one loader for every lesson check)
+
+RULES = {
+    'C1': 'Screen type is a core type or an approved exception',
+    'C2': 'An exception type is used only by the lessons it names',
+    'C3': 'Fields required by the contract are present and well formed',
+    'C4': 'Screen ids are unique',
+    'C5': 'objective_id names an objective of this lesson',
+    'C6': 'recheckBank keys name objectives of this lesson',
+    'C7': 'screenOrder names screens of this lesson',
+    'C8': 'The lesson has a finale and at least one mastery screen',
+    'C9': 'Screen ids start with scr_',
+}
+
+
+def load_contract():
+    schema = json.load(open(os.path.join(CONTRACT, 'lesson.schema.json'), encoding='utf-8'))
+    exceptions = json.load(open(os.path.join(CONTRACT, 'exceptions.json'), encoding='utf-8'))
+    return schema, exceptions
+
+
+def where(data, path):
+    """Turn a schema error path into words a person can find: 'scr_x (mcq) › options[2].isCorrect'."""
+    parts = list(path)
+    if len(parts) >= 2 and parts[0] in ('screens', 'adaptiveBoosters'):
+        coll = data.get(parts[0])
+        scr = coll[parts[1]] if isinstance(coll, (list, dict)) else None
+        head = f"{scr.get('id', parts[1])} ({scr.get('type', '?')})" if isinstance(scr, dict) else str(parts[1])
+        rest = parts[2:]
+    else:
+        head, rest = 'lesson', parts
+    tail = ''
+    for p in rest:
+        tail += f'[{p}]' if isinstance(p, int) else (f'.{p}' if tail else str(p))
+    return head + (f' › {tail}' if tail else ''), head
+
+
+def schema_findings(data, schema):
+    try:
+        from jsonschema import Draft202012Validator
+    except ImportError:
+        return [('C3', 'error', 'lesson', 'jsonschema is not installed: pip install jsonschema')]
+    out, seen = [], set()
+    for e in sorted(Draft202012Validator(schema).iter_errors(data), key=lambda e: list(map(str, e.absolute_path))):
+        errs = [e]
+        if e.validator == 'allOf' and e.context:
+            errs = [c for c in e.context if c.validator not in ('if',)] or [e]
+        for x in errs:
+            loc, _ = where(data, x.absolute_path)
+            if x.validator == 'required':
+                missing = [k for k in x.validator_value if isinstance(x.instance, dict) and k not in x.instance]
+                msg = f"{loc}: missing {', '.join(missing)}"
+            elif x.validator in ('enum', 'const'):
+                allowed = x.validator_value if x.validator == 'enum' else [x.validator_value]
+                msg = f"{loc}: {json.dumps(x.instance, ensure_ascii=False)[:60]} is not allowed; use {' or '.join(json.dumps(v, ensure_ascii=False) for v in allowed)}"
+            elif x.validator == 'pattern':
+                msg = f"{loc}: {json.dumps(x.instance, ensure_ascii=False)[:60]} does not match the pattern {x.validator_value}"
+            elif x.validator == 'minItems':
+                msg = f"{loc}: needs at least {x.validator_value} items"
+            elif x.validator in ('anyOf', 'oneOf') and all(c.validator == 'required' for c in x.context or []) and x.context:
+                msg = f"{loc}: needs " + ' or '.join(', '.join(c.validator_value) for c in x.context)
+            else:
+                msg = f"{loc}: {x.message[:160]}"
+            if msg not in seen:
+                seen.add(msg)
+                out.append(('C3', 'error', loc.split(' › ')[0], msg))
+    return out
+
+
+def check(data, lesson, schema=None, exceptions=None):
+    """Return [(rule, level, screen, message)] for one lesson's data. `lesson` is the lesson folder name."""
+    if schema is None or exceptions is None:
+        schema, exceptions = load_contract()
+    core = set(schema.get('x-core-types', {}))
+    special = exceptions.get('types', {})
+    waived = set((exceptions.get('lessons', {}).get(lesson) or {}).get('waive', []))
+    out = schema_findings(data, schema) if isinstance(data, dict) else [('C3', 'error', 'lesson', 'LESSON_DATA is not an object')]
+    if not isinstance(data, dict):
+        return out
+    screens = [s for s in data.get('screens') or [] if isinstance(s, dict)]
+    boosters = data.get('adaptiveBoosters') if isinstance(data.get('adaptiveBoosters'), dict) else {}
+    objectives = {o.get('id') for o in data.get('objectives') or [] if isinstance(o, dict)}
+
+    # C1 / C2 — screen types
+    for kind, items in (('screen', screens), ('booster', [b for b in boosters.values() if isinstance(b, dict)])):
+        for s in items:
+            t, sid = s.get('type'), s.get('id', '?')
+            if not t or t in core:
+                continue
+            if t not in special:
+                out.append(('C1', 'error', sid, f"{sid}: type '{t}' is not a contract type. Use one of: {', '.join(sorted(core))}; "
+                                                f"a new kind of screen needs an approved entry in contract/exceptions.json"))
+            elif lesson not in special[t].get('lessons', []):
+                out.append(('C2', 'error', sid, f"{sid}: type '{t}' is approved only for {', '.join(special[t].get('lessons', []))}; "
+                                                f"use a contract type, or ask to add this lesson to its entry in contract/exceptions.json"))
+    # C4 — unique ids
+    seen = {}
+    for s in screens + [b for b in boosters.values() if isinstance(b, dict)]:
+        sid = s.get('id')
+        if sid in seen:
+            out.append(('C4', 'error', sid, f'{sid}: the id is used twice'))
+        seen[sid] = True
+    for key, b in boosters.items():
+        if isinstance(b, dict) and b.get('id') and b['id'] != key:
+            out.append(('C4', 'error', key, f"adaptiveBoosters.{key}: its id is '{b['id']}'; the key and the id must match"))
+    # C5 — objective references
+    for s in screens + [b for b in boosters.values() if isinstance(b, dict)]:
+        o = s.get('objective_id')
+        if o is not None and o not in objectives:
+            out.append(('C5', 'error', s.get('id', '?'), f"{s.get('id', '?')}: objective_id '{o}' is not in objectives[] ({', '.join(sorted(objectives))})"))
+    # C6 — recheckBank keys
+    for k in (data.get('recheckBank') or {}) if isinstance(data.get('recheckBank'), dict) else []:
+        if k not in objectives:
+            out.append(('C6', 'error', 'recheckBank', f"recheckBank.{k}: no objective has this id"))
+    # C7 — screenOrder
+    ids = {s.get('id') for s in screens}
+    for sid in data.get('screenOrder') or []:
+        if sid not in ids:
+            out.append(('C7', 'error', 'screenOrder', f"screenOrder: '{sid}' is not a screen id"))
+    # C8 — finale and mastery
+    if not any(s.get('type') == 'finale' for s in screens):
+        out.append(('C8', 'error', 'lesson', "no finale screen (type 'finale'); the finale sends the LMS report"))
+    if not any(s.get('pathType') == 'mastery' and s.get('type') != 'finale' for s in screens):
+        out.append(('C8', 'error', 'lesson', 'no mastery screen (pathType "mastery"); every lesson ends with a final check'))
+    # C9 — id style
+    for s in screens:
+        sid = str(s.get('id', ''))
+        if sid and not sid.startswith('scr_'):
+            out.append(('C9', 'error', sid, f"{sid}: screen ids start with scr_ (e.g. scr_{sid.lower()})"))
+    for key in boosters:
+        if not str(key).startswith(('boost_', 'challenge_')):
+            out.append(('C9', 'warn', key, f"adaptiveBoosters.{key}: booster ids start with boost_ or challenge_"))
+    return [f for f in out if f[0] not in waived]
+
+
+def lesson_dirs(all_lessons, lesson):
+    if all_lessons:
+        return sorted(os.path.dirname(os.path.dirname(os.path.dirname(p)))
+                      for p in glob.glob(os.path.join(ROOT, 'subjects', '*', 'lessons', '*', 'res', 'js', 'lesson-data.js')))
+    return [os.path.abspath(lesson)]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=RULES['C3'])
+    ap.add_argument('lesson', nargs='?')
+    ap.add_argument('--all', action='store_true', help='every lesson under subjects/*/lessons')
+    ap.add_argument('--json', action='store_true')
+    a = ap.parse_args()
+    if not a.lesson and not a.all:
+        ap.error('give a lesson folder or --all')
+    schema, exceptions = load_contract()
+    total_err, report = 0, {}
+    for d in lesson_dirs(a.all, a.lesson):
+        name = os.path.basename(d)
+        findings = check(load_data(d), name, schema, exceptions)
+        report[name] = [{'rule': r, 'level': lv, 'screen': s, 'msg': m} for r, lv, s, m in findings]
+        total_err += sum(lv == 'error' for _, lv, _, _ in findings)
+    if a.json:
+        if len(report) == 1:
+            name = next(iter(report))
+            print(json.dumps({'lesson': name, 'contract': schema.get('version'), 'findings': report[name]}, ensure_ascii=False))
+        else:
+            print(json.dumps({'contract': schema.get('version'), 'lessons': report}, ensure_ascii=False))
+    else:
+        for name, fs in report.items():
+            errs = sum(f['level'] == 'error' for f in fs)
+            print(f"{name}: {errs} errors, {len(fs) - errs} warnings (contract v{schema.get('version')})")
+            for f in fs:
+                print(f"  {f['level']:5} {f['rule']}  {f['msg']}")
+    sys.exit(1 if total_err else 0)
+
+
+if __name__ == '__main__':
+    main()

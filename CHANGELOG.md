@@ -4,6 +4,18 @@
 
 ---
 
+## [2026-12-18] | Model: Claude Code | Scope: Lesson data contract v1.0.0 (ROADMAP Phase 5, item 1)
+- **Why:** the user asked for a plan that makes every agent follow the project's settings, and then to start it. Phase 1 of that plan is a written contract for lesson data, so a lesson is checked against one definition instead of what each agent remembers. The four lessons used 53 screen types between them (57 with the booster screens); only 6 were shared by the three EW5 lessons, and EG10 used its own names.
+- **New `.agents/skills/lab-module-skill/contract/`:** `lesson.schema.json` (JSON Schema 2020-12: `meta` with `lang` en|ar, `objectives` with O/A codes, the screen envelope `id · type · stage_id · pathType · badge`, and 12 core screen types with the fields each needs), `exceptions.json` (the 45 bespoke types of the four existing lessons, each approved for its own lessons only; EG10 waives C9 for its S01… ids until it moves to the shared engine), `README.md`.
+- **New `scripts/contract_check.py`:** rules C1–C9 (unknown type, exception outside its lessons, missing or malformed field, duplicate id, objective reference, recheckBank key, screenOrder, finale and mastery screen, `scr_` ids); messages name the screen, the field and the fix. `--all` checks every lesson. Same node loader as `instruction_lint.py`.
+- **`scripts/lesson_check.py`:** new first layer `contract` (five layers now).
+- **New `scripts/contract_check_test.py`:** breaks the grammar lesson 16 ways (one per case) and checks each is rejected with the right rule; the unbroken lesson passes.
+- **Docs:** ARCHITECTURE §4.20 and Stage E; AGENTS.md (contract line in the skill routing list); ROADMAP Phase 5 item 1 ticked; STATE.json 2.13.0 (`lesson_contract`).
+- **Checks:** `contract_check.py --all` → 0 errors on all four lessons; `contract_check_test.py` → 17 of 17. `lesson_check.py` results are unchanged apart from the new layer (grammar 6, writing 14, reading 1, EG10 0 errors — all from before, mostly unrecorded clips).
+- **Not in this change:** no lesson file was edited. Next: GitHub check on every push (Phase 2 of the plan).
+
+---
+
 ## [2026-12-15] — Directed CCQ Discovery Ladder & Misconception-Locked Feedback Standard
 
 ### Pedagogical & QA Standards (`PEDAGOGY.md`, `subjects/english/knowledge/standards/ccq-and-timeline-design.md`)
