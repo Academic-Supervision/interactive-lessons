@@ -1,0 +1,107 @@
+# The automatic gate (ARCHITECTURE Stage E, §4.20). Runs on every pull request and every push to main.
+#   tooling  — always: shared copies in sync, the contract proves it rejects broken data, the SCORM bridge test,
+#              and a contract report for every lesson (the report alone does not fail the run).
+#   lessons  — every lesson folder the change touches: lesson_check.py --browser must show 0 errors.
+# A lesson whose meta.status is "draft" gets voice-production findings as warnings (see lesson_check.py).
+name: Lesson checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      lessons:
+        description: 'Lesson folders to check, space separated (e.g. subjects/english/lessons/ew5-u3-grammar); empty = all'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lesson-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tooling:
+    name: Shared files, contract and SCORM bridge
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install jsonschema
+      - name: Shared copies match their sources
+        run: python scripts/sync_shared.py --check
+      - name: The contract rejects broken lesson data
+        run: python scripts/contract_check_test.py
+      - name: SCORM bridge against a strict fake LMS
+        run: node scripts/scorm_bridge_test.js .agents/skills/lab-module-skill/scripts/scorm.js
+      - name: Contract report for every lesson (does not fail the run)
+        run: |
+          {
+            echo '## Lesson data contract — every lesson'
+            echo '```'
+            python scripts/contract_check.py --all || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  lessons:
+    name: Changed lessons (lesson_check --browser)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Find the lessons this change touches
+        id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          ASKED: ${{ github.event.inputs.lessons }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ -n "$ASKED" ]; then list="$ASKED"; else list=$(ls -d subjects/*/lessons/*/ 2>/dev/null | sed 's:/$::'); fi
+          elif [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            list=""
+          else
+            list=$(git diff --name-only "$BASE" "$HEAD" | grep -oE '^subjects/[^/]+/lessons/[^/]+' | sort -u || true)
+          fi
+          keep=""
+          for l in $list; do [ -f "$l/res/js/lesson-data.js" ] && keep="$keep $l"; done
+          echo "lessons=$(echo $keep)" >> "$GITHUB_OUTPUT"
+          echo "Lessons to check: ${keep:- none}"
+      - uses: actions/setup-python@v5
+        if: steps.changed.outputs.lessons != ''
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        if: steps.changed.outputs.lessons != ''
+        with:
+          node-version: '22'
+      - name: Install checkers (jsonschema, Playwright, Chromium, ffmpeg)
+        if: steps.changed.outputs.lessons != ''
+        run: |
+          pip install jsonschema playwright
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg >/dev/null
+      - name: lesson_check --browser on each changed lesson
+        if: steps.changed.outputs.lessons != ''
+        env:
+          LESSONS: ${{ steps.changed.outputs.lessons }}
+        run: |
+          fail=0
+          for l in $LESSONS; do
+            echo "::group::$l"
+            if python scripts/lesson_check.py "$l" --browser --out report.md; then r=pass; else r=FAIL; fail=1; fi
+            echo "::endgroup::"
+            { echo "## $l — $r"; echo; cat report.md; echo; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit $fail

@@ -12,10 +12,12 @@ Check one lesson, or all of them:
 ```
 python scripts/contract_check.py subjects/english/lessons/ew5-u3-grammar
 python scripts/contract_check.py --all
-python scripts/contract_check_test.py      # proves the contract rejects 16 kinds of broken data
+python scripts/contract_check_test.py      # proves the contract rejects 17 kinds of broken data
 ```
 
-`lesson_check.py` runs the contract as its first layer.
+`lesson_check.py` runs the contract as its first layer, and GitHub runs `lesson_check.py --browser` on every lesson a pull request touches (`.github/workflows/lesson-checks.yml`).
+
+`meta.status`: `ready` (default) or `draft`. A draft may be merged while its voice clips are still being recorded: those findings become warnings. Nothing else is relaxed.
 
 ## Rules for agents
 

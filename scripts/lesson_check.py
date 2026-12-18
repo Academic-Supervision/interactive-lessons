@@ -8,6 +8,9 @@ Usage (from the repository root):
   python scripts/lesson_check.py subjects/<subject>/lessons/<lesson> --out report.md   also write the findings as a Markdown fix list
 
 What runs:
+  status         meta.status in the lesson data: "ready" (the default) or "draft". In a draft, voice-production
+                 findings (G5 unrecorded guide clip, missing clip, missing or stale timings) are warnings, not
+                 errors, so a lesson can be merged while its clips are recorded; "ready" lessons get them as errors.
   contract       contract_check (the lesson data against contract/lesson.schema.json + exceptions.json, §4.20)
   functional     shared files in sync · SCORM bridge test (strict fake LMS) · package check · report map ·
                  media (every clip present and timed, unused clips, size, outside hosts) ·
@@ -132,6 +135,23 @@ def main():
                     for m in [re.search(r'(res/audio/\S+\.mp3)', x['msg'])] if m}
         layers['functional'] = [x for x in layers['functional'] if not (
             x['check'] == 'media' and any(f'{p} does not exist' in x['msg'] for p in g5_files))]
+    # ---- draft lessons: voice production is still open, so its findings are warnings (ARCHITECTURE §4.20)
+    status = 'ready'
+    try:
+        sys.path.insert(0, HERE)
+        from instruction_lint import load_data
+        status = ((load_data(lesson).get('meta') or {}).get('status') or 'ready')
+    except SystemExit:
+        pass
+    if status == 'draft':
+        voice = re.compile(r'is used by the lesson but res/audio/|have no timing entry|changed after their timings|audio-timings\.js is missing')
+        n = 0
+        for x in layers['functional']:
+            if x['level'] == 'error' and (x['check'] == 'G5' or (x['check'] == 'media' and voice.search(x['msg']))):
+                x['level'] = 'warn'
+                x['msg'] = '[draft] ' + x['msg']
+                n += 1
+        ok_lines.append(f'status draft: {n} voice findings counted as warnings' if n else 'status draft')
     # ---- accessibility (browser): three audits in parallel (each picks its own free port)
     if a.browser:
         tmp = None

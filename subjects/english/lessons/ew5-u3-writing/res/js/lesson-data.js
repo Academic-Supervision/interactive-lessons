@@ -15,7 +15,8 @@
       branch: 'Writing',
       title: 'The Channel Tunnel Feature',
       lang: 'en',
-      subtitle: "Pupil's Book p. 46 • Writing a Factual Explanation"
+      subtitle: "Pupil's Book p. 46 • Writing a Factual Explanation",
+      status: 'draft'   // voice clips still being recorded (ARCHITECTURE §4.20); set to 'ready' when lesson_check has 0 errors
     },
 
     objectives: [

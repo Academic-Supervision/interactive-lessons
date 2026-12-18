@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.13.0",
+  "version": "2.14.0",
   "last_updated": "2026-12-18",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -179,6 +179,7 @@
   "tools": [
     "scripts/contract_check.py (lesson data against contract/lesson.schema.json + exceptions.json; rules C1-C9; first layer of lesson_check.py; --all)",
     "scripts/contract_check_test.py (breaks a real lesson 16 ways; each must be rejected)",
+    ".github/workflows/lesson-checks.yml (GitHub gate: tooling job + lesson_check --browser on changed lessons)",
     "scripts/type_audit.py (Playwright; type floor + no-scroll check)",
     "scripts/audio_timings.py (res/js/audio-timings.js: AUDIO_ENV envelope + AUDIO_WORDS Parakeet word times)",
     "scripts/spark_audit.py (Playwright; Guide Spark perch overlap, pointer handover, leftovers, reduced motion)",
@@ -348,11 +349,19 @@
     "status": "pilot, awaiting user review before rollout"
   },
   "lesson_contract": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "path": ".agents/skills/lab-module-skill/contract/",
     "spec": "ARCHITECTURE.md §4.20",
     "core_types": 12,
     "approved_exception_types": 45,
-    "checked_by": "scripts/contract_check.py (lesson_check.py layer 'contract')"
+    "checked_by": "scripts/contract_check.py (lesson_check.py layer 'contract')",
+    "status_field": "meta.status draft|ready (default ready); draft = voice-production findings are warnings"
+  },
+  "ci": {
+    "workflow": ".github/workflows/lesson-checks.yml",
+    "runs_on": "every pull request + push to main",
+    "tooling": "sync_shared --check, contract_check_test, scorm_bridge_test, contract report (all lessons, non-blocking)",
+    "lessons": "lesson_check.py --browser on each changed lesson (blocking)",
+    "spec": "ARCHITECTURE.md Stage E"
   }
 }

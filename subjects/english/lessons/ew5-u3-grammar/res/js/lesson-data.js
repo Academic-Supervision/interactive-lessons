@@ -17,7 +17,8 @@
       branch: 'Grammar',
       title: 'Present Simple Passive',
       lang: 'en',
-      subtitle: "Pupil's Book p. 43 • Workbook pp. 24 & 30"
+      subtitle: "Pupil's Book p. 43 • Workbook pp. 24 & 30",
+      status: 'draft'   // voice clips still being recorded (ARCHITECTURE §4.20); set to 'ready' when lesson_check has 0 errors
     },
 
     objectives: [

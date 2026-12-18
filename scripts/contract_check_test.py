@@ -30,6 +30,7 @@ CASES = [
     ('misconception code in the wrong form', 'C3', lambda d: first(d, 'mcq')['options'][1].update(misconception='plural mistake')),
     ('unknown pathType', 'C3', lambda d: first(d, 'mcq').update(pathType='bonus')),
     ('lesson language not en or ar', 'C3', lambda d: d['meta'].update(lang='fr')),
+    ('lesson status not draft or ready', 'C3', lambda d: d['meta'].update(status='almost')),
     ('objective without a title', 'C3', lambda d: d['objectives'][0].pop('title_en')),
     ('mastery_recheck that is not dynamicOnly', 'C3', lambda d: first(d, 'mastery_recheck').update(dynamicOnly=False)),
     ('two screens with one id', 'C4', lambda d: d['screens'][2].update(id=d['screens'][1]['id'])),

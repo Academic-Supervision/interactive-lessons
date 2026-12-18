@@ -4,6 +4,16 @@
 
 ---
 
+## [2026-12-18] | Model: Claude Code | Scope: Automatic gate on GitHub + lesson status draft/ready (contract v1.1.0)
+- **Why:** phase 2 of the compliance plan. Until now the checks ran only when an agent remembered to run them.
+- **New `.github/workflows/lesson-checks.yml`:** on every pull request and every push to `main`. Job *tooling*: `sync_shared.py --check`, `contract_check_test.py`, `scorm_bridge_test.js` on the source bridge, and a contract report for every lesson in the run summary (not blocking). Job *lessons*: `lesson_check.py --browser` on each lesson folder the change touches (Chromium via Playwright, ffmpeg for clip lengths); one error fails the run; each lesson's report goes to the run summary. `workflow_dispatch` checks named lessons or all.
+- **`meta.status` (contract v1.1.0):** `ready` (default) or `draft`. In a draft, `lesson_check.py` counts voice-production findings (G5, missing clip, missing or stale timings) as warnings, so a lesson can merge while its clips are recorded; nothing else is relaxed. `ew5-u3-grammar` and `ew5-u3-writing` are set to `draft` (their only errors are clips to record); `lesson_check.py` now gives both 0 errors without the browser.
+- **Contract test:** 17 broken cases (new: an unknown status).
+- **Docs:** ARCHITECTURE Stage E and §4.20; AGENTS.md; contract README; STATE.json 2.14.0 (`ci`).
+- **Not done here:** branch protection on `main` is a repository setting for the owner (Settings → Branches → require the *Lesson checks* jobs). `qd-v-527-bridge` (merged after the contract) has 44 contract errors; the report shows them, and they block only a change that touches that lesson.
+
+---
+
 ## [2026-12-18] | Model: Claude Code | Scope: Lesson data contract v1.0.0 (ROADMAP Phase 5, item 1)
 - **Why:** the user asked for a plan that makes every agent follow the project's settings, and then to start it. Phase 1 of that plan is a written contract for lesson data, so a lesson is checked against one definition instead of what each agent remembers. The four lessons used 53 screen types between them (57 with the booster screens); only 6 were shared by the three EW5 lessons, and EG10 used its own names.
 - **New `.agents/skills/lab-module-skill/contract/`:** `lesson.schema.json` (JSON Schema 2020-12: `meta` with `lang` en|ar, `objectives` with O/A codes, the screen envelope `id · type · stage_id · pathType · badge`, and 12 core screen types with the fields each needs), `exceptions.json` (the 45 bespoke types of the four existing lessons, each approved for its own lessons only; EG10 waives C9 for its S01… ids until it moves to the shared engine), `README.md`.
