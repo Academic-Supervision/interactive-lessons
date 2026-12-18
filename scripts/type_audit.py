@@ -25,7 +25,7 @@ LABEL = ('.cue-pill,.task-line,.hots-step-title,.fac-col-title,.tun-col-label,.t
          '.mast-intro,.label-sm,.fac-done,.cc-wrap h2,.sp-label,.mission-card,.finale-wrap,.recap-list,.wb-invite,.fslot-block,.mission-recap,.context-banner,.mastery-gate-card,.recheck-topic,.rs-title,.rs-detail,'
          # questions, panel labels, captions and goal lines of shared components and older lessons
          '.ar-q-text,.mpf-s-clue,.mpf-s-ccq-q,.s3-frame-q,.s3-panel-label,.scan-sentence-row,.sb3-goal-pill,.sb3-obs-box,.blueprint-fact-cap,.s3-quad-head,'
-         '.finale-can-do-list,.remedial-step-item,.blueprint-preview-chips')
+         '.finale-can-do-list,.remedial-step-item,.blueprint-preview-chips,.diag-slot-btn')
 JS = r"""([META, LABEL, en, lab, meta]) => {
   const c = document.getElementById('screenCard'); const out = []; const comfort = [];
   const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n; const seen = new Set();

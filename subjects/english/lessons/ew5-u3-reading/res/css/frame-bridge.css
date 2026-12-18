@@ -163,7 +163,7 @@ body { background: var(--lf-backdrop); }
 .lf-stage .screen-card .opt-btn, .lf-stage .screen-card .opt-btn-inner, .lf-stage .screen-card .ar-w, .lf-stage .screen-card .ar-opt,
 .lf-stage .screen-card .mpf-s-m-btn, .lf-stage .screen-card .mpf-s-ccq-btn, .lf-stage .screen-card .mpf-ccq-hl, .lf-stage .screen-card .mpf-s-cline-lbl,
 .lf-stage .screen-card .s3-chip, .lf-stage .screen-card .s3-word-btn, .lf-stage .screen-card .s3-clue-btn, .lf-stage .screen-card .s3-quad-design,
-.lf-stage .screen-card .scan-token-btn, .lf-stage .screen-card .diag-slot-btn, .lf-stage .screen-card .diag-word-chip,
+.lf-stage .screen-card .scan-token-btn, .lf-stage .screen-card .diag-word-chip,
 .lf-stage .screen-card .sb3d-tag-box, .lf-stage .screen-card .sb3d-caption-text, .lf-stage .screen-card .sb3-mval,
 .lf-stage .screen-card .blueprint-fact-text {
   font-size: var(--fs-en);
@@ -194,3 +194,26 @@ body { background: var(--lf-backdrop); }
 .lf-stage .finale-can-do-item { padding: 6px 10px; }
 .lf-stage .finale-hero-box .wb-invite { margin-top: 8px !important; padding-block: 6px; }
 .lf-stage .finale-hero-box > div:last-child { margin-top: 8px !important; }
+/* headroom: fonts differ between machines, so every screen keeps some room to spare */
+.lf-stage .mpf-s-scene { height: 396px; }
+.lf-stage .sb3d-diag-wrap { height: 340px; }
+.lf-stage #ajyalReaderHost .ar-grid { height: 380px; }
+.lf-stage .s3-panel { padding: 10px 12px; }
+.lf-stage .s3-frame-block { margin-bottom: 6px; }
+.lf-stage .s3-chip-row { gap: 6px; margin-bottom: 4px; }
+.lf-stage .s3-chip { padding: 4px 10px; }
+.lf-stage .s3-word-btn, .lf-stage .s3-clue-btn { padding-block: 4px; }
+.lf-stage .screen-card[data-screen-type="mastery_recheck"] .screen-body > div[style*="max-width"] { max-width: none !important; }
+.lf-stage .sb3-viewport { height: 250px; }
+.lf-stage .blueprint-fact-figure { height: 84px; }
+.lf-stage .blueprint-preview-chips span { padding-block: 2px; }
+.lf-stage .mpf-s-scene { height: 370px; }
+.lf-stage #ajyalReaderHost .ar-grid { height: 350px; }
+.lf-stage .sb3d-diag-wrap { height: 310px; }
+.lf-stage .diag-slot-btn { padding: 6px 10px; }
+.lf-stage .screen-card[data-screen-type="value"] .passage-visual-box { height: 200px; aspect-ratio: auto; }
+.lf-stage .finale-hero-box > div:first-child { font-size: 1.4rem !important; }
+.lf-stage .remedial-split .machine-media-frame { min-height: 0 !important; height: 200px; }
+.lf-stage .screen-card .diag-slot-btn { font-size: var(--fs-label); }
+.lf-stage .remedial-step-item { padding-block: 6px !important; }
+.lf-stage .remedial-steps-list { gap: 6px !important; }
