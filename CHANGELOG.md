@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-18] | Model: Claude Code | Scope: Rule — never merge on red
+- **Why:** the user's choice. Branch protection is saved, but GitHub on this plan shows a red check without locking the merge button, so the lock is a written rule.
+- **`AGENTS.md` §4:** delivery is through a pull request; an agent never merges, never asks the user to merge and never bypasses protection while a *Lesson checks* job is red or still running (§4.5).
+- **`agent_start.md` Gate 2:** new step 4, *Open a pull request and wait for green*; five check layers named; the handoff names the pull request and its green checks.
+
+---
+
 ## [2026-12-18] | Model: Claude Code | Scope: Automatic gate on GitHub + lesson status draft/ready (contract v1.1.0)
 - **Why:** phase 2 of the compliance plan. Until now the checks ran only when an agent remembered to run them.
 - **New `.github/workflows/lesson-checks.yml`:** on every pull request and every push to `main`. Job *tooling*: `sync_shared.py --check`, `contract_check_test.py`, `scorm_bridge_test.js` on the source bridge, and a contract report for every lesson in the run summary (not blocking). Job *lessons*: `lesson_check.py --browser` on each lesson folder the change touches (Chromium via Playwright, ffmpeg for clip lengths); one error fails the run; each lesson's report goes to the run summary. `workflow_dispatch` checks named lessons or all.
