@@ -3380,20 +3380,23 @@
     },
     {
       "id": "standard-vocabulary-mpf-methodology",
-      "title": "Vocabulary Methodology — MPF Flip-Card, Lexical Chunks & Pure Vocabulary Lesson Pattern",
+      "title": "Vocabulary Pre-Teach & MPF Flip-Card Methodology (4-Beat Gated M → P → Oral → F)",
       "category": "standards",
       "path": "standards/vocabulary-mpf-methodology.md",
       "topics": [
         "vocabulary",
+        "pre-teaching-vocabulary",
         "mpf",
         "flip-card",
         "meaning-pronunciation-form",
-        "collocation",
+        "oral-practice",
+        "syllable-sweep",
+        "ccq",
         "lexical-chunks",
-        "polysemy",
-        "connotation",
+        "collocation",
         "active-passive-vocab",
-        "pre-teaching-vocabulary"
+        "two-tier-vocabulary",
+        "abstract-nouns"
       ],
       "cefr": [
         "A1",
@@ -3408,21 +3411,29 @@
       "skills": [
         "vocabulary",
         "pronunciation",
-        "spelling"
+        "spelling",
+        "reading",
+        "listening"
       ],
       "mechanic_type": "",
       "l1_arabic_relevance": "core",
       "sources": [
-        "Teach English as a Foreign Language, David Riddell — Unit 7: Teaching Vocabulary",
+        "Teach English as a Foreign Language, David Riddell — Unit 7: Teaching Vocabulary & Unit 11: Reading",
         "Practical Techniques for Language Teaching, Michael Lewis & Jimmie Hill — Chapter 9: Techniques — Vocabulary",
         "The Practice of English Language Teaching (3rd ed.), Jeremy Harmer — Chapter 2: Describing Language (Vocabulary, pp. 16-22)",
-        "Elementary Vocabulary Games, Jill Hadfield (Introduction pp. 4-5)"
+        "Elementary Vocabulary Games, Jill Hadfield (Introduction pp. 4-5)",
+        "Ajyal Al-Mawaheb Interactive Lessons PEDAGOGY.md (B2, B3, Global Guardrails) & ARCHITECTURE.md (§4.15, §4.17)"
       ],
-      "summary": "Comprehensive vocabulary standard defining the Ajyal Single-Slide MPF Flip-Card UI pattern, full Pure Vocabulary Lesson arc (MPF + Memorising -> Personalising -> Communicating), lexical chunks, and active vs. passive calibration.",
+      "summary": "Canonical step-by-step author specification for Ajyal Al-Mawaheb vocabulary pre-teaching and introduction: Stage 2 context-first placement, 3-5 blocking-word cap, Two-Tier target vs. blocker triage, Single-Card 4-Beat Gated M → P → Oral → F progression with inductive multi-zone visuals, Beat 1→2 spoken bridge, smart distractors, a full worked example (civilization), Pure Vocabulary Lesson arc, and audio/QA guardrails.",
       "sections": [
-        "1. The Ajyal Single-Slide MPF Flip-Card Standard",
-        "2. Pure Vocabulary Lesson Pattern (Slide-by-Slide Arc)",
-        "3. Linguistic & Lexical-Chunk Guardrails"
+        "1. Placement, Load Cap & Two-Tier Triage",
+        "2. Slide Shell & Visual Contract (Every Pre-Teach Slide)",
+        "3. The 4-Beat Gated `M → P → Oral → F` Sequence (Exact Steps)",
+        "4. Worked Example: Abstract Noun (`civilization` — Secondary 1 / CEFR B1)",
+        "5. Audio Mastering & Recycling Guardrails",
+        "6. Pure Vocabulary Lesson Pattern (Slide-by-Slide Arc)",
+        "7. Linguistic & Lexical-Chunk Guardrails",
+        "8. Author Self-Audit Checklist (Before `lesson_check.py --browser`)"
       ]
     },
     {

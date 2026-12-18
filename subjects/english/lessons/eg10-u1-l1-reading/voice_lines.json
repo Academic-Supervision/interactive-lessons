@@ -16,7 +16,7 @@
     {
       "id": "g_s02_v1",
       "role": "S02 Guide",
-      "text": "Let's unlock five key words before you read. First: civilization. Listen, tap the matching sound, say it aloud, and check its meaning.",
+      "text": "Look at these three scenes: writing and records, planned cities, and shared art and laws. Together, what do all three make?",
       "type": "sentence",
       "file": "res/audio/g_s02_v1.mp3",
       "duration_s": 9.825,
@@ -25,7 +25,7 @@
     {
       "id": "g_s03_v2",
       "role": "S03 Guide",
-      "text": "Next word: crossroads. Notice the final s—it is still singular! Complete all four steps to unlock the next card.",
+      "text": "Look at this ancient map. Trade routes from Asia, Africa, and the Mediterranean all meet in one central spot. What kind of place is this?",
       "type": "sentence",
       "file": "res/audio/g_s03_v2.mp3",
       "duration_s": 8.841,
@@ -34,7 +34,7 @@
     {
       "id": "g_s04_v3",
       "role": "S04 Guide",
-      "text": "Word three: merchant. Listen carefully to the ending sound, practice saying it, and check who a merchant is.",
+      "text": "Look at this busy trader beside the Nile with jars of spices, rolls of papyrus, and sacks of grain. What is this person's job?",
       "type": "sentence",
       "file": "res/audio/g_s04_v3.mp3",
       "duration_s": 7.572,
@@ -43,7 +43,7 @@
     {
       "id": "g_s05_v4",
       "role": "S05 Guide",
-      "text": "Word four: monument. Look at the photo, listen three times, repeat aloud, and answer the quick check.",
+      "text": "Look at these massive ancient stone structures rising above the desert. People built them thousands of years ago. Why were they built?",
       "type": "sentence",
       "file": "res/audio/g_s05_v4.mp3",
       "duration_s": 7.504,
@@ -52,7 +52,7 @@
     {
       "id": "g_s06_v5",
       "role": "S06 Guide",
-      "text": "Final blocker word: heritage. Unlock it now so nothing stops you during your first read.",
+      "text": "Look at these three scenes: ancient monuments, traditional crafts, and elders sharing skills with young people. Where do all these traditions come from?",
       "type": "sentence",
       "file": "res/audio/g_s06_v5.mp3",
       "duration_s": 5.896,
@@ -223,7 +223,7 @@
     {
       "id": "v_civ_mean",
       "role": "Blocker 1 Meaning & Popover",
-      "text": "Civilization: an advanced human society with its own culture, writing, and laws.",
+      "text": "An advanced human society with its own culture, writing, and laws.",
       "type": "sentence",
       "file": "res/audio/v_civ_mean.mp3",
       "duration_s": 6.53,
@@ -268,7 +268,7 @@
     {
       "id": "v_cross_mean",
       "role": "Blocker 2 Meaning & Popover",
-      "text": "A crossroads: a central place where different roads, routes, or cultures meet.",
+      "text": "A central place where different roads, routes, or cultures meet.",
       "type": "sentence",
       "file": "res/audio/v_cross_mean.mp3",
       "duration_s": 5.744,
@@ -313,7 +313,7 @@
     {
       "id": "v_merch_mean",
       "role": "Blocker 3 Meaning & Popover",
-      "text": "Merchant: a person whose job is buying and selling goods, often across long distances.",
+      "text": "A person whose job is buying and selling goods, often across long distances.",
       "type": "sentence",
       "file": "res/audio/v_merch_mean.mp3",
       "duration_s": 6.116,
@@ -358,7 +358,7 @@
     {
       "id": "v_mon_mean",
       "role": "Blocker 4 Meaning & Popover",
-      "text": "Monument: an ancient building or statue built to honor a person or history.",
+      "text": "An ancient building or statue built to honor a person or history.",
       "type": "sentence",
       "file": "res/audio/v_mon_mean.mp3",
       "duration_s": 5.505,
@@ -403,7 +403,7 @@
     {
       "id": "v_her_mean",
       "role": "Blocker 5 Meaning & Popover",
-      "text": "Heritage: the traditions, monuments, and culture passed down from past generations.",
+      "text": "The traditions, monuments, and culture passed down from past generations.",
       "type": "sentence",
       "file": "res/audio/v_her_mean.mp3",
       "duration_s": 6.369,
@@ -750,6 +750,36 @@
       "file": "res/audio/vid_scene3.mp3",
       "duration_s": 15.598,
       "status": "generated"
+    },
+    {
+      "id": "v_civ_bridge",
+      "voice": "Sulafat",
+      "lang": "en-GB",
+      "text": "Exactly — an advanced human society! Now listen to three words. Tap the colour shape of the word that has this meaning."
+    },
+    {
+      "id": "v_cross_bridge",
+      "voice": "Sulafat",
+      "lang": "en-GB",
+      "text": "Exactly — a central place where routes and cultures meet! Now listen to three words. Tap the colour shape of the word that has this meaning."
+    },
+    {
+      "id": "v_merch_bridge",
+      "voice": "Sulafat",
+      "lang": "en-GB",
+      "text": "Exactly — a person who buys and sells goods! Now listen to three words. Tap the colour shape of the word that has this meaning."
+    },
+    {
+      "id": "v_mon_bridge",
+      "voice": "Sulafat",
+      "lang": "en-GB",
+      "text": "Exactly — an ancient structure built to honour history! Now listen to three words. Tap the colour shape of the word that has this meaning."
+    },
+    {
+      "id": "v_her_bridge",
+      "voice": "Sulafat",
+      "lang": "en-GB",
+      "text": "Exactly — traditions and culture passed down from past generations! Now listen to three words. Tap the colour shape of the word that has this meaning."
     }
   ],
   "wordbank": {

@@ -1,37 +1,76 @@
 {
-  "lesson_id": "eg10-u1-l1-reading",
-  "title": "Taking Pride in Our Beloved Egypt",
-  "course": "EG10 — First Secondary English (Term 1)",
-  "unit": "Unit 1: Egypt's Heritage — Lesson 1 (Reading, SB p. 12)",
-  "bands": {
-    "achieved": 85,
-    "developing": 45
+ "schema": 1,
+ "lesson_id": "EG10.U1.L1.READ",
+ "title": "Taking Pride in Our Beloved Egypt",
+ "lang": "en",
+ "score": "first-try final check, 0-100; 100 + passed = mastered first try; under 100 + passed = mastered after extra practice",
+ "bands": [
+  {
+   "band": "achieved",
+   "colour": "green",
+   "min": 85,
+   "status": "passed",
+   "label": "Achieved"
   },
-  "objectives": [
-    {
-      "id": "O1",
-      "title": "Main Idea (Gist & Paragraph Headings)",
-      "type": "cognitive"
-    },
-    {
-      "id": "O2",
-      "title": "Specific Detail (Scanning & Evidence)",
-      "type": "cognitive"
-    },
-    {
-      "id": "O3",
-      "title": "Meaning from Context & Collocations",
-      "type": "cognitive"
-    },
-    {
-      "id": "O4",
-      "title": "Inference & Writer's Purpose",
-      "type": "cognitive"
-    },
-    {
-      "id": "A1",
-      "title": "Values & Civic Action (Protecting Heritage)",
-      "type": "affective"
-    }
-  ]
+  {
+   "band": "developing",
+   "colour": "amber",
+   "min": 45,
+   "status": "incomplete",
+   "label": "Developing"
+  },
+  {
+   "band": "needs-support",
+   "colour": "red",
+   "min": 0,
+   "status": "failed",
+   "label": "Needs support"
+  },
+  {
+   "band": "skipped",
+   "colour": "grey",
+   "status": "not attempted",
+   "label": "Skipped"
+  },
+  {
+   "band": "done",
+   "colour": "green",
+   "status": "completed",
+   "label": "Done",
+   "for": "affective objectives (no score)"
+  }
+ ],
+ "order": "show objectives that are not green first",
+ "objectives": [
+  {
+   "id": "O1",
+   "full_id": "EG10.U1.L1.O1",
+   "type": "cognitive",
+   "title": "Identify the main idea and match paragraph headings"
+  },
+  {
+   "id": "O2",
+   "full_id": "EG10.U1.L1.O2",
+   "type": "skill",
+   "title": "Scan for specific details and locate text evidence"
+  },
+  {
+   "id": "O3",
+   "full_id": "EG10.U1.L1.O3",
+   "type": "cognitive",
+   "title": "Deduce meaning from context and use key collocations"
+  },
+  {
+   "id": "O4",
+   "full_id": "EG10.U1.L1.O4",
+   "type": "cognitive",
+   "title": "Infer the writer's attitude and metaphorical purpose"
+  },
+  {
+   "id": "A1",
+   "full_id": "EG10.U1.L1.A1",
+   "type": "affective",
+   "title": "Take pride in heritage and commit to civic action"
+  }
+ ]
 }

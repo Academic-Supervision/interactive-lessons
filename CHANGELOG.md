@@ -4,6 +4,19 @@
 
 ---
 
+## [2026-12-15] — Directed CCQ Discovery Ladder & Misconception-Locked Feedback Standard
+
+### Pedagogical & QA Standards (`PEDAGOGY.md`, `subjects/english/knowledge/standards/ccq-and-timeline-design.md`)
+- **4-Rung Directed CCQ Discovery Ladder (`ccqChain`):** Codified mandatory ordered discovery roles (`anchor` → `contrast` → `bridge` → `lock`) for grammar/concept discovery and a 2-rung mini-ladder (`meaning_anchor` → `boundary`) for vocabulary, replacing isolated or abstract CCQs (e.g., *"What matters most here?"*).
+- **Chain-Dependency Test & Discovery Breadcrumb UI:** Added the pre-build Swap Test and Inevitability Test (§A1.2 4-column CCQ audit table) plus cumulative on-screen Discovery Breadcrumbs (`✓` confirmed facts) so learners visually see their answers assemble the rule.
+- **Single-Source-of-Truth Misconception-Locked Feedback (Zero Text–Audio Drift):** Prohibited generic shared fallback hint clips and passive/active contradictory hints (documented via the `ew5-u3-grammar` Slide 2 worked fix). Every wrong option now requires a unique `misconception`-tagged `hint` in `lesson-data.js` generating a 1-to-1 matching Sulafat `hintAudio` clip in `VOICE_SCRIPT.md`.
+
+## [2026-12-13] | Model: Gemini | Scope: Vocabulary Pre-Teach Standard — full 4-Beat Gated M → P → Oral → F author spec
+- **Why:** the user asked to document the full vocabulary pre-teach method in detail in the repository so every AI lesson author follows the exact same steps. `subjects/english/knowledge/standards/vocabulary-mpf-methodology.md` still held an older 2-step summary ("3–5 cards on one slide"), out of sync with `PEDAGOGY.md` B2 and `ARCHITECTURE.md` §4.15 & §4.17.
+- **Updated `subjects/english/knowledge/standards/vocabulary-mpf-methodology.md`:** expanded into the complete author-ready specification covering Stage 2 context-first placement, 3–5 blocking-word cap, Two-Tier target vs. `tier: 'blocker'` triage, one 3D flip-card per slide contract, the exact **4-Beat Gated M → P → Oral → F** progression (Beat 1 Meaning + Flying Noro + 1-tap lock + gradable cline; Beat 2 3 color-and-shape sound squares `●`/`▲`/`◆` with zero letters + immediate reveal + stress dots; Beat 3 3-pip listen gate → in-place 5s countdown record & `🔊 Teacher` vs. `🎙️ You` compare + on-device `speech-engine-router.js` + `🗣️ I said it aloud!` LMS fallback; Beat 4 written form + stressed syllable + syllable-by-syllable sweep + warm-amber highlighted-word 1-tap binary CCQ), audio mastering (`-1.5 dBFS` peak gain for `< 1.5 s` clips), Hadfield recycling, and a pre-delivery self-audit checklist.
+- **Updated `PEDAGOGY.md` (§B2):** aligned §B2 with the full step-by-step spec and cross-referenced `subjects/english/knowledge/standards/vocabulary-mpf-methodology.md` and `ARCHITECTURE.md` §4.15 & §4.17.
+- **Note for local sync:** run `python3 subjects/english/knowledge/build_index.py` locally to refresh `subjects/english/knowledge/index.json` with the updated card title and sections.
+
 ## [2026-12-13] | Model: Claude Code | Scope: English — eg10-u1-l1-reading added, collocation clips re-cut, real word timings
 - **Why:** the user asked to bring the lesson built from the Gemini brief (`eg10-u1-l1-reading-folder.zip`) into the repository, fix two clips of the collocations question, sync the word timings and run the checks. The SCORM package stays out of the repository.
 - **New `subjects/english/lessons/eg10-u1-l1-reading/`:** EG10 Unit 1 Lesson 1, *Taking Pride in Our Beloved Egypt*, 19 screens.

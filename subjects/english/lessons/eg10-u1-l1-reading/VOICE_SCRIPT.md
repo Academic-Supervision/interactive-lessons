@@ -10,11 +10,11 @@
 | Line ID | Role | Type | Duration (s) | Spoken Text |
 |---|---|---|---:|---|
 | `g_s01_hook` | S01 Guide | sentence | 10.448 | Welcome! Look at these two landmarks standing side by side. What makes people feel proud of their country? Tap an idea, then read to check. |
-| `g_s02_v1` | S02 Guide | sentence | 9.825 | Let's unlock five key words before you read. First: civilization. Listen, tap the matching sound, say it aloud, and check its meaning. |
-| `g_s03_v2` | S03 Guide | sentence | 8.841 | Next word: crossroads. Notice the final s—it is still singular! Complete all four steps to unlock the next card. |
-| `g_s04_v3` | S04 Guide | sentence | 7.572 | Word three: merchant. Listen carefully to the ending sound, practice saying it, and check who a merchant is. |
-| `g_s05_v4` | S05 Guide | sentence | 7.504 | Word four: monument. Look at the photo, listen three times, repeat aloud, and answer the quick check. |
-| `g_s06_v5` | S06 Guide | sentence | 5.896 | Final blocker word: heritage. Unlock it now so nothing stops you during your first read. |
+| `g_s02_v1` | S02 Guide | Look at this grand museum beside the pyramids. It honours an advanced human society with its own writing, laws, and culture. Tap the colour shape that matches its sound. | 9.825 | Let's unlock five key words before you read. First: civilization. Listen, tap the matching sound, say it aloud, and check its meaning. |
+| `g_s03_v2` | S03 Guide | Look at this ancient map where trade routes from three continents meet. Tap the colour shape that matches the sound of this central meeting place. | 8.841 | Next word: crossroads. Notice the final s—it is still singular! Complete all four steps to unlock the next card. |
+| `g_s04_v3` | S04 Guide | Look at this busy trader sailing along the Nile with spice jars and silk. Tap the colour shape that matches the sound for this job. | 7.572 | Word three: merchant. Listen carefully to the ending sound, practice saying it, and check who a merchant is. |
+| `g_s05_v4` | S05 Guide | Look at these ancient stone pyramids built to honour Egypt's history. Tap the colour shape that matches the sound for an ancient historic structure. | 7.504 | Word four: monument. Look at the photo, listen three times, repeat aloud, and answer the quick check. |
+| `g_s06_v5` | S06 Guide | Look at these carved temple walls passed down through generations. Tap the colour shape that matches the sound for traditions and culture passed down. | 5.896 | Final blocker word: heritage. Unlock it now so nothing stops you during your first read. |
 | `g_s07_gist` | S07 Guide | sentence | 8.799 | Read the whole passage silently first—no audio yet. Tap any highlighted word if you need a quick reminder, then choose the best summary. |
 | `g_s08_match` | S08 Guide | sentence | 5.37 | Now look at each paragraph's main job. Match paragraphs one to five with their headings. |
 | `g_s09_tf` | S09 Guide | sentence | 8.734 | Now listen as I read each paragraph aloud. Decide if each statement is True or False, and highlight the exact sentence that proves it. |
@@ -33,27 +33,27 @@
 | `noro_praise_3` | Noro Praise 3 | sentence | 3.781 | Strong work! That distinction is clear and accurate. |
 | `noro_praise_4` | Noro Praise 4 | sentence | 3.924 | Well reasoned! You connected the claim directly to the passage. |
 | `v_civ_word` | Blocker 1 Isolated | word | 1.356 | civilization |
-| `v_civ_mean` | Blocker 1 Meaning & Popover | sentence | 6.53 | Civilization: an advanced human society with its own culture, writing, and laws. |
+| `v_civ_mean` | Blocker 1 Meaning & Popover | An advanced human society with its own culture, writing, and laws. | 6.53 | Civilization: an advanced human society with its own culture, writing, and laws. |
 | `v_civ_snd_a` | Blocker 1 Sound 1 | word | 0.676 | city |
 | `v_civ_snd_b` | Blocker 1 Sound 2 | word | 1.017 | celebration |
 | `v_civ_ccq` | Blocker 1 CCQ | sentence | 5.867 | Does a civilization have organized writing, laws, and culture? Tap Yes or No. |
 | `v_cross_word` | Blocker 2 Isolated | word | 0.916 | crossroads |
-| `v_cross_mean` | Blocker 2 Meaning & Popover | sentence | 5.744 | A crossroads: a central place where different roads, routes, or cultures meet. |
+| `v_cross_mean` | Blocker 2 Meaning & Popover | A central place where different roads, routes, or cultures meet. | 5.744 | A crossroads: a central place where different roads, routes, or cultures meet. |
 | `v_cross_snd_a` | Blocker 2 Sound 1 | word | 0.74 | roads |
 | `v_cross_snd_b` | Blocker 2 Sound 2 | word | 0.755 | across |
 | `v_cross_ccq` | Blocker 2 CCQ | sentence | 6.405 | In "Egypt was a crossroads for trade", is "a crossroads" singular? Tap Yes or No. |
 | `v_merch_word` | Blocker 3 Isolated | word | 0.862 | merchant |
-| `v_merch_mean` | Blocker 3 Meaning & Popover | sentence | 6.116 | Merchant: a person whose job is buying and selling goods, often across long distances. |
+| `v_merch_mean` | Blocker 3 Meaning & Popover | A person whose job is buying and selling goods, often across long distances. | 6.116 | Merchant: a person whose job is buying and selling goods, often across long distances. |
 | `v_merch_snd_a` | Blocker 3 Sound 1 | word | 0.788 | market |
 | `v_merch_snd_b` | Blocker 3 Sound 2 | word | 0.78 | moment |
 | `v_merch_ccq` | Blocker 3 CCQ | sentence | 4.307 | Is a merchant the person who trades, or the goods inside the boxes? |
 | `v_mon_word` | Blocker 4 Isolated | word | 0.802 | monument |
-| `v_mon_mean` | Blocker 4 Meaning & Popover | sentence | 5.505 | Monument: an ancient building or statue built to honor a person or history. |
+| `v_mon_mean` | Blocker 4 Meaning & Popover | An ancient building or statue built to honor a person or history. | 5.505 | Monument: an ancient building or statue built to honor a person or history. |
 | `v_mon_snd_a` | Blocker 4 Sound 1 | word | 0.772 | mountain |
 | `v_mon_snd_b` | Blocker 4 Sound 2 | word | 0.71 | moment |
 | `v_mon_ccq` | Blocker 4 CCQ | sentence | 4.826 | Are the Pyramids of Giza historical monuments? Tap Yes or No. |
 | `v_her_word` | Blocker 5 Isolated | word | 0.794 | heritage |
-| `v_her_mean` | Blocker 5 Meaning & Popover | sentence | 6.369 | Heritage: the traditions, monuments, and culture passed down from past generations. |
+| `v_her_mean` | Blocker 5 Meaning & Popover | The traditions, monuments, and culture passed down from past generations. | 6.369 | Heritage: the traditions, monuments, and culture passed down from past generations. |
 | `v_her_snd_a` | Blocker 5 Sound 1 | word | 0.638 | history |
 | `v_her_snd_b` | Blocker 5 Sound 2 | word | 0.633 | village |
 | `v_her_ccq` | Blocker 5 CCQ | sentence | 5.91 | Does heritage belong to a whole nation's culture rather than just one person's bank account? |

@@ -1,9 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<manifest identifier="ajyal_eg10_u1_l1_reading" version="1.0" xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2" xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
-  <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>
-  <organizations default="org1"><organization identifier="org1"><title>Taking Pride in Our Beloved Egypt</title>
-    <item identifier="item1" identifierref="res1" isvisible="true"><title>Taking Pride in Our Beloved Egypt</title></item></organization></organizations>
-  <resources><resource identifier="res1" type="webcontent" adlcp:scormtype="sco" href="res/index.html">
+<manifest identifier="ajyal_eg10_u1_l1_reading" version="1.0"
+          xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+          xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+                              http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+  <organizations default="ORG_1">
+    <organization identifier="ORG_1">
+      <title>EG10 Unit 1 Lesson 1 — Taking Pride in Our Beloved Egypt</title>
+      <item identifier="ITEM_1" identifierref="RES_1" isvisible="true">
+        <title>Taking Pride in Our Beloved Egypt</title>
+      </item>
+    </organization>
+  </organizations>
+  <resources>
+    <resource identifier="RES_1" type="webcontent" adlcp:scormtype="sco" href="res/index.html">
+      <file href="res/index.html"/>
+      <file href="res/report-map.json"/>
+      <file href="res/assets/logo.png"/>
       <file href="res/audio/eg10_u1_l1_wordbank.mp3"/>
       <file href="res/audio/fb_gp01_h1.mp3"/>
       <file href="res/audio/fb_gp01_h2.mp3"/>
@@ -88,9 +106,15 @@
       <file href="res/audio/vid_scene1.mp3"/>
       <file href="res/audio/vid_scene2.mp3"/>
       <file href="res/audio/vid_scene3.mp3"/>
+      <file href="res/css/ajyal-reader.css"/>
+      <file href="res/css/frame-bridge.css"/>
       <file href="res/css/guide-spark.css"/>
+      <file href="res/css/lesson-frame.css"/>
       <file href="res/css/lesson-kit.css"/>
+      <file href="res/css/lesson-theme.css"/>
       <file href="res/css/lesson.css"/>
+      <file href="res/fonts/OFL-Lexend.txt"/>
+      <file href="res/fonts/lexend-latin-wght.woff2"/>
       <file href="res/img/img_alexandria_recon.jpg"/>
       <file href="res/img/img_cairo_bridge.jpg"/>
       <file href="res/img/img_crossroads_map.jpg"/>
@@ -99,17 +123,30 @@
       <file href="res/img/img_nile_feluccas.jpg"/>
       <file href="res/img/img_pyramids_giza.jpg"/>
       <file href="res/img/img_temple_hieroglyphs.jpg"/>
-      <file href="res/index.html"/>
+      <file href="res/intro/bayan_portal.mp4"/>
+      <file href="res/intro/intro.html"/>
+      <file href="res/js/ajyal-reader.js"/>
       <file href="res/js/audio-timings.js"/>
-      <file href="res/js/vendor/compa.scorm.js"/>
       <file href="res/js/guide-spark.js"/>
-      <file href="res/js/lesson-app.js"/>
       <file href="res/js/lesson-data.js"/>
+      <file href="res/js/lesson-frame.js"/>
       <file href="res/js/lesson-kit.js"/>
+      <file href="res/js/lesson-player.js"/>
       <file href="res/js/scorm.js"/>
+      <file href="res/js/speech-engine-router.js"/>
+      <file href="res/js/telemetry.js"/>
       <file href="res/js/wordbank.js"/>
-      <file href="res/report-map.json"/>
+      <file href="res/js/vendor/compa.scorm.js"/>
+      <file href="res/js/vendor/gsap.min.js"/>
       <file href="res/video/vid_crossroads_doc.mp4"/>
       <file href="res/video/vid_crossroads_doc.vtt"/>
-  </resource></resources>
+      <file href="res/img/img_civilization_collage.jpg"/>
+      <file href="res/img/img_heritage_collage.jpg"/>
+      <file href="res/audio/v_civ_bridge.mp3"/>
+      <file href="res/audio/v_cross_bridge.mp3"/>
+      <file href="res/audio/v_merch_bridge.mp3"/>
+      <file href="res/audio/v_mon_bridge.mp3"/>
+      <file href="res/audio/v_her_bridge.mp3"/>
+    </resource>
+  </resources>
 </manifest>
