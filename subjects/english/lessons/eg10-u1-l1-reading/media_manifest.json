@@ -1,0 +1,145 @@
+{
+  "lesson_id": "eg10-u1-l1-reading",
+  "cultural_screening": "All images and video frames visually inspected for Saudi/Egyptian school audiences (modest attire / person-free landmarks).",
+  "items": [
+    {
+      "id": "img_gem_pyramids",
+      "file": "res/img/img_gem_pyramids.jpg",
+      "screens": [
+        "S01",
+        "S07 (P4 slot)",
+        "V01 (Scene 3)"
+      ],
+      "type": "real_photograph",
+      "source": "Wikimedia Commons — File:Grand Egyptian Museum - EGWUG Trip (2).jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Grand_Egyptian_Museum_-_EGWUG_Trip_(2).jpg",
+      "license": "Public domain",
+      "status": "verified_and_included",
+      "screening_note": "Completed Grand Egyptian Museum entrance facade; visitors in foreground modestly dressed (hijab/abaya)."
+    },
+    {
+      "id": "img_temple_hieroglyphs",
+      "file": "res/img/img_temple_hieroglyphs.jpg",
+      "screens": [
+        "S02 (civilization)",
+        "S06 (heritage)"
+      ],
+      "type": "real_photograph",
+      "source": "Wikimedia Commons — File:Wall inscriptions at Karnak Temple Complex in Luxor, Egypt - IMG 7842 (33825908220).jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Wall_inscriptions_at_Karnak_Temple_Complex_in_Luxor,_Egypt_-_IMG_7842_(33825908220).jpg",
+      "license": "Public domain",
+      "status": "verified_and_included",
+      "screening_note": "Stone temple reliefs only; person-free."
+    },
+    {
+      "id": "img_pyramids_giza",
+      "file": "res/img/img_pyramids_giza.jpg",
+      "screens": [
+        "S05 (monument)",
+        "V01 (Scenes 1 & 3)"
+      ],
+      "type": "real_photograph",
+      "source": "Wikimedia Commons — File:Pyramids at Gizah.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pyramids_at_Gizah.jpg",
+      "license": "CC BY-SA 2.0",
+      "status": "verified_and_included",
+      "screening_note": "Classic Giza Pyramids landscape under clear sky."
+    },
+    {
+      "id": "img_nile_feluccas",
+      "file": "res/img/img_nile_feluccas.jpg",
+      "screens": [
+        "S07 (P2-P3 slot)",
+        "V01 (Scene 1)"
+      ],
+      "type": "real_photograph",
+      "source": "Wikimedia Commons — File:Aswan Nile R23.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Aswan_Nile_R23.jpg",
+      "license": "CC BY 3.0",
+      "status": "verified_and_included",
+      "screening_note": "Traditional feluccas on the Nile in Aswan; person-free scenic shot."
+    },
+    {
+      "id": "img_cairo_bridge",
+      "file": "res/img/img_cairo_bridge.jpg",
+      "screens": [
+        "S10",
+        "S15",
+        "V01 (Scene 3)"
+      ],
+      "type": "real_photograph",
+      "source": "Wikimedia Commons — File:روض الفرج القاهره.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:%D8%B1%D9%88%D8%B6_%D8%A7%D9%84%D9%81%D8%B1%D8%AC_%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D9%87.jpg",
+      "license": "CC BY-SA 4.0",
+      "status": "verified_and_included",
+      "screening_note": "Modern cable-stayed Rod El Farag Axis / Tahya Misr Bridge in Cairo; infrastructure only."
+    },
+    {
+      "id": "img_crossroads_map",
+      "file": "res/img/img_crossroads_map.jpg",
+      "screens": [
+        "S03 (crossroads)",
+        "V01 (Scene 2 2.5D base)"
+      ],
+      "type": "generated_illustration",
+      "source": "Generated (house warm digital gouache textbook style)",
+      "license": "Project-owned generated educational artwork",
+      "prompt": "Clean educational textbook map illustration, flat warm-toned digital gouache style, aerial illustrated map of ancient Egypt at the center of trade routes, glowing golden dotted routes converging from the Mediterranean Sea, Red Sea, Nile River, and Sahara desert into Egypt, small compass rose, warm sand, lapis blue, and gold palette, clean composition, text-free, no labels, no watermarks.",
+      "status": "generated_and_screened",
+      "screening_note": "Pure cartographic artwork; text-free and culturally neutral."
+    },
+    {
+      "id": "img_merchant_nile",
+      "file": "res/img/img_merchant_nile.jpg",
+      "screens": [
+        "S04 (merchant)"
+      ],
+      "type": "generated_illustration",
+      "source": "Generated (house warm digital gouache textbook style)",
+      "license": "Project-owned generated educational artwork",
+      "prompt": "Clean educational textbook illustration, flat warm-toned digital gouache style, an ancient Egyptian merchant standing beside wooden crates, woven baskets of colorful spices, papyrus rolls, and grain sacks by a Nile dock with a felucca boat in the background, wearing a modest knee-length linen tunic and headcloth, warm sand, lapis blue, and gold palette, clean composition, text-free, no labels, no watermarks.",
+      "status": "generated_and_screened",
+      "screening_note": "Modest historical linen attire; clean educational framing."
+    },
+    {
+      "id": "img_alexandria_recon",
+      "file": "res/img/img_alexandria_recon.jpg",
+      "screens": [
+        "S07 (P2 detail card)"
+      ],
+      "type": "generated_reconstruction_illustration",
+      "label_required": "Historical reconstruction illustration",
+      "source": "Generated (house warm digital gouache textbook style)",
+      "license": "Project-owned generated educational artwork",
+      "prompt": "Clean educational textbook illustration, flat warm-toned digital gouache style, historical reconstruction of the ancient Library of Alexandria interior, tall wooden shelves filled with rolled papyrus scrolls, warm sunlight streaming through classical Egyptian-Hellenistic stone columns, scholars in modest loose ancient tunics reading scrolls at wooden tables, warm sand, lapis blue, and gold palette, clean composition, text-free, no labels, no watermarks.",
+      "status": "generated_and_screened",
+      "screening_note": "Clearly labeled historical reconstruction (no photo exists of the ancient Library); modest loose historical attire."
+    },
+    {
+      "id": "vid_crossroads_doc",
+      "file": "res/video/vid_crossroads_doc.mp4",
+      "captions": "res/video/vid_crossroads_doc.vtt",
+      "screens": [
+        "S08b (Bridge between S08 and S09)"
+      ],
+      "type": "hybrid_documentary_video",
+      "duration_s": 65.42,
+      "checkpoints": [
+        {
+          "id": "cp1",
+          "pause_at": 20.19,
+          "replay_from": 0.0,
+          "question": "Which two natural routes did merchants use?"
+        },
+        {
+          "id": "cp2",
+          "pause_at": 47.38,
+          "replay_from": 20.99,
+          "question": "What did people exchange besides goods?"
+        }
+      ],
+      "note": "Assembled from verified CC/PD Wikimedia real photographs (Ken Burns motion) + programmatic 2.5D animated trade-route map + Sulafat (-16 LUFS) narration + 1.6s silent visual holds + exact .vtt captions. Optionally swap Ken Burns photo segments with live-motion licensed stock video clips in repo if desired.",
+      "status": "generated_and_screened"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EG10 Unit 1 Reading — Taking Pride in Our Beloved Egypt | Ajyal Al-Mawaheb Schools</title>
+  <script src="js/scorm.js"></script>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="css/lesson-frame.css" />
+  <link rel="stylesheet" href="css/lesson-theme.css" />
+  <link rel="stylesheet" href="css/lesson.css" />
+  <link rel="stylesheet" href="css/guide-spark.css" />
+  <link rel="stylesheet" href="css/lesson-kit.css" />
+  <link rel="stylesheet" href="css/ajyal-reader.css" />
+  <link rel="stylesheet" href="css/frame-bridge.css" />
+</head>
+<body>
+  <iframe id="introF" class="intro-frame" src="intro/intro.html?mode=auto" title="Lesson start" allow="autoplay; fullscreen"></iframe>
+  <button type="button" class="fs-toggle" id="fsToggleBtn" hidden aria-label="Exit full screen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="fsToggleLabel">Exit full screen</span>
+  </button>
+
+  <div class="lf-viewport" id="lfViewport"><div class="lf-stage" id="lfStage">
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="brand-group">
+          <img src="assets/logo.png" alt="Ajyal Al-Mawaheb Schools" class="brand-logo" />
+          <div class="brand-meta">
+            <h1>Unit 1 • Taking Pride in Our Beloved Egypt</h1>
+            <p>Ajyal Al-Mawaheb Schools &bull; Secondary 1 — Reading (SB p. 12)</p>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <button type="button" id="replayIntroHudBtn" class="hud-btn" title="Replay 3D Portal Intro">🎬 Intro</button>
+          <button type="button" id="soundToggleBtn" class="hud-btn">🔊 Sound</button>
+          <button type="button" id="telemetryToggleBtn" class="hud-btn teacher-only">
+            📊 Teacher Report <span id="evtCountBadge" class="evt-pill">0</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="progress-strip">
+        <div class="progress-inner">
+          <span class="progress-label" id="progressLabel">Step 1 / 19</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill" style="width:5%"></div>
+          </div>
+          <span class="voice-badge" id="voiceBadge">🎙 Studio Audio</span>
+        </div>
+      </div>
+
+      <main class="main-stage">
+        <section class="screen-card" id="screenCard"></section>
+      </main>
+    </div>
+  </div></div>
+
+  <!-- Teacher-Only Objective Telemetry & SCORM Report Drawer -->
+  <aside class="telemetry-drawer" id="telemetryDrawer" aria-label="Objective Telemetry Simulator">
+    <div class="td-head">
+      <h2>📊 Teacher Report &amp; SCORM Telemetry</h2>
+      <button type="button" id="tdCloseBtn" class="td-btn">✕ Close</button>
+    </div>
+    <div class="td-body">
+      <div class="td-section">
+        <h3>1. Objective Mastery Breakdown (O1–O4 &amp; A1)</h3>
+        <div id="tdObjectivesList"></div>
+      </div>
+      <div class="td-section">
+        <h3>2. Teacher Diagnostics &amp; Export</h3>
+        <div class="td-actions">
+          <button type="button" id="tdDownloadBtn" class="td-btn">⬇ Export JSON</button>
+          <button type="button" id="tdResetBtn" class="td-btn">↺ Reset Session</button>
+        </div>
+        <p style="font-size:0.78rem;color:#b8c7e4;margin:7px 0 0;">
+          Events are streamed via <code>window.parent.postMessage</code> and backed up in <code>localStorage</code>; SCORM 1.2 reports once at lesson end.
+        </p>
+      </div>
+      <div class="td-section">
+        <h3>3. Latest LearningEvent</h3>
+        <pre class="td-json" id="tdLastEventJson"></pre>
+      </div>
+      <div class="td-section">
+        <h3>4. Student Objective Snapshot</h3>
+        <pre class="td-json" id="tdSnapshotJson"></pre>
+      </div>
+    </div>
+  </aside>
+
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/audio-timings.js"></script>
+  <script src="js/wordbank.js"></script>
+  <script src="js/vendor/compa.scorm.js"></script>
+  <script src="js/guide-spark.js"></script>
+  <script src="js/lesson-kit.js"></script>
+  <script src="js/lesson-frame.js"></script>
+  <script src="js/speech-engine-router.js"></script>
+  <script src="js/telemetry.js"></script>
+  <script src="js/ajyal-reader.js"></script>
+  <script src="js/lesson-data.js"></script>
+  <script src="js/lesson-player.js"></script>
+</body>
+</html>

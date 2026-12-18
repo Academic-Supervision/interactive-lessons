@@ -1,0 +1,682 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Academic-Supervision/interactive-lessons/contract/lesson.schema.json",
+  "title": "Interactive lesson data contract (LESSON_DATA in res/js/lesson-data.js)",
+  "description": "What a lesson's data may contain. Words on screen are checked by scripts/instruction_lint.py (PEDAGOGY A8-A9); this contract checks shape: required fields, screen types and references. Screen types outside the core list below must be approved in exceptions.json. Checked by scripts/contract_check.py (ARCHITECTURE §4.20).",
+  "version": "1.0.0",
+  "type": "object",
+  "required": [
+    "meta",
+    "objectives",
+    "screens"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "lang",
+        "subject"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]+(\\.[A-Z0-9]+)+$",
+          "description": "Lesson code, e.g. EW5.U3.GRAM.P43"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lang": {
+          "enum": [
+            "en",
+            "ar"
+          ],
+          "description": "One language per lesson (PEDAGOGY A7)"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        }
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/objective"
+      }
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/screen"
+      }
+    },
+    "adaptiveBoosters": {
+      "type": "object",
+      "description": "Extra screens the player opens on demand (remedial or challenge), keyed by their id",
+      "additionalProperties": {
+        "$ref": "#/$defs/booster"
+      }
+    },
+    "recheckBank": {
+      "type": "object",
+      "description": "Second-check items keyed by objective id (checked against objectives[].id)"
+    },
+    "screenOrder": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Optional play order by screen id (checked against screens[].id)"
+    }
+  },
+  "$defs": {
+    "objective": {
+      "type": "object",
+      "required": [
+        "id",
+        "code",
+        "type"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "title_en"
+          ]
+        },
+        {
+          "required": [
+            "title_ar"
+          ]
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]+(\\.[A-Z0-9]+)+$"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[OA][0-9]+$",
+          "description": "O1, O2 … for learning objectives, A1 … for affective ones"
+        },
+        "type": {
+          "enum": [
+            "cognitive",
+            "skill",
+            "affective"
+          ]
+        },
+        "title_en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title_ar": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "text",
+        "isCorrect"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "isCorrect": {
+          "type": "boolean"
+        },
+        "feedback": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        },
+        "misconception": {
+          "type": "string",
+          "pattern": "^ERR_[A-Z0-9_]+$"
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/option"
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "stage_id",
+        "pathType",
+        "badge"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "stage_id": {
+          "type": "string",
+          "pattern": "^stage_[0-9]+[a-z]?_[a-z_]+$",
+          "description": "e.g. stage_4_practice (PEDAGOGY stage order)"
+        },
+        "pathType": {
+          "enum": [
+            "core",
+            "mastery",
+            "remedial",
+            "challenge"
+          ]
+        },
+        "objective_id": {
+          "type": "string"
+        },
+        "badge": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cue": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The task line (PEDAGOGY A8)"
+        },
+        "guideIntro": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guideAudio": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "noGuide": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "maxAttempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "isMastery": {
+          "type": "boolean"
+        },
+        "isHots": {
+          "type": "boolean"
+        },
+        "dynamicOnly": {
+          "type": "boolean"
+        }
+      }
+    },
+    "booster": {
+      "type": "object",
+      "description": "Same fields as a screen, without stage_id (the player places it)",
+      "required": [
+        "id",
+        "type",
+        "pathType"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "stage_id": {
+          "type": "string",
+          "pattern": "^stage_[0-9]+[a-z]?_[a-z_]+$",
+          "description": "e.g. stage_4_practice (PEDAGOGY stage order)"
+        },
+        "objective_id": {
+          "type": "string"
+        },
+        "badge": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cue": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The task line (PEDAGOGY A8)"
+        },
+        "guideIntro": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guideAudio": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "noGuide": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "maxAttempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "isMastery": {
+          "type": "boolean"
+        },
+        "isHots": {
+          "type": "boolean"
+        },
+        "dynamicOnly": {
+          "type": "boolean"
+        },
+        "pathType": {
+          "enum": [
+            "remedial",
+            "challenge"
+          ]
+        }
+      }
+    },
+    "screen": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mcq"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "prompt",
+              "options"
+            ],
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "minLength": 1
+              },
+              "options": {
+                "$ref": "#/$defs/options"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "concept"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "sentence",
+              "question",
+              "options"
+            ],
+            "properties": {
+              "sentence": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text",
+                    "role"
+                  ]
+                }
+              },
+              "question": {
+                "type": "string",
+                "minLength": 1
+              },
+              "options": {
+                "$ref": "#/$defs/options"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "check"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "item"
+            ],
+            "properties": {
+              "item": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "full"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "speak"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "items"
+            ],
+            "properties": {
+              "listenTimes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "text",
+                    "audio"
+                  ],
+                  "properties": {
+                    "keyWords": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "value"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "quote",
+              "choices"
+            ],
+            "properties": {
+              "choices": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "title",
+                    "response"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ajyal_reader"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "readerConfig"
+            ],
+            "properties": {
+              "readerConfig": {
+                "type": "object",
+                "required": [
+                  "sections"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "interactive_video"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "scenes"
+            ],
+            "properties": {
+              "scenes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "audio",
+                    "caption"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "game_embed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "gameId",
+              "gameSrc"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mastery_gate"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "passThreshold"
+            ],
+            "properties": {
+              "pathType": {
+                "const": "mastery"
+              },
+              "passThreshold": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "const": "all"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mastery_recheck"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "prompt",
+              "options",
+              "dynamicOnly"
+            ],
+            "properties": {
+              "dynamicOnly": {
+                "const": true
+              },
+              "options": {
+                "$ref": "#/$defs/options"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mastery_remedial"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "cue",
+              "steps",
+              "dynamicOnly"
+            ],
+            "properties": {
+              "pathType": {
+                "const": "remedial"
+              },
+              "dynamicOnly": {
+                "const": true
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "detail"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "finale"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "title"
+            ],
+            "properties": {
+              "pathType": {
+                "const": "mastery"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "x-core-types": {
+    "mcq": "One question, 2-4 options, a hint for each wrong option (practice) — PEDAGOGY A9",
+    "concept": "A model sentence with its parts and one concept-check question",
+    "check": "One production item: build, choose or type the full sentence",
+    "speak": "Listen, record and compare on the device — ARCHITECTURE §4.15",
+    "value": "A values situation with choices and a response for each",
+    "ajyal_reader": "A reading text in AjyalReader with sections and glossary — ARCHITECTURE §4.11c",
+    "interactive_video": "A video in scenes with checkpoints — ARCHITECTURE §4.11",
+    "game_embed": "A game from the shared games folder",
+    "mastery_gate": "Opens the final check and sets its pass mark",
+    "mastery_recheck": "Second-check item shown only after a missed objective",
+    "mastery_remedial": "Step-by-step reteach shown only after a missed objective",
+    "finale": "The end screen; sends the LMS report"
+  }
+}
