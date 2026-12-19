@@ -43,6 +43,16 @@ PROBE = r"""() => {
 }"""
 
 
+STILL = r"""() => new Promise(res => {
+  const b = document.querySelector('#guideReplayBtn'), fit = document.querySelector('.lf-fit');
+  const boxes = new Set(); let n = 0;
+  const f = () => { const r = b.getBoundingClientRect(); boxes.add([r.x, r.y, r.width, r.height].map(v => v.toFixed(1)).join(','));
+    if (++n < 30) requestAnimationFrame(f);
+    else res({ boxes: [...boxes], frames: n, fit: fit ? fit.style.getPropertyValue('--lf-fit') : '', speaking: !!document.querySelector('.is-speaking') }); };
+  requestAnimationFrame(f);
+})"""
+
+
 def wait(pg, js, secs):
     t0 = time.time()
     while time.time() - t0 < secs:
@@ -112,8 +122,24 @@ def run(b, W, reduced, checks=None):
                 if p['holding'] or p['shown'] < p['pointers']:
                     problems.append((p['id'], 'pointers still hidden after the guide line'))
                 if checks is not None and p['home'] and p['homeLabel'] in ('Hear the guide again', 'Hear Noro again') and 'replay' not in checks:
-                    pg.locator('#guideReplayBtn').click()
-                    checks['replay'] = bool(wait(pg, "() => !!document.querySelector('#guideReplayBtn.is-speaking')", 2))
+                    # A learner can only tap a button that holds still: sample its box over 30 frames first, so a
+                    # button that keeps moving is reported with what moves it instead of a 30-second click timeout.
+                    for _ in range(4):   # a short settle (a late refit) is fine; only a button that never stops is a problem
+                        moves = pg.evaluate(STILL)
+                        if len(moves['boxes']) == 1:
+                            break
+                        pg.wait_for_timeout(1000)
+                    if len(moves['boxes']) > 1:
+                        problems.append((p['id'], f"home button keeps moving ({len(moves['boxes'])} positions in {moves['frames']} frames, "
+                                         f"fit {moves['fit'] or '1'}, speaking {moves['speaking']}, e.g. {' | '.join(moves['boxes'][:3])})"))
+                        checks['replay'] = True   # reported above; the replay itself is not what failed
+                    else:
+                        try:
+                            pg.locator('#guideReplayBtn').click(timeout=5000)
+                            checks['replay'] = bool(wait(pg, "() => !!document.querySelector('#guideReplayBtn.is-speaking')", 2))
+                        except Exception as e:
+                            problems.append((p['id'], 'home button could not be tapped: ' + str(e).splitlines()[0][:160]))
+                            checks['replay'] = True   # reported above
                     wait(pg, "() => !document.querySelector('.is-speaking') && !document.querySelector('.gs-dart')", 14)
                     pg.wait_for_timeout(250)
                 if checks is not None and not reduced and p['pointers'] and 'nudge' not in checks:

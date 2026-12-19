@@ -187,7 +187,7 @@
         badge: 'Before Reading • Beat the Clock',
         title: 'Build a fast route',
         cue: 'Choose crossings for both barriers, then tap Test route.',
-        welcomeLine: 'Welcome explorers! Town A and Town B are separated by high mountains and a wide bay. Test the mountain road and the sea ferry, then unlock the engineering shortcut!',
+        guideIntro: 'Here is an engineering challenge. Town A and Town B need a route under one hour. Choose how to cross the mountain and the wide sea bay, then tap Test route.',
         guideAudio: 'sim_intro',
         factBadge: 'World Record Fact',
         factImage: 'assets/norway_laerdal_tunnel.jpg',
@@ -922,6 +922,8 @@
         title: 'Building safely for generations',
         cue: 'Choose why engineers take such care.',
         image: 'assets/arch_33_iran.jpg',
+        imageAlt: 'Historic 33-arch stone bridge across sunlit shallow river',
+        praise: 'Heart of a Careful Engineer!',
         quote: '“The Bridge of 33 Arches has stood strong for 400 years — and modern tunnels safely connect whole nations every day.”',
         guideIntro: 'Great bridges carry families for hundreds of years! Think carefully: why do engineers put safety and lasting care into every bridge and tunnel?',
         guideAudio: 'value_guide',
@@ -1025,7 +1027,15 @@
         guideIntro: 'Tap Verify My Reading Mission to check whether you are ready for celebration or a quick review!',
         guideAudio: 'mastery_intro',
         passAudio: 'gate_pass',
-        remedialAudio: 'gate_remedial'
+        remedialAudio: 'gate_remedial',
+        text: {
+          intro: 'You finished all three independent reading checks! Tap below to verify your mission and unlock your next step.',
+          checkLabel: 'Verify My Reading Mission',
+          passTitle: 'Fantastic Mastery!',
+          passBody: 'You nailed every reading skill today — click Continue for your celebration!',
+          almostTitle: 'Almost there!',
+          almostBody: 'Let us review three quick reading keys together, then try one rematch check!'
+        }
       },
 
       {
@@ -1037,6 +1047,12 @@
         objective_id: 'EW5.U3.READ.O3',
         badge: 'Blueprint Review • Three Keys',
         title: 'Three reading keys',
+        text: {
+          videoTag: 'Unit 3 Crossing Blueprint',
+          hearLabel: 'Hear Blueprint Guide',
+          ready: 'I Reviewed All 3 Keys — Ready for Rematch!',
+          readyDone: 'Ready! Click Continue for Rematch →'
+        },
         cue: "Review the three keys, then tap I'm ready.",
         videoSrc: 'assets/video/bridge_build.mp4',
         guideIntro: 'No problem! Every engineer checks the blueprint carefully. Review these three simple reading keys, then try one quick rematch!',
@@ -1073,6 +1089,10 @@
         badge: 'Second Check • Rematch',
         title: 'One more check',
         cue: 'Choose the answer using the three keys.',
+        text: {
+          pass: 'Well done! Reviewing the three keys helped you master every missed skill.',
+          notYet: 'Great effort today! Keep practising with the three keys and your Workbook.'
+        },
         guideIntro: 'Now apply our three reading keys carefully in one quick check!',
         guideAudio: 'recheck_guide',
         prompt: 'Which bridge crosses the widest sea channel, and what supports its cables?',
@@ -1108,6 +1128,8 @@
         cue: 'Open your Workbook to pages 22 and 23 next.',
         guideIntro: 'Bravo, young engineer! You completed Building for travel! Open your Workbook to pages twenty-two and twenty-three to practise even more!',
         guideAudio: 'finale_celebrate',
+        sourceNote: 'Pupil’s Book pp. 40–42',
+        workbook: { label: 'Next Practice Mission:', book: 'English World 5 Workbook pp. 22 & 23', task: 'to apply your reading & diagram skills independently!' },
         canDoSummary: [
           'Identified why engineers bore tunnels and build bridges for faster travel',
           'Used key travel words: enormous, bore, piers, arch, and cables',

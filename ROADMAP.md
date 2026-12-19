@@ -88,7 +88,7 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 
 ## Phase 5 — Automated production (assessment 2026-12-09)
 - [x] Lesson spec contract (JSON Schema) for `lesson-data.js` + validator in `lesson_check.py` — 2026-12-18, Claude: `contract/lesson.schema.json` v1.0.0, `exceptions.json`, `scripts/contract_check.py` (first layer of `lesson_check.py`), `contract_check_test.py`; ARCHITECTURE §4.20.
-- [ ] Shared player core (one engine; lessons keep data + special screens only).
+- [ ] Shared player core (one engine; lessons keep data + special screens only). — 2026-12-18, Claude: `lesson-engine.js` v1.0.0 (ARCHITECTURE §4.21); `ew5-u3-reading` moved. Still to move: grammar, writing, EG10.
 - [ ] Voice pipeline by API (Sulafat via Gemini TTS) from `voice_lines.json`, then `audio_timings.py`, in one command.
 - [ ] CI on GitHub: `lesson_check.py --browser` + `sync_shared.py --check` on every push; packages built to `dist/`.
 - [ ] Export contract to Bayan (lesson body importer).
