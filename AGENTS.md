@@ -42,4 +42,6 @@ When **any model** improves a skill, rule, template, or script in this repo:
 1. Edit the canonical file inside this repo (never an isolated copy).
 2. Prepend the change summary to `./CHANGELOG.md` and update `./STATE.json`.
 3. Commit with `git commit -m "[<ModelName>] <scope>: <summary>"`.
-4. Run `pwsh/powershell -File ./scripts/setup-links.ps1` only if new top-level skills were added and need linking into `.claude/`, `.cursor/`, or global agent directories.
+4. Deliver through a pull request, never by pushing to `main`.
+5. **Never merge on red (2026-12-18, the user's rule).** An agent never merges a pull request, never asks the user to merge it, and never bypasses branch protection while any *Lesson checks* job on its latest commit is red or still running. Fix the cause and push again; if the failure is not the change's own, say so in the pull request with the evidence and leave the merge to the user. GitHub on this plan shows a red check but does not lock the merge button, so this rule is the lock.
+6. Run `pwsh/powershell -File ./scripts/setup-links.ps1` only if new top-level skills were added and need linking into `.claude/`, `.cursor/`, or global agent directories.

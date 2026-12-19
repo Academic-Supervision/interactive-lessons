@@ -232,15 +232,18 @@ Execute these steps in order after the user replies **`نفّذ`** / **`Approve`
    python scripts/sync_shared.py --check
    python scripts/lesson_check.py subjects/<subject>/lessons/<lesson-id> --browser
    ```
-   Verify **all 4 layers pass cleanly**:
+   Verify **all 5 layers pass cleanly** (contract, functional, instructional, editorial, accessibility):
    - `0` console errors, `0` uncaught page errors, `0` HTTP 404s.
    - `0` overflow on `1366×768` (desktop) and `1024×768` (tablet).
    - All shared checks pass (`scorm_bridge_test.js`, `make_scorm.py --check`, `report_map.py --check`, `instruction_lint.py`, `type_audit.py --a11y`, `spark_audit.py`, `gate_audit.py`, `media_check.py`).
    - Visually inspect rendered screenshots of key screens (Portal, Lead-In, Vocab 4-Beat, CCQ Ladder, Core Skill, Final Celebration/Report) to confirm layout, typography, Noro placement, and cultural screening.
-4. **Package SCORM 1.2 Deliverable**
+4. **Open a Pull Request and Wait for Green**
+   - Commit on a branch and open a pull request; GitHub runs *Lesson checks* on it (`.github/workflows/lesson-checks.yml`).
+   - **Never merge, never ask the user to merge, and never bypass protection while a check is red or still running** (`AGENTS.md` §4.5). Fix and push again until both jobs are green.
+5. **Package SCORM 1.2 Deliverable**
    ```bash
    python .agents/skills/lab-module-skill/scripts/make_scorm.py subjects/<subject>/lessons/<lesson-id>
    ```
-5. **Final Handoff Report**
+6. **Final Handoff Report**
    - Present the verified SCORM 1.2 `.zip` package upfront.
-   - Summarize only: lesson ID, screen count, QA pass confirmation (`0` errors / `0` 404s / `0` overflow), Bayan portal confirmation, and any genuine blocker or manual note.
+   - Summarize only: lesson ID, screen count, the pull request link with its green checks, QA pass confirmation (`0` errors / `0` 404s / `0` overflow), Bayan portal confirmation, and any genuine blocker or manual note.
