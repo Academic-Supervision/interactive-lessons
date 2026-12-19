@@ -4,6 +4,10 @@
 
 ---
 
+## [2026-12-19] | Model: Claude Code | Scope: spark_audit — the replay tap waits for a still button and names what moves it
+- **Why:** on PR 14 the CI browser check failed once on `ew5-u3-reading` with a 30-second Playwright timeout ("waiting for element to be visible, enabled and stable") on the Noro home button, while the same lesson passed CI on the commit before and passes locally (0 problems at every size). The bare timeout said nothing about the cause.
+- **`scripts/spark_audit.py`:** before the one replay tap, the button's box is sampled over 30 frames (up to four tries, a second apart, so a late refit may settle). A button that never holds still is reported as a problem with its positions, the fit scale and whether the guide is speaking; a tap that still fails is reported with its first error line, in 5 seconds instead of 30. A learner can only tap a button that holds still, so the rule is unchanged; only the report is clearer.
+
 ## [2026-12-18] | Model: Claude Code | Scope: LessonEngine v1.0.0 — one shared player; reading lesson moved first
 - **Why:** phase 3 of the compliance plan. The three EW5 players repeated the same shell (the same functions matched 87–99 % between lessons), so a fix in one never reached the others and each agent re-wrote what the last one had.
 - **New `.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js`** (shared, synced to `res/js/lesson-engine.js`): queue and navigation, card, badge, guide button, footer and next cue, studio audio and word lighting, guide line on entry, the core types `mcq`, `value`, `ajyal_reader`, `mastery_gate`, `mastery_remedial`, `mastery_recheck`, `finale`, the mastery path, SCORM final report, teacher drawer, reset, and the `?test=1` hook. A lesson adds its exception screens with `LessonEngine.extend(fn(E))` → `registerScreen`, `addState`, `addIcons`, `on(stopAudio|clearVisuals|navigate)`, `configure`, `setIntroDone`.
