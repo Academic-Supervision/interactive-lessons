@@ -17,6 +17,11 @@
 - **Docs:** ARCHITECTURE §4.21; AGENTS.md shared files list; ROADMAP Phase 5 item 2 (in progress); STATE.json 2.15.0 (`lesson_engine`).
 - **Next:** grammar, writing and EG10 onto the engine, one pull request each, with the same before/after proof.
 
+## [2026-12-18] | Model: Claude Code | Scope: Rule — never merge on red
+- **Why:** the user's choice. Branch protection is saved, but GitHub on this plan shows a red check without locking the merge button, so the lock is a written rule.
+- **`AGENTS.md` §4:** delivery is through a pull request; an agent never merges, never asks the user to merge and never bypasses protection while a *Lesson checks* job is red or still running (§4.5).
+- **`agent_start.md` Gate 2:** new step 4, *Open a pull request and wait for green*; five check layers named; the handoff names the pull request and its green checks.
+
 ---
 
 ## [2026-12-18] | Model: Claude Code | Scope: Automatic gate on GitHub + lesson status draft/ready (contract v1.1.0)
