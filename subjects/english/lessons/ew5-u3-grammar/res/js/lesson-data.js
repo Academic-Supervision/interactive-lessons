@@ -1520,6 +1520,17 @@
       'scr_mastery_gate', 'scr_mastery_remedial', 'scr_mastery_recheck', 'scr_finale'
     ],
     mission2Start: 'scr_retrieval',
+    // Progress without numbers (PEDAGOGY A6): four named stops on the mission map; the label turns to Mission 2 after the break
+    progressMap: {
+      stops: [
+        { label: 'Discover', start: 'scr_situation_1' },
+        { label: 'Practise', start: 'scr_rule_anchor' },
+        { label: 'Use', start: 'scr_factory' },
+        { label: 'Check', start: 'scr_mast_1' }
+      ],
+      missionBreak: 'scr_mission_break',
+      missions: ['Mission 1', 'Mission 2']
+    },
 
     // v1.5: second-check bank — one NEW item per objective, used only for objectives missed in the final check
     recheckBank: {

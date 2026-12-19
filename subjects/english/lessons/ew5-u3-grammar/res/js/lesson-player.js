@@ -1,43 +1,35 @@
 /**
- * Ajyal Interactive Lesson Player v3.0
- * - Fluid Widescreen 1-Focus / 1-Question Viewport (zero vertical scroll on desktop)
- * - Rich 3D Pixar-style Scenes + Interactive Hotspots
- * - True Coordinate-Tracked Flying + Letter-Morphing Active -> Passive Simulation
- * - Embedded Situational Interactive Documentary Video (Authentic British Studio Audio + Checkpoints)
- * - Studio MP3 teacher voice + Adaptive Scaffolding + HOTS (no on-screen scores; celebration stars only on mastery)
- * - v1.5: two missions with a save point, typed/built production items, sentence factory, fluency + retrieval
- *   rounds, statement→question discovery, final check covering every objective, step-by-step machine with spotlight
+ * EW5 Unit 3 Grammar ("Present Simple Passive") — this lesson's own screens.
+ * The shell, navigation, footer, mission map, save point and resume, portal hand-over, full screen, teacher drawer,
+ * SCORM final report and ?test=1 hook come from js/lesson-engine.js (shared; ARCHITECTURE §4.21).
+ * Here (history: Ajyal Interactive Lesson Player v3.0): the trip and sign scenes, the step-by-step passive machine,
+ * the rule anchor, the situational video, the boosters, tunnel / tile / Q&A / factory / question-morph screens,
+ * typed and built items, the speaking step, the two missions' screens, and this lesson's versions of
+ * mcq, value, the mastery path and the finale (its final check covers every objective, typed and built items included).
  */
 (function (global) {
   'use strict';
 
-  const DATA = global.LESSON_DATA;
-  // v1.5: explicit two-mission order (lesson-data.js → screenOrder). Unlisted screens keep their relative order at the end.
-  if (Array.isArray(DATA.screenOrder)) {
-    const ord = DATA.screenOrder;
-    const rank = (id) => { const i = ord.indexOf(id); return i < 0 ? 1e6 : i; };
-    DATA.screens.sort((a, b) => rank(a.id) - rank(b.id));
-  }
+  // The shell (queue, navigation, footer, progress map, save point and resume, portal hand-over, full screen,
+  // teacher drawer, SCORM final report, ?test=1 hook) comes from js/lesson-engine.js (ARCHITECTURE §4.21).
+  // Everything below is this lesson's own: its screens, its studio voice and its scenes.
+  global.LessonEngine.extend(function (E) {
+  const DATA = E.DATA;   // the engine has already put the screens in DATA.screenOrder
+  const { navigate, renderCurrentScreen, refreshFooterNextCue, isScreenReadyForNext, renderTelemetryDrawer, saveProgress, jumpToScreen } = E;
+
   // v1.5: one motion system (ARCHITECTURE §4.3) — fast UI moves, slower "meaning" moves, one pop ease.
   const MOTION = { fast: 0.2, base: 0.28, meaning: 0.7, ease: 'power3.out', pop: 'back.out(1.7)', move: 'power3.inOut' };
   const MASTERY_IDS = DATA.screens.filter((s) => s.isMastery).map((s) => s.id);
-  const telemetry = new global.AjyalTelemetry(DATA.meta, DATA.objectives);
+  const telemetry = E.telemetry;
 
-  const STATE = {
-    queue: DATA.screens.filter((s) => !s.dynamicOnly).map((s) => s.id),
-    cursor: 0,
-    soundEnabled: true,
-    introDone: !document.getElementById('introF'),
-    audioUnlocked: false,
+  // This lesson's own state: fresh at start and on reset (the engine keeps queue, cursor, mcq, value, mastery …)
+  const STATE = E.STATE;
+  E.addState(() => ({
     sitAutoPlayed: false,
     sitActiveSpeaker: null,
-    guidedScreens: {},
     signHeard: false,
     v3Heard: false,
-    drawerOpen: false,
-    itemStartMs: {},
     heroPin: null,
-    mcq: {},
     machine: {},     // id -> { step: 0..4, running: bool, hideAgent: bool, slowMode: bool }
     ruleFormula: {
       slots: [null, null, null, null],
@@ -49,7 +41,6 @@
       msg: null,
       kind: null
     },
-    videoMode: 'documentary',
     ytSpot: { solved: false, wrongTexts: [], fb: null, kind: null },
     video: { sceneIdx: 0, playing: false, pausedAtCp: false, progress: 0, solvedCps: {}, cpMsg: null, cpKind: null, sceneStartMs: 0 },
     sorter: {},
@@ -59,8 +50,6 @@
     tiles: {},
     qa: {},
     create: { missionIdx: 0, solvedMissions: {}, stepData: {}, msg: null, kind: null },
-    value: { choiceId: null },
-    mastery: { checked: false, initialScore: 0, passedInitial: false, remedialReviewed: false, recheckAttempted: false, recheckPassed: null, finalStatus: null, feedback: null },
     boostersInjected: new Set(),
     groupMisses: {},
     quick: {},
@@ -68,7 +57,9 @@
     qmorph: {},
     factory: null,
     recheck: null
-  };
+  }));
+  STATE.audioUnlocked = false;
+  STATE.videoMode = 'documentary';
 
   let currentAudio = null;
   let activeAudioBtn = null;
@@ -79,9 +70,7 @@
   let activeMachineTl = null;
   let activeFlightTl = null;
   let lastAnimatedScreenId = null;
-  let lastHudSnapshot = { stars: 0, likes: 0, streak: 0 };
   let chatToken = 0;
-  let onSituationIntroDone = null;
 
   // v1.5 performance: ambient canvas scenes run at ≤30 fps (≤4 fps and frozen under reduced motion)
   // so school tablets keep their frame budget for the learning animations.
@@ -1150,47 +1139,6 @@
 
   global.__ajyalUnlockAudio = unlockParentAudioFromGesture;
 
-  // ---- v2 full screen: default after Start, with an exit / re-enter control ----
-  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
-  function fsSupported() {
-    const d = document.documentElement;
-    const can = Boolean(d.requestFullscreen || d.webkitRequestFullscreen);
-    const enabled = document.fullscreenEnabled !== undefined ? document.fullscreenEnabled : Boolean(document.webkitFullscreenEnabled);
-    return can && enabled !== false;
-  }
-  function enterFullscreen() {
-    const d = document.documentElement;
-    try {
-      const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : (d.webkitRequestFullscreen ? d.webkitRequestFullscreen() : null);
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    } catch (e) { /* blocked (e.g. LMS frame without allow="fullscreen"): stay in the window */ }
-  }
-  function exitFullscreen() {
-    try {
-      const p = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
-      if (p && typeof p.catch === 'function') p.catch(() => {});
-    } catch (e) {}
-  }
-  function syncFsToggle() {
-    const b = document.getElementById('fsToggleBtn');
-    if (!b) return;
-    if (!fsSupported() || !STATE.fsOffered) { b.hidden = true; return; }
-    const on = Boolean(fsElement());
-    b.hidden = false;
-    b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
-    const lbl = document.getElementById('fsToggleLabel');
-    if (lbl) lbl.textContent = on ? 'Exit full screen' : 'Full screen';
-    b.querySelector('path').setAttribute('d', on
-      ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'
-      : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
-  }
-  global.__ajyalEnterFullscreen = () => {
-    STATE.fsOffered = true;
-    if (fsSupported()) enterFullscreen();
-    syncFsToggle();
-  };
-  document.addEventListener('fullscreenchange', syncFsToggle);
-  document.addEventListener('webkitfullscreenchange', syncFsToggle);
   document.addEventListener('pointerdown', ensureAudioCtx, { once: true, passive: true });
 
   function getSvgIcon(key) {
@@ -1949,12 +1897,12 @@
       }
     };
 
-    onSituationIntroDone = () => {
+    E.setIntroDone(() => {
       if (STATE.queue[STATE.cursor] === scr.id && !isZoomed) {
         STATE.sitAutoPlayed = true;
         playDialogueSequence();
       }
-    };
+    });
 
     if (!isZoomed) {
       if (STATE.introDone && !STATE.sitAutoPlayed) {
@@ -5575,39 +5523,6 @@
     return null;
   }
 
-  // --- Mission save point (SCORM suspend_data, localStorage fallback) ---
-  const PROGRESS_KEY = 'ajyal_progress_' + (DATA.meta && DATA.meta.id ? DATA.meta.id : 'lesson');
-  // v2.4 (ARCHITECTURE §4.14): the save point also carries each objective's best item scores, so the final
-  // report covers both missions. The bridge refuses (never cuts) text over 4,096 characters; then the smaller form is saved.
-  function saveProgress(obj) {
-    if (obj.mission === 2 && !obj.completed && telemetry.itemScores) obj = Object.assign({}, obj, { best: telemetry.itemScores() });
-    let str = JSON.stringify(obj);
-    try {
-      // once the report is sent the lesson is finished: later saves stay on the device (four LMS contact points)
-      if (global.SCORM && global.SCORM.saveProgress && !(global.SCORM.done && global.SCORM.done())) {
-        const ok = global.SCORM.saveProgress(str, obj.at || '');
-        if (ok === false && obj.best && global.SCORM.active && global.SCORM.active()) {
-          const small = Object.assign({}, obj); delete small.best;
-          str = JSON.stringify(small);
-          global.SCORM.saveProgress(str, obj.at || '');
-        }
-      }
-    } catch (e) {}
-    try { global.localStorage.setItem(PROGRESS_KEY, str); } catch (e) {}
-  }
-  function loadProgress() {
-    let raw = '';
-    try { if (global.SCORM && global.SCORM.loadProgress) raw = global.SCORM.loadProgress(); } catch (e) {}
-    if (!raw) { try { raw = global.localStorage.getItem(PROGRESS_KEY) || ''; } catch (e) {} }
-    try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
-  }
-  function jumpToScreen(id) {
-    const i = STATE.queue.indexOf(id);
-    if (i < 0) return;
-    STATE.cursor = Math.max(0, i - 1);
-    navigate(1);
-  }
-
   function renderGameEmbed(body, scr) {
     startTimer(scr.id);
     stopAllAudio();
@@ -5695,28 +5610,6 @@
       global.gsap.from(body.querySelector('.mission-trophy'), { scale: 0.6, autoAlpha: 0, rotation: -20, duration: 0.5, ease: MOTION.pop, clearProps: 'transform' });
     }
     telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'mission_completed', response_payload: { mission: 1 }, duration_ms: elapsedMs(scr.id) });
-  }
-
-  function maybeOfferResume() {
-    const pr = loadProgress();
-    if (!pr || pr.mission !== 2 || pr.completed || STATE.cursor !== 0) return;
-    if (global.SCORM && global.SCORM.done && global.SCORM.done()) return;
-    if (document.getElementById('resumeBanner')) return;
-    const bar = document.createElement('div');
-    bar.id = 'resumeBanner';
-    bar.className = 'resume-banner';
-    bar.setAttribute('role', 'dialog');
-    bar.innerHTML = `<span>👋 Welcome back! Your place is saved.</span>
-      <button type="button" class="btn btn-accent" id="resumeGoBtn">▶ Continue Mission 2</button>
-      <button type="button" class="btn btn-secondary" id="resumeStartBtn">Start from the beginning</button>`;
-    document.body.appendChild(bar);
-    bar.querySelector('#resumeGoBtn').onclick = () => {
-      bar.remove();
-      if (pr.best && telemetry.restoreItemScores) telemetry.restoreItemScores(pr.best);
-      telemetry.track({ stage_id: 'stage_4_practice', activity_id: 'mission_resume', action_type: 'mission_resumed', response_payload: { mission: 2 } });
-      jumpToScreen(DATA.mission2Start);
-    };
-    bar.querySelector('#resumeStartBtn').onclick = () => bar.remove();
   }
 
   // --- Final check (all objectives) → remedial for missed parts → second check of missed parts only ---
@@ -5840,34 +5733,6 @@
     }
   }
 
-  function isScreenReadyForNext(scr) {
-    if (!scr) return false;
-    if (scr.type === 'situation_sign' || scr.type === 'situation_trip') return Boolean(STATE.signHeard);
-    if (scr.type === 'machine') return Boolean(STATE.machine[scr.id] && STATE.machine[scr.id].step >= 4);
-    if (scr.type === 'mcq') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
-    if (scr.type === 'rule_anchor') return Boolean(STATE.ruleFormula.solved && STATE.v3Heard);
-    if (scr.type === 'interactive_video') return Boolean(STATE.ytSpot.solved || Object.keys(STATE.video.solvedCps).length >= 3);
-    if (scr.type === 'adaptive_sorter') return Boolean(STATE.sorter[scr.id] && STATE.sorter[scr.id].done);
-    if (scr.type === 'adaptive_v3_match') return Boolean(STATE.v3match[scr.id] && STATE.v3match[scr.id].matched.length === (scr.pairs || []).length);
-    if (scr.type === 'adaptive_challenge') return Boolean(STATE.challenge[scr.id] && (scr.tasks || []).every((t) => STATE.challenge[scr.id].solved[t.id]));
-    if (scr.type === 'tunnel_match') return Object.keys(STATE.tunnel.matched).length === (scr.items || []).length;
-    if (scr.type === 'tile_builder') return Boolean(STATE.tiles[scr.id] && STATE.tiles[scr.id].solved && (!scr.v3Word || STATE.tiles[scr.id].v3Found));
-    if (scr.type === 'qa_workshop') return Boolean(STATE.qa[scr.id] && STATE.qa[scr.id].aSolved);
-    if (scr.type === 'create_sentence') return Object.keys(STATE.create.solvedMissions).length >= 1;
-    if (scr.type === 'value') return Boolean(STATE.value.choiceId);
-    if (scr.type === 'mastery_gate') return Boolean(STATE.mastery.checked);
-    if (scr.type === 'mastery_remedial') return Boolean(STATE.mastery.remedialReviewed);
-    if (scr.type === 'mastery_recheck') return Boolean(STATE.mastery.recheckAttempted);
-    if (scr.type === 'check') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
-    if (scr.type === 'concept') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
-    if (scr.type === 'speak') return Boolean(STATE.speak && STATE.speak[scr.id] && STATE.speak[scr.id].done);
-    if (scr.type === 'quick_round') return Boolean(STATE.quick[scr.id] && STATE.quick[scr.id].done);
-    if (scr.type === 'question_morph') return Boolean(STATE.qmorph[scr.id] && STATE.qmorph[scr.id].ccq.locked);
-    if (scr.type === 'factory') return Boolean(STATE.factory && STATE.factory.built.length >= scr.goal);
-    if (scr.type === 'mission_break') return true;
-    return false;
-  }
-
   function cleanSpeechPrompt(scr) {
     const raw = scr.guideIntro || (scr.contextBox ? `${scr.contextBox}. ${scr.prompt || ''}` : scr.prompt || scr.title || '');
     return String(raw).replace(/_+/g, 'blank').replace(/⚠️|🧠|🎬/g, '').trim();
@@ -5909,33 +5774,6 @@
     }
     const id = scr.guideAudio || ('guide_' + scr.id);
     return Boolean(cleanSpeechPrompt(scr)) && (STUDIO_AUDIO_IDS.has(id) || id.startsWith('off_'));
-  }
-
-  // --- Navigation & Shell ---
-  function navigate(delta) {
-    stopAllAudio();
-    clearAsyncVisuals();
-    releaseSpeaking();
-    STATE.video.playing = false;
-    STATE.cursor = Math.max(0, Math.min(STATE.queue.length - 1, STATE.cursor + delta));
-    const scr = getScreenDef(STATE.queue[STATE.cursor]);
-    if (!isScreenReadyForNext(scr)) delete STATE.guidedScreens[scr.id];
-    telemetry.track({
-      stage_id: scr.stage_id,
-      activity_id: scr.id,
-      objective_id: scr.objective_id || null,
-      action_type: 'screen_entered',
-      response_payload: { screen_index: STATE.cursor + 1, total_screens: STATE.queue.length }
-    });
-    if (scr.type === 'finale') {
-      // v2.4 (PEDAGOGY A6, ARCHITECTURE §4.14): the teacher report goes to the LMS once, here.
-      if (global.SCORM) {
-        if (global.SCORM.report && global.SCORM.buildReport) global.SCORM.report(global.SCORM.buildReport(telemetry.getSnapshot()));
-        else global.SCORM.ev('cert');
-      }
-      telemetry.track({ stage_id: scr.stage_id, activity_id: 'lesson_complete', action_type: 'lesson_completed', response_payload: telemetry.getSnapshot() });
-    }
-    renderCurrentScreen();
   }
 
   function pulseHudCounter(elId) {
@@ -5982,398 +5820,64 @@
     }
   }
 
-  function renderTelemetryDrawer() {
-    const drawer = document.getElementById('telemetryDrawer');
-    drawer.classList.toggle('open', STATE.drawerOpen);
-    const snap = telemetry.getSnapshot();
-    const events = telemetry.events;
-    const statusAr = { mastered: 'متقن باستقلالية', developing: 'تحقق بمساندة', needs_support: 'يحتاج دعماً', internalized: 'تفاعل وجداني ✓', not_started: 'لم يبدأ' };
+  // --- What this lesson tells the engine ---
+  E.configure({
+    againLabel: '↺ Practice Again',
+    slideNumbers: true,          // teachers point to a slide by its number
+    headGap: 10,
+    titleEntrance: false,        // this lesson has its own first-entrance choreography (below)
+    buildReport: (snap) => global.SCORM.buildReport(snap),
+    hasGuideLine: screenHasGuideLine,
+    triggerGuide: triggerScreenGuide,
+    cardClass: () => (STATE.signFly ? 'is-continuous-scene' : ''),
+    introMode: 'hold',           // the portal reveals the trip picture in place
+    introHandoffMs: 420,
+    fullscreen: 'toggle'
+  });
+  E.on('stopAudio', () => stopAllAudio());
+  E.on('clearVisuals', () => clearAsyncVisuals());
+  E.on('navigate', () => { releaseSpeaking(); STATE.video.playing = false; });
+  E.on('rendered', (scr, body) => { updateHud(); choreographFirstEntrance(scr, body); });
+  E.on('reset', () => { lastAnimatedScreenId = null; });
+  telemetry.subscribe(() => { updateHud(); renderTelemetryDrawer(); });
 
-    document.getElementById('tdObjectivesList').innerHTML = snap.objectives
-      .map(
-        (o) => `
-      <div class="td-obj-row">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <strong>${esc(o.code)}: ${esc(o.title || o.title_en)}</strong>
-          <span class="status-badge st-${esc(o.status)}">${esc(statusAr[o.status] || o.status)} (${o.mastery_pct}%)</span>
-        </div>
-        <div style="font-size:0.73rem;color:#b8c7e4;margin-top:2px;">
-          محاولات: ${o.attempts_total} | تلميحات: ${o.hints_used}
-          ${o.misconceptions.length ? ' | أخطاء: ' + o.misconceptions.map((m) => `${m.code}(×${m.count})`).join(', ') : ''}
-        </div>
-      </div>
-    `
-      )
-      .join('');
-
-    const lastEvt = events[events.length - 1] || null;
-    document.getElementById('tdLastEventJson').textContent = lastEvt ? JSON.stringify(lastEvt, null, 2) : '// لم يُسجل حدث بعد';
-    document.getElementById('tdSnapshotJson').textContent = JSON.stringify(snap, null, 2);
-  }
-
-  // v2 mission map (suggestion 5): four stops instead of "Step x / N" — progress without numbers.
-  const MAP_STOPS = [
-    { label: 'Discover', start: 'scr_situation_1' },
-    { label: 'Practise', start: 'scr_rule_anchor' },
-    { label: 'Use', start: 'scr_factory' },
-    { label: 'Check', start: 'scr_mast_1' }
-  ];
-  function updateMissionMap(idx, pct) {
-    const strip = document.querySelector('.progress-inner');
-    if (!strip) return;
-    let map = document.getElementById('missionMap');
-    if (!map) {
-      strip.querySelectorAll('.progress-bar-bg').forEach((el) => { el.hidden = true; });
-      map = document.createElement('div');
-      map.id = 'missionMap';
-      map.className = 'mmap';
-      map.innerHTML = `<div class="mmap-track"><div class="mmap-fill" id="mmapFill"></div></div>` +
-        MAP_STOPS.map((st, i) => `<div class="mmap-stop" data-i="${i}" style="left:${(i / (MAP_STOPS.length - 1)) * 100}%"><span class="mmap-dot"></span><span class="mmap-label">${esc(st.label)}</span></div>`).join('');
-      const label = document.getElementById('progressLabel');
-      label.insertAdjacentElement('afterend', map);
+  const reg = (type, render, isReady, extra) => E.registerScreen(type, Object.assign({ render, isReady: isReady || (() => false) }, extra || {}));
+  const mcqLocked = (scr) => Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
+  const tripReady = () => Boolean(STATE.signHeard);
+  const tripContinue = (scr) => {
+    // the first Continue on the trip zooms into the sign; the next one moves on
+    if (scr.id === 'scr_situation_1' && !STATE.signZoomed && typeof STATE.launchTripToSign === 'function') {
+      STATE.launchTripToSign();
+      return true;
     }
-    const starts = MAP_STOPS.map((st) => STATE.queue.indexOf(st.start));
-    let cur = 0;
-    starts.forEach((sIdx, i) => { if (sIdx >= 0 && idx >= sIdx) cur = i; });
-    const segStart = starts[cur];
-    const segEnd = cur < starts.length - 1 ? starts[cur + 1] : STATE.queue.length - 1;
-    const within = segEnd > segStart ? Math.min(1, (idx - segStart) / (segEnd - segStart)) : 1;
-    const frac = (cur + within) / (MAP_STOPS.length - 1);
-    document.getElementById('mmapFill').style.transform = `scaleX(${Math.min(1, frac).toFixed(4)})`;
-    map.querySelectorAll('.mmap-stop').forEach((el, i) => {
-      el.classList.toggle('is-done', i < cur || (i === cur && idx === STATE.queue.length - 1));
-      el.classList.toggle('is-now', i === cur);
-    });
-    const breakIdx = STATE.queue.indexOf('scr_mission_break');
-    document.getElementById('progressLabel').textContent = breakIdx >= 0 && idx > breakIdx ? 'Mission 2' : 'Mission 1';
-    map.setAttribute('aria-label', `${document.getElementById('progressLabel').textContent}: ${MAP_STOPS[cur].label}`);
-    void pct;
-  }
-
-  // v2.1 intro handoff: while the portal plays, everything around the first picture waits (opacity 0).
-  // The portal reveals the picture in its own place, then fades away, and the rest of the screen settles in.
-  let introHidden = [];
-  function introSurroundings() {
-    const img = document.querySelector('[data-intro-target]');
-    const els = [];
-    let node = img;
-    while (node && node !== document.body) {
-      const parent = node.parentElement;
-      if (!parent) break;
-      Array.from(parent.children).forEach((sib) => {
-        if (sib === node || /^(SCRIPT|STYLE|IFRAME|TEMPLATE)$/.test(sib.tagName) || sib.id === 'fsToggleBtn' || sib.classList.contains('char-rig-layer')) return;
-        els.push(sib);
-      });
-      node = parent;
-    }
-    return els.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
-  }
-  function holdForIntro() {
-    const f = document.getElementById('introF');
-    if (STATE.introDone || !f || f.hidden) return;
-    introHidden.forEach((el) => { el.style.opacity = ''; });
-    introHidden = introSurroundings();
-    introHidden.forEach((el) => { el.style.opacity = '0'; });
-  }
-  function releaseIntroHold(delaySec) {
-    const els = introHidden.filter((el) => el.isConnected);
-    introHidden = [];
-    if (!els.length) return;
-    if (!global.gsap || isReducedMotion()) {
-      setTimeout(() => els.forEach((el) => { el.style.transition = 'opacity 240ms ease'; el.style.opacity = ''; }), delaySec * 1000);
-      setTimeout(() => els.forEach((el) => { el.style.transition = ''; }), delaySec * 1000 + 300);
-      return;
-    }
-    global.gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out', stagger: 0.06, delay: delaySec, clearProps: 'opacity' });
-  }
-
-  function renderCurrentScreen() {
-    updateHud();
-    const total = STATE.queue.length;
-    const idx = STATE.cursor;
-    const scr = getScreenDef(STATE.queue[idx]);
-    const pct = Math.round(((idx + 1) / total) * 100);
-
-    updateMissionMap(idx, pct);
-
-    const card = document.getElementById('screenCard');
-    const pathType = scr.pathType || (scr.isHots ? 'challenge' : scr.isMastery ? 'mastery' : 'core');
-    card.className = 'screen-card theme-' + pathType + (STATE.signFly ? ' is-continuous-scene' : '');
-    card.dataset.screenId = scr.id;
-    card.dataset.screenType = scr.type;
-    card.dataset.pathType = pathType;
-    // Lesson Frame (ARCHITECTURE §4.19): every screen is a slide of one registered template; a screen may name its own (`template:`).
-    if (global.LessonFrame) global.LessonFrame.apply(card, global.LessonFrame.templateFor(scr.type, scr.template), { animate: false });
-    card.innerHTML = '';
-    const body = document.createElement('div');
-    body.className = 'screen-body';
-    card.appendChild(body);
-
-    if (scr.type === 'hero') renderHero(body, scr);
-    else if (scr.type === 'situation_trip') renderSituationTrip(body, scr);
-    else if (scr.type === 'situation_sign') renderSituationSign(body, scr);
-    else if (scr.type === 'machine') renderSentenceStage(body, scr);
-    else if (scr.type === 'mcq') renderMcqScreen(body, scr);
-    else if (scr.type === 'rule_anchor') renderRuleAnchor(body, scr);
-    else if (scr.type === 'interactive_video') renderInteractiveVideo(body, scr);
-    else if (scr.type === 'adaptive_sorter') renderAdaptiveSorter(body, scr);
-    else if (scr.type === 'adaptive_v3_match') renderAdaptiveV3Match(body, scr);
-    else if (scr.type === 'adaptive_challenge') renderAdaptiveChallenge(body, scr);
-    else if (scr.type === 'tunnel_match') renderTunnelMatch(body, scr);
-    else if (scr.type === 'tile_builder') renderTileBuilder(body, scr);
-    else if (scr.type === 'qa_workshop') renderQaWorkshop(body, scr);
-    else if (scr.type === 'create_sentence') renderCreateSentence(body, scr);
-    else if (scr.type === 'value') renderValueScreen(body, scr);
-    else if (scr.type === 'mastery_gate') renderMasteryGate(body, scr);
-    else if (scr.type === 'mastery_remedial') renderMasteryRemedial(body, scr);
-    else if (scr.type === 'mastery_recheck') renderMasteryRecheck(body, scr);
-    else if (scr.type === 'finale') renderFinale(body, scr);
-    else if (scr.type === 'check') renderCheckScreen(body, scr);
-    else if (scr.type === 'concept') renderConceptCard(body, scr);
-    else if (scr.type === 'speak') renderSpeak(body, scr);
-    else if (scr.type === 'quick_round') renderQuickRound(body, scr);
-    else if (scr.type === 'question_morph') renderQuestionMorph(body, scr);
-    else if (scr.type === 'factory') renderFactory(body, scr);
-    else if (scr.type === 'mission_break') renderMissionBreak(body, scr);
-    else if (scr.type === 'game_embed') renderGameEmbed(body, scr);
-
-    // v2.4 (PEDAGOGY A8): the one written instruction sits directly under the title (LessonKit moves it after every render).
-    if (global.LessonKit) { global.LessonKit.placeTaskLine(body); global.LessonKit.watchTaskLines(card); }
-
-    const headBadge = body.querySelector('.screen-head .stage-badge');
-    if (headBadge) {
-      headBadge.classList.add('badge-' + pathType);
-    }
-
-    {
-      const head = body.querySelector('.screen-head');
-      const badgeEl = head && head.querySelector('.stage-badge');
-      if (head && badgeEl) {
-        const leftWrap = document.createElement('div');
-        leftWrap.style.cssText = 'display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;';
-        head.insertBefore(leftWrap, badgeEl);
-        leftWrap.appendChild(badgeEl);
-        const hasGuide = screenHasGuideLine(scr);
-        const gBtn = document.createElement('button');
-        gBtn.type = 'button';
-        gBtn.id = 'guideReplayBtn';
-        if (hasGuide) {
-          gBtn.onclick = () => triggerScreenGuide(scr, true);
-        } else {
-          gBtn.classList.add('gs-home-quiet');
-          gBtn.setAttribute('aria-label', 'Noro lesson companion');
-          gBtn.title = 'Noro lesson companion';
-        }
-        if (global.GuideSpark) {
-          leftWrap.appendChild(gBtn);
-          global.GuideSpark.attachHome(gBtn);
-        } else if (hasGuide) {
-          gBtn.className = 'guide-pill-btn';
-          gBtn.title = 'Hear tutor instructions & question';
-          gBtn.innerHTML = '🧑‍🏫 Guide';
-          leftWrap.appendChild(gBtn);
-        }
-      }
-    }
-
-    if (scr.type !== 'hero') {
-      const footer = document.createElement('div');
-      footer.className = 'card-footer';
-      const prev = document.createElement('button');
-      prev.type = 'button';
-      prev.className = 'btn btn-secondary';
-      prev.textContent = '← Back';
-      prev.disabled = idx === 0;
-      prev.onclick = () => navigate(-1);
-      footer.appendChild(prev);
-
-      // v2.1: a fixed slide number (its place in the lesson file), for teachers to point to a slide.
-      const boosterIds = Object.keys(DATA.adaptiveBoosters || {});
-      const baseNo = DATA.screens.findIndex((d) => d.id === scr.id) + 1;
-      const slideNo = baseNo > 0 ? baseNo : (boosterIds.indexOf(scr.id) >= 0 ? DATA.screens.length + boosterIds.indexOf(scr.id) + 1 : 0);
-      if (slideNo > 0) {
-        const no = document.createElement('span');
-        no.className = 'slide-no';
-        no.textContent = String(slideNo);
-        no.title = 'Slide ' + slideNo;
-        no.setAttribute('aria-label', 'Slide ' + slideNo);
-        footer.appendChild(no);
-      }
-
-      if (idx < total - 1) {
-        const readyNext = isScreenReadyForNext(scr);
-        const nextWrap = document.createElement('div');
-        nextWrap.className = 'next-wrap';
-        if (readyNext) {
-          nextWrap.insertAdjacentHTML('beforeend', modernPointerHtml('footerNextHand', 'right', 'guide-hand'));
-        }
-        const next = document.createElement('button');
-        next.type = 'button';
-        next.className = 'btn btn-primary' + (readyNext ? ' btn-next-ready' : '');
-        next.textContent = 'Continue →';
-        next.onclick = () => {
-        if (scr.id === 'scr_situation_1' && !STATE.signZoomed && typeof STATE.launchTripToSign === 'function') {
-          STATE.launchTripToSign();
-          return;
-        }
-        navigate(1);
-      };
-        nextWrap.appendChild(next);
-        footer.appendChild(nextWrap);
-      } else {
-        const fin = document.createElement('button');
-        fin.type = 'button';
-        fin.className = 'btn btn-accent';
-        fin.textContent = '↺ Practice Again';
-        fin.onclick = () => document.getElementById('tdResetBtn').click();
-        footer.appendChild(fin);
-      }
-      card.appendChild(footer);
-    }
-
-    renderTelemetryDrawer();
-    if (global.LessonFrame && global.LessonFrame.autoFit) global.LessonFrame.autoFit(body);
-    choreographFirstEntrance(scr, body);
-    holdForIntro();
-    triggerScreenGuide(scr, false);
-  }
-
-  function refreshFooterNextCue(scr) {
-    const footer = document.querySelector('#screenCard .card-footer');
-    if (!footer) return;
-    const nextWrap = footer.querySelector('.next-wrap');
-    if (!nextWrap) return;
-    const nextBtn = nextWrap.querySelector('.btn-primary');
-    const readyNext = isScreenReadyForNext(scr);
-    const hand = nextWrap.querySelector('#footerNextHand');
-    if (readyNext && !hand && nextBtn) {
-      nextBtn.insertAdjacentHTML('beforebegin', modernPointerHtml('footerNextHand', 'right', 'guide-hand'));
-    } else if (!readyNext && hand) {
-      hand.remove();
-    }
-    if (nextBtn) nextBtn.classList.toggle('btn-next-ready', readyNext);
-  }
-
-  function init() {
-    if (global.LessonFrame) global.LessonFrame.mount({ stage: '#lfStage' });
-    const fsBtnInit = document.getElementById('fsToggleBtn');
-    if (fsBtnInit) fsBtnInit.onclick = () => { if (fsElement()) exitFullscreen(); else enterFullscreen(); };
-    // PEDAGOGY A6: results, telemetry drawer and DB report are for the teacher only (open with ?teacher=1).
-    try {
-      if (new URLSearchParams(global.location.search).get('teacher') === '1') document.body.classList.add('teacher-mode');
-    } catch (e) { /* standalone file:// or sandboxed frame: stay in student mode */ }
-    document.getElementById('soundToggleBtn').onclick = () => {
-      STATE.soundEnabled = !STATE.soundEnabled;
-      if (!STATE.soundEnabled) stopAllAudio();
-      document.getElementById('soundToggleBtn').textContent = STATE.soundEnabled ? '🔊 Sound' : '🔇 Muted';
-    };
-    document.getElementById('telemetryToggleBtn').onclick = () => {
-      STATE.drawerOpen = !STATE.drawerOpen;
-      renderTelemetryDrawer();
-    };
-    document.getElementById('tdCloseBtn').onclick = () => {
-      STATE.drawerOpen = false;
-      renderTelemetryDrawer();
-    };
-    const rHud = document.getElementById('replayIntroHudBtn');
-    if (rHud) {
-      rHud.onclick = () => {
-        const f = document.getElementById('introF');
-        if (!f) return;
-        stopAllAudio();
-        clearAsyncVisuals();
-        STATE.introDone = false;
-        STATE.sitAutoPlayed = false;
-        f.hidden = false;
-        f.classList.remove('fade-out');
-        holdForIntro();
-        try { f.contentWindow.postMessage({ ajyalIntroCmd: 'replay' }, '*'); } catch (e) {}
-      };
-    }
-    document.getElementById('tdResetBtn').onclick = () => {
-      stopAllAudio();
-      clearAsyncVisuals();
-      telemetry.reset();
-      STATE.queue = DATA.screens.filter((s) => !s.dynamicOnly).map((s) => s.id);
-      STATE.cursor = 0;
-      STATE.sitAutoPlayed = false;
-      STATE.guidedScreens = {};
-      STATE.signHeard = false;
-      STATE.signZoomed = false;
-      STATE.signLinesHeard = {};
-      STATE.v3Heard = false;
-      STATE.heroPin = null;
-      STATE.mcq = {};
-      STATE.machine = {};
-      STATE.ruleFormula = { slots: [null, null, null, null], poolOrder: [2, 0, 3, 1], attempts: 0, solved: false, demoing: false, activeSlotIdx: -1, msg: null, kind: null };
-      STATE.ytSpot = { solved: false, wrongTexts: [], fb: null, kind: null };
-      STATE.video = { sceneIdx: 0, playing: false, pausedAtCp: false, progress: 0, solvedCps: {}, cpMsg: null, cpKind: null, sceneStartMs: 0 };
-      STATE.sorter = {};
-      STATE.v3match = {};
-      STATE.challenge = {};
-      STATE.tunnel = { selectedLeft: null, matched: {}, msg: null, kind: null, pulseStage: null, pulseUntil: 0 };
-      STATE.tiles = {};
-      STATE.qa = {};
-      STATE.create = { missionIdx: 0, solvedMissions: {}, stepData: {}, msg: null, kind: null };
-      STATE.value = { choiceId: null };
-      STATE.mastery = { checked: false, initialScore: 0, passedInitial: false, remedialReviewed: false, recheckAttempted: false, recheckPassed: null, finalStatus: null, feedback: null };
-      STATE.boostersInjected = new Set();
-      STATE.groupMisses = {};
-      STATE.quick = {};
-      STATE.qmorph = {};
-      STATE.factory = null;
-      STATE.recheck = null;
-      lastAnimatedScreenId = null;
-      lastHudSnapshot = { stars: 0, likes: 0, streak: 0 };
-      telemetry.track({ stage_id: 'stage_1_hook', activity_id: 'session_reset', action_type: 'lesson_started' });
-      renderCurrentScreen();
-    };
-    document.getElementById('tdDownloadBtn').onclick = () => {
-      const blob = new Blob([JSON.stringify({ snapshot: telemetry.getSnapshot(), events: telemetry.events }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'ajyal_student_telemetry_EW5_U3_GRAM.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    };
-
-    telemetry.subscribe(() => { updateHud(); renderTelemetryDrawer(); });
-    global.addEventListener('message', (e) => {
-      if (!e || !e.data || e.data.ajyalIntro !== 'start') return;
-      STATE.introDone = true;
-      const fsBtn = document.getElementById('fsToggleBtn');
-      const hudGroup = document.querySelector('.hud-group');
-      if (fsBtn && hudGroup && !fsBtn.classList.contains('in-hud')) {
-        fsBtn.classList.add('hud-btn', 'in-hud');
-        hudGroup.insertBefore(fsBtn, hudGroup.firstChild);
-      }
-      syncFsToggle();
-      const f = document.getElementById('introF');
-      if (f && !f.hidden) {
-        f.classList.add('fade-out');
-        setTimeout(() => { f.hidden = true; }, 540);
-        releaseIntroHold(0.36);
-      } else {
-        releaseIntroHold(0);
-      }
-      telemetry.track({ stage_id: 'stage_1_hook', activity_id: 'portal_intro', action_type: 'intro_completed' });
-      maybeOfferResume();
-      if (typeof onSituationIntroDone === 'function') {
-        machineTimers.push(setTimeout(() => {
-          if (typeof onSituationIntroDone === 'function') onSituationIntroDone();
-        }, 420));
-      }
-    });
-    if (telemetry.events.length === 0) {
-      telemetry.track({ stage_id: 'stage_1_hook', activity_id: 'lesson_entry', action_type: 'lesson_started' });
-    }
-    renderCurrentScreen();
-    if (STATE.introDone) maybeOfferResume();
-  }
-
-  // v2.4 (ARCHITECTURE §4.13): test hook for the audits, only with ?test=1 in the address.
-  if (/[?&]test=1\b/.test(global.location.search)) global.__T = { STATE, DATA, renderCurrentScreen };
-
-  document.addEventListener('DOMContentLoaded', init);
+    return false;
+  };
+  reg('hero', renderHero, null, { noFooter: true });
+  reg('situation_trip', renderSituationTrip, tripReady, { onContinue: tripContinue });
+  reg('situation_sign', renderSituationSign, tripReady, { onContinue: tripContinue });
+  reg('machine', renderSentenceStage, (scr) => Boolean(STATE.machine[scr.id] && STATE.machine[scr.id].step >= 4));
+  reg('mcq', renderMcqScreen, mcqLocked);
+  reg('rule_anchor', renderRuleAnchor, () => Boolean(STATE.ruleFormula.solved && STATE.v3Heard));
+  reg('interactive_video', renderInteractiveVideo, () => Boolean(STATE.ytSpot.solved || Object.keys(STATE.video.solvedCps).length >= 3));
+  reg('adaptive_sorter', renderAdaptiveSorter, (scr) => Boolean(STATE.sorter[scr.id] && STATE.sorter[scr.id].done));
+  reg('adaptive_v3_match', renderAdaptiveV3Match, (scr) => Boolean(STATE.v3match[scr.id] && STATE.v3match[scr.id].matched.length === (scr.pairs || []).length));
+  reg('adaptive_challenge', renderAdaptiveChallenge, (scr) => Boolean(STATE.challenge[scr.id] && (scr.tasks || []).every((t) => STATE.challenge[scr.id].solved[t.id])));
+  reg('tunnel_match', renderTunnelMatch, (scr) => Object.keys(STATE.tunnel.matched).length === (scr.items || []).length);
+  reg('tile_builder', renderTileBuilder, (scr) => Boolean(STATE.tiles[scr.id] && STATE.tiles[scr.id].solved && (!scr.v3Word || STATE.tiles[scr.id].v3Found)));
+  reg('qa_workshop', renderQaWorkshop, (scr) => Boolean(STATE.qa[scr.id] && STATE.qa[scr.id].aSolved));
+  reg('create_sentence', renderCreateSentence, () => Object.keys(STATE.create.solvedMissions).length >= 1);
+  reg('value', renderValueScreen, () => Boolean(STATE.value.choiceId));
+  reg('mastery_gate', renderMasteryGate, () => Boolean(STATE.mastery.checked));
+  reg('mastery_remedial', renderMasteryRemedial, () => Boolean(STATE.mastery.remedialReviewed));
+  reg('mastery_recheck', renderMasteryRecheck, () => Boolean(STATE.mastery.recheckAttempted));
+  reg('finale', renderFinale);
+  reg('check', renderCheckScreen, mcqLocked);
+  reg('concept', renderConceptCard, mcqLocked);
+  reg('speak', renderSpeak, (scr) => Boolean(STATE.speak && STATE.speak[scr.id] && STATE.speak[scr.id].done));
+  reg('quick_round', renderQuickRound, (scr) => Boolean(STATE.quick[scr.id] && STATE.quick[scr.id].done));
+  reg('question_morph', renderQuestionMorph, (scr) => Boolean(STATE.qmorph[scr.id] && STATE.qmorph[scr.id].ccq.locked));
+  reg('factory', renderFactory, (scr) => Boolean(STATE.factory && STATE.factory.built.length >= scr.goal));
+  reg('mission_break', renderMissionBreak, () => true);
+  reg('game_embed', renderGameEmbed);
+  });
 })(window);
