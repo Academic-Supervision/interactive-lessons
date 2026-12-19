@@ -138,7 +138,14 @@ def run(b, W, reduced, checks=None):
                             pg.locator('#guideReplayBtn').click(timeout=5000)
                             checks['replay'] = bool(wait(pg, "() => !!document.querySelector('#guideReplayBtn.is-speaking')", 2))
                         except Exception as e:
-                            problems.append((p['id'], 'home button could not be tapped: ' + str(e).splitlines()[0][:160]))
+                            # say what took the tap: the element at the button's centre and the click's last steps
+                            top = pg.evaluate("""() => { const b = document.getElementById('guideReplayBtn'); if (!b) return 'no button';
+                              const r = b.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                              if (!el) return 'nothing at its centre (' + Math.round(r.x) + ',' + Math.round(r.y) + ')';
+                              return b.contains(el) ? 'the button itself' : (el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && el.className.baseVal === undefined ? '.' + String(el.className).trim().split(/\\s+/).join('.') : '')); }""")
+                            steps = [l.strip() for l in str(e).splitlines()[1:] if l.strip().startswith('-')][-3:]
+                            problems.append((p['id'], 'home button could not be tapped: ' + str(e).splitlines()[0][:120]
+                                             + f'; at its centre: {top}' + (f"; last steps: {' / '.join(steps)}" if steps else '')))
                             checks['replay'] = True   # reported above
                     wait(pg, "() => !document.querySelector('.is-speaking') && !document.querySelector('.gs-dart')", 14)
                     pg.wait_for_timeout(250)
