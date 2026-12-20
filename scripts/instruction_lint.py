@@ -51,6 +51,20 @@ VERBS = {'tap', 'drag', 'type', 'choose', 'build', 'put', 'order', 'match', 'lis
          'skim', 'scan', 'open', 'label', 'highlight', 'underline', 'circle', 'plan', 'draft', 'revise', 'edit',
          'share', 'publish', 'describe', 'explain', 'predict', 'guess', 'notice', 'connect', 'select', 'move',
          'place', 'trace', 'repeat', 'practise', 'practice', 'design', 'imagine', 'learn', 'discover'}
+# Arabic task verbs (imperative, written without diacritics: the cue's first word is compared after they are removed)
+VERBS_AR = {'اضغط', 'انقر', 'اختر', 'اسحب', 'اكتب', 'اقرا', 'استمع', 'شاهد', 'انظر', 'رتب', 'طابق', 'صل', 'املا',
+            'اكمل', 'قارن', 'اجب', 'ابحث', 'صحح', 'فكر', 'قرر', 'استخدم', 'صنف', 'راجع', 'حاول', 'استكشف', 'احكم',
+            'تابع', 'اصنع', 'افتح', 'ضع', 'حدد', 'لون', 'ارسم', 'خطط', 'صف', 'اشرح', 'توقع', 'لاحظ', 'انقل', 'كرر',
+            'تدرب', 'تامل', 'تعلم', 'ابن', 'قل', 'سجل', 'تحقق', 'تخيل', 'اكتشف', 'عين', 'ميز', 'استخرج', 'اعرب',
+            'حلل', 'لخص', 'اربط', 'ادخل', 'انطق', 'ردد', 'اقرأ'}
+DIACRITICS = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u0640]')
+
+
+def plain_ar(s):
+    """Arabic without diacritics or tatweel, and with the hamza forms of alif written as a bare alif."""
+    return re.sub('[أإآ]', 'ا', DIACRITICS.sub('', s or ''))
+
+
 BANNED_TASK = re.compile(r"\b(click|clicks|press|please|let us|let's|just|simply|easy)\b", re.I)
 BLAME = re.compile(r"^\s*(wrong|incorrect|no[!.,]|that's wrong|false)", re.I)
 CAPS = re.compile(r"\b(?!V[123]\b|OK\b|TV\b|UK\b|USA\b|I\b)[A-Z]{2,}\b")
@@ -90,7 +104,11 @@ def words(s):
 
 def first_word(s):
     w = words(s)
-    return re.sub(r'[^A-Za-z]', '', w[0]).lower() if w else ''
+    if not w:
+        return ''
+    if ARABIC.search(w[0]):
+        return re.sub('[^\u0621-\u064A]', '', plain_ar(w[0]))
+    return re.sub(r'[^A-Za-z]', '', w[0]).lower()
 
 
 PROPER = set()   # filled per lesson: words written with a capital in the middle of sentences (names, places)
@@ -175,7 +193,7 @@ def lint(lesson_dir, data):
             if n > 10:
                 add('T2', sid, f'{n} words: "{cue}"')
             fw = first_word(cue)
-            if fw not in VERBS:
+            if fw not in VERBS and fw not in {plain_ar(v) for v in VERBS_AR}:
                 add('T3', sid, f'starts with "{fw}": "{cue}"')
             ends = re.findall(r'[.!?](?=\s|$)', cue)
             if not cue.endswith('.') or len(ends) > 1:
@@ -207,7 +225,7 @@ def lint(lesson_dir, data):
             if n > 30:
                 add('G2', sid, f'{n} words')
             v = first_word(cue)
-            if cue and v in VERBS and not re.search(r'\b' + v, guide, re.I):
+            if cue and (v in VERBS or v in {plain_ar(x) for x in VERBS_AR}) and not re.search(r'\b' + v, plain_ar(guide), re.I):
                 add('G3', sid, f'task verb "{v}" not in the guide line')
             if re.search(r'\blet us\b', guide, re.I):
                 add('G4', sid, '"Let us" → "Let\'s"')
