@@ -72,8 +72,9 @@ and `REVIEW.md` from [`templates/`](./templates/) and the shared toolbox wired i
   or its own layout built from the tokens).
 - Which tools and skill kits it uses, and how it combines them; motion and presentation inside a screen.
 - The `PEDAGOGY.md` A3 spine is the reference the plan is reviewed against (`A3.1`), not a fixed screen order.
-- A screen type of its own: propose it in `PLAN.md` with one line of reason; it is added to the contract
-  only after the supervisor approves it.
+- A screen type of its own: propose it in `PLAN.md` with one line of reason. Once the supervisor approves the
+  plan, declare it in the lesson data, `ownTypes: { "<type>": { "reason": "…", "approved": "YYYY-MM-DD" } }`,
+  and register it in `res/js/lesson-player.js` (`E.registerScreen`). The contract checks both (C14–C16).
 
 ## 4. When to stop and wait for the supervisor
 
@@ -111,7 +112,8 @@ recorded in `STATE.json`, and committed as `[<Model>] <scope>: <summary>` (`AGEN
 
 ## 8. Other skills you may consult
 
-These are general libraries kept in `.agents/skills/`; read one only when the plan needs it.
+These are general libraries kept in `.agents/skills/` (the index that tells them from the system's two skills:
+[`.agents/skills/README.md`](../README.md)); read one only when the plan needs it.
 - Screen design and UI: `ui-ux-pro-max` (`python .agents/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system`, `--rtl` for Arabic).
 - Interaction polish and motion: `emil-design-eng`, `choreograph`, `animate`, `design-motion-principles`,
   `review-animations`, `find-animation-opportunities`, `improve-animations`, `animation-performance`, `apple-design`.

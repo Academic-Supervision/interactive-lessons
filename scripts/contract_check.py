@@ -23,11 +23,14 @@ Rule ids:
   C11 a wrong option in practice has no hint of its own (A5.1, A9.6)
   C12 an option in the final check or the second check carries a hint (A5.3, A9.7)
   C13 an objective (not affective) has no item in the final check (A5.3)
+  C14 a type in ownTypes has the name of a core type
+  C15 a type in ownTypes is not registered in res/js/lesson-player.js (E.registerScreen('<type>', …))
+  C16 a type in ownTypes is used by no screen (warning)
 A lesson listed in exceptions.json "lessons" may waive named rules ("waive", each with a reason), or defer them
 ("defer": reported as warnings until the lesson moves to the current contract; also with a reason).
 Needs: python 3, node, jsonschema (pip install jsonschema).
 """
-import argparse, glob, json, os, sys
+import argparse, glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -49,6 +52,9 @@ RULES = {
     'C11': 'Every wrong option in practice has its own hint',
     'C12': 'No hints in the final check or the second check',
     'C13': 'Every objective is measured in the final check',
+    'C14': 'A lesson\'s own type never takes a core type\'s name',
+    'C15': 'A lesson\'s own type is registered by its player',
+    'C16': 'A lesson\'s own type is used',
 }
 
 # Where an item counts as the final check or the second check (no hints, A5.3): these screen types, pathType
@@ -150,12 +156,28 @@ def schema_findings(data, schema):
     return out
 
 
-def check(data, lesson, schema=None, exceptions=None):
-    """Return [(rule, level, screen, message)] for one lesson's data. `lesson` is the lesson folder name."""
+def own_type_findings(data, core, screens, boosters, player):
+    """C14–C16: screen types a lesson declares as its own (contract 1.3, decision 2026-12-20)."""
+    out, own = [], data.get('ownTypes') if isinstance(data.get('ownTypes'), dict) else {}
+    used = {s.get('type') for s in screens} | {b.get('type') for b in boosters.values() if isinstance(b, dict)}
+    for t in own:
+        if t in core:
+            out.append(('C14', 'error', 'ownTypes', f"ownTypes.{t}: '{t}' is a core type; use it as it is, or give your own type another name"))
+        elif player is not None and not re.search(r"registerScreen\(\s*['\"]" + re.escape(t) + r"['\"]", player):
+            out.append(('C15', 'error', 'ownTypes', f"ownTypes.{t}: res/js/lesson-player.js does not register it (E.registerScreen('{t}', {{ render, isReady }}))"))
+        if t not in used:
+            out.append(('C16', 'warn', 'ownTypes', f"ownTypes.{t}: no screen uses this type; remove it or use it"))
+    return out
+
+
+def check(data, lesson, schema=None, exceptions=None, player=None):
+    """Return [(rule, level, screen, message)] for one lesson's data. `lesson` is the lesson folder name; `player` is the
+    text of its res/js/lesson-player.js (None: C15 is not checked)."""
     if schema is None or exceptions is None:
         schema, exceptions = load_contract()
     core = set(schema.get('x-core-types', {}))
     special = exceptions.get('types', {})
+    own = set(data.get('ownTypes') or {}) if isinstance(data, dict) and isinstance(data.get('ownTypes'), dict) else set()
     entry = exceptions.get('lessons', {}).get(lesson) or {}
     waived, deferred = set(entry.get('waive', [])), set(entry.get('defer', []))
     out = schema_findings(data, schema) if isinstance(data, dict) else [('C3', 'error', 'lesson', 'LESSON_DATA is not an object')]
@@ -169,11 +191,11 @@ def check(data, lesson, schema=None, exceptions=None):
     for kind, items in (('screen', screens), ('booster', [b for b in boosters.values() if isinstance(b, dict)])):
         for s in items:
             t, sid = s.get('type'), s.get('id', '?')
-            if not t or t in core:
+            if not t or t in core or t in own:
                 continue
             if t not in special:
                 out.append(('C1', 'error', sid, f"{sid}: type '{t}' is not a contract type. Use one of: {', '.join(sorted(core))}; "
-                                                f"a new kind of screen needs an approved entry in contract/exceptions.json"))
+                                                f"or declare it in ownTypes with a reason and the date the plan that proposed it was approved"))
             elif lesson not in special[t].get('lessons', []):
                 out.append(('C2', 'error', sid, f"{sid}: type '{t}' is approved only for {', '.join(special[t].get('lessons', []))}; "
                                                 f"use a contract type, or ask to add this lesson to its entry in contract/exceptions.json"))
@@ -214,8 +236,9 @@ def check(data, lesson, schema=None, exceptions=None):
     for key in boosters:
         if not str(key).startswith(('boost_', 'challenge_')):
             out.append(('C9', 'warn', key, f"adaptiveBoosters.{key}: booster ids start with boost_ or challenge_"))
-    # C10–C13 — options and objectives
+    # C10–C13 — options and objectives; C14–C16 — the lesson's own types
     out += option_findings(data, screens, boosters)
+    out += own_type_findings(data, core, screens, boosters, player)
     out = [f for f in out if f[0] not in waived]
     return [(r, 'warn', s, m + ' [deferred until the lesson moves to this contract]') if r in deferred and lv == 'error'
             else (r, lv, s, m) for r, lv, s, m in out]
@@ -240,7 +263,9 @@ def main():
     total_err, report = 0, {}
     for d in lesson_dirs(a.all, a.lesson):
         name = os.path.basename(d)
-        findings = check(load_data(d), name, schema, exceptions)
+        pf = os.path.join(d, 'res', 'js', 'lesson-player.js')
+        player = open(pf, encoding='utf-8', errors='replace').read() if os.path.isfile(pf) else ''
+        findings = check(load_data(d), name, schema, exceptions, player)
         report[name] = [{'rule': r, 'level': lv, 'screen': s, 'msg': m} for r, lv, s, m in findings]
         total_err += sum(lv == 'error' for _, lv, _, _ in findings)
     if a.json:

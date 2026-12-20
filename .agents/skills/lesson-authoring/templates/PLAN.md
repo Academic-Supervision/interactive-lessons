@@ -74,7 +74,7 @@
 |---|---|---|---|---|
 | 1 | | | | |
 
-**Screen types of the lesson's own** (none, or each with its reason):
+**Screen types of the lesson's own** (none, or each with its reason; after approval they go into `ownTypes` in the lesson data):
 
 ## 6. Media and screening
 

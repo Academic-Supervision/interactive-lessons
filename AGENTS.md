@@ -19,7 +19,8 @@ skills by itself, open the file and read it: the instructions are the same for e
 | What | Where |
 |---|---|
 | What to do and when (behaviour, stages, guards) | `.agents/skills/lesson-authoring/` |
-| The tools and how each works (Lesson Frame, Noro, engine, kits, contract, SCORM, voice scripts) | `.agents/skills/lab-module-skill/` |
+| The tools and how each works (Lesson Frame, Noro, engine, kits, contract, SCORM, voice scripts) | `.agents/skills/lab-module-skill/` (list: `TOOLS.md`) |
+| Which skills are the system and which are general references | `.agents/skills/README.md` |
 | How lessons teach (rules with ids such as `A9.4`) | `PEDAGOGY.md` |
 | How lessons are built technically | `ARCHITECTURE.md` |
 | Voice, media, RTL, school identity, outside portals | `.agents/rules/` |
