@@ -1,5 +1,5 @@
 /**
- * @version 1.0.0
+ * @version 1.1.0
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
@@ -26,6 +26,12 @@
   'use strict';
 
   const DATA = global.LESSON_DATA;
+  // An explicit screen order (screenOrder in the data) wins; unlisted screens keep their relative order at the end
+  if (Array.isArray(DATA.screenOrder)) {
+    const ord = DATA.screenOrder;
+    const rank = (id) => { const i = ord.indexOf(id); return i < 0 ? 1e6 : i; };
+    DATA.screens.sort((a, b) => rank(a.id) - rank(b.id));
+  }
   const telemetry = new global.AjyalTelemetry(DATA.meta, DATA.objectives);
 
   // --- Lesson extension points ---
@@ -33,19 +39,31 @@
   const ICONS = {
     gear: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M2 12h3m14 0h3M4.9 19.1l2.1-2.1m10-10l2.1-2.1"/></svg>'
   };
-  const HOOKS = { stopAudio: [], clearVisuals: [], navigate: [] };
+  // navigate: before the move · rendered(scr, body): after each render · introDone: after the portal hands over · reset
+  const HOOKS = { stopAudio: [], clearVisuals: [], navigate: [], rendered: [], introDone: [], reset: [] };
   const STATE_MAKERS = [];
   const CONFIG = {
     // Clips that wake the Guide Spark (Noro speaks them). Every screen's guideAudio is a guide clip too.
     guideVoice: /_guide$|_intro$|^hook_|^gate_|^recheck_guide$|^finale_celebrate$/,
     progressLabel: 'Mission',
-    audioIds: null               // null: every clip that has timings in js/audio-timings.js (AUDIO_ENV)
+    audioIds: null,              // null: every clip that has timings in js/audio-timings.js (AUDIO_ENV)
+    againLabel: '↺ Explore Again',   // the last screen's footer button (starts the lesson again)
+    slideNumbers: false,         // a fixed slide number in the footer (its place in the lesson file), for teachers
+    headGap: 8,                  // px between the badge and Noro's home button
+    titleEntrance: true,         // a short fade-in of the title on a screen's first visit
+    buildReport: null,           // fn(snapshot) -> the final SCORM report; null: the engine builds it from the mastery path
+    hasGuideLine: null,          // fn(scr) -> bool; null: the screen has a recorded guideAudio
+    triggerGuide: null,          // fn(scr, force) -> plays the screen's guide line; null: the engine plays guideAudio
+    cardClass: null,             // fn(scr) -> extra class for the screen card
+    introMode: 'simple',         // 'hold': the portal reveals the first picture in place while the rest of the screen waits
+    introHandoffMs: 0,           // delay before a screen's own intro handler (E.setIntroDone) runs
+    fullscreen: 'exit'           // 'exit': the button only leaves full screen · 'toggle': full screen after Start, with enter / exit
   };
   const GUIDE_CLIPS = new Set();
   (DATA.screens || []).concat(Object.values(DATA.adaptiveBoosters || {})).forEach((s) => { if (s && s.guideAudio) GUIDE_CLIPS.add(s.guideAudio); });
 
   // Mastery path, read from the data: the mastery checks, the gate, and the two dynamic screens after it
-  const MASTERY_IDS = (DATA.screens || []).filter((s) => s.isMastery && s.type === 'mcq').map((s) => s.id);
+  const MASTERY_IDS = (DATA.screens || []).filter((s) => s.isMastery).map((s) => s.id);
   const MASTERY_TOTAL = MASTERY_IDS.length;
   const typeId = (t) => ((DATA.screens || []).find((s) => s.type === t) || {}).id || null;
   const REMEDIAL_ID = typeId('mastery_remedial');
@@ -136,6 +154,7 @@
     }
     if (global.SCORM.done && global.SCORM.done()) return;
     const snap = telemetry.getSnapshot ? telemetry.getSnapshot() : { objectives: {} };
+    if (typeof CONFIG.buildReport === 'function') { global.SCORM.report(CONFIG.buildReport(snap)); return; }
     const ms = STATE.mastery;
     const firstTryPct = MASTERY_TOTAL ? Math.round(((ms.initialScore || 0) / MASTERY_TOTAL) * 100) : 0;
     const mastered = ms.finalStatus === 'mastered_first_try' || ms.finalStatus === 'mastered_after_remedial';
@@ -261,6 +280,7 @@
   }
 
   function triggerScreenGuide(scr, force = false) {
+    if (typeof CONFIG.triggerGuide === 'function') { CONFIG.triggerGuide(scr, force); return; }
     if (!scr || !STATE.introDone || (SCREENS[scr.type] && SCREENS[scr.type].selfGuided)) return;
     if (!force && STATE.guidedScreens[scr.id]) return;
     STATE.guidedScreens[scr.id] = true;
@@ -920,13 +940,18 @@
     const scr = getScreenDef(STATE.queue[idx]);
     const pct = Math.round(((idx + 1) / total) * 100);
 
-    // Subtle non-test step label & progress bar (no score/stars shown during lesson per A6)
-    document.getElementById('progressLabel').textContent = `${CONFIG.progressLabel} ${idx + 1} / ${total}`;
-    document.getElementById('progressFill').style.width = pct + '%';
+    // Progress without scores (A6): a map of named stops when the data has one, otherwise a step label and bar
+    if (DATA.progressMap && Array.isArray(DATA.progressMap.stops) && DATA.progressMap.stops.length > 1) {
+      updateProgressMap(idx);
+    } else {
+      document.getElementById('progressLabel').textContent = `${CONFIG.progressLabel} ${idx + 1} / ${total}`;
+      document.getElementById('progressFill').style.width = pct + '%';
+    }
 
     const card = document.getElementById('screenCard');
     const pathType = scr.pathType || (scr.isHots ? 'challenge' : scr.isMastery ? 'mastery' : 'core');
-    card.className = 'screen-card theme-' + pathType;
+    const extraClass = typeof CONFIG.cardClass === 'function' ? CONFIG.cardClass(scr) : '';
+    card.className = 'screen-card theme-' + pathType + (extraClass ? ' ' + extraClass : '');
     card.dataset.screenId = scr.id;
     card.dataset.screenType = scr.type;
     card.dataset.pathType = pathType;
@@ -952,10 +977,12 @@
       const badgeEl = head && head.querySelector('.stage-badge');
       if (head && badgeEl) {
         const leftWrap = document.createElement('div');
-        leftWrap.style.cssText = 'display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;';
+        leftWrap.style.cssText = `display:inline-flex;align-items:center;gap:${CONFIG.headGap}px;flex-wrap:wrap;`;
         head.insertBefore(leftWrap, badgeEl);
         leftWrap.appendChild(badgeEl);
-        const hasGuide = Boolean(scr.guideAudio && AUDIO_IDS.has(scr.guideAudio)) || Boolean(SCREENS[scr.type] && SCREENS[scr.type].selfGuided);
+        const hasGuide = typeof CONFIG.hasGuideLine === 'function'
+          ? Boolean(CONFIG.hasGuideLine(scr))
+          : Boolean(scr.guideAudio && AUDIO_IDS.has(scr.guideAudio)) || Boolean(SCREENS[scr.type] && SCREENS[scr.type].selfGuided);
         const gBtn = document.createElement('button');
         gBtn.type = 'button';
         gBtn.id = 'guideReplayBtn';
@@ -980,6 +1007,8 @@
       }
     }
 
+    const def = SCREENS[scr.type] || {};
+    if (!def.noFooter) {
     const footer = document.createElement('div');
     footer.className = 'card-footer';
     const prev = document.createElement('button');
@@ -990,6 +1019,21 @@
     prev.onclick = () => navigate(-1);
     footer.appendChild(prev);
 
+    if (CONFIG.slideNumbers) {
+      // its place in the lesson file (booster screens after the main ones), so a teacher can point to a slide
+      const boosterIds = Object.keys(DATA.adaptiveBoosters || {});
+      const baseNo = DATA.screens.findIndex((d) => d.id === scr.id) + 1;
+      const slideNo = baseNo > 0 ? baseNo : (boosterIds.indexOf(scr.id) >= 0 ? DATA.screens.length + boosterIds.indexOf(scr.id) + 1 : 0);
+      if (slideNo > 0) {
+        const no = document.createElement('span');
+        no.className = 'slide-no';
+        no.textContent = String(slideNo);
+        no.title = 'Slide ' + slideNo;
+        no.setAttribute('aria-label', 'Slide ' + slideNo);
+        footer.appendChild(no);
+      }
+    }
+
     if (idx < total - 1) {
       const readyNext = isScreenReadyForNext(scr);
       const nextWrap = document.createElement('div');
@@ -999,24 +1043,26 @@
       next.type = 'button';
       next.className = 'btn btn-primary' + (readyNext ? ' btn-next-ready' : '');
       next.textContent = 'Continue →';
-      next.onclick = () => navigate(1);
+      // a screen may take the first Continue for itself (def.onContinue returns true when it did)
+      next.onclick = () => { if (typeof def.onContinue === 'function' && def.onContinue(scr)) return; navigate(1); };
       nextWrap.appendChild(next);
       footer.appendChild(nextWrap);
     } else {
       const fin = document.createElement('button');
       fin.type = 'button';
       fin.className = 'btn btn-accent';
-      fin.textContent = '↺ Explore Again';
+      fin.textContent = CONFIG.againLabel;
       fin.onclick = () => document.getElementById('tdResetBtn').click();
       footer.appendChild(fin);
     }
     card.appendChild(footer);
+    }
 
     if (global.LessonKit) {
       global.LessonKit.placeTaskLine(body);
       global.LessonKit.watchTaskLines(card);
     }
-    if (global.gsap && !isReducedMotion() && lastAnimatedScreenId !== scr.id) {
+    if (CONFIG.titleEntrance && global.gsap && !isReducedMotion() && lastAnimatedScreenId !== scr.id) {
       lastAnimatedScreenId = scr.id;
       global.gsap.from(card.querySelector('.screen-title'), { y: 6, opacity: 0.4, duration: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' });
     }
@@ -1030,18 +1076,210 @@
       if (document.fonts && document.fonts.status !== 'loaded' && document.fonts.ready) document.fonts.ready.then(refit);
       setTimeout(refit, 1200);
     }
+    HOOKS.rendered.forEach((fn) => fn(scr, body));
+    if (CONFIG.introMode === 'hold') holdForIntro();
     triggerScreenGuide(scr, false);
+  }
+
+  // --- Progress map (DATA.progressMap): named stops instead of "Step x / N" — progress without numbers (A6) ---
+  //   progressMap: { stops: [{ label, start: screenId }, …], missionBreak: screenId, missions: ['Mission 1', 'Mission 2'] }
+  function updateProgressMap(idx) {
+    const pm = DATA.progressMap;
+    const stops = pm.stops;
+    const strip = document.querySelector('.progress-inner');
+    const label = document.getElementById('progressLabel');
+    if (!strip || !label) return;
+    let map = document.getElementById('missionMap');
+    if (!map) {
+      strip.querySelectorAll('.progress-bar-bg').forEach((el) => { el.hidden = true; });
+      map = document.createElement('div');
+      map.id = 'missionMap';
+      map.className = 'mmap';
+      map.innerHTML = `<div class="mmap-track"><div class="mmap-fill" id="mmapFill"></div></div>` +
+        stops.map((st, i) => `<div class="mmap-stop" data-i="${i}" style="left:${(i / (stops.length - 1)) * 100}%"><span class="mmap-dot"></span><span class="mmap-label">${esc(st.label)}</span></div>`).join('');
+      label.insertAdjacentElement('afterend', map);
+    }
+    const starts = stops.map((st) => STATE.queue.indexOf(st.start));
+    let cur = 0;
+    starts.forEach((sIdx, i) => { if (sIdx >= 0 && idx >= sIdx) cur = i; });
+    const segStart = starts[cur];
+    const segEnd = cur < starts.length - 1 ? starts[cur + 1] : STATE.queue.length - 1;
+    const within = segEnd > segStart ? Math.min(1, (idx - segStart) / (segEnd - segStart)) : 1;
+    const frac = (cur + within) / (stops.length - 1);
+    document.getElementById('mmapFill').style.transform = `scaleX(${Math.min(1, frac).toFixed(4)})`;
+    map.querySelectorAll('.mmap-stop').forEach((el, i) => {
+      el.classList.toggle('is-done', i < cur || (i === cur && idx === STATE.queue.length - 1));
+      el.classList.toggle('is-now', i === cur);
+    });
+    const names = pm.missions || ['Mission 1', 'Mission 2'];
+    const breakIdx = pm.missionBreak ? STATE.queue.indexOf(pm.missionBreak) : -1;
+    label.textContent = breakIdx >= 0 && idx > breakIdx ? names[1] : names[0];
+    map.setAttribute('aria-label', `${label.textContent}: ${stops[cur].label}`);
+  }
+
+  // --- Mission save point (SCORM suspend_data, localStorage fallback; ARCHITECTURE §4.14) ---
+  // The save point also carries each objective's best item scores, so the final report covers both missions.
+  // The bridge refuses (never cuts) text over 4,096 characters; then the smaller form is saved.
+  const PROGRESS_KEY = 'ajyal_progress_' + (DATA.meta && DATA.meta.id ? DATA.meta.id : 'lesson');
+  function saveProgress(obj) {
+    if (obj.mission === 2 && !obj.completed && telemetry.itemScores) obj = Object.assign({}, obj, { best: telemetry.itemScores() });
+    let str = JSON.stringify(obj);
+    try {
+      // once the report is sent the lesson is finished: later saves stay on the device (four LMS contact points)
+      if (global.SCORM && global.SCORM.saveProgress && !(global.SCORM.done && global.SCORM.done())) {
+        const ok = global.SCORM.saveProgress(str, obj.at || '');
+        if (ok === false && obj.best && global.SCORM.active && global.SCORM.active()) {
+          const small = Object.assign({}, obj); delete small.best;
+          str = JSON.stringify(small);
+          global.SCORM.saveProgress(str, obj.at || '');
+        }
+      }
+    } catch (e) {}
+    try { global.localStorage.setItem(PROGRESS_KEY, str); } catch (e) {}
+  }
+  function loadProgress() {
+    let raw = '';
+    try { if (global.SCORM && global.SCORM.loadProgress) raw = global.SCORM.loadProgress(); } catch (e) {}
+    if (!raw) { try { raw = global.localStorage.getItem(PROGRESS_KEY) || ''; } catch (e) {} }
+    try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function jumpToScreen(id) {
+    const i = STATE.queue.indexOf(id);
+    if (i < 0) return;
+    STATE.cursor = Math.max(0, i - 1);
+    navigate(1);
+  }
+  // A lesson in two missions (DATA.mission2Start) offers to go on from its save point
+  function maybeOfferResume() {
+    if (!DATA.mission2Start) return;
+    const pr = loadProgress();
+    if (!pr || pr.mission !== 2 || pr.completed || STATE.cursor !== 0) return;
+    if (global.SCORM && global.SCORM.done && global.SCORM.done()) return;
+    if (document.getElementById('resumeBanner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'resumeBanner';
+    bar.className = 'resume-banner';
+    bar.setAttribute('role', 'dialog');
+    bar.innerHTML = `<span>👋 Welcome back! Your place is saved.</span>
+      <button type="button" class="btn btn-accent" id="resumeGoBtn">▶ Continue Mission 2</button>
+      <button type="button" class="btn btn-secondary" id="resumeStartBtn">Start from the beginning</button>`;
+    document.body.appendChild(bar);
+    bar.querySelector('#resumeGoBtn').onclick = () => {
+      bar.remove();
+      if (pr.best && telemetry.restoreItemScores) telemetry.restoreItemScores(pr.best);
+      telemetry.track({ stage_id: 'stage_4_practice', activity_id: 'mission_resume', action_type: 'mission_resumed', response_payload: { mission: 2 } });
+      jumpToScreen(DATA.mission2Start);
+    };
+    bar.querySelector('#resumeStartBtn').onclick = () => bar.remove();
+  }
+
+  // --- Full screen (CONFIG.fullscreen 'toggle'): full screen after Start, with an exit / re-enter control ---
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const d = document.documentElement;
+    const can = Boolean(d.requestFullscreen || d.webkitRequestFullscreen);
+    const enabled = document.fullscreenEnabled !== undefined ? document.fullscreenEnabled : Boolean(document.webkitFullscreenEnabled);
+    return can && enabled !== false;
+  }
+  function enterFullscreen() {
+    const d = document.documentElement;
+    try {
+      const p = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : (d.webkitRequestFullscreen ? d.webkitRequestFullscreen() : null);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) { /* blocked (e.g. LMS frame without allow="fullscreen"): stay in the window */ }
+  }
+  function exitFullscreen() {
+    try {
+      const p = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+  function syncFsToggle() {
+    const b = document.getElementById('fsToggleBtn');
+    if (!b) return;
+    if (!fsSupported() || !STATE.fsOffered) { b.hidden = true; return; }
+    const on = Boolean(fsElement());
+    b.hidden = false;
+    b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    const lbl = document.getElementById('fsToggleLabel');
+    if (lbl) lbl.textContent = on ? 'Exit full screen' : 'Full screen';
+    const path = b.querySelector('path');
+    if (path) path.setAttribute('d', on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+  }
+
+  // --- Portal hand-over (CONFIG.introMode 'hold'): while the portal plays, everything around the first picture
+  // ([data-intro-target]) waits at opacity 0; the portal reveals the picture in its own place, then the rest settles in ---
+  let introHidden = [];
+  function introSurroundings() {
+    const img = document.querySelector('[data-intro-target]');
+    const els = [];
+    let node = img;
+    while (node && node !== document.body) {
+      const parent = node.parentElement;
+      if (!parent) break;
+      Array.from(parent.children).forEach((sib) => {
+        if (sib === node || /^(SCRIPT|STYLE|IFRAME|TEMPLATE)$/.test(sib.tagName) || sib.id === 'fsToggleBtn' || sib.classList.contains('char-rig-layer')) return;
+        els.push(sib);
+      });
+      node = parent;
+    }
+    return els.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  }
+  function holdForIntro() {
+    const f = document.getElementById('introF');
+    if (STATE.introDone || !f || f.hidden) return;
+    introHidden.forEach((el) => { el.style.opacity = ''; });
+    introHidden = introSurroundings();
+    introHidden.forEach((el) => { el.style.opacity = '0'; });
+  }
+  function releaseIntroHold(delaySec) {
+    const els = introHidden.filter((el) => el.isConnected);
+    introHidden = [];
+    if (!els.length) return;
+    if (!global.gsap || isReducedMotion()) {
+      setTimeout(() => els.forEach((el) => { el.style.transition = 'opacity 240ms ease'; el.style.opacity = ''; }), delaySec * 1000);
+      setTimeout(() => els.forEach((el) => { el.style.transition = ''; }), delaySec * 1000 + 300);
+      return;
+    }
+    global.gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out', stagger: 0.06, delay: delaySec, clearProps: 'opacity' });
   }
 
   function dismissIntro() {
     const f = document.getElementById('introF');
     STATE.introDone = true;
-    if (f) {
+    if (CONFIG.introMode === 'hold') {
+      if (CONFIG.fullscreen === 'toggle') {
+        const fsBtn = document.getElementById('fsToggleBtn');
+        const hudGroup = document.querySelector('.hud-group');
+        if (fsBtn && hudGroup && !fsBtn.classList.contains('in-hud')) {
+          fsBtn.classList.add('hud-btn', 'in-hud');
+          hudGroup.insertBefore(fsBtn, hudGroup.firstChild);
+        }
+        syncFsToggle();
+      }
+      if (f && !f.hidden) {
+        f.classList.add('fade-out');
+        setTimeout(() => { f.hidden = true; }, 540);
+        releaseIntroHold(0.36);
+      } else {
+        releaseIntroHold(0);
+      }
+    } else if (f) {
       f.classList.add('fade-out');
       setTimeout(() => { f.hidden = true; }, 290);
     }
-    if (typeof onSituationIntroDone === 'function') onSituationIntroDone();
-    else triggerScreenGuide(getScreenDef(STATE.queue[STATE.cursor]), false);
+    telemetry.track({ stage_id: 'stage_1_hook', activity_id: 'portal_intro', action_type: 'intro_completed' });
+    HOOKS.introDone.forEach((fn) => fn());
+    maybeOfferResume();
+    if (typeof onSituationIntroDone === 'function') {
+      if (CONFIG.introHandoffMs > 0) {
+        machineTimers.push(setTimeout(() => { if (typeof onSituationIntroDone === 'function') onSituationIntroDone(); }, CONFIG.introHandoffMs));
+      } else {
+        onSituationIntroDone();
+      }
+    } else if (CONFIG.introMode !== 'hold') {
+      triggerScreenGuide(getScreenDef(STATE.queue[STATE.cursor]), false);
+    }
   }
 
   function init() {
@@ -1052,7 +1290,16 @@
       document.body.classList.add('teacher-mode');
     }
     const fsBtn = document.getElementById('fsToggleBtn');
-    if (fsBtn) {
+    if (fsBtn && CONFIG.fullscreen === 'toggle') {
+      fsBtn.onclick = () => { if (fsElement()) exitFullscreen(); else enterFullscreen(); };
+      global.__ajyalEnterFullscreen = () => {
+        STATE.fsOffered = true;
+        if (fsSupported()) enterFullscreen();
+        syncFsToggle();
+      };
+      document.addEventListener('fullscreenchange', syncFsToggle);
+      document.addEventListener('webkitfullscreenchange', syncFsToggle);
+    } else if (fsBtn) {
       const syncFs = () => {
         const active = Boolean(document.fullscreenElement);
         fsBtn.hidden = !active;
@@ -1072,8 +1319,13 @@
         const f = document.getElementById('introF');
         if (!f) return;
         stopAllAudio();
+        if (CONFIG.introMode === 'hold') {
+          clearAsyncVisuals();
+          STATE.introDone = false;
+        }
         f.hidden = false;
         f.classList.remove('fade-out');
+        if (CONFIG.introMode === 'hold') holdForIntro();
         try { f.contentWindow.postMessage({ ajyalIntroCmd: 'replay' }, '*'); } catch (e) {}
       };
     }
@@ -1096,6 +1348,7 @@
       clearAsyncVisuals();
       telemetry.reset();
       resetState();
+      HOOKS.reset.forEach((fn) => fn());
       renderCurrentScreen();
     };
     document.getElementById('tdDownloadBtn').onclick = () => {
@@ -1116,6 +1369,7 @@
       response_payload: { lesson_id: DATA.meta.id }
     });
     renderCurrentScreen();
+    if (STATE.introDone) maybeOfferResume();
   }
 
   const CORE_RENDERERS = {
@@ -1130,11 +1384,12 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.0.0',
+    version: '1.1.0',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
     playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,
-    renderCurrentScreen, navigate,
+    renderCurrentScreen, navigate, renderTelemetryDrawer, clearAsyncVisuals,
+    saveProgress, loadProgress, jumpToScreen,
     registerScreen(type, def) {
       if (!type || !def || typeof def.render !== 'function') throw new Error('LessonEngine.registerScreen needs a type and render(body, scr)');
       SCREENS[type] = def;
@@ -1142,7 +1397,7 @@
     addState(fn) { if (typeof fn === 'function') STATE_MAKERS.push(fn); },
     addIcons(map) { Object.assign(ICONS, map || {}); },
     on(name, fn) {
-      if (!HOOKS[name]) throw new Error('LessonEngine.on: unknown hook ' + name + ' (stopAudio, clearVisuals, navigate)');
+      if (!HOOKS[name]) throw new Error('LessonEngine.on: unknown hook ' + name + ' (' + Object.keys(HOOKS).join(', ') + ')');
       HOOKS[name].push(fn);
     },
     configure(opts) { Object.assign(CONFIG, opts || {}); },
