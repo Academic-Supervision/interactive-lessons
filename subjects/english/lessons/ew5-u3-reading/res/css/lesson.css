@@ -4047,3 +4047,32 @@ body.teacher-mode .teacher-only { display: inline-flex !important; }
   font-weight: 600;
   color: #0f172a;
 }
+
+/* ---------------------------------------------------------------------
+   The engine's sizes as they were drawn inline before engine 1.2.0 moved them into classes (le-*).
+   Kept here unchanged, so this lesson looks the same, until stage 5 moves the lesson onto
+   the engine's shared stylesheet; then this block goes.
+   --------------------------------------------------------------------- */
+.le-q-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.le-q-prompt { margin: 0; flex: 1; }
+.le-q-options { margin-top: 10px; }
+.le-col { display: flex; flex-direction: column; gap: 10px; }
+.le-value-quote { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.le-gate-intro { font-size: 1.04rem; font-weight: 700; color: var(--navy); margin: 0 0 14px; }
+#checkMasteryBtn { font-size: 1.06rem; padding: 12px 24px; }
+.le-gate-result { justify-content: center; font-size: 1rem; }
+.le-remedial-media { min-height: 200px; }
+.le-remedial-hear { margin-top: 8px; text-align: center; }
+.m-block.le-key { padding: 2px 8px; font-size: 0.78rem; margin-right: 6px; }
+.le-key-title { color: var(--navy); font-size: 0.94rem; }
+.le-key-detail { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+#remedialReadyBtn { margin-top: 4px; }
+.le-recheck { max-width: 740px; margin: 0 auto; }
+.le-recheck-slots { margin-bottom: 10px; }
+.le-finale-stars { font-size: 2.4rem; line-height: 1; }
+.le-finale-title { margin: 8px 0 4px; }
+.finale-message { margin: 0; color: var(--muted); font-weight: 700; font-size: 0.96rem; }
+.le-finale-wb { margin-top: 14px; }
+.le-finale-actions { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.le-td-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.le-td-meta { font-size: 0.73rem; color: #b8c7e4; margin-top: 2px; }

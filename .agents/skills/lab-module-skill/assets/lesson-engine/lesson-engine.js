@@ -1,5 +1,5 @@
 /**
- * @version 1.1.0
+ * @version 1.2.0
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
@@ -16,8 +16,12 @@
  *     E.addIcons({ bridge: '<svg…>' });                       // option icons (opt.icon)
  *     E.on('stopAudio' | 'clearVisuals' | 'navigate', fn);    // clean up what the lesson started
  *     E.configure({ guideVoice: /_guide$/, progressLabel: 'Mission' });
+ *     E.configure({ words: { continue: 'Next →' } });          // replace any of the engine's own words (WORDS below)
  *   });
  * The engine starts itself once the page's scripts have run (or call LessonEngine.start()).
+ *
+ * Language: every word the engine shows comes from WORDS in the lesson's language (meta.lang, PEDAGOGY A7);
+ * sizes and spacing come from classes in lesson-engine.css (le-*), never from inline styles.
  *
  * Rules kept here for every lesson: no live score during the lesson (PEDAGOGY A6); studio MP3 only,
  * never speechSynthesis (A7); celebration at the finale only; full mastery detail in the drawer and SCORM.
@@ -45,9 +49,10 @@
   const CONFIG = {
     // Clips that wake the Guide Spark (Noro speaks them). Every screen's guideAudio is a guide clip too.
     guideVoice: /_guide$|_intro$|^hook_|^gate_|^recheck_guide$|^finale_celebrate$/,
-    progressLabel: 'Mission',
+    progressLabel: null,         // null: WORDS.progressLabel in the lesson's language
     audioIds: null,              // null: every clip that has timings in js/audio-timings.js (AUDIO_ENV)
-    againLabel: '↺ Explore Again',   // the last screen's footer button (starts the lesson again)
+    againLabel: null,            // the last screen's footer button (starts the lesson again); null: WORDS.again
+    words: null,                 // { key: text } replaces the engine's own words for this lesson (keys in WORDS)
     slideNumbers: false,         // a fixed slide number in the footer (its place in the lesson file), for teachers
     headGap: 8,                  // px between the badge and Noro's home button
     titleEntrance: true,         // a short fade-in of the title on a screen's first visit
@@ -59,6 +64,84 @@
     introHandoffMs: 0,           // delay before a screen's own intro handler (E.setIntroDone) runs
     fullscreen: 'exit'           // 'exit': the button only leaves full screen · 'toggle': full screen after Start, with enter / exit
   };
+  // --- The engine's own words, one set per lesson language (meta.lang). {name} is filled in by the engine.
+  // A lesson replaces any of them with E.configure({ words: {...} }); a screen's own text (scr.text) wins over both.
+  const WORDS = {
+    en: {
+      progressLabel: 'Mission', again: '↺ Explore Again',
+      praise: 'Well done!', spotOn: 'Spot on!', greatWork: 'Great work!', thanks: 'Thank you!',
+      saved: 'Answer saved. Click Continue when ready!',
+      hintLast: 'Check the key clue above before moving on!', hintRetry: 'Look closely at the clues and try again!',
+      hearQuestion: '🔊 Hear Question', listen: '🔊 Listen',
+      gateIntro: 'You finished every mastery check! Tap below to check your mission and unlock your next step.',
+      gateCheck: 'Check My Mission', passTitle: 'Fantastic Mastery!',
+      passBody: 'You showed every skill of today — click Continue for your celebration!',
+      almostTitle: 'Almost there!', almostBody: "Let's review the key ideas together, then try one more check!",
+      masteryVerified: 'Mastery Verified!',
+      hearGuide: 'Hear the Guide', key: 'Key {n}',
+      readyDone: 'Ready! Click Continue for one more check →',
+      ready: 'I Reviewed All {n} Keys — Ready to Check Again!', readyOne: 'I Reviewed the Key — Ready to Check Again!',
+      secondCheck: 'Second check',
+      recheckPass: 'Well done! Reviewing the keys helped you master every missed skill.',
+      recheckNotYet: 'Great effort today! Keep practising with the keys and your Workbook.',
+      masteredAfter: 'Mastered After Review!',
+      wellDoneName: 'Well Done, {name}!', completed: 'You completed every step of {title}{note}!',
+      nextPractice: 'Next Practice Mission:', open: 'Open', teacherReport: '📊 Teacher & SCORM Report',
+      repFirst: 'Mastered ({s}/{n} first check)', repAfter: 'Mastered After Review (Initial {s}/{n} → Rematch Passed)',
+      repNot: 'not_mastered (Initial {s}/{n} • Rematch Unmet)', repVerified: '✓ Verified', repFollowUp: 'Needs Follow-Up',
+      stMastered: 'Mastered', stDeveloping: 'With Support', stNeedsSupport: 'Needs Support', stInternalized: 'Reflected ✓', stNotStarted: 'Pending',
+      attempts: 'Attempts', hints: 'Hints', flags: 'Flags', noEvents: '// No events recorded yet',
+      noRenderer: 'No renderer for screen type {type} ({id}).',
+      companion: 'Noro lesson companion', hearNoro: 'Hear Noro again', hearAgain: 'Hear the guide again',
+      back: '← Back', continue: 'Continue →', slide: 'Slide {n}',
+      welcomeBack: '👋 Welcome back! Your place is saved.', continueM2: '▶ Continue Mission 2', startOver: 'Start from the beginning',
+      fsExit: 'Exit full screen', fsEnter: 'Full screen'
+    },
+    ar: {
+      progressLabel: 'المهمّة', again: '↺ ابدأ الدرس من جديد',
+      praise: 'أحسنت!', spotOn: 'إجابة صحيحة!', greatWork: 'عمل رائع!', thanks: 'شكرًا لك!',
+      saved: 'حُفظت إجابتك. اضغط «التالي» حين تستعدّ.',
+      hintLast: 'ارجع إلى المفتاح في الأعلى قبل أن تنتقل.', hintRetry: 'تأمّل القرائن جيّدًا، ثم حاول مرّة أخرى.',
+      hearQuestion: '🔊 استمع إلى السؤال', listen: '🔊 استمع',
+      gateIntro: 'أنهيتَ أسئلة التحقّق كلّها! اضغط الزرّ لتتحقّق من إتقانك وتعرف خطوتك التالية.',
+      gateCheck: 'تحقّق من إتقاني', passTitle: 'إتقان رائع!',
+      passBody: 'أظهرتَ مهارات اليوم كلّها. اضغط «التالي» لتحتفل!',
+      almostTitle: 'اقتربت!', almostBody: 'لنراجع الأفكار الأساسية معًا، ثم نتحقّق مرّة أخرى.',
+      masteryVerified: 'ثبت إتقانك!',
+      hearGuide: 'استمع إلى المرشد', key: 'المفتاح {n}',
+      readyDone: 'أحسنت! اضغط «التالي» للتحقّق مرّة أخرى ←',
+      ready: 'راجعتُ المفاتيح، وأنا مستعدّ للتحقّق', readyOne: 'راجعتُ المفتاح، وأنا مستعدّ للتحقّق',
+      secondCheck: 'التحقّق الثاني',
+      recheckPass: 'أحسنت! أعانتك مراجعة المفاتيح على إتقان كلّ ما فاتك.',
+      recheckNotYet: 'جهد مشكور اليوم! واصل التدرّب بالمفاتيح وبكتاب النشاط.',
+      masteredAfter: 'أتقنتَ بعد المراجعة!',
+      wellDoneName: 'أحسنت يا {name}!', completed: 'أتممتَ خطوات {title}{note} كلّها!',
+      nextPractice: 'مهمّة التدريب التالية:', open: 'افتح', teacherReport: '📊 تقرير المعلّم و SCORM',
+      repFirst: 'أتقن ({s}/{n} في التحقّق الأوّل)', repAfter: 'أتقن بعد المراجعة (الأوّل {s}/{n}، ثم نجح في التحقّق الثاني)',
+      repNot: 'لم يتقن بعدُ (الأوّل {s}/{n}، ولم ينجح في التحقّق الثاني)', repVerified: '✓ موثَّق', repFollowUp: 'يحتاج إلى متابعة',
+      stMastered: 'أتقن', stDeveloping: 'بدعم', stNeedsSupport: 'يحتاج إلى دعم', stInternalized: 'تأمّل ✓', stNotStarted: 'لم يبدأ',
+      attempts: 'المحاولات', hints: 'التلميحات', flags: 'أخطاء متكرّرة', noEvents: '// لم يُسجَّل حدث بعد',
+      noRenderer: 'لا عارض لنوع الشاشة {type} ({id}).',
+      companion: 'نورو رفيق الدرس', hearNoro: 'استمع إلى نورو مرّة أخرى', hearAgain: 'استمع إلى المرشد مرّة أخرى',
+      back: '→ السابق', continue: 'التالي ←', slide: 'الشريحة {n}',
+      welcomeBack: '👋 مرحبًا بعودتك! حُفظ موضعك.', continueM2: '▶ تابع المهمّة الثانية', startOver: 'ابدأ من البداية',
+      fsExit: 'اخرج من ملء الشاشة', fsEnter: 'ملء الشاشة'
+    }
+  };
+  const LANG = (DATA.meta && WORDS[DATA.meta.lang]) ? DATA.meta.lang : 'en';
+  // w(key, vars): plain text, for textContent and attributes · wh(key, vars): HTML, the words escaped and vars kept as given
+  function w(key, vars) {
+    const own = CONFIG.words && CONFIG.words[key];
+    const text = own != null ? String(own) : (WORDS[LANG][key] != null ? WORDS[LANG][key] : WORDS.en[key]);
+    return text.replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? String(vars[k]) : m));
+  }
+  function wh(key, vars) {
+    const safe = {};
+    Object.keys(vars || {}).forEach((k) => { safe[k] = '\u0000' + k + '\u0000'; });
+    let html = esc(w(key, safe));
+    Object.keys(vars || {}).forEach((k) => { html = html.split('\u0000' + k + '\u0000').join(String(vars[k])); });
+    return html;
+  }
   const GUIDE_CLIPS = new Set();
   (DATA.screens || []).concat(Object.values(DATA.adaptiveBoosters || {})).forEach((s) => { if (s && s.guideAudio) GUIDE_CLIPS.add(s.guideAudio); });
 
@@ -126,8 +209,14 @@
     return DATA.screens.find((s) => s.id === id) || DATA.adaptiveBoosters[id] || null;
   }
 
+  // An option shows an icon only when it names one (opt.icon); an unknown name keeps the old gear so it is seen and fixed
   function getSvgIcon(key) {
+    if (!key) return '';
     return ICONS[key] || ICONS.gear;
+  }
+  function optInner(opt) {
+    const icon = getSvgIcon(opt.icon || opt.iconKey);
+    return `<span class="opt-btn-inner">${icon ? `<span class="opt-svg-icon">${icon}</span>` : ''}<span>${esc(opt.text)}</span></span>`;
   }
 
   function modernPointerHtml(id, dir = 'right', cls = 'guide-hand', styleAttr = '') {
@@ -271,7 +360,7 @@
     toast.className = 'praise-toast';
     toast.setAttribute('role', 'status');
     toast.setAttribute('aria-live', 'polite');
-    toast.textContent = msg || 'Well done!';
+    toast.textContent = msg || w('praise');
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 1450);
     if (playGreatSound) {
@@ -399,22 +488,21 @@
     }
 
     const qRow = document.createElement('div');
-    qRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+    qRow.className = 'le-q-row';
     // Until the learner answers, a task pointer shows what to tap next (Noro darts to it and nudges it when idle)
-    qRow.innerHTML = `${!st.locked ? modernPointerHtml('mcqTaskHand', 'down', 'guide-hand inline-hand') : ''}<p class="q-prompt-lg" style="margin:0;flex:1;">${esc(scr.prompt)}</p>`;
+    qRow.innerHTML = `${!st.locked ? modernPointerHtml('mcqTaskHand', 'down', 'guide-hand inline-hand') : ''}<p class="q-prompt-lg le-q-prompt">${esc(scr.prompt)}</p>`;
     if (scr.guideAudio) {
       const hb = document.createElement('button');
       hb.type = 'button';
       hb.className = 'audio-btn';
-      hb.textContent = '🔊 Hear Question';
+      hb.textContent = w('hearQuestion');
       hb.onclick = () => playStudioAudio(scr.guideAudio, hb, { mode: 'user' });
       qRow.appendChild(hb);
     }
     host.appendChild(qRow);
 
     const optCol = document.createElement('div');
-    optCol.className = 'options-col';
-    optCol.style.marginTop = '10px';
+    optCol.className = 'options-col le-q-options';
     host.appendChild(optCol);
 
     const fbHost = document.createElement('div');
@@ -429,7 +517,7 @@
       if (st.locked && isMast && st.solved && opt.isCorrect) btn.classList.add('correct');
       if (st.wrongTexts.includes(opt.text)) btn.classList.add('wrong');
       btn.disabled = st.locked || st.wrongTexts.includes(opt.text);
-      btn.innerHTML = `<span class="opt-btn-inner"><span class="opt-svg-icon">${getSvgIcon(opt.icon)}</span><span>${esc(opt.text)}</span></span>`;
+      btn.innerHTML = optInner(opt);
 
       btn.onclick = () => {
         if (st.locked) return;
@@ -438,9 +526,9 @@
           st.solved = true;
           st.locked = true;
           st.kind = 'ok';
-          st.fb = isMast ? 'Answer saved. Click Continue when ready!' : (opt.feedback || 'Spot on!');
+          st.fb = isMast ? w('saved') : (opt.feedback || w('spotOn'));
           if (!isMast) {
-            showPraise('Great work!', false);
+            showPraise(w('greatWork'), false);
             playStudioAudio('praise_spot_on', null, { mode: 'user' });
           } else {
             playStudioAudio('praise_great_job', null, { mode: 'user' });
@@ -451,11 +539,11 @@
             st.locked = true;
             st.kind = isMast ? 'ok' : 'hint';
             st.fb = isMast
-              ? 'Answer saved. Click Continue when ready!'
-              : (opt.hint || 'Check the key clue above before moving on!');
+              ? w('saved')
+              : (opt.hint || w('hintLast'));
           } else {
             st.kind = 'hint';
-            st.fb = opt.hint || 'Look closely at the clues and try again!';
+            st.fb = opt.hint || w('hintRetry');
             playStudioAudio('try_again_clue', null, { mode: 'user' });
           }
         }
@@ -504,7 +592,7 @@
         state: STATE.ajyalReader[scr.id],
         orderOptions: (id, list, owner) => orderedOptions(id, list, owner),
         onTaskAttempt: (task, isCorrect) => {
-          if (isCorrect && typeof showPraise === 'function') showPraise('Spot on!', false);
+          if (isCorrect && typeof showPraise === 'function') showPraise(w('spotOn'), false);
           telemetry.track({
             stage_id: scr.stage_id,
             activity_id: `${scr.id}_${task.id}`,
@@ -530,16 +618,16 @@
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="predict-split">
-        <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="le-col">
           <div class="passage-visual-box">
             <img src="${esc(scr.image)}" alt="${esc(scr.imageAlt || scr.title)}" />
           </div>
-          <div class="context-banner" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div class="context-banner le-value-quote">
             <span>${esc(scr.quote)}</span>
-            ${scr.guideAudio ? '<button type="button" class="audio-btn" id="valQuoteBtn">🔊 Listen</button>' : ''}
+            ${scr.guideAudio ? `<button type="button" class="audio-btn" id="valQuoteBtn">${esc(w('listen'))}</button>` : ''}
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="le-col">
           <div class="options-col" id="valOpts"></div>
           <div id="valFb"></div>
         </div>
@@ -556,7 +644,7 @@
       b.textContent = ch.title;
       b.onclick = () => {
         STATE.value.choiceId = ch.id;
-        showPraise(scr.praise || ch.tag || 'Thank you!', false);
+        showPraise(scr.praise || ch.tag || w('thanks'), false);
         playStudioAudio('praise_spot_on', null, { mode: 'user' });
         telemetry.track({
           stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id,
@@ -593,20 +681,20 @@
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="mastery-gate-card">
-        <p style="font-size:1.04rem;font-weight:700;color:var(--navy);margin:0 0 14px;">
-          ${esc(tx.intro || 'You finished every mastery check! Tap below to check your mission and unlock your next step.')}
+        <p class="le-gate-intro">
+          ${esc(tx.intro || w('gateIntro'))}
         </p>
         ${
           !ms.checked
-            ? `<button type="button" class="btn btn-accent" id="checkMasteryBtn" style="font-size:1.06rem;padding:12px 24px;">🎯 ${esc(tx.checkLabel || 'Check My Mission')}</button>`
+            ? `<button type="button" class="btn btn-accent" id="checkMasteryBtn">🎯 ${esc(tx.checkLabel || w('gateCheck'))}</button>`
             : ms.passedInitial
-              ? `<div class="feedback-box ok" style="justify-content:center;font-size:1rem;">
+              ? `<div class="feedback-box ok le-gate-result">
                    <span>🏆</span>
-                   <div><strong>${esc(tx.passTitle || 'Fantastic Mastery!')}</strong> ${esc(tx.passBody || 'You showed every skill of today — click Continue for your celebration!')}</div>
+                   <div><strong>${esc(tx.passTitle || w('passTitle'))}</strong> ${esc(tx.passBody || w('passBody'))}</div>
                  </div>`
-              : `<div class="feedback-box hint" style="justify-content:center;font-size:0.98rem;">
+              : `<div class="feedback-box hint le-gate-result">
                    <span>💛</span>
-                   <div><strong>${esc(tx.almostTitle || 'Almost there!')}</strong> ${esc(tx.almostBody || "Let's review the key ideas together, then try one more check!")}</div>
+                   <div><strong>${esc(tx.almostTitle || w('almostTitle'))}</strong> ${esc(tx.almostBody || w('almostBody'))}</div>
                  </div>`
         }
       </div>
@@ -629,7 +717,7 @@
             remedial_completed: false,
             recheck_passed: null
           });
-          showPraise('Mastery Verified!', false);
+          showPraise(w('masteryVerified'), false);
           playStudioAudio(scr.passAudio, null, { mode: 'user' });
         } else {
           const missedObjs = [];
@@ -666,24 +754,24 @@
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="remedial-split">
         <div>
-          <div class="machine-media-frame" style="min-height:200px;">
+          <div class="machine-media-frame le-remedial-media">
             <video id="remedialGuideVid" class="machine-media-el" src="${esc(scr.videoSrc)}" autoplay loop muted playsinline controls></video>
             ${tx.videoTag ? `<span class="machine-media-tag">${esc(tx.videoTag)}</span>` : ''}
           </div>
-          <div style="margin-top:8px;text-align:center;">
-            <button type="button" class="audio-btn" id="remedialHearGuideBtn">🔊 ${esc(tx.hearLabel || 'Hear the Guide')}</button>
+          <div class="le-remedial-hear">
+            <button type="button" class="audio-btn" id="remedialHearGuideBtn">🔊 ${esc(tx.hearLabel || w('hearGuide'))}</button>
           </div>
         </div>
         <div class="remedial-steps-list">
           ${(scr.steps || []).map((st) => `
             <div class="remedial-step-item active-step" data-rstep="${st.num}">
-              <span class="m-block ${esc(st.cls)}" style="padding:2px 8px;font-size:0.78rem;margin-right:6px;">Key ${st.num}</span>
-              <strong style="color:var(--navy);font-size:0.94rem;">${esc(st.title)}</strong>
-              <div style="font-size:0.82rem;color:var(--muted);margin-top:2px;">${esc(st.detail)}</div>
+              <span class="m-block le-key ${esc(st.cls)}">${esc(w('key', { n: st.num }))}</span>
+              <strong class="le-key-title">${esc(st.title)}</strong>
+              <div class="le-key-detail">${esc(st.detail)}</div>
             </div>
           `).join('')}
-          <button type="button" class="btn btn-primary" id="remedialReadyBtn" style="margin-top:4px;">
-            ${ms.remedialReviewed ? '✓ ' + esc(tx.readyDone || 'Ready! Click Continue for one more check →') : '✓ ' + esc(tx.ready || `I Reviewed All ${nKeys} Keys — Ready to Check Again!`)}
+          <button type="button" class="btn btn-primary" id="remedialReadyBtn">
+            ${ms.remedialReviewed ? '✓ ' + esc(tx.readyDone || w('readyDone')) : '✓ ' + esc(tx.ready || (nKeys === 1 ? w('readyOne') : w('ready', { n: nKeys })))}
           </button>
         </div>
       </div>
@@ -709,7 +797,7 @@
     const curIdx = Math.min(ms.recheckIdx || 0, bankItems.length - 1);
     const curItem = bankItems[curIdx];
     const slots = global.LessonKit && bankItems.length > 1
-      ? `<div style="margin-bottom:10px;">${global.LessonKit.slotsHtml((ms.recheckResults || []).length, bankItems.length, 'Second check')}</div>`
+      ? `<div class="le-recheck-slots">${global.LessonKit.slotsHtml((ms.recheckResults || []).length, bankItems.length, w('secondCheck'))}</div>`
       : '';
 
     body.innerHTML = `
@@ -718,7 +806,7 @@
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div style="max-width:740px;margin:0 auto;">
+      <div class="le-recheck">
         ${slots}
         <p class="q-prompt-lg">${esc(curItem.prompt)}</p>
         <div class="options-col" id="recheckOpts"></div>
@@ -735,7 +823,7 @@
         b.classList.add(opt.isCorrect ? 'correct' : 'wrong');
       }
       b.disabled = alreadyDone;
-      b.innerHTML = `<span class="opt-btn-inner"><span class="opt-svg-icon">${getSvgIcon(opt.icon)}</span><span>${esc(opt.text)}</span></span>`;
+      b.innerHTML = optInner(opt);
       b.onclick = () => {
         if (ms.recheckAttempted) return;
         ms.recheckResults = ms.recheckResults || [];
@@ -758,8 +846,8 @@
         ms.recheckPassed = ms.recheckResults.every((r) => r.passed);
         ms.finalStatus = ms.recheckPassed ? 'mastered_after_remedial' : 'not_mastered';
         ms.feedback = ms.recheckPassed
-          ? ((scr.text && scr.text.pass) || 'Well done! Reviewing the keys helped you master every missed skill.')
-          : ((scr.text && scr.text.notYet) || 'Great effort today! Keep practising with the keys and your Workbook.');
+          ? ((scr.text && scr.text.pass) || w('recheckPass'))
+          : ((scr.text && scr.text.notYet) || w('recheckNotYet'));
 
         telemetry.setFinalMasteryResult({
           status: ms.finalStatus,
@@ -769,7 +857,7 @@
           recheck_passed: ms.recheckPassed
         });
         if (ms.recheckPassed) {
-          showPraise('Mastered After Review!', false);
+          showPraise(w('masteredAfter'), false);
           playStudioAudio('recheck_pass', null, { mode: 'user' });
         } else {
           playStudioAudio('finale_celebrate', null, { mode: 'user' });
@@ -854,7 +942,7 @@
 
   function renderFinale(body, scr) {
     const lmsName = global.SCORM && global.SCORM.name ? global.SCORM.name() : '';
-    const titleText = lmsName ? `Well Done, ${lmsName}!` : scr.title;
+    const titleText = lmsName ? w('wellDoneName', { name: lmsName }) : scr.title;
     const wb = scr.workbook || null;
 
     // Student screen shows ONLY celebratory qualitative Can-Do achievement + Celebration Stars + Workbook invitation (PEDAGOGY.md A6)
@@ -864,21 +952,21 @@
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <div class="finale-hero-box">
-        <div style="font-size:2.4rem;line-height:1;">🌟🏆🌟</div>
-        <h2 class="screen-title" style="margin:8px 0 4px;">${esc(titleText)}</h2>
-        <p class="finale-message" style="margin:0;color:var(--muted);font-weight:700;font-size:0.96rem;">
-          You completed every step of <em>${esc(DATA.meta.title)}</em>${scr.sourceNote ? ` (${esc(scr.sourceNote)})` : ''}!
+        <div class="le-finale-stars" aria-hidden="true">🌟🏆🌟</div>
+        <h2 class="screen-title le-finale-title">${esc(titleText)}</h2>
+        <p class="finale-message">
+          ${wh('completed', { title: `<em>${esc(DATA.meta.title)}</em>`, note: scr.sourceNote ? ` (${esc(scr.sourceNote)})` : '' })}
         </p>
         <div class="finale-can-do-list">
           ${(scr.canDoSummary || []).map((line) => `<div class="finale-can-do-item">✓ ${esc(line)}</div>`).join('')}
         </div>
-        ${wb ? `<div class="wb-invite" style="margin-top:14px;">
+        ${wb ? `<div class="wb-invite le-finale-wb">
           <span>📘</span>
-          <span><strong>${esc(wb.label || 'Next Practice Mission:')}</strong> Open <em>${esc(wb.book)}</em> ${esc(wb.task || '')}</span>
+          <span><strong>${esc(wb.label || w('nextPractice'))}</strong> ${esc(w('open'))} <em>${esc(wb.book)}</em> ${esc(wb.task || '')}</span>
         </div>` : ''}
-        <div style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <div class="le-finale-actions">
           ${modernPointerHtml('finaleReportHand', 'right', 'guide-hand inline-hand')}
-          <button type="button" class="btn btn-accent" id="openTeacherReportBtn">📊 Teacher &amp; SCORM Report</button>
+          <button type="button" class="btn btn-accent" id="openTeacherReportBtn">${esc(w('teacherReport'))}</button>
         </div>
       </div>
     `;
@@ -902,32 +990,32 @@
     if (mr && mrSec && mrHost) {
       mrSec.hidden = false;
       if (mr.status === 'mastered_first_try') {
-        mrHost.innerHTML = `<div class="report-status-banner mastered"><span>Mastered (${mr.initial_score}/${MASTERY_TOTAL} first check)</span><span>✓ Verified</span></div>`;
+        mrHost.innerHTML = `<div class="report-status-banner mastered"><span>${esc(w('repFirst', { s: mr.initial_score, n: MASTERY_TOTAL }))}</span><span>${esc(w('repVerified'))}</span></div>`;
       } else if (mr.status === 'mastered_after_remedial') {
-        mrHost.innerHTML = `<div class="report-status-banner mastered"><span>Mastered After Review (Initial ${mr.initial_score}/${MASTERY_TOTAL} → Rematch Passed)</span><span>✓ Verified</span></div>`;
+        mrHost.innerHTML = `<div class="report-status-banner mastered"><span>${esc(w('repAfter', { s: mr.initial_score, n: MASTERY_TOTAL }))}</span><span>${esc(w('repVerified'))}</span></div>`;
       } else {
-        mrHost.innerHTML = `<div class="report-status-banner not-mastered"><span>not_mastered (Initial ${mr.initial_score}/${MASTERY_TOTAL} • Rematch Unmet)</span><span>Needs Follow-Up</span></div>`;
+        mrHost.innerHTML = `<div class="report-status-banner not-mastered"><span>${esc(w('repNot', { s: mr.initial_score, n: MASTERY_TOTAL }))}</span><span>${esc(w('repFollowUp'))}</span></div>`;
       }
     } else if (mrSec) {
       mrSec.hidden = true;
     }
 
-    const statusLabel = { mastered: 'Mastered', developing: 'With Support', needs_support: 'Needs Support', internalized: 'Reflected ✓', not_started: 'Pending' };
+    const statusLabel = { mastered: w('stMastered'), developing: w('stDeveloping'), needs_support: w('stNeedsSupport'), internalized: w('stInternalized'), not_started: w('stNotStarted') };
     document.getElementById('tdObjectivesList').innerHTML = snap.objectives.map((o) => `
       <div class="td-obj-row">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <strong>${esc(o.code)}: ${esc(o.title_en)}</strong>
+        <div class="le-td-row">
+          <strong>${esc(o.code)}: ${esc((LANG === 'ar' && o.title_ar) || o.title_en || o.title_ar)}</strong>
           <span class="status-badge st-${esc(o.status)}">${esc(statusLabel[o.status] || o.status)} (${o.mastery_pct}%)</span>
         </div>
-        <div style="font-size:0.73rem;color:#b8c7e4;margin-top:2px;">
-          Attempts: ${o.attempts_total} | Hints: ${o.hints_used}
-          ${o.misconceptions.length ? ' | Flags: ' + o.misconceptions.map((m) => `${m.code}(×${m.count})`).join(', ') : ''}
+        <div class="le-td-meta">
+          ${esc(w('attempts'))}: ${o.attempts_total} | ${esc(w('hints'))}: ${o.hints_used}
+          ${o.misconceptions.length ? ' | ' + esc(w('flags')) + ': ' + o.misconceptions.map((m) => `${m.code}(×${m.count})`).join(', ') : ''}
         </div>
       </div>
     `).join('');
 
     const lastEvt = events[events.length - 1] || null;
-    document.getElementById('tdLastEventJson').textContent = lastEvt ? JSON.stringify(lastEvt, null, 2) : '// No events recorded yet';
+    document.getElementById('tdLastEventJson').textContent = lastEvt ? JSON.stringify(lastEvt, null, 2) : w('noEvents');
     document.getElementById('tdSnapshotJson').textContent = JSON.stringify(snap, null, 2);
   }
 
@@ -944,7 +1032,7 @@
     if (DATA.progressMap && Array.isArray(DATA.progressMap.stops) && DATA.progressMap.stops.length > 1) {
       updateProgressMap(idx);
     } else {
-      document.getElementById('progressLabel').textContent = `${CONFIG.progressLabel} ${idx + 1} / ${total}`;
+      document.getElementById('progressLabel').textContent = `${CONFIG.progressLabel || w('progressLabel')} ${idx + 1} / ${total}`;
       document.getElementById('progressFill').style.width = pct + '%';
     }
 
@@ -967,7 +1055,7 @@
     const core = CORE_RENDERERS[scr.type];
     if (own) own.render(body, scr);
     else if (core) core(body, scr);
-    else body.innerHTML = `<div class="feedback-box hint"><span>⚠️</span><div>No renderer for screen type <code>${esc(scr.type)}</code> (${esc(scr.id)}).</div></div>`;
+    else body.innerHTML = `<div class="feedback-box hint"><span>⚠️</span><div>${wh('noRenderer', { type: `<code>${esc(scr.type)}</code>`, id: esc(scr.id) })}</div></div>`;
 
     const headBadge = body.querySelector('.screen-head .stage-badge');
     if (headBadge) headBadge.classList.add('badge-' + pathType);
@@ -991,17 +1079,18 @@
         } else {
           // No guide line on this screen: Noro stays as a quiet companion, not a replay button
           gBtn.classList.add('gs-home-quiet');
-          gBtn.setAttribute('aria-label', 'Noro lesson companion');
-          gBtn.title = 'Noro lesson companion';
+          gBtn.setAttribute('aria-label', w('companion'));
+          gBtn.title = w('companion');
         }
         if (global.GuideSpark && typeof global.GuideSpark.attachHome === 'function') {
+          if (hasGuide) { gBtn.setAttribute('aria-label', w('hearNoro')); gBtn.title = w('hearNoro'); }
           leftWrap.appendChild(gBtn);
-          global.GuideSpark.attachHome(gBtn);   // labels it "Hear Noro again"
+          global.GuideSpark.attachHome(gBtn);   // keeps the label set here
         } else if (hasGuide) {
           gBtn.className = 'guide-pill-btn';
-          gBtn.title = 'Hear the guide again';
-          gBtn.setAttribute('aria-label', 'Hear the guide again');
-          gBtn.innerHTML = '<span class="guide-char-label"><span class="guide-char-idle">🔊 Listen</span></span>';
+          gBtn.title = w('hearAgain');
+          gBtn.setAttribute('aria-label', w('hearAgain'));
+          gBtn.innerHTML = `<span class="guide-char-label"><span class="guide-char-idle">${esc(w('listen'))}</span></span>`;
           leftWrap.appendChild(gBtn);
         }
       }
@@ -1014,7 +1103,7 @@
     const prev = document.createElement('button');
     prev.type = 'button';
     prev.className = 'btn btn-secondary';
-    prev.textContent = '← Back';
+    prev.textContent = w('back');
     prev.disabled = idx === 0;
     prev.onclick = () => navigate(-1);
     footer.appendChild(prev);
@@ -1028,8 +1117,8 @@
         const no = document.createElement('span');
         no.className = 'slide-no';
         no.textContent = String(slideNo);
-        no.title = 'Slide ' + slideNo;
-        no.setAttribute('aria-label', 'Slide ' + slideNo);
+        no.title = w('slide', { n: slideNo });
+        no.setAttribute('aria-label', w('slide', { n: slideNo }));
         footer.appendChild(no);
       }
     }
@@ -1042,7 +1131,7 @@
       const next = document.createElement('button');
       next.type = 'button';
       next.className = 'btn btn-primary' + (readyNext ? ' btn-next-ready' : '');
-      next.textContent = 'Continue →';
+      next.textContent = w('continue');
       // a screen may take the first Continue for itself (def.onContinue returns true when it did)
       next.onclick = () => { if (typeof def.onContinue === 'function' && def.onContinue(scr)) return; navigate(1); };
       nextWrap.appendChild(next);
@@ -1051,7 +1140,7 @@
       const fin = document.createElement('button');
       fin.type = 'button';
       fin.className = 'btn btn-accent';
-      fin.textContent = CONFIG.againLabel;
+      fin.textContent = CONFIG.againLabel || w('again');
       fin.onclick = () => document.getElementById('tdResetBtn').click();
       footer.appendChild(fin);
     }
@@ -1160,9 +1249,9 @@
     bar.id = 'resumeBanner';
     bar.className = 'resume-banner';
     bar.setAttribute('role', 'dialog');
-    bar.innerHTML = `<span>👋 Welcome back! Your place is saved.</span>
-      <button type="button" class="btn btn-accent" id="resumeGoBtn">▶ Continue Mission 2</button>
-      <button type="button" class="btn btn-secondary" id="resumeStartBtn">Start from the beginning</button>`;
+    bar.innerHTML = `<span>${esc(w('welcomeBack'))}</span>
+      <button type="button" class="btn btn-accent" id="resumeGoBtn">${esc(w('continueM2'))}</button>
+      <button type="button" class="btn btn-secondary" id="resumeStartBtn">${esc(w('startOver'))}</button>`;
     document.body.appendChild(bar);
     bar.querySelector('#resumeGoBtn').onclick = () => {
       bar.remove();
@@ -1200,9 +1289,9 @@
     if (!fsSupported() || !STATE.fsOffered) { b.hidden = true; return; }
     const on = Boolean(fsElement());
     b.hidden = false;
-    b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+    b.setAttribute('aria-label', on ? w('fsExit') : w('fsEnter'));
     const lbl = document.getElementById('fsToggleLabel');
-    if (lbl) lbl.textContent = on ? 'Exit full screen' : 'Full screen';
+    if (lbl) lbl.textContent = on ? w('fsExit') : w('fsEnter');
     const path = b.querySelector('path');
     if (path) path.setAttribute('d', on ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
   }

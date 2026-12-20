@@ -988,16 +988,41 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .screen-card .opt-btn { font-weight: 600; }
 
 
+
 /* =====================================================================
-   Type floor for the engine's own core screens (PEDAGOGY A4, checked by scripts/type_audit.py).
-   The engine draws a few sizes inline (finale message); these rules win over them until the engine moves
-   its sizes into this file (system plan stage 4). Keep this block last.
+   The engine's own sizes and spacing (lesson-engine.js draws no inline sizes; every class here starts le-).
+   Type sizes come from the tokens, so they keep the floor (PEDAGOGY A4, checked by scripts/type_audit.py).
+   Sides use inline-start / inline-end, so the same rules serve an English and an Arabic lesson.
    ===================================================================== */
-.screen-card .mastery-gate-card, .screen-card .mastery-gate-card p, .screen-card .mastery-gate-card * ,
-.screen-card .finale-message, .screen-card .finale-message *, .screen-card .finale-can-do-item,
-.screen-card .remedial-step-item, .screen-card .remedial-step-item * {
-  font-size: var(--fs-label, 18px) !important;
-}
-.screen-card .m-block, .screen-card .m-block small, .screen-card .remedial-step-item .m-block {
-  font-size: var(--fs-meta, 14px) !important;
-}
+.le-q-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.le-q-prompt { margin: 0; flex: 1; }
+.le-q-options { margin-top: 10px; }
+.le-col { display: flex; flex-direction: column; gap: 10px; }
+.le-value-quote { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.screen-card .mastery-gate-card, .screen-card .mastery-gate-card p { font-size: var(--fs-label, 18px); }
+.le-gate-intro { font-weight: 700; color: var(--navy); margin: 0 0 14px; }
+#checkMasteryBtn { font-size: var(--fs-label, 18px); padding: 12px 24px; }
+.le-gate-result { justify-content: center; font-size: var(--fs-label, 18px); }
+
+.le-remedial-media { min-height: 200px; }
+.le-remedial-hear { margin-top: 8px; text-align: center; }
+.screen-card .remedial-step-item { font-size: var(--fs-label, 18px); }
+.screen-card .m-block.le-key { padding: 2px 8px; margin-inline-end: 6px; font-size: var(--fs-meta, 14px); }
+.le-key-title { color: var(--navy); font-size: var(--fs-label, 18px); }
+.le-key-detail { color: var(--muted); margin-top: 2px; font-size: var(--fs-label, 18px); }
+#remedialReadyBtn { margin-top: 4px; }
+
+.le-recheck { max-width: 740px; margin: 0 auto; }
+.le-recheck-slots { margin-bottom: 10px; }
+
+.le-finale-stars { font-size: 2.4rem; line-height: 1; }
+.le-finale-title { margin: 8px 0 4px; }
+.screen-card .finale-hero-box { text-align: center; }
+.screen-card .finale-message { margin: 0 auto; color: var(--muted); font-weight: 700; font-size: var(--fs-label, 18px); }
+.screen-card .finale-can-do-item { font-size: var(--fs-label, 18px); }
+.le-finale-wb { margin-top: 14px; }
+.le-finale-actions { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+.le-td-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.le-td-meta { font-size: var(--fs-meta, 14px); color: #b8c7e4; margin-top: 2px; }

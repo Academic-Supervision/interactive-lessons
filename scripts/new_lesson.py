@@ -33,14 +33,15 @@ WORDS = {
 }
 
 # The starter's placeholder words. Each one is replaced from PLAN.md before the build gate.
+# A cue that names an engine button uses the button's words from WORDS in lesson-engine.js.
 STARTER = {
     'en': {
         'objective': '«Can-do statement for O1, from PLAN.md»',
         'mast_badge': 'Final Check', 'mast_cue': 'Choose the right answer.', 'mast_guide': '«Guide line for this item.»',
         'prompt': '«Question for O1»', 'right': '«right answer»', 'wrong1': '«wrong answer 1»', 'wrong2': '«wrong answer 2»',
-        'gate_badge': 'Final Check', 'gate_title': 'Ready for your next step?', 'gate_cue': 'Tap Check my mastery to see your next step.',
-        'gate_guide': 'Tap Check my mastery to see your next step.',
-        'rem_badge': 'Step-by-Step Review', 'rem_title': '«Title of the reteach»', 'rem_cue': 'Read the steps, then tap I\'m ready.',
+        'gate_badge': 'Final Check', 'gate_title': 'Ready for your next step?', 'gate_cue': 'Tap Check My Mission to see your next step.',
+        'gate_guide': 'Tap Check My Mission to see your next step.',
+        'rem_badge': 'Step-by-Step Review', 'rem_title': '«Title of the reteach»', 'rem_cue': 'Read the key, then tap Ready to Check Again.',
         'rem_guide': '«Guide line for the reteach.»', 'step_title': '«Step one»', 'step_detail': '«What the learner does in step one.»',
         'rc_badge': 'Second Check', 'rc_title': 'One more check', 'rc_cue': 'Choose the right answer.', 'rc_guide': 'One more check.',
         'rc_prompt': '«Second-check question for O1»',
@@ -52,7 +53,7 @@ STARTER = {
         'prompt': '«سؤال الهدف O1»', 'right': '«الإجابة الصحيحة»', 'wrong1': '«إجابة خاطئة ١»', 'wrong2': '«إجابة خاطئة ٢»',
         'gate_badge': 'التحقّق الختامي', 'gate_title': 'هل أنت مستعدّ للخطوة التالية؟', 'gate_cue': 'اضغط «تحقّق من إتقاني» لترى خطوتك التالية.',
         'gate_guide': 'اضغط «تحقّق من إتقاني» لترى خطوتك التالية.',
-        'rem_badge': 'مراجعة خطوة بخطوة', 'rem_title': '«عنوان المراجعة»', 'rem_cue': 'اقرأ الخطوات، ثم اضغط «أنا مستعدّ».',
+        'rem_badge': 'مراجعة خطوة بخطوة', 'rem_title': '«عنوان المراجعة»', 'rem_cue': 'اقرأ المفتاح، ثم اضغط «أنا مستعدّ للتحقّق».',
         'rem_guide': '«جملة المرشد للمراجعة.»', 'step_title': '«الخطوة الأولى»', 'step_detail': '«ما يفعله المتعلّم في الخطوة الأولى.»',
         'rc_badge': 'تحقّق ثانٍ', 'rc_title': 'تحقّق أخير', 'rc_cue': 'اختر الإجابة الصحيحة.', 'rc_guide': 'تحقّق أخير.',
         'rc_prompt': '«سؤال التحقّق الثاني للهدف O1»',
@@ -158,7 +159,7 @@ def create(a, root=ROOT):
 
 
 def self_test():
-    """Build a lesson in a temporary copy of the repository and run the contract and the fast lesson check on it."""
+    """Build an English and an Arabic lesson in a temporary copy of the repository; run the contract and the instruction lint on each."""
     tmp = tempfile.mkdtemp(prefix='new-lesson-')
     try:
         repo = os.path.join(tmp, 'repo')
@@ -172,6 +173,13 @@ def self_test():
             code_, out = run([sys.executable, os.path.join(repo, 'scripts', 'contract_check.py'), lesson], repo)
             print(('PASS' if code_ == 0 else 'FAIL') + f' {lid}: contract — ' + out.strip().splitlines()[0])
             fails += code_ != 0
+            # The starter's own words must pass the instruction lint in either language; only the clips are missing in a draft
+            _, out = run([sys.executable, os.path.join(repo, 'scripts', 'instruction_lint.py'), lesson], repo)
+            errs = [l.strip() for l in out.splitlines() if l.startswith('ERROR') and not re.match(r'ERROR\s+G5\b', l)]
+            print(('PASS' if not errs else 'FAIL') + f' {lid}: instruction lint — {len(errs)} errors besides missing clips')
+            for l in errs:
+                print('   ' + l)
+            fails += bool(errs)
         sys.exit(1 if fails else 0)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

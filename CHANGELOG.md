@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 3 — the engine speaks the lesson's language, and draws no inline sizes
+- **Why:** the stage 2 trial lesson showed English on an Arabic lesson's core screens (Continue, the mastery gate, the reteach, the finale), sizes the engine wrote inline that only an `!important` block could hold to the type floor, and a gear on every option without an icon.
+- **LessonEngine 1.2.0:** every word the engine shows comes from `WORDS`, one set per `meta.lang` (`en`, `ar`): footer, mastery gate, reteach, second check, finale, praise, hints when the data has none, the teacher drawer, the save-point banner, full screen. A screen's own text still wins; a lesson changes any engine word with `E.configure({ words })`. `progressLabel` and `againLabel` default to the language's words. The English words are unchanged (one exception: *I Reviewed the Key* when there is one key).
+- **Sizes:** the markup carries `le-*` classes; `lesson-engine.css` sizes them from the type tokens with inline-start / inline-end sides, so one rule serves both directions, and the `!important` type-floor block is gone. The finale is centred. `ew5-u3-grammar` and `ew5-u3-reading` keep their own `lesson.css`, so the old inline values sit at its end under the same classes until stage 5.
+- **Icons:** an option shows an icon only when it names one (`icon`, or `iconKey` as the older lessons write it); an unknown name still shows the gear so it is seen and fixed.
+- **`instruction_lint.py` reads Arabic:** T3 and G3 compare an Arabic cue's first word, without diacritics, with a list of Arabic task verbs. Before this, every Arabic task line failed T3, so no Arabic lesson could pass. `new_lesson.py --self-test` now also lints both starters (errors other than missing clips fail it), and the starter cues use the engine's button words.
+- **Checked:** a trial Arabic lesson through every core screen and both paths in Chromium (all words Arabic, arrows the Arabic way, 0 console errors); `lesson_check --browser` on it and on `ew5-u3-grammar`.
+- **Docs:** `ARCHITECTURE.md` §4.21, `tool.json` and `TOOLS.md`, `ROADMAP.md`; STATE.json 2.23.0.
+
 ## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 2 — a lesson's own screen types (contract 1.3), and the skills index
 - **Why:** two supervisor decisions (2026-12-20): a lesson may have screen types of its own, declared in its data, so lessons are not forced into the 12 shared types; and the general skills stay where every tool can find them, with an index that tells them from the system.
 - **Contract 1.3.0:** new `ownTypes` in the lesson data, `{ "<type>": { "reason": "…", "approved": "YYYY-MM-DD" } }`. `contract_check.py` accepts a declared type (C1) and adds C14 (an own type never takes a core type's name), C15 (the lesson's `lesson-player.js` registers it with `E.registerScreen`) and C16 (warning: declared but unused). `contract_check_test.py` now proves 29 kinds of broken data are rejected. `exceptions.json` keeps the 45 types of the lessons built before 1.3; no new entries.
