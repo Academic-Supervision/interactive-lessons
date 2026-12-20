@@ -107,8 +107,8 @@ def main():
         finding('functional', 'error', 'media', 'media_check.py did not finish: ' + ' '.join(tail(out, 2)))
     # The player is the lesson's own lesson-player.js plus, when the lesson runs on it, the shared LessonEngine (§4.21)
     src = ''
-    for name in ('lesson-engine.js', 'lesson-player.js'):
-        f = os.path.join(res, 'js', name)
+    for js_name in ('lesson-engine.js', 'lesson-player.js'):
+        f = os.path.join(res, 'js', js_name)
         if os.path.isfile(f):
             src += open(f, encoding='utf-8', errors='replace').read() + '\n'
     if 'SCORM.report(' not in src:
@@ -175,6 +175,8 @@ def main():
                     break
             else:
                 finding('accessibility', 'error', 'test hook', 'could not add the test hook to a copy (no init anchor found)')
+        audio_dir = os.path.join(res, 'audio')
+        silent_draft = status == 'draft' and not (os.path.isdir(audio_dir) and any(f.endswith('.mp3') for f in os.listdir(audio_dir)))
         jobs = (('type_audit.py', ['--a11y'], 'type and reading'), ('spark_audit.py', [], 'Guide Spark'),
                 ('gate_audit.py', [], 'screen gate'))
         from concurrent.futures import ThreadPoolExecutor
@@ -193,7 +195,12 @@ def main():
                 elif script == 'type_audit.py' and t.startswith(('COMFORT', 'ZOOM200')):
                     finding('accessibility', 'warn', 'reading comfort', t[:300])
                 elif script == 'spark_audit.py' and l.startswith('   ') and t:
-                    finding('accessibility', 'error', label, t[:300]); n += 1
+                    if silent_draft and re.search(r'(replay|nudge) check not reached', t):
+                        # a draft with no recorded clip yet: Noro has no line to replay and no pointer to nudge
+                        finding('accessibility', 'warn', label, '[draft, no clips yet] ' + t[:300])
+                    else:
+                        finding('accessibility', 'error', label, t[:300])
+                    n += 1
                 elif script == 'spark_audit.py' and re.match(r'^\d{3,4}( reduced-motion)?:', t):
                     ok_lines.append(f'{label} {t}')
                 elif script == 'gate_audit.py' and t.startswith('GATE '):

@@ -325,7 +325,43 @@
         "C9"
       ],
       "reason": "Screen ids S01…S18 and screen content kept in top-level blocks (gp01…gp08); the player reads both. Renamed when the lesson moves to the shared engine (ROADMAP Phase 5).",
-      "approved": "2026-12-18"
+      "approved": "2026-12-18",
+      "defer": [
+        "C13"
+      ],
+      "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
+      "defer_approved": "2026-12-20"
+    },
+    "ew5-u3-grammar": {
+      "defer": [
+        "C10"
+      ],
+      "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
+      "defer_approved": "2026-12-20"
+    },
+    "ew5-u3-reading": {
+      "defer": [
+        "C10",
+        "C13"
+      ],
+      "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
+      "defer_approved": "2026-12-20"
+    },
+    "ew5-u3-writing": {
+      "defer": [
+        "C10"
+      ],
+      "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
+      "defer_approved": "2026-12-20"
+    },
+    "qd-v-527-bridge": {
+      "defer": [
+        "C10",
+        "C11",
+        "C13"
+      ],
+      "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
+      "defer_approved": "2026-12-20"
     }
   }
 }

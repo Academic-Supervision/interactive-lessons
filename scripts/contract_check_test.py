@@ -41,6 +41,34 @@ CASES = [
     ('screen id without scr_', 'C9', lambda d: first(d, 'mcq').update(id='Q1')),
 ]
 
+# Contract 1.2 rules, on the starter data that scripts/new_lesson.py writes for a new lesson (ew5-u3-grammar defers
+# them until it moves to the toolbox, so they are proved on a lesson that is not in exceptions.json).
+import new_lesson  # noqa: E402
+import argparse  # noqa: E402
+STARTER = new_lesson.starter_data(argparse.Namespace(lang='en', code='ZZ.TEST.L1', code_base='ZZ.TEST', title='Test',
+                                                     course='Test', unit='', branch=''))
+PRACTICE = {'id': 'scr_p1', 'type': 'mcq', 'stage_id': 'stage_4_practice', 'pathType': 'core', 'objective_id': 'ZZ.TEST.O1',
+            'badge': 'Practice', 'cue': 'Choose.', 'prompt': 'Q', 'options': [
+                {'text': 'a', 'isCorrect': True}, {'text': 'b', 'isCorrect': False, 'misconception': 'ERR_B', 'hint': 'Look again.'}]}
+
+
+def with_practice(d):
+    d['screens'].insert(0, copy.deepcopy(PRACTICE))
+    return d['screens'][0]
+
+
+NEW_CASES = [
+    ('wrong option without a misconception', 'C10', lambda d: first(d, 'mcq')['options'][1].pop('misconception')),
+    ('wrong option in the second check without a misconception', 'C10',
+     lambda d: first(d, 'mastery_recheck')['options'][2].pop('misconception')),
+    ('practice wrong option without a hint', 'C11', lambda d: with_practice(d)['options'][1].pop('hint')),
+    ('practice wrong option with an empty hint', 'C11', lambda d: with_practice(d)['options'][1].update(hint=' ')),
+    ('final-check option with a hint', 'C12', lambda d: first(d, 'mcq')['options'][1].update(hint='Look again.')),
+    ('second-check option with a hint', 'C12', lambda d: first(d, 'mastery_recheck')['options'][1].update(hint='Look again.')),
+    ('objective with no final-check item', 'C13', lambda d: d['objectives'].append(
+        {'id': 'ZZ.TEST.O2', 'code': 'O2', 'type': 'skill', 'title_en': 'Second objective'})),
+]
+
 
 def main():
     schema, exceptions = cc.load_contract()
@@ -57,7 +85,28 @@ def main():
         ok = bool(hit)
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'} {rule} {label}" + (f' → {hit[0][3]}' if hit else f' (got {[f[0] for f in got]})'))
-    print(f'{len(CASES) + 1 - fails} passed, {fails} failed')
+    clean = [f for f in cc.check(STARTER, 'zz-starter', schema, exceptions) if f[1] == 'error']
+    print(('PASS' if not clean else 'FAIL') + ' the new-lesson starter has no errors' + (f': {clean[:3]}' if clean else ''))
+    fails += bool(clean)
+    with_p = copy.deepcopy(STARTER)
+    with_practice(with_p)
+    clean = [f for f in cc.check(with_p, 'zz-starter', schema, exceptions) if f[1] == 'error']
+    print(('PASS' if not clean else 'FAIL') + ' the starter with a well-formed practice item has no errors' + (f': {clean[:3]}' if clean else ''))
+    fails += bool(clean)
+    for label, rule, breaker in NEW_CASES:
+        d = copy.deepcopy(STARTER)
+        breaker(d)
+        got = [f for f in cc.check(d, 'zz-starter', schema, exceptions) if f[1] == 'error']
+        hit = [f for f in got if f[0] == rule]
+        fails += not hit
+        print(f"{'PASS' if hit else 'FAIL'} {rule} {label}" + (f' → {hit[0][3]}' if hit else f' (got {[f[0] for f in got]})'))
+    d = cc.load_data(LESSON)
+    deferred = [f for f in cc.check(d, NAME, schema, exceptions) if f[0] == 'C10']
+    ok = bool(deferred) and all(f[1] == 'warn' for f in deferred)
+    fails += not ok
+    print(f"{'PASS' if ok else 'FAIL'} defer: {NAME}'s C10 findings are warnings ({len(deferred)})")
+    total = len(CASES) + len(NEW_CASES) + 4
+    print(f'{total - fails} passed, {fails} failed')
     sys.exit(1 if fails else 0)
 
 

@@ -40,7 +40,8 @@ judgement. When this skill and your habits differ, follow this skill.
 ## 2. The six stages and what each one hands over
 
 Each stage ends with a **file** in the repository, so another model can pick up the work from the
-files without the conversation. Details for each stage: [`references/workflow.md`](./references/workflow.md).
+files without the conversation. `python scripts/new_lesson.py` starts the lesson folder with `PLAN.md`
+and `REVIEW.md` from [`templates/`](./templates/) and the shared toolbox wired in, and no screens imposed. Details for each stage: [`references/workflow.md`](./references/workflow.md).
 
 | # | Stage | Hands over | Gate before the next stage |
 |---|---|---|---|
@@ -58,7 +59,9 @@ files without the conversation. Details for each stage: [`references/workflow.md
 - The shared toolbox for everything it covers: the Lesson Frame and the subject colour, Noro, the portal,
   the engine, `LessonKit`, the SCORM bridge. Never copy or edit a shared file inside a lesson; edit the
   source and run `python scripts/sync_shared.py`.
-- The lesson data contract (`lab-module-skill/contract/`): only core screen types, or an approved exception.
+- The lesson data contract (`lab-module-skill/contract/`): only core screen types, or an approved exception;
+  every wrong option names its misconception, practice options carry a hint and final-check options none, and
+  every objective is measured in the final check (rules C10–C13).
 - The lesson ends with a mastery check (`A5.3`) and the finale report (`A6.5`).
 
 **Free** (the lesson's own choice, never copied from another lesson):
