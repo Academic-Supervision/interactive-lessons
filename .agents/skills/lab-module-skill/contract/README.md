@@ -12,7 +12,7 @@ Check one lesson, or all of them:
 ```
 python scripts/contract_check.py subjects/english/lessons/ew5-u3-grammar
 python scripts/contract_check.py --all
-python scripts/contract_check_test.py      # proves the contract rejects 24 kinds of broken data
+python scripts/contract_check_test.py      # proves the contract rejects 39 kinds of broken data
 ```
 
 `lesson_check.py` runs the contract as its first layer, and GitHub runs `lesson_check.py --browser` on every lesson a pull request touches (`.github/workflows/lesson-checks.yml`).
@@ -25,6 +25,26 @@ python scripts/contract_check_test.py      # proves the contract rejects 24 kind
 | C11 | every wrong option in practice (core, challenge, remedial) has a hint of its own | A5.1, A9.6 |
 | C12 | no option in the final check or the second check (`pathType: "mastery"`, `mastery_recheck`, `recheckBank`) has a hint | A5.3, A9.7 |
 | C13 | every objective that is not affective has at least one final-check screen (`pathType: "mastery"` with its `objective_id`) | A5.3 |
+
+## The production item: `check` (contract 1.4, 2026-12-20)
+
+The engine renders `check` (LessonEngine 1.3.0): the learner builds a sentence from tiles, or types the missing word. Practice gives up to `maxAttempts` tries (default 3), a hint aimed at each known mistake, a scaffold after the second miss (the next right tile glows; the first letter of the answer) and the model sentence after the last try. In the final check: one try, no hint, the answer is only saved.
+
+```js
+{ "id": "scr_build_1", "type": "check", "pathType": "core", "objective_id": "…O3", "cue": "Build the sentence.", …,
+  "item": { "kind": "build", "full": "The tunnel is dug by big machines.",
+            "tiles": ["by big machines.", "The tunnel", "dug", "are", "is", "dig"],
+            "target": ["The tunnel", "is", "dug", "by big machines."],
+            "traps": { "are": "ERR_PLURAL_ARE", "dig": "ERR_V1" },
+            "hints": { "ERR_PLURAL_ARE": "The tunnel is one thing.", "ERR_V1": "Passive needs the third form.",
+                       "ERR_WORD_ORDER": "Who or what comes first in a passive sentence?" } } }
+{ "id": "scr_type_1", "type": "check", …,
+  "item": { "kind": "type", "full": "Planes are flown by pilots.", "before": "Planes are", "after": "by pilots.",
+            "base": "fly", "answer": "flown", "accept": [],
+            "wrong": [ { "text": "flew", "misconception": "ERR_V2", "hint": "flew is the past form; passive needs the third form." } ] } }
+```
+
+A typed answer is compared without case, end punctuation, extra spaces or (in Arabic) diacritics. C10–C12 read these items too: each trap and each listed wrong answer names its misconception, has a hint in practice, and has none in the final check. C17: every target word and every trap is a tile. `ERR_INCOMPLETE` and `ERR_WORD_ORDER` may have their own hint in `hints`; otherwise the engine's words are used.
 
 Lessons built before 1.2 list these rules under `defer` in `exceptions.json`: their findings are warnings, still shown, until the lesson moves to the toolbox (system plan stage 5). A new lesson never defers.
 

@@ -1,11 +1,11 @@
 /**
- * @version 1.2.0
+ * @version 1.3.0
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
  *
  * The engine owns: the screen queue and navigation, the footer and its next cue, the guide voice
- * and studio audio, the core screen types (mcq, value, ajyal_reader, mastery_gate, mastery_remedial,
+ * and studio audio, the core screen types (mcq, check, value, ajyal_reader, mastery_gate, mastery_remedial,
  * mastery_recheck, finale), the mastery path, the SCORM final report, the teacher drawer, and the
  * ?test=1 hook (window.__T) that the browser audits use.
  *
@@ -95,7 +95,11 @@
       companion: 'Noro lesson companion', hearNoro: 'Hear Noro again', hearAgain: 'Hear the guide again',
       back: '← Back', continue: 'Continue →', slide: 'Slide {n}',
       welcomeBack: '👋 Welcome back! Your place is saved.', continueM2: '▶ Continue Mission 2', startOver: 'Start from the beginning',
-      fsExit: 'Exit full screen', fsEnter: 'Full screen'
+      fsExit: 'Exit full screen', fsEnter: 'Full screen',
+      checkBtn: 'Check ✓', checkClear: '↺ Clear', checkPlaceholder: 'Tap the tiles in order…',
+      checkTrap: 'One of these tiles does not belong in the sentence.', checkIncomplete: 'The sentence is not finished yet: add the missing words.',
+      checkOrder: 'Check the order of the words.', checkTyped: 'Not yet. Read the sentence again.', checkEmpty: 'Type your answer in the box.',
+      checkStartsWith: 'It starts with: {x}…', checkModel: 'Here is the sentence: “{full}”', checkTypeLabel: 'Your answer'
     },
     ar: {
       progressLabel: 'المهمّة', again: '↺ ابدأ الدرس من جديد',
@@ -125,7 +129,11 @@
       companion: 'نورو رفيق الدرس', hearNoro: 'استمع إلى نورو مرّة أخرى', hearAgain: 'استمع إلى المرشد مرّة أخرى',
       back: '→ السابق', continue: 'التالي ←', slide: 'الشريحة {n}',
       welcomeBack: '👋 مرحبًا بعودتك! حُفظ موضعك.', continueM2: '▶ تابع المهمّة الثانية', startOver: 'ابدأ من البداية',
-      fsExit: 'اخرج من ملء الشاشة', fsEnter: 'ملء الشاشة'
+      fsExit: 'اخرج من ملء الشاشة', fsEnter: 'ملء الشاشة',
+      checkBtn: 'تحقّق ✓', checkClear: '↺ امسح', checkPlaceholder: 'اضغط البطاقات بالترتيب…',
+      checkTrap: 'في الجملة بطاقة لا مكان لها فيها.', checkIncomplete: 'لم تكتمل الجملة بعد: أضف الكلمات الناقصة.',
+      checkOrder: 'راجع ترتيب الكلمات.', checkTyped: 'ليس بعد. اقرأ الجملة مرّة أخرى.', checkEmpty: 'اكتب إجابتك في المربّع.',
+      checkStartsWith: 'تبدأ بـ: {x}…', checkModel: 'وهذه هي الجملة: «{full}»', checkTypeLabel: 'إجابتك'
     }
   };
   const LANG = (DATA.meta && WORDS[DATA.meta.lang]) ? DATA.meta.lang : 'en';
@@ -401,7 +409,7 @@
     if (!scr) return false;
     const own = SCREENS[scr.type];
     if (own) return Boolean(own.isReady && own.isReady(scr));
-    if (scr.type === 'mcq') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
+    if (scr.type === 'mcq' || scr.type === 'check') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
     if (scr.type === 'ajyal_reader') {
       const ar = STATE.ajyalReader[scr.id];
       return Boolean(ar && (scr.readerConfig.sections || []).every((s) => (s.tasks || []).every((t) => ar.solved[t.id])));
@@ -555,7 +563,7 @@
           attempt_number: st.attempts,
           used_hint: st.attempts > 1,
           is_correct: Boolean(opt.isCorrect),
-          misconception_code: opt.misconceptionCode || null,
+          misconception_code: opt.misconception || opt.misconceptionCode || null,
           response_payload: { choice: opt.text },
           duration_ms: elapsedMs(scr.id)
         });
@@ -566,6 +574,156 @@
 
     if (st.fb) {
       fbHost.innerHTML = `<div class="feedback-box ${st.kind === 'ok' ? 'ok' : 'hint'}"><span>${st.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`;
+    }
+  }
+
+  // --- check: one production item (contract core type). kind 'build': tap the tiles in order (with trap tiles);
+  // kind 'type': type the missing word(s) in the sentence. Practice: hints from the data, a scaffold after the
+  // second miss, the model sentence after the last try. Final check: one try, no hint, the answer is only saved.
+  function normAnswer(s) {
+    let t = String(s ?? '').normalize('NFC').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640]/g, '');
+    t = t.replace(/[\u2018\u2019]/g, "'").replace(/[.!?؟،,;:]+$/g, '').replace(/\s+/g, ' ').trim();
+    return LANG === 'ar' ? t.replace(/[أإآ]/g, 'ا') : t.toLowerCase();
+  }
+
+  function evaluateCheck(item, given) {
+    if (item.kind === 'build') {
+      const target = item.target || [];
+      const traps = item.traps || {};
+      const hints = item.hints || {};
+      const trap = given.find((t) => traps[t]);
+      if (trap) return { ok: false, code: traps[trap], hint: hints[traps[trap]] || w('checkTrap') };
+      if (given.length < target.length) return { ok: false, code: 'ERR_INCOMPLETE', hint: hints.ERR_INCOMPLETE || w('checkIncomplete') };
+      if (given.join(' ') === target.join(' ')) return { ok: true };
+      return { ok: false, code: item.orderCode || 'ERR_WORD_ORDER', hint: hints[item.orderCode || 'ERR_WORD_ORDER'] || w('checkOrder') };
+    }
+    const answers = [].concat(item.answer || [], item.accept || []).map(normAnswer);
+    const typed = normAnswer(given);
+    if (answers.includes(typed)) return { ok: true };
+    const known = (item.wrong || []).find((x) => normAnswer(x.text) === typed);
+    if (known) return { ok: false, code: known.misconception || 'ERR_GENERAL', hint: known.hint || w('checkTyped') };
+    return { ok: false, code: item.misconception || 'ERR_GENERAL', hint: item.hint || w('checkTyped') };
+  }
+
+  function renderCheckScreen(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.mcq[scr.id]) STATE.mcq[scr.id] = { attempts: 0, wrongTexts: [], solved: false, locked: false, fb: null, kind: null, typed: '', chosen: [] };
+    const st = STATE.mcq[scr.id];
+    const item = scr.item || {};
+    const isMast = Boolean(scr.isMastery);
+    const maxAttempts = isMast ? 1 : (scr.maxAttempts || 3);
+    const scaffold = !isMast && !st.locked && st.attempts >= 2;
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-${esc(scr.pathType || 'core')}">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue || '')}</span>
+      </div>
+      ${scr.title ? `<h2 class="screen-title">${esc(scr.title)}</h2>` : ''}
+    `;
+    let host = body;
+    if (scr.image) {
+      const split = document.createElement('div');
+      split.className = 'mcq-split';
+      split.innerHTML = `<div class="mcq-stage-frame"><img src="${esc(scr.image)}" alt="${esc(scr.imageAlt || '')}" class="mcq-stage-img" /></div><div class="mcq-q-col"></div>`;
+      body.appendChild(split);
+      host = split.querySelector('.mcq-q-col');
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'le-check le-check-' + (item.kind === 'build' ? 'build' : 'type');
+    host.appendChild(wrap);
+    if (item.prompt) wrap.insertAdjacentHTML('beforeend', `<p class="q-prompt-lg">${esc(item.prompt)}</p>`);
+
+    const attempt = (given, payload) => {
+      const res = evaluateCheck(item, given);
+      st.attempts += 1;
+      if (res.ok) {
+        st.solved = true; st.locked = true; st.kind = 'ok';
+        st.fb = isMast ? w('saved') : (item.feedback || w('spotOn'));
+        if (!isMast) showPraise(w('greatWork'), false);
+        playStudioAudio(isMast ? 'praise_great_job' : 'praise_spot_on', null, { mode: 'user' });
+      } else if (isMast || st.attempts >= maxAttempts) {
+        st.locked = true; st.kind = isMast ? 'ok' : 'hint';
+        st.fb = isMast ? w('saved') : res.hint + ' ' + w('checkModel', { full: item.full });
+      } else {
+        st.kind = 'hint'; st.fb = res.hint;
+        if (item.kind === 'build') st.chosen = [];
+        playStudioAudio('try_again_clue', null, { mode: 'user' });
+      }
+      telemetry.track({
+        stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id,
+        action_type: 'attempt_submitted', attempt_number: st.attempts, used_hint: st.attempts > 1,
+        is_correct: res.ok, misconception_code: res.ok ? null : res.code,
+        response_payload: Object.assign({ kind: item.kind, is_mastery: isMast }, payload),
+        duration_ms: elapsedMs(scr.id)
+      });
+      renderCurrentScreen();
+    };
+
+    if (item.kind === 'build') {
+      st.chosen = st.chosen || [];
+      const nextRight = scaffold ? (item.target || [])[st.chosen.length] : null;
+      wrap.insertAdjacentHTML('beforeend', `
+        <div class="le-build-line ${st.locked ? (st.solved ? 'is-ok' : 'is-err') : ''}" id="checkLine" aria-live="polite">
+          ${st.chosen.length ? '' : `<span class="le-build-placeholder">${esc(w('checkPlaceholder'))}</span>`}
+        </div>
+        <div class="le-build-bank" id="checkBank"></div>
+        ${st.locked ? '' : `<div class="le-check-actions">
+          <button type="button" class="btn btn-secondary" id="checkClearBtn" ${st.chosen.length ? '' : 'disabled'}>${esc(w('checkClear'))}</button>
+          <button type="button" class="btn btn-accent" id="checkGoBtn" ${st.chosen.length ? '' : 'disabled'}>${esc(w('checkBtn'))}</button>
+        </div>`}`);
+      const line = wrap.querySelector('#checkLine');
+      st.chosen.forEach((t, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'le-tile placed'; b.textContent = t; b.disabled = st.locked;
+        b.onclick = () => { st.chosen.splice(i, 1); renderCurrentScreen(); };
+        line.appendChild(b);
+      });
+      const bank = wrap.querySelector('#checkBank');
+      const left = st.chosen.slice();
+      (item.tiles || []).forEach((t) => {
+        const k = left.indexOf(t);
+        const used = k >= 0;
+        if (used) left.splice(k, 1);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'le-tile' + (used ? ' used' : '') + (!used && nextRight === t ? ' opt-glow' : '');
+        b.textContent = t; b.disabled = used || st.locked;
+        b.onclick = () => { st.chosen.push(t); renderCurrentScreen(); };
+        bank.appendChild(b);
+      });
+      const clr = wrap.querySelector('#checkClearBtn');
+      if (clr) clr.onclick = () => { st.chosen = []; renderCurrentScreen(); };
+      const go = wrap.querySelector('#checkGoBtn');
+      if (go) go.onclick = () => attempt(st.chosen.slice(), { built: st.chosen.join(' ') });
+    } else {
+      const ans = [].concat(item.answer || [])[0] || '';
+      wrap.insertAdjacentHTML('beforeend', `
+        <div class="le-type-line">
+          ${item.before ? `<span class="le-type-text">${esc(item.before)}</span>` : ''}
+          <input type="text" class="le-type-input ${st.locked ? (st.solved ? 'is-ok' : 'is-err') : ''}" id="checkInput"
+                 autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto"
+                 aria-label="${esc(item.label || w('checkTypeLabel'))}" value="${esc(st.typed || '')}" ${st.locked ? 'disabled' : ''} />
+          ${item.after ? `<span class="le-type-text">${esc(item.after)}</span>` : ''}
+        </div>
+        ${item.base ? `<div class="le-type-base"><span class="le-tile">${esc(item.base)}</span></div>` : ''}
+        ${scaffold && ans ? `<p class="le-type-scaffold">${esc(w('checkStartsWith', { x: ans.charAt(0) }))}</p>` : ''}
+        ${st.locked ? '' : `<div class="le-check-actions"><button type="button" class="btn btn-accent" id="checkGoBtn">${esc(w('checkBtn'))}</button></div>`}`);
+      const input = wrap.querySelector('#checkInput');
+      const go = wrap.querySelector('#checkGoBtn');
+      if (input && !st.locked) {
+        input.addEventListener('input', () => { st.typed = input.value; });
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && go) go.click(); });
+      }
+      if (go) go.onclick = () => {
+        st.typed = input.value;
+        if (!normAnswer(st.typed)) { st.kind = 'hint'; st.fb = w('checkEmpty'); renderCurrentScreen(); return; }
+        attempt(st.typed, { typed: st.typed });
+      };
+    }
+
+    if (st.fb) {
+      wrap.insertAdjacentHTML('beforeend', `<div class="feedback-box ${st.kind === 'ok' ? 'ok' : 'hint'}"><span>${st.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`);
     }
   }
 
@@ -1463,6 +1621,7 @@
 
   const CORE_RENDERERS = {
     mcq: renderMcqScreen,
+    check: renderCheckScreen,
     ajyal_reader: renderAjyalReaderScreen,
     value: renderValueScreen,
     mastery_gate: renderMasteryGate,
@@ -1473,7 +1632,7 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.1.0',
+    version: '1.3.0',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
     playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,

@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.23.0",
+  "version": "2.24.0",
   "last_updated": "2026-12-20",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -377,10 +377,11 @@
     "doc_check": "python scripts/doc_check.py (tooling job)"
   },
   "lesson_engine": {
-    "version": "1.2.0",
+    "version": "1.3.0",
     "source": ".agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js",
     "core_types": [
       "mcq",
+      "check",
       "value",
       "ajyal_reader",
       "mastery_gate",
@@ -401,7 +402,13 @@
     ],
     "spec": "ARCHITECTURE.md §4.21",
     "words": "WORDS in lesson-engine.js, one set per meta.lang (en, ar); scr.text wins, E.configure({ words }) replaces any",
-    "sizes": "le-* classes in lesson-engine.css from the type tokens; no inline sizes"
+    "sizes": "le-* classes in lesson-engine.css from the type tokens; no inline sizes",
+    "not_yet_in_engine": [
+      "concept",
+      "speak",
+      "interactive_video",
+      "game_embed"
+    ]
   },
   "entry_point": {
     "file": "AGENTS.md",
@@ -423,7 +430,7 @@
     "writes": "PLAN.md, REVIEW.md, res/ wired to the shared toolbox, lesson-data.js with only the required ending (draft)",
     "self_test": "python scripts/new_lesson.py --self-test"
   },
-  "contract_version": "1.3.0",
+  "contract_version": "1.4.0",
   "contract_rules_1_2": {
     "C10": "every wrong option names its misconception",
     "C11": "every practice wrong option has its own hint",

@@ -4,6 +4,17 @@
 
 ---
 
+## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 4 — the production item in the engine (contract 1.4)
+- **Why:** the contract has had a core type `check` (build, choose or type the full sentence), but the engine had no renderer for it: only the grammar lesson's own code drew it, with passive-voice hints written into the code. A new lesson had no shared way to make the learner produce language (PEDAGOGY B1).
+- **LessonEngine 1.3.0, `check`:** kind `build` (tap tiles in order; trap tiles name a misconception) or `type` (the missing word in the sentence, with an optional base word). Everything comes from the data: a hint per misconception, a scaffold after the second miss (the next right tile glows; the first letter of the answer), the model sentence after the last practice try; in the final check one try, no hint, the answer only saved. A typed answer is compared without case, end punctuation, extra spaces or Arabic diacritics. Its words come from `WORDS` in both languages; its sizes from `le-*` classes (tiles at the learner-text size, 48 px targets). The mastery gate counts it like an `mcq`.
+- **Also fixed:** the engine's `mcq` sent no misconception code to the report when the data used the contract's field name (`misconception`); it read only the older `misconceptionCode`.
+- **Contract 1.4.0:** the shape of a `check` item (kind `build` needs `tiles` and `target`; `type` needs `answer`); C10–C12 read its traps and listed wrong answers; new C17 (every target word and every trap is a tile). `contract_check_test.py` now proves 39 kinds of broken data are rejected and four well-formed check items pass. No lesson's findings changed.
+- **Honest gap, written down:** `concept`, `speak`, `interactive_video` and `game_embed` are core types in the contract but still have no renderer in the engine (ARCHITECTURE §4.20); they come with the kits.
+- **`type_audit.py`** reads the build placeholder and the typed-answer scaffold as labels (18 px floor), like the grammar lesson's own placeholder.
+- **`type_audit.py`** reads the build placeholder and the typed-answer scaffold as labels (18 px floor), like the grammar lesson's own placeholder.
+- **Checked:** an English and an Arabic trial lesson through both kinds, practice path (trap, unfinished, scaffold, right) and typed path (empty, known mistake, other mistake, scaffold, right), 0 console errors; `lesson_check --browser` on both.
+- **Docs:** contract `README.md` (the production item, with an example), `ARCHITECTURE.md` §4.20 and §4.21, `tool.json` and `TOOLS.md`; STATE.json 2.24.0.
+
 ## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 3 — the engine speaks the lesson's language, and draws no inline sizes
 - **Why:** the stage 2 trial lesson showed English on an Arabic lesson's core screens (Continue, the mastery gate, the reteach, the finale), sizes the engine wrote inline that only an `!important` block could hold to the type floor, and a gear on every option without an icon.
 - **LessonEngine 1.2.0:** every word the engine shows comes from `WORDS`, one set per `meta.lang` (`en`, `ar`): footer, mastery gate, reteach, second check, finale, praise, hints when the data has none, the teacher drawer, the save-point banner, full screen. A screen's own text still wins; a lesson changes any engine word with `E.configure({ words })`. `progressLabel` and `againLabel` default to the language's words. The English words are unchanged (one exception: *I Reviewed the Key* when there is one key).

@@ -70,6 +70,29 @@ def with_practice(d):
     return d['screens'][0]
 
 
+BUILD = {'id': 'scr_build_1', 'type': 'check', 'stage_id': 'stage_4_practice', 'pathType': 'core', 'objective_id': 'ZZ.TEST.O1',
+         'badge': 'Practice', 'cue': 'Build the sentence.', 'guideIntro': 'Build the sentence.',
+         'item': {'kind': 'build', 'tiles': ['is', 'The bridge', 'are', 'old.'], 'target': ['The bridge', 'is', 'old.'],
+                  'traps': {'are': 'ERR_PLURAL_VERB'}, 'hints': {'ERR_PLURAL_VERB': 'One bridge: is it one thing or many?'},
+                  'full': 'The bridge is old.'}}
+TYPED = {'id': 'scr_type_1', 'type': 'check', 'stage_id': 'stage_4_practice', 'pathType': 'core', 'objective_id': 'ZZ.TEST.O1',
+         'badge': 'Practice', 'cue': 'Type the missing word.', 'guideIntro': 'Type the missing word.',
+         'item': {'kind': 'type', 'before': 'The bridge', 'after': 'old.', 'answer': 'is',
+                  'wrong': [{'text': 'are', 'misconception': 'ERR_PLURAL_VERB', 'hint': 'One bridge: is it one thing or many?'}],
+                  'full': 'The bridge is old.'}}
+
+
+def with_check(d, which, mastery=False):
+    scr = copy.deepcopy(BUILD if which == 'build' else TYPED)
+    if mastery:
+        scr.update(pathType='mastery', stage_id='stage_7_mastery', isMastery=True)
+        scr['item'].pop('hints', None)
+        for wr in scr['item'].get('wrong', []):
+            wr.pop('hint', None)
+    d['screens'].insert(0, scr)
+    return scr['item']
+
+
 NEW_CASES = [
     ('wrong option without a misconception', 'C10', lambda d: first(d, 'mcq')['options'][1].pop('misconception')),
     ('wrong option in the second check without a misconception', 'C10',
@@ -83,6 +106,16 @@ NEW_CASES = [
     ('own type with a malformed approval date', 'C3', lambda d: (with_own(d), d['ownTypes']['story_map'].update(approved='soon'))),
     ('own type the player does not register', 'C15', lambda d: with_own(d, registered=False)),
     ('screen type neither core, exception nor declared', 'C1', lambda d: d['screens'][0].update(type='story_map')),
+    ('practice build trap without a hint', 'C11', lambda d: with_check(d, 'build')['hints'].clear()),
+    ('practice typed wrong answer without a hint', 'C11', lambda d: with_check(d, 'type')['wrong'][0].pop('hint')),
+    ('typed wrong answer without a misconception', 'C10', lambda d: with_check(d, 'type')['wrong'][0].pop('misconception')),
+    ('final-check build item with hints', 'C12', lambda d: with_check(d, 'build', True).update(hints={'ERR_PLURAL_VERB': 'Look again.'})),
+    ('final-check typed answer with a hint', 'C12', lambda d: with_check(d, 'type', True)['wrong'][0].update(hint='Look again.')),
+    ('build target word missing from the tiles', 'C17', lambda d: with_check(d, 'build')['target'].append('today')),
+    ('build trap that is not a tile', 'C17', lambda d: with_check(d, 'build')['traps'].update(were='ERR_PAST')),
+    ('build item without tiles', 'C3', lambda d: with_check(d, 'build').pop('tiles')),
+    ('typed item without an answer', 'C3', lambda d: with_check(d, 'type').pop('answer')),
+    ('check item of an unknown kind', 'C3', lambda d: with_check(d, 'type').update(kind='drag')),
     ('objective with no final-check item', 'C13', lambda d: d['objectives'].append(
         {'id': 'ZZ.TEST.O2', 'code': 'O2', 'type': 'skill', 'title_en': 'Second objective'})),
 ]
@@ -116,6 +149,13 @@ def main():
     clean = [f for f in cc.check(with_o, 'zz-starter', schema, exceptions, PLAYER['text']) if f[1] == 'error']
     print(('PASS' if not clean else 'FAIL') + ' the starter with a declared, registered own type has no errors' + (f': {clean[:3]}' if clean else ''))
     fails += bool(clean)
+    for which in ('build', 'type'):
+        for mastery in (False, True):
+            d = copy.deepcopy(STARTER)
+            with_check(d, which, mastery)
+            clean = [f for f in cc.check(d, 'zz-starter', schema, exceptions) if f[1] == 'error']
+            print(('PASS' if not clean else 'FAIL') + f" the starter with a well-formed {'final-check' if mastery else 'practice'} {which} item has no errors" + (f': {clean[:3]}' if clean else ''))
+            fails += bool(clean)
     for label, rule, breaker in NEW_CASES:
         d = copy.deepcopy(STARTER)
         PLAYER['text'] = ''
@@ -129,7 +169,7 @@ def main():
     ok = bool(deferred) and all(f[1] == 'warn' for f in deferred)
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'} defer: {NAME}'s C10 findings are warnings ({len(deferred)})")
-    total = len(CASES) + len(NEW_CASES) + 5
+    total = len(CASES) + len(NEW_CASES) + 9
     print(f'{total - fails} passed, {fails} failed')
     sys.exit(1 if fails else 0)
 

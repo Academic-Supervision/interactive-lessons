@@ -3,7 +3,7 @@
   "$id": "https://github.com/Academic-Supervision/interactive-lessons/contract/lesson.schema.json",
   "title": "Interactive lesson data contract (LESSON_DATA in res/js/lesson-data.js)",
   "description": "What a lesson's data may contain. Words on screen are checked by scripts/instruction_lint.py (PEDAGOGY A8-A9); this contract checks shape: required fields, screen types and references. Screen types outside the core list below are declared by the lesson in ownTypes (with a reason and the plan's approval date) or, for lessons built before 1.3, listed in exceptions.json. Checked by scripts/contract_check.py (ARCHITECTURE §4.20).",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "type": "object",
   "required": [
     "meta",
@@ -439,9 +439,130 @@
             "properties": {
               "item": {
                 "type": "object",
+                "description": "One production item. kind 'build': tap tiles in order (tiles, target; traps name a misconception per trap tile; hints give a practice hint per code). kind 'type': type the missing word(s) (answer, optional accept, before / after the gap, base, wrong: [{text, misconception, hint}]). full is the whole sentence.",
                 "required": [
                   "kind",
                   "full"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "build",
+                      "type"
+                    ]
+                  },
+                  "full": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "prompt": {
+                    "type": "string"
+                  },
+                  "tiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 2
+                  },
+                  "target": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1
+                  },
+                  "traps": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^ERR_"
+                    }
+                  },
+                  "hints": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "answer": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "minItems": 1
+                      }
+                    ]
+                  },
+                  "accept": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "wrong": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "text"
+                      ],
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "misconception": {
+                          "type": "string"
+                        },
+                        "hint": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "build"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "tiles",
+                        "target"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "kind": {
+                          "const": "type"
+                        }
+                      }
+                    },
+                    "then": {
+                      "required": [
+                        "answer"
+                      ]
+                    }
+                  }
                 ]
               }
             }

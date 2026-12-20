@@ -26,6 +26,9 @@ Rule ids:
   C14 a type in ownTypes has the name of a core type
   C15 a type in ownTypes is not registered in res/js/lesson-player.js (E.registerScreen('<type>', …))
   C16 a type in ownTypes is used by no screen (warning)
+  C17 a check item cannot be done as written: a target word or a trap is not among the build tiles
+C10–C12 also read a check item (type "check"): each build trap and each listed wrong typed answer names its
+misconception; in practice each has a hint (item.hints[code], wrong[].hint); in the final check none has.
 A lesson listed in exceptions.json "lessons" may waive named rules ("waive", each with a reason), or defer them
 ("defer": reported as warnings until the lesson moves to the current contract; also with a reason).
 Needs: python 3, node, jsonschema (pip install jsonschema).
@@ -55,6 +58,7 @@ RULES = {
     'C14': 'A lesson\'s own type never takes a core type\'s name',
     'C15': 'A lesson\'s own type is registered by its player',
     'C16': 'A lesson\'s own type is used',
+    'C17': 'A check item can be done as written',
 }
 
 # Where an item counts as the final check or the second check (no hints, A5.3): these screen types, pathType
@@ -75,6 +79,46 @@ def options_in(node, path=''):
             yield from options_in(v, f'{path}[{i}]')
 
 
+def check_item_findings(sid, node, is_check):
+    """C10–C12 and C17 for a check item (contract 1.4): build traps and listed wrong typed answers."""
+    out = []
+    item = node.get('item') if isinstance(node, dict) and node.get('type') == 'check' else None
+    if not isinstance(item, dict):
+        return out
+    hints = item.get('hints') if isinstance(item.get('hints'), dict) else {}
+    if item.get('kind') == 'build':
+        tiles = [t for t in item.get('tiles') or [] if isinstance(t, str)]
+        left = list(tiles)
+        for t in item.get('target') or []:
+            if t in left:
+                left.remove(t)
+            else:
+                out.append(('C17', 'error', sid, f"{sid} › item.target: {json.dumps(t, ensure_ascii=False)} is not among the tiles (or is needed more times than it appears)"))
+        for trap, code in (item.get('traps') or {}).items():
+            if trap not in tiles:
+                out.append(('C17', 'error', sid, f"{sid} › item.traps: {json.dumps(trap, ensure_ascii=False)} is not a tile"))
+            if not code:
+                out.append(('C10', 'error', sid, f"{sid} › item.traps.{trap}: no misconception code"))
+            elif not is_check and not (isinstance(hints.get(code), str) and hints[code].strip()):
+                out.append(('C11', 'error', sid, f"{sid} › item.hints: trap {code} has no hint (add item.hints.{code})"))
+        if is_check and hints:
+            out.append(('C12', 'error', sid, f"{sid} › item.hints: the final check and the second check give no hints"))
+    elif item.get('kind') == 'type':
+        for i, wr in enumerate(item.get('wrong') or []):
+            if not isinstance(wr, dict):
+                continue
+            label = json.dumps(wr.get('text'), ensure_ascii=False)[:40]
+            if not wr.get('misconception'):
+                out.append(('C10', 'error', sid, f"{sid} › item.wrong[{i}]: wrong answer {label} has no misconception code"))
+            if is_check and wr.get('hint'):
+                out.append(('C12', 'error', sid, f"{sid} › item.wrong[{i}]: {label} has a hint, but the final check gives none"))
+            if not is_check and not (isinstance(wr.get('hint'), str) and wr['hint'].strip()):
+                out.append(('C11', 'error', sid, f"{sid} › item.wrong[{i}]: wrong answer {label} has no hint aimed at its mistake"))
+        if is_check and (item.get('hint') or hints):
+            out.append(('C12', 'error', sid, f"{sid} › item: the final check and the second check give no hints"))
+    return out
+
+
 def option_findings(data, screens, boosters):
     """C10–C13: what every option and every objective must carry (contract 1.2)."""
     out = []
@@ -93,6 +137,7 @@ def option_findings(data, screens, boosters):
                 out.append(('C12', 'error', sid, f"{here}: option {label} has a hint, but the final check and the second check give none"))
             if not is_check and o.get('isCorrect') is False and not (isinstance(o.get('hint'), str) and o['hint'].strip()):
                 out.append(('C11', 'error', sid, f"{here}: wrong option {label} has no hint aimed at its mistake"))
+        out += check_item_findings(sid, node, is_check)
     measured = {s.get('objective_id') for s in screens
                 if s.get('pathType') == 'mastery' and s.get('type') not in ('finale', 'mastery_gate')}
     for o in data.get('objectives') or []:
