@@ -88,10 +88,20 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 
 ## Phase 5 — Automated production (assessment 2026-12-09)
 - [x] Lesson spec contract (JSON Schema) for `lesson-data.js` + validator in `lesson_check.py` — 2026-12-18, Claude: `contract/lesson.schema.json` v1.0.0, `exceptions.json`, `scripts/contract_check.py` (first layer of `lesson_check.py`), `contract_check_test.py`; ARCHITECTURE §4.20.
-- [ ] Shared player core (one engine; lessons keep data + special screens only). — 2026-12-18, Claude: `lesson-engine.js` v1.0.0 (ARCHITECTURE §4.21); `ew5-u3-reading` moved. 2026-12-19, Claude: engine v1.1.0, `ew5-u3-grammar` moved (44 of 44 screens and both mastery paths match). Still to move: writing, EG10. Next: an official starter lesson, then the most repeated lesson screens become engine types (so a new lesson is written as data).
+- [ ] Shared player core (one engine; lessons keep data + special screens only). — 2026-12-18, Claude: `lesson-engine.js` v1.0.0 (ARCHITECTURE §4.21); `ew5-u3-reading` moved. 2026-12-19, Claude: engine v1.1.0, `ew5-u3-grammar` moved (44 of 44 screens and both mastery paths match). Still to move: writing, EG10. Next (decision 2026-12-20, toolbox not template): the engine stays a toolbox. Lessons compose their own screens from shared tools and skill kits and may keep a screen type of their own with a reason; no lesson is written by filling in another lesson's data.
 - [ ] Voice pipeline by API (Sulafat via Gemini TTS) from `voice_lines.json`, then `audio_timings.py`, in one command.
 - [ ] CI on GitHub: `lesson_check.py --browser` + `sync_shared.py --check` on every push; packages built to `dist/`.
 - [ ] Export contract to Bayan (lesson body importer).
+
+## System for any model (plan approved 2026-12-20)
+The plan doc *خطة العمل: صندوق أدوات الدروس التفاعلية* turns the repository into a system any capable model can follow to the same quality. Each stage is its own pull request.
+- [x] Stage 0 — repository tidy: one source for every shared file (PR 16).
+- [ ] Stage 1 — the `lesson-authoring` skill (behaviour, the six stages, guards), `AGENTS.md` as the one entry point, `agent_start.md` folded into the skill, `PEDAGOGY.md` rule ids, `scripts/doc_check.py`.
+- [ ] Stage 2 — `PLAN.md` and `REVIEW.md` templates, the new-lesson tool, the contract widened to hold pedagogy shape (misconception and hint on every wrong option, every objective measured).
+- [ ] Stage 3 — the rubric (R1–R10 with level descriptions), independent review, model and anti-model screens, the failure log; calibration on the current lessons.
+- [ ] Stage 4 — toolbox: a contract per tool and a generated index, imported skills sorted, missing small tools, the skill kits joined, missing checks (contrast, keyboard, 44 px targets, tokens, fidelity).
+- [ ] Stage 5 — move the writing lesson, then EG10, through the new gates.
+- [ ] Stage 6 — one request, three models: compare checks and rubric scores; fix gaps in the system.
 
 ## Housekeeping and trials
 - [x] Folder layout by subject: global files vs `subjects/<subject>/` (2026-12-10, Claude; rules in `subjects/README.md`).

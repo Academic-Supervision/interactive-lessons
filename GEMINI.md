@@ -1,6 +1,6 @@
 # Antigravity / Gemini Instructions — Interactive Lessons
 
-Read [AGENTS.md](./AGENTS.md) and [PEDAGOGY.md](./PEDAGOGY.md) first and follow them completely.
+Read [AGENTS.md](./AGENTS.md) first and follow it: it sends you to the [`lesson-authoring`](./.agents/skills/lesson-authoring/SKILL.md) skill, which says what to read next (including `PEDAGOGY.md`).
 Lessons are grouped by subject: global files serve every subject, and each subject's lessons, components and sources live in `subjects/<subject>/` (rules: [subjects/README.md](./subjects/README.md)).
 
 ## Antigravity / Gemini Specifics

@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-20] | Model: Claude Code | Scope: Stage 1 — the `lesson-authoring` skill and one entry point
+- **Why:** the supervisor approved the system plan (any capable model, same quality): behaviour is built as a skill, `AGENTS.md` is the one door, and every rule has a guard.
+- **New skill `.agents/skills/lesson-authoring/`:** `SKILL.md` (read order, the six stages and the file each hands over, required vs free, when to stop for approval, proof of done, at most three fix rounds, other skills to consult); `references/workflow.md` (the six stages in detail, replacing `agent_start.md`); `references/guards.md` (every `PEDAGOGY.md` rule id and its guards: a check, `contract`, a shared `tool`, a rubric item R1–R10, `plan` or `approval`).
+- **`agent_start.md` removed.** Its content moved into the skill, corrected: no clone-first or data-only lesson, the engine's `?test=1` hook instead of `lesson-player.js`, the six plan sections saved as `PLAN.md`, rules cited by id instead of copied.
+- **`AGENTS.md`** is now a short entry point: read the skill, where everything lives, six rules every model keeps. The skill routing list moved to `SKILL.md` §8. `CLAUDE.md` and `GEMINI.md` point to `AGENTS.md` and the skill.
+- **`PEDAGOGY.md` rule ids:** 92 rules numbered in place (`A1.1` … `B7.4`, `A3.1`, `A3.2`, `A8.T`, `G.1` … `G.12`); wording unchanged except `A3.1` (the spine is the plan's reference, not a fixed screen order — decision 2026-12-20) and `G.1` (composed from the shared toolbox, never a cloned shell).
+- **New `scripts/doc_check.py`** (on GitHub in the tooling job): every rule has a guard row, every guard names a real script, tool folder or rubric item, and every repository path the entry docs, rules and the two project skills name exists. It found two stale lines, fixed: the EG10 open item in `subjects/english/README.md` (named `lesson-app.js`; it now passes `lesson_check.py --browser`) and a missing Arabic `knowledge/` path.
+- **Docs:** `README.md` (lesson folder holds `PLAN.md` and `REVIEW.md`; `doc_check.py`), `ROADMAP.md` (Phase 5 item 2 now says toolbox, not template; new section with the six stages), the EG10 brief's reference to `AGENTS.md`; STATE.json 2.18.0 (`entry_point`, `lesson-authoring`).
+
 ## [2026-12-20] | Model: Claude Code | Scope: Repository tidy — one source for every shared file, at its newest version
 - **Why:** the user approved the work plan (lessons as a toolbox, not a template) and asked to start by tidying the repository: remove duplicates and keep the newest version of each file or system. A full read of the repository found 52 groups of identical files, systems whose lesson copies had drifted apart, and files nothing loads.
 - **Removed:** `subjects/qudurat/qd-v-527-bridge.zip` (a built package; `subjects/*/*.zip` is now ignored), `eg10-u1-l1-reading/res/intro/ajyal_portal.mp4` (its portal plays `bayan_portal.mp4`), `ew5-u3-reading/res/assets/map_valley_bay.jpg` (named nowhere).

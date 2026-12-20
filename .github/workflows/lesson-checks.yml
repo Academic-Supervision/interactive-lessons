@@ -1,5 +1,5 @@
 # The automatic gate (ARCHITECTURE Stage E, §4.20). Runs on every pull request and every push to main.
-#   tooling  — always: shared copies in sync, the contract proves it rejects broken data, the SCORM bridge test,
+#   tooling  — always: shared copies in sync, the instructions true to the repository (doc_check), the contract proves it rejects broken data, the SCORM bridge test,
 #              and a contract report for every lesson (the report alone does not fail the run).
 #   lessons  — every lesson folder the change touches: lesson_check.py --browser must show 0 errors.
 # A lesson whose meta.status is "draft" gets voice-production findings as warnings (see lesson_check.py).
@@ -38,6 +38,8 @@ jobs:
       - run: pip install jsonschema
       - name: Shared copies match their sources
         run: python scripts/sync_shared.py --check
+      - name: Instructions stay true (every rule guarded, every named path exists)
+        run: python scripts/doc_check.py
       - name: The contract rejects broken lesson data
         run: python scripts/contract_check_test.py
       - name: SCORM bridge against a strict fake LMS
