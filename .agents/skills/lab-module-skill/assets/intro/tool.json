@@ -1,0 +1,28 @@
+{
+  "name": "Portal",
+  "version": "2.0.0",
+  "kind": "media",
+  "subject": null,
+  "purpose": "The opening portal: one shared page that plays the Bayan (default) or Ajyal video and reveals the lesson's first picture in place; each lesson keeps only its words and timings in res/intro/intro-config.js.",
+  "use_when": [
+    "every lesson; Bayan unless the supervisor asks for Ajyal"
+  ],
+  "not_for": [],
+  "provides": [
+    "intro/intro.html",
+    "bayan_portal.mp4, ajyal_portal.mp4"
+  ],
+  "data": [
+    "window.INTRO in res/intro/intro-config.js"
+  ],
+  "load": "<iframe id=\"introF\" src=\"intro/intro.html?mode=auto\">; the video is copied when intro-config.js names it",
+  "rules": [
+    "A6.5"
+  ],
+  "checks": [
+    "gate_audit"
+  ],
+  "docs": [
+    "ARCHITECTURE.md §4.1"
+  ]
+}

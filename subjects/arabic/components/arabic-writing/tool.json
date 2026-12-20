@@ -1,0 +1,32 @@
+{
+  "name": "Arabic writing checker",
+  "version": "1.0.0",
+  "kind": "writing",
+  "subject": "arabic",
+  "purpose": "Offline, hint-first Arabic writing feedback: Hunspell with Ayaspell, and the Ajyal rules (punctuation, hamza, taa marbuta, and more), with an online layer that can plug in.",
+  "use_when": [
+    "Arabic writing lessons"
+  ],
+  "not_for": [
+    "English writing"
+  ],
+  "provides": [
+    "ArabicWritingLadder",
+    "ArabicSpell",
+    "registerOnlineLayer"
+  ],
+  "data": [
+    "writing task and the learner's text"
+  ],
+  "load": "css/arabic-writing-ladder.css; js/arabic-writing-rules.js, js/arabic-writing-ladder.js, js/arabic-spell.js (loads its vendor bundles on demand)",
+  "rules": [
+    "G.5"
+  ],
+  "checks": [
+    "gate_audit"
+  ],
+  "docs": [
+    "README.md",
+    "ARCHITECTURE.md §4.18"
+  ]
+}

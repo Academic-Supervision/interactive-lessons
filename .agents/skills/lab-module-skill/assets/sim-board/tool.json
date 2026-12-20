@@ -1,0 +1,31 @@
+{
+  "name": "SimBoard 3D",
+  "version": "2.8.0",
+  "kind": "simulation",
+  "subject": null,
+  "purpose": "An offline 3D diorama where the learner makes a decision and sees its physical consequence, with voice-synced cues and an instrument readout.",
+  "use_when": [
+    "content where something moves or changes and the learner decides (G.3, A4.8)"
+  ],
+  "not_for": [
+    "decoration; a 3D scene without a decision"
+  ],
+  "provides": [
+    "SimBoard.mount, mountDiagram, mountChannelTunnel"
+  ],
+  "data": [
+    "a lesson scenario file res/js/scenario-<unit>.js"
+  ],
+  "load": "css/sim-board-3d.css, js/sim-board-3d.js",
+  "rules": [
+    "G.3",
+    "A4.8"
+  ],
+  "checks": [
+    "gate_audit"
+  ],
+  "docs": [
+    "README.md",
+    "ARCHITECTURE.md §4.3"
+  ]
+}

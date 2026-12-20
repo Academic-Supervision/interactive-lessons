@@ -1,0 +1,40 @@
+{
+  "name": "Lesson Frame",
+  "version": "1.0.0",
+  "kind": "look",
+  "subject": null,
+  "purpose": "One calm look for every screen: the fixed 16:9 canvas, design tokens (--lf-*), header, progress and footer, and nine registered slide templates; the subject colour comes from subjects/<subject>/theme/lesson-theme.css.",
+  "use_when": [
+    "every lesson; build a lesson's own screen from the tokens and a template"
+  ],
+  "not_for": [
+    "hard-coded colours or sizes the tokens already name"
+  ],
+  "provides": [
+    "tokens --lf-*",
+    "templates registered in lesson-frame.js",
+    "subject colour"
+  ],
+  "data": [
+    "screen template name (engine applies it)"
+  ],
+  "load": "css/lesson-frame.css first, then css/lesson-theme.css; js/lesson-frame.js before the engine",
+  "rules": [
+    "A4.1",
+    "A4.10",
+    "A4.11"
+  ],
+  "checks": [
+    "type_audit",
+    "gate_audit"
+  ],
+  "docs": [
+    "README.md",
+    "ARCHITECTURE.md §4.19"
+  ],
+  "sources": [
+    "subjects/english/theme/lesson-theme.css",
+    "subjects/arabic/theme/lesson-theme.css",
+    "subjects/qudurat/theme/lesson-theme.css"
+  ]
+}

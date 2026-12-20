@@ -1,0 +1,35 @@
+{
+  "name": "Guide Spark (Noro)",
+  "version": "3.3.0",
+  "kind": "guide",
+  "subject": null,
+  "purpose": "Noro, the one guide character for every subject: speaks the guide lines with the studio voice, points to what to tap next, nudges an idle learner, praises, and takes the mastery form only on the finale.",
+  "use_when": [
+    "every lesson"
+  ],
+  "not_for": [
+    "any other companion or mascot"
+  ],
+  "provides": [
+    "GuideSpark.attachHome",
+    "GuideSpark speech, pointer, nudge and praise forms"
+  ],
+  "data": [
+    "guideIntro, guideAudio per screen",
+    "AUDIO_ENV in js/audio-timings.js"
+  ],
+  "load": "css/guide-spark.css after lesson.css; js/vendor/compa.scorm.js, js/guide-spark.js before the engine",
+  "rules": [
+    "A6.2",
+    "A7.2",
+    "B2.4"
+  ],
+  "checks": [
+    "spark_audit",
+    "media_check"
+  ],
+  "docs": [
+    "README.md",
+    "ARCHITECTURE.md §4.12"
+  ]
+}

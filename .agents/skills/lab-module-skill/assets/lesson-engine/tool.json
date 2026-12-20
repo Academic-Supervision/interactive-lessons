@@ -1,0 +1,41 @@
+{
+  "name": "LessonEngine",
+  "version": "1.1.0",
+  "kind": "player",
+  "subject": null,
+  "purpose": "The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types.",
+  "use_when": [
+    "every new lesson (scripts/new_lesson.py wires it)"
+  ],
+  "not_for": [
+    "a lesson's own screen types: register them in lesson-player.js"
+  ],
+  "provides": [
+    "screen types: mcq, value, ajyal_reader, mastery_gate, mastery_remedial, mastery_recheck, finale",
+    "API: LessonEngine.extend(fn(E)) with E.registerScreen, E.addState, E.addIcons, E.on, E.configure"
+  ],
+  "data": [
+    "LESSON_DATA.screens",
+    "screenOrder",
+    "progressMap",
+    "mission2Start",
+    "recheckBank",
+    "adaptiveBoosters"
+  ],
+  "load": "css/lesson-engine.css (after the theme), css/lesson-engine-frame.css (last); js/lesson-engine.js after js/lesson-data.js and before js/lesson-player.js",
+  "rules": [
+    "A5.1",
+    "A5.2",
+    "A5.3",
+    "A6.1",
+    "A6.5"
+  ],
+  "checks": [
+    "contract_check",
+    "gate_audit",
+    "scorm_bridge_test"
+  ],
+  "docs": [
+    "ARCHITECTURE.md §4.21"
+  ]
+}

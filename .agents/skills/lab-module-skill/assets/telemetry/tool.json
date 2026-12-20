@@ -1,0 +1,31 @@
+{
+  "name": "Telemetry",
+  "version": "3.0.0",
+  "kind": "report",
+  "subject": null,
+  "purpose": "Learning events and the per-objective snapshot for the teacher drawer and the final SCORM report; each lesson names its storage key on the script tag.",
+  "use_when": [
+    "every lesson"
+  ],
+  "not_for": [
+    "showing results to the learner during the lesson (A6.1)"
+  ],
+  "provides": [
+    "AjyalTelemetry"
+  ],
+  "data": [
+    "meta, objectives"
+  ],
+  "load": "<script src=\"js/telemetry.js\" data-storage-key=\"…\" data-demo-student=\"…\" data-mastery-stage=\"stage_7_mastery\">",
+  "rules": [
+    "A6.4",
+    "A6.5"
+  ],
+  "checks": [
+    "scorm_bridge_test",
+    "report_map"
+  ],
+  "docs": [
+    "ARCHITECTURE.md §4.7, §4.14"
+  ]
+}
