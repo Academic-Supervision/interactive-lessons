@@ -1,11 +1,11 @@
 /**
- * @version 1.3.0
+ * @version 1.4.0
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
  *
  * The engine owns: the screen queue and navigation, the footer and its next cue, the guide voice
- * and studio audio, the core screen types (mcq, check, value, ajyal_reader, mastery_gate, mastery_remedial,
+ * and studio audio, the core screen types (mcq, concept, check, value, ajyal_reader, mastery_gate, mastery_remedial,
  * mastery_recheck, finale), the mastery path, the SCORM final report, the teacher drawer, and the
  * ?test=1 hook (window.__T) that the browser audits use.
  *
@@ -409,7 +409,7 @@
     if (!scr) return false;
     const own = SCREENS[scr.type];
     if (own) return Boolean(own.isReady && own.isReady(scr));
-    if (scr.type === 'mcq' || scr.type === 'check') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
+    if (scr.type === 'mcq' || scr.type === 'check' || scr.type === 'concept') return Boolean(STATE.mcq[scr.id] && STATE.mcq[scr.id].locked);
     if (scr.type === 'ajyal_reader') {
       const ar = STATE.ajyalReader[scr.id];
       return Boolean(ar && (scr.readerConfig.sections || []).every((s) => (s.tasks || []).every((t) => ar.solved[t.id])));
@@ -575,6 +575,89 @@
     if (st.fb) {
       fbHost.innerHTML = `<div class="feedback-box ${st.kind === 'ok' ? 'ok' : 'hint'}"><span>${st.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`;
     }
+  }
+
+  // --- concept: a model sentence in its parts (each part coloured by its role) and one concept-check question
+  // (contract core type). Practice: a hint under each wrong card, the right card glows after the second miss, and
+  // after the last try the right card shows with its feedback. A part with role 'blank' shows a gap that the right
+  // card fills (opt.blankText, else its text).
+  function rolePartsHtml(parts) {
+    return (parts || []).map((p) => `<span class="le-part le-role-${esc(String(p.role || 'rest').replace(/[^a-z0-9_-]/gi, ''))}">${esc(p.text)}</span>`).join(' ');
+  }
+
+  function renderConceptScreen(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.mcq[scr.id]) STATE.mcq[scr.id] = { attempts: 0, wrongTexts: [], solved: false, locked: false, fb: null, kind: null, lastPick: null };
+    const st = STATE.mcq[scr.id];
+    const isMast = Boolean(scr.isMastery);
+    const maxAttempts = isMast ? 1 : (scr.maxAttempts || 2);
+    const right = (scr.options || []).find((o) => o.isCorrect) || {};
+    const gap = st.solved ? (right.blankText || right.text) : null;
+    const parts = (scr.sentence || []).map((p) => (p.role === 'blank' ? { role: gap ? 'blank-filled' : 'blank', text: gap || '___' } : p));
+    const canPlay = scr.sentenceAudio && (st.solved || !(scr.sentence || []).some((p) => p.role === 'blank'));
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-${esc(scr.pathType || 'core')}">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue || '')}</span>
+      </div>
+      ${scr.title ? `<h2 class="screen-title">${esc(scr.title)}</h2>` : ''}
+      <div class="le-concept${scr.image ? ' has-photo' : ''}">
+        ${scr.image ? `<figure class="le-concept-photo"><img src="${esc(scr.image)}" alt="${esc(scr.imageAlt || '')}" /></figure>` : ''}
+        <div class="le-concept-main">
+          <div class="le-concept-strip">
+            <p class="le-concept-sentence">${rolePartsHtml(parts)}</p>
+            ${canPlay ? `<button type="button" class="audio-btn le-concept-play" id="conceptPlayBtn">${esc(w('listen'))}</button>` : ''}
+          </div>
+          <h3 class="le-concept-question">${esc(scr.question)}</h3>
+          <div class="le-concept-cards" id="conceptCards"></div>
+        </div>
+      </div>
+    `;
+    const play = body.querySelector('#conceptPlayBtn');
+    if (play) play.onclick = (e) => playStudioAudio(scr.sentenceAudio, e.currentTarget, { mode: 'user' });
+
+    const host = body.querySelector('#conceptCards');
+    orderedOptions(scr.id, scr.options, scr).forEach((opt) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'le-concept-card';
+      const wasWrong = st.wrongTexts.includes(opt.text);
+      const shown = st.locked && opt.isCorrect && !isMast;
+      if (shown) card.classList.add(st.solved ? 'is-right' : 'is-reveal');
+      if (st.locked && isMast && st.lastPick === opt.text) card.classList.add('is-picked');
+      if (wasWrong && !isMast) card.classList.add('is-wrong');
+      if (!st.locked && !isMast && st.attempts >= 2 && opt.isCorrect) card.classList.add('opt-glow');
+      card.disabled = st.locked || wasWrong;
+      const note = isMast ? '' : shown ? (opt.feedback || '') : (wasWrong && st.lastPick === opt.text ? opt.hint || w('hintRetry') : '');
+      const icon = getSvgIcon(opt.icon || opt.iconKey);
+      card.innerHTML = `${icon ? `<span class="le-concept-icon" aria-hidden="true">${icon}</span>` : ''}
+        <span class="le-concept-label">${esc(opt.text)}</span>${note ? `<span class="le-concept-note">${esc(note)}</span>` : ''}`;
+      card.onclick = () => {
+        if (st.locked) return;
+        st.attempts += 1;
+        st.lastPick = opt.text;
+        if (opt.isCorrect) {
+          st.solved = true; st.locked = true;
+          if (!isMast) { showPraise(w('spotOn'), false); playStudioAudio(scr.sentenceAudio || 'praise_spot_on', null, { mode: 'user' }); }
+          else playStudioAudio('praise_great_job', null, { mode: 'user' });
+        } else {
+          st.wrongTexts.push(opt.text);
+          if (isMast || st.attempts >= maxAttempts) st.locked = true;
+          if (!isMast) playStudioAudio(opt.hintAudio || 'try_again_clue', null, { mode: 'user' });
+        }
+        if (isMast) { st.kind = 'ok'; st.fb = w('saved'); }
+        telemetry.track({
+          stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id,
+          action_type: 'attempt_submitted', attempt_number: st.attempts, used_hint: st.attempts > 1,
+          is_correct: Boolean(opt.isCorrect), misconception_code: opt.isCorrect ? null : (opt.misconception || opt.misconceptionCode || null),
+          response_payload: { choice: opt.text, layout: 'concept' }, duration_ms: elapsedMs(scr.id)
+        });
+        renderCurrentScreen();
+      };
+      host.appendChild(card);
+    });
+    if (isMast && st.fb) host.insertAdjacentHTML('afterend', `<div class="feedback-box ok"><span>🌟</span><div>${esc(st.fb)}</div></div>`);
   }
 
   // --- check: one production item (contract core type). kind 'build': tap the tiles in order (with trap tiles);
@@ -1622,6 +1705,7 @@
   const CORE_RENDERERS = {
     mcq: renderMcqScreen,
     check: renderCheckScreen,
+    concept: renderConceptScreen,
     ajyal_reader: renderAjyalReaderScreen,
     value: renderValueScreen,
     mastery_gate: renderMasteryGate,
@@ -1632,7 +1716,7 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.3.0',
+    version: '1.4.0',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
     playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,
