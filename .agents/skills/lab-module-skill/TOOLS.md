@@ -12,7 +12,7 @@
 | [SCORM bridge](#scorm-bridge) | 2.0.1 | lms | all | The one file that talks to the LMS (SCORM 1.2): four contact points, save guard, the final report with colour-banded objectives. | every lesson | any other code calling the LMS API |
 | [Lesson Frame](#lesson-frame) | 1.0.0 | look | all | One calm look for every screen: the fixed 16:9 canvas, design tokens (--lf-*), header, progress and footer, and nine registered slide templates; the subject colour comes from subjects/<subject>/theme/lesson-theme.css. | every lesson; build a lesson's own screen from the tokens and a template | hard-coded colours or sizes the tokens already name |
 | [Portal](#portal) | 2.0.0 | media | all | The opening portal: one shared page that plays the Bayan (default) or Ajyal video and reveals the lesson's first picture in place; each lesson keeps only its words and timings in res/intro/intro-config.js. | every lesson; Bayan unless the supervisor asks for Ajyal | — |
-| [LessonEngine](#lessonengine) | 1.2.0 | player | all | The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types. | every new lesson (scripts/new_lesson.py wires it) | a lesson's own screen types: register them in lesson-player.js |
+| [LessonEngine](#lessonengine) | 1.3.0 | player | all | The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types. | every new lesson (scripts/new_lesson.py wires it) | a lesson's own screen types: register them in lesson-player.js |
 | [AjyalReader](#ajyalreader) | 1.5.0 | reader | all | The reading stage for every model text: movable split, book-page reference, focus tracking, tap-to-recall glosses, silent reading first, then synced listening and tap-any-word pronunciation. | any continuous text the learner reads (G.4) | single sentences (use the frame's sentence templates) |
 | [Telemetry](#telemetry) | 3.0.0 | report | all | Learning events and the per-objective snapshot for the teacher drawer and the final SCORM report; each lesson names its storage key on the script tag. | every lesson | showing results to the learner during the lesson (A6.1) |
 | [SimBoard 3D](#simboard-3d) | 2.8.0 | simulation | all | An offline 3D diorama where the learner makes a decision and sees its physical consequence, with voice-synced cues and an instrument readout. | content where something moves or changes and the learner decides (G.3, A4.8) | decoration; a 3D scene without a decision |
@@ -79,11 +79,11 @@ One calm look for every screen: the fixed 16:9 canvas, design tokens (--lf-*), h
 
 ## LessonEngine
 
-`.agents/skills/lab-module-skill/assets/lesson-engine/` · v1.2.0 · player
+`.agents/skills/lab-module-skill/assets/lesson-engine/` · v1.3.0 · player
 
 The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types.
 
-- **Provides:** screen types: mcq, value, ajyal_reader, mastery_gate, mastery_remedial, mastery_recheck, finale; API: LessonEngine.extend(fn(E)) with E.registerScreen, E.addState, E.addIcons, E.on, E.configure; words: every word it shows in the lesson's language (meta.lang: en, ar); a lesson replaces any with E.configure({ words }); sizes: le-* classes in css/lesson-engine.css; no inline sizes
+- **Provides:** screen types: mcq, check (build / type), value, ajyal_reader, mastery_gate, mastery_remedial, mastery_recheck, finale; API: LessonEngine.extend(fn(E)) with E.registerScreen, E.addState, E.addIcons, E.on, E.configure; words: every word it shows in the lesson's language (meta.lang: en, ar); a lesson replaces any with E.configure({ words }); sizes: le-* classes in css/lesson-engine.css; no inline sizes
 - **Reads from the lesson:** meta.lang; LESSON_DATA.screens; screenOrder; progressMap; mission2Start; recheckBank; adaptiveBoosters
 - **Loaded by:** css/lesson-engine.css (after the theme), css/lesson-engine-frame.css (last); js/lesson-engine.js after js/lesson-data.js and before js/lesson-player.js
 - **Shared files** (copied by `scripts/sync_shared.py`): `.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine-frame.css`, `.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.css`, `.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js`, `.agents/skills/lab-module-skill/assets/lesson-engine/star_burst.mp4`

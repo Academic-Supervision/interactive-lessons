@@ -1026,3 +1026,34 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 
 .le-td-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .le-td-meta { font-size: var(--fs-meta, 14px); color: #b8c7e4; margin-top: 2px; }
+
+/* ---- check (core type): build the sentence from tiles, or type the missing word ---- */
+.le-check { display: flex; flex-direction: column; gap: 12px; }
+.le-build-line {
+  min-height: 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 12px; border: 2px dashed var(--border); border-radius: 14px; background: #fff;
+}
+.le-build-line.is-ok, .le-type-input.is-ok { border-style: solid; border-color: var(--emerald); }
+.le-build-line.is-err, .le-type-input.is-err { border-style: solid; border-color: var(--amber); }
+.le-build-placeholder { color: var(--muted); font-size: var(--fs-label, 18px); }
+.le-build-bank { display: flex; flex-wrap: wrap; gap: 10px; }
+.le-tile {
+  min-height: 48px; min-width: 48px; padding: 8px 16px; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--border); background: #fff; color: var(--navy);
+  font: inherit; font-size: var(--fs-en, 24px); font-weight: 600; line-height: 1.25;
+}
+.le-tile.placed { background: var(--blue-soft); }
+.le-tile.used { opacity: 0.35; cursor: default; }
+.le-tile:focus-visible, .le-type-input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.le-check-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.le-check-actions .btn { min-height: 48px; font-size: var(--fs-label, 18px); }
+.le-type-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: var(--fs-en, 24px); color: var(--navy); }
+.le-type-input {
+  min-height: 52px; width: 12ch; padding: 6px 12px; border: 2px solid var(--border); border-radius: 12px;
+  font: inherit; font-size: var(--fs-en, 24px); font-weight: 700; color: var(--navy); background: #fff;
+}
+.le-type-base { display: flex; gap: 8px; }
+.le-type-base .le-tile { cursor: default; }
+.le-type-scaffold { margin: 0; color: var(--muted); font-size: var(--fs-label, 18px); }
+.le-check .feedback-box { font-size: var(--fs-label, 18px); }
+.le-tile.opt-glow { border-color: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
