@@ -267,38 +267,17 @@
 </head>
 <body>
 
-<script>
-  /* ===== EDIT HERE FOR OTHER LESSONS ===== */
-  window.INTRO = {
-    lang: "en",
-    subject: "English World 5",
-    unit: "Unit 3 · Tunnels and Bridges",
-    kind: "Grammar",
-    title: "Present Simple Passive",
-    tapLabel: "Start",
-    skipLabel: "Skip Intro ⏭",
-    warpLabel: "✨ Entering Stone Bridge World...",
-    cta: "🚀 Start My Journey",
-    autoEnterAfterVideo: true,
-    videoSrc: "ajyal_portal.mp4",
-    worldImage: "../assets/story_omar_dad.jpg",
-    // Scene emerge window on the video clock (seconds): the opening at the end of the tunnel widens
-    // until the lesson's first picture is fully revealed in its own place (it never moves or resizes).
-    emergeStart: 5.6,
-    emergeFull: 8.6,
-    finishAt: 9.0,
-    // Where the tunnel ends in the video frame (0–1). The opening starts here.
-    tunnelEnd: { x: 0.5, y: 0.47 }
-  };
-</script>
+<!-- Per-lesson words, video and timings: intro-config.js next to this file (window.INTRO).
+     This page is shared: .agents/skills/lab-module-skill/assets/intro/intro.html, copied by scripts/sync_shared.py. -->
+<script src="intro-config.js"></script>
 
 <section id="s0">
   <div class="gate-card" id="gateCard">
-    <div id="gateSubject" class="gate-subject">English World 5</div>
-    <div id="gateUnit" class="gate-unit">Unit 3 · Tunnels and Bridges</div>
+    <div id="gateSubject" class="gate-subject"></div>
+    <div id="gateUnit" class="gate-unit"></div>
     <div class="gate-rule" aria-hidden="true"></div>
-    <span id="gateKind" class="gate-kind">Grammar</span>
-    <h1 id="gateTitle" class="gate-title">Present Simple Passive</h1>
+    <span id="gateKind" class="gate-kind"></span>
+    <h1 id="gateTitle" class="gate-title"></h1>
     <button type="button" class="big-cta" id="tapBtn">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
       <span id="tapLabel">Start</span>
@@ -310,7 +289,7 @@
   <video id="portalVideo" playsinline preload="auto"></video>
 </div>
 <button type="button" class="hud-skip" id="skipVideoBtn" hidden>Skip Intro ⏭</button>
-<div class="warp-badge" id="warpBadge">✨ Entering Stone Bridge World...</div>
+<div class="warp-badge" id="warpBadge"></div>
 <div id="portalPhotoStage" aria-hidden="true">
   <div id="portalPhotoWrap"></div>
 </div>
@@ -346,10 +325,10 @@
     $("#worldTitle").textContent = C.title || "";
     $("#worldStartBtn").textContent = C.cta || "Start Adventure";
     $("#worldReveal").style.backgroundImage = `url("${C.worldImage || ""}")`;
-    $("#portalPhotoWrap").style.backgroundImage = `url("${C.worldImage || "../assets/story_omar_dad.jpg"}")`;
+    $("#portalPhotoWrap").style.backgroundImage = (C.worldImage ? `url("${C.worldImage}")` : "none");
 
     const video = $("#portalVideo");
-    video.src = C.videoSrc || "ajyal_portal.mp4";
+    video.src = C.videoSrc || "bayan_portal.mp4";
 
     let finished = false;
     let enteredPortal = false;

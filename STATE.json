@@ -3,8 +3,8 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.16.0",
-  "last_updated": "2026-12-19",
+  "version": "2.17.0",
+  "last_updated": "2026-12-20",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {
@@ -242,7 +242,15 @@
       ".agents/skills/lab-module-skill/assets/lesson-frame/lesson-frame.css": "res/css/lesson-frame.css",
       ".agents/skills/lab-module-skill/assets/lesson-frame/lesson-frame.js": "res/js/lesson-frame.js",
       "subjects/<subject>/theme/lesson-theme.css": "res/css/lesson-theme.css (each subject's own file)",
-      ".agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js": "res/js/lesson-engine.js"
+      ".agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js": "res/js/lesson-engine.js",
+      ".agents/skills/lab-module-skill/assets/sim-board/sim-board-3d.js": "res/js/sim-board-3d.js (v2.8.0; + css)",
+      ".agents/skills/lab-module-skill/assets/telemetry/telemetry.js": "res/js/telemetry.js (v3.0.0; storage key, demo id and mastery stage on the script tag; not qd-v-527-bridge)",
+      ".agents/skills/lab-module-skill/assets/vendor/gsap/gsap.min.js": "res/js/vendor/gsap.min.js (3.15.1)",
+      ".agents/presets/video-explainer/fonts/lexend-latin-wght.woff2": "res/fonts/lexend-latin-wght.woff2",
+      ".agents/skills/lab-module-skill/assets/brand/logo.png": "res/assets/logo.png",
+      ".agents/skills/lab-module-skill/assets/intro/intro.html": "res/intro/intro.html (the lesson keeps only res/intro/intro-config.js)",
+      ".agents/skills/lab-module-skill/assets/intro/ajyal_portal.mp4": "res/intro/ajyal_portal.mp4 (when intro-config.js names it)",
+      ".agents/skills/lab-module-skill/assets/intro/bayan_portal.mp4": "res/intro/bayan_portal.mp4 (when intro-config.js names it; master: assets/intro/bayan_portal_master_1080p.mp4)"
     },
     "stage_2_planned": "move the generic player core (audio, pointers, guide, navigation, footer) into a shared file so each lesson keeps only its data and special screens"
   },

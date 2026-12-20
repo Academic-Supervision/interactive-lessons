@@ -1,15 +1,25 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>انترو بوابة المعرفة — مدارس أجيال المواهب</title>
+  <link rel="icon" href="data:," />
+  <title>Ajyal Al-Mawaheb Schools • Interactive Portal Intro</title>
   <style>
     :root {
       --navy: #0f1848;
       --gold: #f2dc00;
+      --amber: #e68a1e;
+      --crimson: #c81e3d;
       --emerald: #03a07d;
+      --cream: #fff9ee;
       --ink: #14224b;
+    }
+    @font-face {
+      font-family: "Lexend";
+      src: url("../fonts/lexend-latin-wght.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -18,11 +28,12 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+      font-family: "Lexend", "Segoe UI", "Tajawal", Tahoma, sans-serif;
       background: #060b1c;
       color: var(--ink);
     }
 
+    /* Screen 0: Clean Audio-Unlock Entry Gate */
     #s0 {
       position: fixed;
       inset: 0;
@@ -32,64 +43,90 @@
       justify-content: center;
       text-align: center;
       padding: 24px;
-      background:
-        radial-gradient(circle at 50% 24%, rgba(255, 224, 130, 0.42), transparent 55%),
-        linear-gradient(160deg, #fffaf0 0%, #eaf1fc 100%);
-      transition: opacity 0.48s ease, transform 0.48s ease;
+      background: radial-gradient(circle at 50% 18%, #ffffff 0%, #eef3fb 62%, #e6edf8 100%);
+      transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1), transform 280ms cubic-bezier(0.23, 1, 0.32, 1);
       z-index: 30;
     }
-    #s0.off { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    #s0.off { opacity: 0; pointer-events: none; transition: opacity 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+    button:focus-visible { outline: 2.5px solid #2563eb; outline-offset: 2px; }
 
+    /* v2 title card: subject · unit · lesson + Start — no logo, no school name */
     .gate-card {
-      background: rgba(255, 255, 255, 0.94);
-      border: 2px solid #d7e2f3;
-      border-radius: 26px;
-      padding: clamp(22px, 3.5vw, 42px) clamp(24px, 4.5vw, 56px);
-      max-width: min(92vw, 660px);
-      box-shadow: 0 22px 54px rgba(15, 24, 72, 0.14);
+      background: #ffffff;
+      border: 1px solid #dfe6f3;
+      border-radius: 28px;
+      padding: clamp(34px, 5vh, 56px) clamp(40px, 6vw, 84px) clamp(30px, 4.5vh, 48px);
+      width: min(90vw, 760px);
+      box-shadow: 0 1px 2px rgba(15, 24, 72, 0.06), 0 24px 60px rgba(15, 24, 72, 0.12);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      text-align: center;
+      transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1), transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .gate-logo {
-      height: clamp(60px, 8vh, 88px);
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 6px 14px rgba(15, 24, 72, 0.14));
+    .gate-card.leaving { opacity: 0; transform: translateY(-6px) scale(0.985); }
+    .gate-subject {
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #5b6b8c;
     }
-    .gate-school { font-size: clamp(0.96rem, 1.3vw, 1.15rem); font-weight: 800; color: var(--navy); }
-    .gate-pill {
+    .gate-unit {
+      margin-top: 10px;
+      font-size: clamp(1.15rem, 1.9vw, 1.5rem);
+      font-weight: 600;
+      color: #22315e;
+    }
+    .gate-rule {
+      width: 112px;
+      height: 6px;
+      margin: 22px 0 20px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #0a1544 0 25%, #eb3c0b 25% 50%, #039a79 50% 75%, #f1e102 75% 100%);
+    }
+    .gate-kind {
       display: inline-block;
-      padding: 5px 15px;
+      padding: 5px 16px;
       border-radius: 999px;
-      background: #eaf1ff;
-      color: #1644ad;
-      font-weight: 800;
-      font-size: clamp(0.78rem, 1vw, 0.94rem);
+      background: #eef3ff;
+      color: #1d4fc4;
+      font-weight: 700;
+      font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+      letter-spacing: 0.04em;
     }
-    .gate-title { margin: 2px 0; font-size: clamp(1.5rem, 2.7vw, 2.4rem); font-weight: 900; color: var(--navy); line-height: 1.2; }
-    .gate-hint { margin: 0 0 6px; font-size: clamp(0.9rem, 1.15vw, 1.05rem); font-weight: 700; color: #536483; }
-
+    .gate-title {
+      margin: 12px 0 30px;
+      font-size: clamp(2.3rem, 4.6vw, 3.9rem);
+      font-weight: 800;
+      color: #0a1544;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+    }
     .big-cta {
       border: none;
       border-radius: 999px;
-      padding: 13px 38px;
-      font: 900 clamp(1.05rem, 1.5vw, 1.32rem) inherit;
-      background: linear-gradient(180deg, #fff078 0%, var(--gold) 100%);
-      color: #181408;
-      box-shadow: 0 6px 0 #b59e00, 0 12px 26px rgba(15, 24, 72, 0.2);
+      min-width: 220px;
+      min-height: 64px;
+      padding: 14px 44px;
+      font: 700 clamp(1.25rem, 1.8vw, 1.5rem) "Lexend", "Segoe UI", sans-serif;
+      background: #0a1544;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(10, 21, 68, 0.24);
       cursor: pointer;
-      animation: breath 2.1s ease-in-out infinite;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1), background 160ms ease;
     }
-    .big-cta:hover { transform: translateY(-2px); }
-    .big-cta:active { transform: translateY(3px); box-shadow: 0 3px 0 #b59e00; }
-    @keyframes breath {
-      50% { box-shadow: 0 6px 0 #b59e00, 0 0 0 9px rgba(242, 220, 0, 0.18), 0 12px 28px rgba(15, 24, 72, 0.22); }
+    .big-cta svg { width: 20px; height: 20px; }
+    @media (hover: hover) and (pointer: fine) {
+      .big-cta:hover { background: #142266; box-shadow: 0 14px 30px rgba(10, 21, 68, 0.3); }
     }
+    .big-cta:active { transform: scale(0.97); }
 
     .skip-link {
-      margin-top: 6px;
+      margin-top: 14px;
       border: 1.5px solid #cbd7eb;
       background: #f6f9ff;
       color: #465a7a;
@@ -98,22 +135,32 @@
       font: 700 0.84rem inherit;
       cursor: pointer;
     }
+    .skip-link:hover { background: #e8effc; color: var(--navy); }
 
+    /* Stage 1: Fullscreen Portal Reveal Video */
     #videoStage {
       position: fixed;
       inset: 0;
+      opacity: 0;
+      transition: opacity 420ms cubic-bezier(0.23, 1, 0.32, 1);
       background: #050914;
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 15;
     }
-    #portalVideo { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #videoStage.on { opacity: 1; }
+    #portalVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
     .hud-skip {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      bottom: 22px;
+      right: 22px;
       z-index: 40;
       border: 1.5px solid rgba(255, 255, 255, 0.42);
       background: rgba(11, 20, 48, 0.68);
@@ -123,7 +170,9 @@
       font: 800 0.86rem inherit;
       cursor: pointer;
       backdrop-filter: blur(6px);
+      transition: background 0.18s;
     }
+    .hud-skip:hover { background: rgba(11, 20, 48, 0.92); }
 
     .warp-badge {
       position: fixed;
@@ -146,6 +195,8 @@
     }
     .warp-badge.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Tunnel-end scene emerge — driven frame-by-frame from video.currentTime (no CSS transitions),
+       so the scene grows like a tunnel exit getting closer: tiny and distant first, then faster. */
     #portalPhotoStage {
       position: fixed;
       inset: 0;
@@ -153,32 +204,22 @@
       pointer-events: none;
       opacity: 0;
       overflow: hidden;
-      background: radial-gradient(circle at center, rgba(10, 17, 42, 0.25) 0%, rgba(7, 11, 28, 0.78) 100%);
-      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #portalPhotoStage.emerge { opacity: 1; }
-
     #portalPhotoWrap {
       position: absolute;
       inset: 0;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      transform: scale(0.22);
-      clip-path: circle(8% at 50% 50%);
-      will-change: transform, clip-path;
-      transition: transform 1.85s cubic-bezier(0.22, 1, 0.36, 1), clip-path 1.85s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #portalPhotoStage.emerge #portalPhotoWrap {
-      transform: scale(1);
-      clip-path: circle(85% at 50% 50%);
+      will-change: -webkit-mask-image, mask-image, filter;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .warp-badge, #worldReveal, #portalPhotoStage { transition: opacity 180ms ease; transform: none; }
-      #portalPhotoWrap { transform: none; clip-path: none; transition: opacity 180ms ease; }
+      .big-cta, .gate-card { transition: opacity 180ms ease; }
+      #s0, .warp-badge, #worldReveal, #portalPhotoStage { transition: opacity 180ms ease; transform: none; }
     }
 
+    /* Optional Standalone World Reveal (used when autoEnterAfterVideo is false) */
     #worldReveal {
       position: fixed;
       inset: 0;
@@ -203,51 +244,51 @@
       z-index: -1;
     }
     #worldReveal.in { opacity: 1; transform: scale(1); }
-    .world-title { color: #fff9e8; font-size: clamp(1.8rem, 4vw, 3.4rem); font-weight: 900; margin: 8px 0 18px; text-shadow: 0 4px 22px rgba(0, 0, 0, 0.65); }
+    .world-title {
+      color: #fff9e8;
+      font-size: clamp(1.8rem, 4vw, 3.4rem);
+      font-weight: 900;
+      margin: 8px 0 18px;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.65);
+    }
     .world-subj {
-      display: inline-flex; align-items: center; gap: 8px; padding: 5px 18px; border-radius: 999px;
-      background: rgba(3, 160, 125, 0.28); border: 1.5px solid rgba(52, 211, 153, 0.9);
-      color: #ecfdf5; font-weight: 800; font-size: clamp(0.88rem, 1.3vw, 1.1rem);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 18px;
+      border-radius: 999px;
+      background: rgba(3, 160, 125, 0.28);
+      border: 1.5px solid rgba(52, 211, 153, 0.9);
+      color: #ecfdf5;
+      font-weight: 800;
+      font-size: clamp(0.88rem, 1.3vw, 1.1rem);
     }
   </style>
 </head>
 <body>
 
-<script>
-  /* ===== عدّل هنا فقط / EDIT HERE ONLY ===== */
-  window.INTRO = {
-    lang: "ar",
-    school: "مدارس أجيال المواهب",
-    subject: "المادة – الصف",
-    title: "عنوان الدرس التفاعلي",
-    tapLabel: "👆 اضغط للبدء",
-    tapHint: "شغّل الصوت 🔊 ثم اضغط للبدء",
-    skipLabel: "تخطي الانترو ⏭",
-    warpLabel: "✨ دخول عالم الدرس...",
-    cta: "🚀 ابدأ رحلتي",
-    autoEnterAfterVideo: true,
-    videoSrc: "ajyal_portal.mp4",
-    worldImage: "img/world.jpg",
-    logoSrc: "img/tri.webp"
-  };
-</script>
+<!-- Per-lesson words, video and timings: intro-config.js next to this file (window.INTRO).
+     This page is shared: .agents/skills/lab-module-skill/assets/intro/intro.html, copied by scripts/sync_shared.py. -->
+<script src="intro-config.js"></script>
 
 <section id="s0">
-  <div class="gate-card">
-    <img id="gateLogo" class="gate-logo" src="img/tri.webp" alt="Logo" />
-    <div id="gateSchool" class="gate-school"></div>
-    <span id="gateSubj" class="gate-pill"></span>
+  <div class="gate-card" id="gateCard">
+    <div id="gateSubject" class="gate-subject"></div>
+    <div id="gateUnit" class="gate-unit"></div>
+    <div class="gate-rule" aria-hidden="true"></div>
+    <span id="gateKind" class="gate-kind"></span>
     <h1 id="gateTitle" class="gate-title"></h1>
-    <p id="gateHint" class="gate-hint"></p>
-    <button type="button" class="big-cta" id="tapBtn"></button>
-    <button type="button" class="skip-link" id="skipInitialBtn"></button>
+    <button type="button" class="big-cta" id="tapBtn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      <span id="tapLabel">Start</span>
+    </button>
   </div>
 </section>
 
 <div id="videoStage" hidden>
   <video id="portalVideo" playsinline preload="auto"></video>
 </div>
-<button type="button" class="hud-skip" id="skipVideoBtn" hidden></button>
+<button type="button" class="hud-skip" id="skipVideoBtn" hidden>Skip Intro ⏭</button>
 <div class="warp-badge" id="warpBadge"></div>
 <div id="portalPhotoStage" aria-hidden="true">
   <div id="portalPhotoWrap"></div>
@@ -256,7 +297,7 @@
 <section id="worldReveal" hidden>
   <span class="world-subj" id="worldSubj"></span>
   <h2 class="world-title" id="worldTitle"></h2>
-  <button type="button" class="big-cta" id="worldStartBtn"></button>
+  <button type="button" class="big-cta" id="worldStartBtn">🚀 Start My Journey</button>
 </section>
 
 <script>
@@ -268,28 +309,26 @@
     if (params.get("mode") === "standalone") C.autoEnterAfterVideo = false;
     if (params.get("mode") === "auto") C.autoEnterAfterVideo = true;
 
-    const isAr = C.lang === "ar";
-    document.documentElement.lang = isAr ? "ar" : "en";
-    document.documentElement.dir = isAr ? "rtl" : "ltr";
-
-    $("#gateLogo").src = C.logoSrc || "img/tri.webp";
-    $("#gateLogo").alt = C.school || "Logo";
-    $("#gateSchool").textContent = C.school || "";
-    $("#gateSubj").textContent = C.subject || "";
+    if (C.lang === "ar") {
+      document.documentElement.lang = "ar";
+      document.documentElement.dir = "rtl";
+    }
+    $("#gateSubject").textContent = C.subject || "";
+    $("#gateUnit").textContent = C.unit || "";
+    $("#gateKind").textContent = C.kind || "";
     $("#gateTitle").textContent = C.title || "";
-    $("#gateHint").textContent = C.tapHint || "";
-    $("#tapBtn").textContent = C.tapLabel || "Tap to Start";
-    $("#skipInitialBtn").textContent = C.skipLabel || "Skip Intro";
+    $("#tapLabel").textContent = C.tapLabel || "Start";
+    document.title = [C.subject, C.title].filter(Boolean).join(" · ");
     $("#skipVideoBtn").textContent = C.skipLabel || "Skip Intro";
     $("#warpBadge").textContent = C.warpLabel || "Entering Lesson...";
     $("#worldSubj").textContent = C.subject || "";
     $("#worldTitle").textContent = C.title || "";
-    $("#worldStartBtn").textContent = C.cta || "Start";
-    $("#worldReveal").style.backgroundImage = `url("${C.worldImage || "img/world.jpg"}")`;
-    $("#portalPhotoWrap").style.backgroundImage = `url("${C.worldImage || "img/world.jpg"}")`;
+    $("#worldStartBtn").textContent = C.cta || "Start Adventure";
+    $("#worldReveal").style.backgroundImage = `url("${C.worldImage || ""}")`;
+    $("#portalPhotoWrap").style.backgroundImage = (C.worldImage ? `url("${C.worldImage}")` : "none");
 
     const video = $("#portalVideo");
-    video.src = C.videoSrc || "ajyal_portal.mp4";
+    video.src = C.videoSrc || "bayan_portal.mp4";
 
     let finished = false;
     let enteredPortal = false;
@@ -316,7 +355,9 @@
       finished = true;
       try { video.pause(); } catch (e) {}
       notifyParent("start");
-      if (!inParent) showStandaloneWorld();
+      if (!inParent) {
+        showStandaloneWorld();
+      }
     }
 
     function showStandaloneWorld() {
@@ -332,8 +373,30 @@
 
     function finishPortalTransition() {
       if (finished) return;
-      if (C.autoEnterAfterVideo) completeIntro();
-      else showStandaloneWorld();
+      if (C.autoEnterAfterVideo) {
+        completeIntro();
+      } else {
+        showStandaloneWorld();
+      }
+    }
+
+    // Start: the card settles out first, then the page goes full screen behind a calm plain background,
+    // then the portal plays. Full screen is requested from the parent page (same origin) inside this gesture.
+    function requestParentFullscreen() {
+      try {
+        if (inParent && typeof window.parent.__ajyalEnterFullscreen === "function") window.parent.__ajyalEnterFullscreen();
+      } catch (e) {}
+    }
+
+    function beginFromCard() {
+      if (enteredPortal) return;
+      unlockParentAudio();
+      const card = $("#gateCard");
+      card.classList.add("leaving");
+      setTimeout(() => {
+        requestParentFullscreen();
+        setTimeout(startPortal, 260);
+      }, 200);
     }
 
     function startPortal() {
@@ -341,35 +404,130 @@
       unlockParentAudio();
       enteredPortal = true;
       finished = false;
+      resetEmerge();
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) { const c = new AC(); if (c.state === "suspended") c.resume(); }
       } catch (e) {}
+
       $("#s0").classList.add("off");
       $("#videoStage").hidden = false;
+      requestAnimationFrame(() => $("#videoStage").classList.add("on"));
       $("#skipVideoBtn").hidden = false;
-      $("#portalPhotoStage").classList.remove("emerge");
       $("#warpBadge").hidden = false;
       $("#warpBadge").classList.remove("show");
       try { video.currentTime = 0; } catch (e) {}
+
       const p = video.play();
-      if (p && typeof p.catch === "function") p.catch(finishPortalTransition);
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          // Fallback silently into lesson if browser blocks unmuted video playback
+          finishPortalTransition();
+        });
+      }
     }
 
+    // Scene emerge, synced to the video every frame.
+    // The lesson's first picture is revealed IN PLACE: it sits at exactly the size and position it has on the
+    // lesson's first screen (the parent page marks it with data-intro-target), and only the round opening at the
+    // end of the tunnel widens around it. Nothing scales, so there is no jump when the lesson takes over.
+    // Without a target (standalone, or a resumed lesson) the picture fills the screen instead.
+    const stageEl = $("#portalPhotoStage");
+    const wrapEl = $("#portalPhotoWrap");
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let rafId = null;
+    function parentTarget() {
+      if (!inParent) return null;
+      try {
+        const img = window.parent.document.querySelector("[data-intro-target]");
+        if (!img) return null;
+        const r = img.getBoundingClientRect();
+        if (r.width < 40 || r.height < 40) return null;
+        const frame = img.parentElement;
+        const cs = window.parent.getComputedStyle(frame);
+        const radius = Math.max(0, parseFloat(cs.borderTopLeftRadius) - parseFloat(cs.borderTopWidth || "0"));
+        return { x: r.left, y: r.top, w: r.width, h: r.height, radius, src: img.currentSrc || img.src };
+      } catch (e) { return null; }
+    }
+    // The video is shown with object-fit: cover; map the tunnel end from video pixels to the screen.
+    function tunnelEndOnScreen() {
+      const W = window.innerWidth, H = window.innerHeight;
+      const vw = video.videoWidth || 1024, vh = video.videoHeight || 576;
+      const k = Math.max(W / vw, H / vh);
+      const te = C.tunnelEnd || { x: 0.5, y: 0.5 };
+      return { x: (W - vw * k) / 2 + te.x * vw * k, y: (H - vh * k) / 2 + te.y * vh * k };
+    }
+    function setMask(el, value) {
+      el.style.webkitMaskImage = value;
+      el.style.maskImage = value;
+    }
+    function resetEmerge() {
+      stageEl.style.opacity = "0";
+      wrapEl.style.transform = "";
+      wrapEl.style.clipPath = "";
+      wrapEl.style.filter = "";
+      setMask(wrapEl, "");
+    }
+    const lerp = (a, b, t) => a + (b - a) * t;
+    function drawEmerge() {
+      rafId = null;
+      if (finished) return;
+      const t = video.currentTime || 0;
+      const a = C.emergeStart, b = C.emergeFull;
+      const p = Math.min(1, Math.max(0, (t - a) / (b - a)));
+      const tg = parentTarget();
+      if (tg) {
+        // In-place reveal through the tunnel opening.
+        Object.assign(wrapEl.style, {
+          inset: "auto", left: tg.x + "px", top: tg.y + "px", width: tg.w + "px", height: tg.h + "px",
+          borderRadius: tg.radius + "px", backgroundImage: `url("${tg.src}")`
+        });
+        if (reduce) {
+          stageEl.style.opacity = String(Math.min(1, Math.max(0, (t - (b - 0.8)) / 0.8)));
+          setMask(wrapEl, "none");
+        } else {
+          const end = tunnelEndOnScreen();
+          const c = { x: tg.x + tg.w / 2, y: tg.y + tg.h / 2 };
+          // the opening drifts from the tunnel end to the picture's centre as we come closer
+          const drift = Math.pow(p, 1.6);
+          const cx = lerp(end.x, c.x, drift) - tg.x;
+          const cy = lerp(end.y, c.y, drift) - tg.y;
+          const feather = 18 + 46 * p;
+          const far = Math.max(
+            Math.hypot(cx, cy), Math.hypot(tg.w - cx, cy), Math.hypot(cx, tg.h - cy), Math.hypot(tg.w - cx, tg.h - cy)
+          ) + feather + 2;
+          // the apparent size of an opening grows ~1/distance: slow far away, fast near the exit
+          const radius = lerp(5, far, Math.pow(p, 2.2));
+          setMask(wrapEl, `radial-gradient(circle at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, #000 ${Math.max(0, radius - feather).toFixed(1)}px, transparent ${radius.toFixed(1)}px)`);
+          stageEl.style.opacity = String(Math.min(1, p * 5));
+          wrapEl.style.filter = "brightness(" + (1.32 - 0.32 * Math.pow(p, 0.8)).toFixed(3) + ") blur(" + (1.6 * Math.max(0, 1 - p * 1.6)).toFixed(2) + "px)";
+        }
+      } else if (reduce) {
+        stageEl.style.opacity = String(Math.min(1, Math.max(0, (t - (b - 0.8)) / 0.8)));
+      } else {
+        // Fallback: the picture fills the screen through a widening round opening (no scaling).
+        Object.assign(wrapEl.style, { inset: "0", left: "", top: "", width: "", height: "", borderRadius: "0" });
+        const end = tunnelEndOnScreen();
+        const W = window.innerWidth, H = window.innerHeight;
+        const far = Math.max(Math.hypot(end.x, end.y), Math.hypot(W - end.x, H - end.y), Math.hypot(W - end.x, end.y), Math.hypot(end.x, H - end.y)) + 60;
+        const radius = lerp(5, far, Math.pow(p, 2.2));
+        setMask(wrapEl, `radial-gradient(circle at ${end.x.toFixed(1)}px ${end.y.toFixed(1)}px, #000 ${Math.max(0, radius - 50).toFixed(1)}px, transparent ${radius.toFixed(1)}px)`);
+        stageEl.style.opacity = String(Math.min(1, p * 5));
+      }
+      if (t >= C.finishAt) { finishPortalTransition(); return; }
+      rafId = requestAnimationFrame(drawEmerge);
+    }
+    video.addEventListener("play", () => { if (!rafId) rafId = requestAnimationFrame(drawEmerge); });
     video.addEventListener("timeupdate", () => {
       const t = video.currentTime || 0;
-      if (t >= 6.8 && t < 7.25) $("#warpBadge").classList.add("show");
-      if (t >= 7.15) {
-        $("#portalPhotoStage").classList.add("emerge");
-        $("#warpBadge").classList.remove("show");
-      }
-      if (t >= 9.05 && !finished) finishPortalTransition();
+      if (t >= C.emergeStart - 1.2 && t < C.emergeStart) $("#warpBadge").classList.add("show");
+      if (t >= C.emergeStart) $("#warpBadge").classList.remove("show");
+      if (!rafId && !finished) rafId = requestAnimationFrame(drawEmerge);
     });
     video.addEventListener("ended", finishPortalTransition);
     video.addEventListener("error", finishPortalTransition);
 
-    $("#tapBtn").onclick = startPortal;
-    $("#skipInitialBtn").onclick = completeIntro;
+    $("#tapBtn").onclick = beginFromCard;
     $("#skipVideoBtn").onclick = completeIntro;
     $("#worldStartBtn").onclick = () => notifyParent("start");
 
@@ -381,7 +539,7 @@
         $("#worldReveal").classList.remove("in");
         $("#s0").hidden = false;
         $("#s0").classList.remove("off");
-        $("#portalPhotoStage").classList.remove("emerge");
+        $("#gateCard").classList.remove("leaving");
         startPortal();
       }
     });

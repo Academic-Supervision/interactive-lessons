@@ -267,35 +267,17 @@
 </head>
 <body>
 
-<script>
-  /* ===== EDIT HERE FOR OTHER LESSONS ===== */
-  window.INTRO = {
-    lang: "en",
-    subject: "English Language — Secondary 1",
-    unit: "Unit 1 · Egypt's Heritage",
-    kind: "Reading & Vocabulary",
-    title: "Taking Pride in Our Beloved Egypt",
-    tapLabel: "Start",
-    skipLabel: "Skip Intro ⏭",
-    warpLabel: "✨ Entering Egypt's Heritage World...",
-    cta: "🚀 Start My Journey",
-    autoEnterAfterVideo: true,
-    videoSrc: "bayan_portal.mp4",
-    worldImage: "../img/img_gem_pyramids.jpg",
-    emergeStart: 8.15,
-    emergeFull: 9.40,
-    finishAt: 9.55,
-    tunnelEnd: { x: 0.5, y: 0.50 }
-  };
-</script>
+<!-- Per-lesson words, video and timings: intro-config.js next to this file (window.INTRO).
+     This page is shared: .agents/skills/lab-module-skill/assets/intro/intro.html, copied by scripts/sync_shared.py. -->
+<script src="intro-config.js"></script>
 
 <section id="s0">
   <div class="gate-card" id="gateCard">
-    <div id="gateSubject" class="gate-subject">English Language — Secondary 1</div>
-    <div id="gateUnit" class="gate-unit">Unit 1 · Egypt's Heritage</div>
+    <div id="gateSubject" class="gate-subject"></div>
+    <div id="gateUnit" class="gate-unit"></div>
     <div class="gate-rule" aria-hidden="true"></div>
-    <span id="gateKind" class="gate-kind">Reading &amp; Vocabulary</span>
-    <h1 id="gateTitle" class="gate-title">Taking Pride in Our Beloved Egypt</h1>
+    <span id="gateKind" class="gate-kind"></span>
+    <h1 id="gateTitle" class="gate-title"></h1>
     <button type="button" class="big-cta" id="tapBtn">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
       <span id="tapLabel">Start</span>
@@ -307,7 +289,7 @@
   <video id="portalVideo" playsinline preload="auto"></video>
 </div>
 <button type="button" class="hud-skip" id="skipVideoBtn" hidden>Skip Intro ⏭</button>
-<div class="warp-badge" id="warpBadge">✨ Entering Egypt's Heritage World...</div>
+<div class="warp-badge" id="warpBadge"></div>
 <div id="portalPhotoStage" aria-hidden="true">
   <div id="portalPhotoWrap"></div>
 </div>
@@ -343,7 +325,7 @@
     $("#worldTitle").textContent = C.title || "";
     $("#worldStartBtn").textContent = C.cta || "Start Adventure";
     $("#worldReveal").style.backgroundImage = `url("${C.worldImage || ""}")`;
-    $("#portalPhotoWrap").style.backgroundImage = `url("${C.worldImage || "../img/img_gem_pyramids.jpg"}")`;
+    $("#portalPhotoWrap").style.backgroundImage = (C.worldImage ? `url("${C.worldImage}")` : "none");
 
     const video = $("#portalVideo");
     video.src = C.videoSrc || "bayan_portal.mp4";

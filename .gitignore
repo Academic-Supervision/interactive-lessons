@@ -24,6 +24,7 @@ Thumbs.db
 # Built SCORM packages live in dist/ (never inside a lesson folder)
 subjects/*/lessons/*/*.zip
 subjects/*/lessons/*.zip
+subjects/*/*.zip
 
 # Stray lesson copies at the repository root (a lesson lives only in subjects/<subject>/lessons/<id>/)
 /res/

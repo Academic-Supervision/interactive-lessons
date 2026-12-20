@@ -31,7 +31,6 @@ interactive live copy/
 ├── ARCHITECTURE.md                 # Shell, SCORM, and sync architecture
 ├── STATE.json                      # Live component & standard versions (v2.12.0)
 ├── CHANGELOG.md / ROADMAP.md
-├── bayan_video_final_master_1080p.mp4  # DEFAULT portal intro video (Bayan)
 ├── .agents/
 │   ├── skills/lab-module-skill/    # Packaging, SCORM 1.2, audio & verification scripts
 │   ├── rules/                      # 6 global agent rules
@@ -87,7 +86,7 @@ Read every page of the attached textbook file carefully. Output a clean, structu
 ### Gate 1 Required Output Sections
 
 1. **Lesson Intake & Scope**
-   - Subject (`english` or `arabic`), Grade, CEFR level, Textbook title, Unit/Lesson, Student Book (SB) page numbers, Workbook (WB) page numbers (excluded from copying), target `lesson-id` (kebab-case, e.g. `mg3-u5-l1-listen-discuss`), and confirmation of **Bayan Portal Intro** (`bayan_video_final_master_1080p.mp4`).
+   - Subject (`english` or `arabic`), Grade, CEFR level, Textbook title, Unit/Lesson, Student Book (SB) page numbers, Workbook (WB) page numbers (excluded from copying), target `lesson-id` (kebab-case, e.g. `mg3-u5-l1-listen-discuss`), and confirmation of **Bayan Portal Intro** (`assets/intro/bayan_portal.mp4`).
    - If the lesson exceeds **20 screens**, propose splitting into **2 focused missions** (Mission 1 & Mission 2) and state which mission will be built first.
 
 2. **Measurable *Can-Do* Objectives (`O1..On` + `A1`)**
@@ -129,7 +128,7 @@ Read every page of the attached textbook file carefully. Output a clean, structu
 Every lesson built in Gate 2 MUST comply with **all** rules below without exception.
 
 ### 3.1 Bayan Portal Intro (Default — Do Not Use Ajyal Portal Unless Requested)
-- Source file: `bayan_video_final_master_1080p.mp4` at the repository root.
+- Source file: `.agents/skills/lab-module-skill/assets/intro/bayan_portal_master_1080p.mp4`; the trimmed 720p clip the lessons play is `assets/intro/bayan_portal.mp4` (copied by `sync_shared.py` when `res/intro/intro-config.js` names it).
 - Trim and encode to **720p**, audio normalized to **`-16 LUFS`**, trimmed at **`9.60s`** (right at the golden flare, *before* the fake AI tablet appears).
 - Required portal timing parameters:
   - `emergeStart: 8.15`
