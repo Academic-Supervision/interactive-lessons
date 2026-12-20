@@ -19,7 +19,7 @@ META = ('.stage-badge,.guide-pill-btn,.mcq-live-pill,.qm-tab,.video-tab-btn,.min
         # controls and tags of shared components and older lessons (tabs, toggles, pins, step dots, kickers)
         '.ar-tab,.ar-ctrl-btn,.ar-pb-badge,.ar-stage-pill,.ar-tip,.ar-next-btn,.sb3-top-btn,.sb3-orbit-hint,.sb3-mlbl,.sb3-reset-btn,.sb3-run-btn,'
         '.sb3-slot-step,.sb3-slot-val,.sb3-pin,.mpf-s-back-link,.mpf-s-replay-btn,.seq-dot,.m-block,.norway-badge,.blueprint-kicker')
-LABEL = ('.cue-pill,.task-line,.hots-step-title,.fac-col-title,.tun-col-label,.tun-round,.fslot-ph,.sz-head,.ss-empty,.qm-caption,.build-placeholder,.le-build-placeholder,.le-type-scaffold,'
+LABEL = ('.cue-pill,.task-line,.hots-step-title,.fac-col-title,.tun-col-label,.tun-round,.fslot-ph,.sz-head,.ss-empty,.qm-caption,.build-placeholder,.le-build-placeholder,.le-type-scaffold,.le-concept-note,'
          '.feedback-box,.qa-tray-placeholder,.cc-note,.fac-board-title,.tile-slot-pill,.tile-placeholder,.sp-check-q,.finale-message,.create-cards .opt-btn,'
          '.type-base-arrow,.bucket-box span,.q-clue-label,.screen-title,.cc-question,.ss-caption,.formula-pick-btn,.sp-hint,.ss-tag,'
          '.mast-intro,.label-sm,.fac-done,.cc-wrap h2,.sp-label,.mission-card,.finale-wrap,.recap-list,.wb-invite,.fslot-block,.mission-recap,.context-banner,.mastery-gate-card,.recheck-topic,.rs-title,.rs-detail,'

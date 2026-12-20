@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 5 — the concept check in the engine
+- **Why:** `concept` (a model sentence and one concept-check question, PEDAGOGY B: meaning before form) is a core type in the contract that only the grammar lesson's own code could draw; a new lesson had no shared way to ask a concept-check question about a sentence.
+- **LessonEngine 1.4.0, `concept`:** the sentence in its parts, each coloured by its role (`subject`, `verb`, `object`, `rest`, and the grammar lesson's `obj`, `be`, `v3`, `agent`); a `blank` part is a gap the right card fills; an optional listen button; the question on cards with icons when named. Practice: a hint under the wrong card, the right card glows after the second miss and shows with its feedback after the last try; in the final check one silent try. Words in both languages; `le-*` classes from the type tokens.
+- **`type_audit.py`:** a concept card's note is a label (18 px floor).
+- **Checked:** an English and an Arabic trial lesson, a plain concept question and a gap sentence each, wrong then right, 0 console errors; `lesson_check --browser` on both.
+- **Still not in the engine:** `speak`, `interactive_video`, `game_embed` (ARCHITECTURE §4.20). Docs: `ARCHITECTURE.md` §4.20–§4.21, `tool.json`, `TOOLS.md`; STATE.json 2.25.0.
+
 ## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 4 — the production item in the engine (contract 1.4)
 - **Why:** the contract has had a core type `check` (build, choose or type the full sentence), but the engine had no renderer for it: only the grammar lesson's own code drew it, with passive-voice hints written into the code. A new lesson had no shared way to make the learner produce language (PEDAGOGY B1).
 - **LessonEngine 1.3.0, `check`:** kind `build` (tap tiles in order; trap tiles name a misconception) or `type` (the missing word in the sentence, with an optional base word). Everything comes from the data: a hint per misconception, a scaffold after the second miss (the next right tile glows; the first letter of the answer), the model sentence after the last practice try; in the final check one try, no hint, the answer only saved. A typed answer is compared without case, end punctuation, extra spaces or Arabic diacritics. Its words come from `WORDS` in both languages; its sizes from `le-*` classes (tiles at the learner-text size, 48 px targets). The mastery gate counts it like an `mcq`.
