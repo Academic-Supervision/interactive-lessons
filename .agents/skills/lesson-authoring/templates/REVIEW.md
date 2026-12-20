@@ -2,8 +2,8 @@
 
 > Stage 5 of the `lesson-authoring` skill. Written by a reviewer who did not build the lesson (a different model,
 > or a fresh session). Every score has quoted evidence: the screen id and the words on it. A score without
-> evidence counts as not met. The rubric's level descriptions arrive in system plan stage 3; until then, score
-> each item against the `PEDAGOGY.md` rules that `references/guards.md` gives the guard `rubric:<item>`.
+> evidence counts as 1. Score with `.agents/skills/lesson-authoring/references/rubric.md` (levels, floor, caps),
+> following `references/review-method.md`; `references/examples.md` shows each item done well and badly.
 
 | | |
 |---|---|
@@ -22,18 +22,18 @@
 
 ## 2. Rubric
 
-| Item | Score (1–4) | Floor | Evidence (screen id — "words on it") | Fix needed |
-|---|---|---|---|---|
-| R1 Alignment: objectives, items and final check | | 3 | | |
-| R2 Discovery logic (ladders) | | 3 | | |
-| R3 Feedback and hints | | 3 | | |
-| R4 Distractors (real misconceptions) | | 3 | | |
-| R5 Fidelity to the book; Workbook isolation | | 3 | | |
-| R6 Language level | | 3 | | |
-| R7 Screen clarity and load | | 3 | | |
-| R8 Variety and fit of tools | | 3 | | |
-| R9 Accessibility | | 3 | | |
-| R10 Cultural fit | | 3 | | |
+| Item | Score (1–4) | Floor | Cap from a check (if any) | Evidence (screen id — "words on it") | Fix needed |
+|---|---|---|---|---|---|
+| R1 Alignment: objectives, items and final check | | 3 | | | |
+| R2 Discovery logic (ladders) | | 3 | | | |
+| R3 Feedback and hints | | 3 | | | |
+| R4 Distractors (real misconceptions) | | 3 | | | |
+| R5 Fidelity to the book; Workbook isolation | | 3 | | | |
+| R6 Language level | | 3 | | | |
+| R7 Screen clarity and load | | 3 | | | |
+| R8 Variety and fit of tools | | 3 | | | |
+| R9 Accessibility | | 3 | | | |
+| R10 Cultural fit | | 3 | | | |
 
 ## 3. Verdict
 

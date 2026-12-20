@@ -108,9 +108,9 @@ End the message with one line asking for «نفّذ» / *Approve*, or for change
 2. Look at screenshots of the key screens yourself: portal, lead-in, a vocabulary card, a discovery
    ladder, the core skill, the mastery check and the finale.
 3. Fill `REVIEW.md` (the tool wrote it from [`templates/REVIEW.md`](../templates/REVIEW.md)): the check results, then each rubric item with a score and quoted evidence (screen
-   id and the words on it). The review is done by a different model, or by a fresh session that did not
-   build the lesson. (The rubric itself arrives in stage 3 of the plan; until then, review against the
-   rule ids in `references/guards.md` whose guard is *rubric*.)
+   id and the words on it), scored with [`rubric.md`](./rubric.md) by the steps in
+   [`review-method.md`](./review-method.md). The review is done by a different model, or by a fresh session
+   that did not build the lesson. Read [`failure-log.md`](./failure-log.md) first.
 
 **Gate:** every rubric item at its floor; otherwise back to stage 3 (at most three rounds, `SKILL.md` §6).
 

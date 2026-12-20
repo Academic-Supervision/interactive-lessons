@@ -19,7 +19,7 @@
 
 | Topic | Decision | Where |
 |---|---|---|
-| People in pictures | Women appear only in modest dress with the hair covered (hijab); otherwise use scenes without women. `team_engineers.jpg` (grammar values screen) is replaced. | PEDAGOGY Global Guardrails (cultural screening) |
+| People in pictures | Women appear only in modest dress with the hair covered (hijab); otherwise use scenes without women. `team_engineers.jpg` (grammar values screen) is **still the old picture** (checked 2026-12-20, calibration round 1): replace it when the lesson moves. | PEDAGOGY Global Guardrails (cultural screening) |
 | Devices | Every lesson works on computers (Chrome, Edge), iPad (Safari) and Android tablets (Chrome). Checked automatically on the Chromium and WebKit engines at desktop and tablet sizes on every change, then tried once on a real device of each kind before approval. | ARCHITECTURE §4.16 |
 | Internet | Allowed. YouTube and the on-demand speech model download may stay; heavy parts load only when their screen needs them. | ARCHITECTURE §4.16 |
 | Noro praise | After a right answer Noro shows a varied gesture (star, like, thumbs up, applause, high five), never the same one twice in a row. No counters, totals or collected stars on screen; the end-of-lesson celebration stays for mastery only. | PEDAGOGY A6–A7 |
@@ -99,7 +99,7 @@ The plan doc *خطة العمل: صندوق أدوات الدروس التفاع
 - [ ] Stage 1 — the `lesson-authoring` skill (behaviour, the six stages, guards), `AGENTS.md` as the one entry point, `agent_start.md` folded into the skill, `PEDAGOGY.md` rule ids, `scripts/doc_check.py`.
 - [x] Stage 2 — `PLAN.md` and `REVIEW.md` templates, the new-lesson tool (`scripts/new_lesson.py`), the contract widened to 1.2 (C10–C13: misconception on every wrong option, hints in practice only, every objective measured); the engine's look is a shared file (`lesson-engine.css`) (2026-12-20, Claude).
   - Found by the trial lesson, for stage 4: the engine writes some English words and a few sizes inline (finale, mastery gate), so an Arabic lesson's core screens still show English; options without an icon get a gear.
-- [ ] Stage 3 — the rubric (R1–R10 with level descriptions), independent review, model and anti-model screens, the failure log; calibration on the current lessons.
+- [x] Stage 3 — rubric R1–R10 with levels, floor and caps (`references/rubric.md`), the independent review method, model and anti-model examples, the failure log, and calibration round 1 on `ew5-u3-grammar`: 10 of 10 items within one point (2026-12-20, Claude).
 - [ ] Stage 4 — toolbox: a contract per tool and a generated index, imported skills sorted, missing small tools, the skill kits joined, missing checks (contrast, keyboard, 44 px targets, tokens, fidelity).
 - [ ] Stage 5 — move the writing lesson, then EG10, through the new gates.
 - [ ] Stage 6 — one request, three models: compare checks and rubric scores; fix gaps in the system.
