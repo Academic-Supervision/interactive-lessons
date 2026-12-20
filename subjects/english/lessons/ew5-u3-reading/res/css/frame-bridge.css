@@ -203,7 +203,7 @@ body { background: var(--lf-backdrop); }
 .lf-stage .s3-chip-row { gap: 6px; margin-bottom: 4px; }
 .lf-stage .s3-chip { padding: 4px 10px; }
 .lf-stage .s3-word-btn, .lf-stage .s3-clue-btn { padding-block: 4px; }
-.lf-stage .screen-card[data-screen-type="mastery_recheck"] .screen-body > div[style*="max-width"] { max-width: none !important; }
+.lf-stage .screen-card[data-screen-type="mastery_recheck"] .screen-body > .le-recheck { max-width: none !important; }
 .lf-stage .sb3-viewport { height: 250px; }
 .lf-stage .blueprint-fact-figure { height: 84px; }
 .lf-stage .blueprint-preview-chips span { padding-block: 2px; }
