@@ -1,12 +1,24 @@
 /**
- * AjyalTelemetry SDK — Objective-First Learning Telemetry & Mastery Engine
- * Works standalone (localStorage + Live Inspector UI) and inside int-elearning.com
- * via same-origin window.parent.postMessage + optional WP REST endpoint.
+ * AjyalTelemetry SDK v3.0.0 — Objective-First Learning Telemetry & Teacher Mastery Report Engine
+ * Works standalone (localStorage + Teacher Report Drawer) and inside LMS / SCORM 1.2 hosts
+ * via window.parent.postMessage, without showing live numbers in the student lesson (PEDAGOGY.md A6).
+ *
+ * ONE SHARED SOURCE (2026-12-20): .agents/skills/lab-module-skill/assets/telemetry/telemetry.js, copied into
+ * each lesson by scripts/sync_shared.py. Never edit a lesson's copy. It joins the four lesson copies that had
+ * drifted apart: the grammar/EG10 line (v2.4 item scores for the save point, motivation) and the reading/writing
+ * line (initial prediction, challenge unlocks).
+ *
+ * Per-lesson settings sit on the script tag, so the file itself stays identical in every lesson:
+ *   <script src="js/telemetry.js" data-storage-key="ajyal_telemetry_EW5_U3_GRAM_P43_v2"
+ *           data-demo-student="demo_stu_g5_01" data-mastery-stage="stage_7_mastery"></script>
+ * Without them: the key is built from LESSON_DATA.meta.id, the demo id is "demo_student", the stage "stage_mastery".
  */
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'ajyal_telemetry_EG10_U1_L1_READ_v1';
+  const SCRIPT = document.currentScript;
+  const CONFIG = (SCRIPT && SCRIPT.dataset) || {};
+  let STORAGE_KEY = CONFIG.storageKey || '';
 
   function uuid() {
     if (global.crypto && typeof global.crypto.randomUUID === 'function') {
@@ -18,6 +30,7 @@
   class AjyalTelemetry {
     constructor(lessonMeta, objectives) {
       this.lessonId = lessonMeta.id;
+      if (!STORAGE_KEY) STORAGE_KEY = 'ajyal_telemetry_' + String(lessonMeta.id || 'lesson').replace(/[^A-Za-z0-9]+/g, '_');
       this.lessonMeta = lessonMeta;
       this.objectives = objectives;
       this.sessionId = 'sess_' + Date.now().toString(36);
@@ -26,6 +39,7 @@
       this.affectiveChoice = null;
       this.adaptiveTriggers = [];
       this.motivation = { stars: 0, likes: 0, streak: 0, best_streak: 0 };
+      this.initialPrediction = null;
       this.finalMasteryReport = null;
       this.listeners = [];
       this.loadFromStorage();
@@ -41,7 +55,7 @@
       } catch (e) {
         // Cross-origin guard
       }
-      return 'demo_stu_g10_01';
+      return CONFIG.demoStudent || 'demo_student';
     }
 
     loadFromStorage() {
@@ -53,6 +67,7 @@
         if (parsed.affectiveChoice) this.affectiveChoice = parsed.affectiveChoice;
         if (Array.isArray(parsed.adaptiveTriggers)) this.adaptiveTriggers = parsed.adaptiveTriggers;
         if (parsed.motivation) this.motivation = parsed.motivation;
+        if (parsed.initialPrediction) this.initialPrediction = parsed.initialPrediction;
         if (parsed.finalMasteryReport) this.finalMasteryReport = parsed.finalMasteryReport;
       } catch (e) {}
     }
@@ -68,6 +83,7 @@
             affectiveChoice: this.affectiveChoice,
             adaptiveTriggers: this.adaptiveTriggers,
             motivation: this.motivation,
+            initialPrediction: this.initialPrediction,
             finalMasteryReport: this.finalMasteryReport,
             updatedAt: new Date().toISOString()
           })
@@ -80,11 +96,18 @@
       this.affectiveChoice = null;
       this.adaptiveTriggers = [];
       this.motivation = { stars: 0, likes: 0, streak: 0, best_streak: 0 };
+      this.initialPrediction = null;
       this.finalMasteryReport = null;
       this.sessionId = 'sess_' + Date.now().toString(36);
       try {
         global.localStorage.removeItem(STORAGE_KEY);
       } catch (e) {}
+      this.notify();
+    }
+
+    setInitialPrediction(choiceText) {
+      this.initialPrediction = choiceText;
+      this.saveToStorage();
       this.notify();
     }
 
@@ -99,8 +122,9 @@
         flagged_needs_support: report.status === 'not_mastered',
         recorded_at: new Date().toISOString()
       };
+      this.saveToStorage();
       this.track({
-        stage_id: 'stage_7_mastery',
+        stage_id: report.stage_id || CONFIG.masteryStage || 'stage_mastery',
         activity_id: 'final_mastery_report',
         action_type:
           this.finalMasteryReport.status === 'not_mastered'
@@ -189,7 +213,7 @@
       if (evt.action_type === 'affective_reflection_submitted' && evt.response_payload) {
         this.affectiveChoice = evt.response_payload;
       }
-      if (evt.action_type === 'adaptive_scaffold_triggered' && evt.response_payload) {
+      if ((evt.action_type === 'adaptive_scaffold_triggered' || evt.action_type === 'adaptive_challenge_unlocked') && evt.response_payload) {
         this.adaptiveTriggers.push(evt.response_payload);
       }
       this.saveToStorage();
@@ -313,6 +337,7 @@
         session_id: this.sessionId,
         event_count: this.events.length,
         motivation: { ...this.motivation },
+        initial_prediction: this.initialPrediction,
         adaptive_scaffolds_triggered: [...this.adaptiveTriggers],
         final_mastery_report: this.finalMasteryReport ? { ...this.finalMasteryReport } : null,
         generated_at: new Date().toISOString(),

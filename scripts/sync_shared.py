@@ -11,6 +11,8 @@ Usage (from the repository root):
 
 Lessons live in subjects/<subject>/lessons/<lesson>/ (layout: subjects/README.md).
 A lesson "uses" a shared file when its res/index.html references it (script src / link href).
+An entry may name what triggers the copy in a third field: a text that must appear in res/index.html, or
+'<file>::<text>' when the reference sits in another file of res/ (a stylesheet, the portal page).
 Global sources (under .agents/skills/…) go to every subject; a source under subjects/<subject>/
 goes only to that subject's lessons.
 Never edit these copies inside a lesson: edit the source, then run this script.
@@ -33,6 +35,21 @@ SHARED = [
     ('.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js', 'js/lesson-engine.js'),   # LessonEngine: shell + core screens (§4.21)
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.js', 'js/ajyal-reader.js'),     # AjyalReader v1.5 (§4.11c, §4.17)
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.css', 'css/ajyal-reader.css'),
+    ('.agents/skills/lab-module-skill/assets/sim-board/sim-board-3d.js', 'js/sim-board-3d.js'),         # SimBoard 3D (§4.3)
+    ('.agents/skills/lab-module-skill/assets/sim-board/sim-board-3d.css', 'css/sim-board-3d.css'),
+    # Teacher report telemetry (one file; per-lesson storage key on the script tag). qd-v-527-bridge keeps its own
+    # different tracker (AjyalTelemetry.create) until that lesson moves onto the engine.
+    ('.agents/skills/lab-module-skill/assets/telemetry/telemetry.js', 'js/telemetry.js', 'js/telemetry.js" data-storage-key'),
+    ('.agents/skills/lab-module-skill/assets/vendor/gsap/gsap.min.js', 'js/vendor/gsap.min.js'),         # GSAP 3.15.1, one copy for every lesson
+    # The school's one Latin face (Lexend, OFL). The source sits with the video preset, which reads it from there too.
+    ('.agents/presets/video-explainer/fonts/lexend-latin-wght.woff2', 'fonts/lexend-latin-wght.woff2', 'lexend-latin-wght.woff2'),
+    ('.agents/presets/video-explainer/fonts/OFL-Lexend.txt', 'fonts/OFL-Lexend.txt', 'lexend-latin-wght.woff2'),
+    ('.agents/skills/lab-module-skill/assets/brand/logo.png', 'assets/logo.png', 'assets/logo.png'),     # school logo (school-identity.md)
+    # Portal (§4.1, §4.9): one shared page; each lesson keeps only its words, video and timings in intro/intro-config.js
+    ('.agents/skills/lab-module-skill/assets/intro/intro.html', 'intro/intro.html', 'intro/intro-config.js::window.INTRO'),
+    # Portal videos: copied when the lesson's portal settings name them
+    ('.agents/skills/lab-module-skill/assets/intro/ajyal_portal.mp4', 'intro/ajyal_portal.mp4', 'intro/intro-config.js::ajyal_portal.mp4'),
+    ('.agents/skills/lab-module-skill/assets/intro/bayan_portal.mp4', 'intro/bayan_portal.mp4', 'intro/intro-config.js::bayan_portal.mp4'),
     # Subject colour for the lesson frame: each subject's own file, copied only into that subject's lessons (§4.19)
     ('subjects/english/theme/lesson-theme.css', 'css/lesson-theme.css'),
     ('subjects/arabic/theme/lesson-theme.css', 'css/lesson-theme.css'),
@@ -64,6 +81,21 @@ def subject_of(src_rel):
     return parts[1] if len(parts) > 2 and parts[0] == 'subjects' else None
 
 
+def uses(res, trigger):
+    """True when the lesson references the shared file: `trigger` in res/index.html, or '<file>::<text>' in res/<file>.
+    A text without '::' is also looked for in the portal page and the lesson's stylesheets, where fonts are named."""
+    if '::' in trigger:
+        rel, needle = trigger.split('::', 1)
+        files = [os.path.join(res, rel)]
+    else:
+        needle = trigger
+        files = [os.path.join(res, 'index.html'), os.path.join(res, 'intro', 'intro.html')] + sorted(glob.glob(os.path.join(res, 'css', '*.css')))
+    for f in files:
+        if os.path.isfile(f) and needle in open(f, 'rb').read().decode('utf-8', 'replace'):
+            return True
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--check', action='store_true', help='report drift and exit 1; change nothing')
@@ -87,8 +119,7 @@ def main():
             lesson = os.path.basename(os.path.dirname(res))
             if subject_of(src_rel) and os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(res)))) != subject_of(src_rel):
                 continue  # a subject's own component never goes into another subject's lessons
-            html = open(index, 'rb').read().decode('utf-8', 'replace')
-            if trigger not in html:
+            if not uses(res, trigger):
                 continue  # this lesson does not use the file
             checked += 1
             dest = os.path.join(res, dest_rel)

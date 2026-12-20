@@ -1,12 +1,24 @@
 /**
- * AjyalTelemetry SDK — Objective-First Learning Telemetry & Teacher Mastery Report Engine
+ * AjyalTelemetry SDK v3.0.0 — Objective-First Learning Telemetry & Teacher Mastery Report Engine
  * Works standalone (localStorage + Teacher Report Drawer) and inside LMS / SCORM 1.2 hosts
- * via window.parent.postMessage without exposing live test numbers in student lesson UI (PEDAGOGY.md A6).
+ * via window.parent.postMessage, without showing live numbers in the student lesson (PEDAGOGY.md A6).
+ *
+ * ONE SHARED SOURCE (2026-12-20): .agents/skills/lab-module-skill/assets/telemetry/telemetry.js, copied into
+ * each lesson by scripts/sync_shared.py. Never edit a lesson's copy. It joins the four lesson copies that had
+ * drifted apart: the grammar/EG10 line (v2.4 item scores for the save point, motivation) and the reading/writing
+ * line (initial prediction, challenge unlocks).
+ *
+ * Per-lesson settings sit on the script tag, so the file itself stays identical in every lesson:
+ *   <script src="js/telemetry.js" data-storage-key="ajyal_telemetry_EW5_U3_GRAM_P43_v2"
+ *           data-demo-student="demo_stu_g5_01" data-mastery-stage="stage_7_mastery"></script>
+ * Without them: the key is built from LESSON_DATA.meta.id, the demo id is "demo_student", the stage "stage_mastery".
  */
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'ajyal_telemetry_EW5_U3_READ_P40_v1';
+  const SCRIPT = document.currentScript;
+  const CONFIG = (SCRIPT && SCRIPT.dataset) || {};
+  let STORAGE_KEY = CONFIG.storageKey || '';
 
   function uuid() {
     if (global.crypto && typeof global.crypto.randomUUID === 'function') {
@@ -18,6 +30,7 @@
   class AjyalTelemetry {
     constructor(lessonMeta, objectives) {
       this.lessonId = lessonMeta.id;
+      if (!STORAGE_KEY) STORAGE_KEY = 'ajyal_telemetry_' + String(lessonMeta.id || 'lesson').replace(/[^A-Za-z0-9]+/g, '_');
       this.lessonMeta = lessonMeta;
       this.objectives = objectives;
       this.sessionId = 'sess_' + Date.now().toString(36);
@@ -25,6 +38,7 @@
       this.events = [];
       this.affectiveChoice = null;
       this.adaptiveTriggers = [];
+      this.motivation = { stars: 0, likes: 0, streak: 0, best_streak: 0 };
       this.initialPrediction = null;
       this.finalMasteryReport = null;
       this.listeners = [];
@@ -38,8 +52,10 @@
         if (global.parent && global.parent !== global && global.parent.AJYAL_USER_ID) {
           return String(global.parent.AJYAL_USER_ID);
         }
-      } catch (e) {}
-      return 'demo_stu_g5_01';
+      } catch (e) {
+        // Cross-origin guard
+      }
+      return CONFIG.demoStudent || 'demo_student';
     }
 
     loadFromStorage() {
@@ -50,6 +66,7 @@
         if (Array.isArray(parsed.events)) this.events = parsed.events;
         if (parsed.affectiveChoice) this.affectiveChoice = parsed.affectiveChoice;
         if (Array.isArray(parsed.adaptiveTriggers)) this.adaptiveTriggers = parsed.adaptiveTriggers;
+        if (parsed.motivation) this.motivation = parsed.motivation;
         if (parsed.initialPrediction) this.initialPrediction = parsed.initialPrediction;
         if (parsed.finalMasteryReport) this.finalMasteryReport = parsed.finalMasteryReport;
       } catch (e) {}
@@ -65,6 +82,7 @@
             events: this.events,
             affectiveChoice: this.affectiveChoice,
             adaptiveTriggers: this.adaptiveTriggers,
+            motivation: this.motivation,
             initialPrediction: this.initialPrediction,
             finalMasteryReport: this.finalMasteryReport,
             updatedAt: new Date().toISOString()
@@ -77,6 +95,7 @@
       this.events = [];
       this.affectiveChoice = null;
       this.adaptiveTriggers = [];
+      this.motivation = { stars: 0, likes: 0, streak: 0, best_streak: 0 };
       this.initialPrediction = null;
       this.finalMasteryReport = null;
       this.sessionId = 'sess_' + Date.now().toString(36);
@@ -99,12 +118,13 @@
         initial_total: Number(report.initial_total || 3),
         remedial_completed: Boolean(report.remedial_completed),
         recheck_passed: report.recheck_passed === undefined ? null : Boolean(report.recheck_passed),
+        missed_objectives: Array.isArray(report.missed_objectives) ? report.missed_objectives.slice() : [],
         flagged_needs_support: report.status === 'not_mastered',
         recorded_at: new Date().toISOString()
       };
       this.saveToStorage();
       this.track({
-        stage_id: 'stage_6_mastery',
+        stage_id: report.stage_id || CONFIG.masteryStage || 'stage_mastery',
         activity_id: 'final_mastery_report',
         action_type:
           this.finalMasteryReport.status === 'not_mastered'
@@ -125,6 +145,48 @@
     notify() {
       const snapshot = this.getSnapshot();
       this.listeners.forEach((fn) => fn(snapshot, this.events));
+    }
+
+    awardMotivation({ stars = 0, likes = 0, resetStreak = false, incrementStreak = false }) {
+      this.motivation.stars += stars;
+      this.motivation.likes += likes;
+      if (resetStreak) this.motivation.streak = 0;
+      if (incrementStreak) {
+        this.motivation.streak += 1;
+        if (this.motivation.streak > this.motivation.best_streak) {
+          this.motivation.best_streak = this.motivation.streak;
+        }
+      }
+      this.saveToStorage();
+      this.notify();
+    }
+
+    // v2.4: best score per item, by objective, for the mission save point: { objective_id: { activity_id: 1 | 0.65 | 0 | 'a' } }
+    itemScores() {
+      const out = {};
+      this.events.forEach((ev) => {
+        if (!ev.objective_id) return;
+        const o = (out[ev.objective_id] = out[ev.objective_id] || {});
+        if (ev.action_type === 'affective_reflection_submitted') { o[ev.activity_id] = 'a'; return; }
+        if (ev.action_type !== 'attempt_submitted') return;
+        const sc = ev.is_correct ? (ev.attempt_number === 1 && !ev.used_hint ? 1 : 0.65) : 0;
+        if (o[ev.activity_id] === undefined || sc > o[ev.activity_id]) o[ev.activity_id] = sc;
+      });
+      return out;
+    }
+
+    // v2.4: put saved item scores back (resumed mission), so getSnapshot() and the LMS report cover the whole lesson.
+    restoreItemScores(map) {
+      Object.keys(map || {}).forEach((objId) => {
+        Object.keys(map[objId] || {}).forEach((act) => {
+          const v = map[objId][act];
+          this.events.push(v === 'a'
+            ? { objective_id: objId, activity_id: act, action_type: 'affective_reflection_submitted', restored: true, duration_ms: 0 }
+            : { objective_id: objId, activity_id: act, action_type: 'attempt_submitted', attempt_number: v === 1 ? 1 : 2,
+                used_hint: v !== 1, is_correct: v > 0, restored: true, duration_ms: 0 });
+        });
+      });
+      this.notify();
     }
 
     track(payload) {
@@ -274,6 +336,7 @@
         lesson_id: this.lessonId,
         session_id: this.sessionId,
         event_count: this.events.length,
+        motivation: { ...this.motivation },
         initial_prediction: this.initialPrediction,
         adaptive_scaffolds_triggered: [...this.adaptiveTriggers],
         final_mastery_report: this.finalMasteryReport ? { ...this.finalMasteryReport } : null,
