@@ -43,7 +43,6 @@ SHARED = [
     ('.agents/skills/lab-module-skill/assets/vendor/gsap/gsap.min.js', 'js/vendor/gsap.min.js'),         # GSAP 3.15.1, one copy for every lesson
     # The school's one Latin face (Lexend, OFL). The source sits with the video preset, which reads it from there too.
     ('.agents/presets/video-explainer/fonts/lexend-latin-wght.woff2', 'fonts/lexend-latin-wght.woff2', 'lexend-latin-wght.woff2'),
-    ('.agents/presets/video-explainer/fonts/OFL-Lexend.txt', 'fonts/OFL-Lexend.txt', 'lexend-latin-wght.woff2'),
     ('.agents/skills/lab-module-skill/assets/brand/logo.png', 'assets/logo.png', 'assets/logo.png'),     # school logo (school-identity.md)
     # Portal (§4.1, §4.9): one shared page; each lesson keeps only its words, video and timings in intro/intro-config.js
     ('.agents/skills/lab-module-skill/assets/intro/intro.html', 'intro/intro.html', 'intro/intro-config.js::window.INTRO'),

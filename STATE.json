@@ -246,7 +246,7 @@
       ".agents/skills/lab-module-skill/assets/sim-board/sim-board-3d.js": "res/js/sim-board-3d.js (v2.8.0; + css)",
       ".agents/skills/lab-module-skill/assets/telemetry/telemetry.js": "res/js/telemetry.js (v3.0.0; storage key, demo id and mastery stage on the script tag; not qd-v-527-bridge)",
       ".agents/skills/lab-module-skill/assets/vendor/gsap/gsap.min.js": "res/js/vendor/gsap.min.js (3.15.1)",
-      ".agents/presets/video-explainer/fonts/lexend-latin-wght.woff2": "res/fonts/lexend-latin-wght.woff2 (+ OFL-Lexend.txt)",
+      ".agents/presets/video-explainer/fonts/lexend-latin-wght.woff2": "res/fonts/lexend-latin-wght.woff2",
       ".agents/skills/lab-module-skill/assets/brand/logo.png": "res/assets/logo.png",
       ".agents/skills/lab-module-skill/assets/intro/intro.html": "res/intro/intro.html (the lesson keeps only res/intro/intro-config.js)",
       ".agents/skills/lab-module-skill/assets/intro/ajyal_portal.mp4": "res/intro/ajyal_portal.mp4 (when intro-config.js names it)",
