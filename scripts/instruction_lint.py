@@ -45,7 +45,7 @@ RULES = {
 }
 ERROR_RULES = {'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'G1', 'G5', 'Q1', 'Q2', 'Q4', 'Q5', 'Q6', 'Q7', 'Q10', 'L2'}
 
-VERBS = {'tap', 'drag', 'type', 'choose', 'build', 'put', 'order', 'match', 'listen', 'watch', 'read', 'look',
+VERBS = {'tap', 'play', 'drag', 'type', 'choose', 'build', 'put', 'order', 'match', 'listen', 'watch', 'read', 'look',
          'say', 'record', 'compare', 'answer', 'find', 'fix', 'spot', 'write', 'check', 'complete', 'think',
          'decide', 'use', 'sort', 'hear', 'fill', 'review', 'try', 'explore', 'judge', 'continue', 'make',
          'skim', 'scan', 'open', 'label', 'highlight', 'underline', 'circle', 'plan', 'draft', 'revise', 'edit',
@@ -56,7 +56,7 @@ VERBS_AR = {'اضغط', 'انقر', 'اختر', 'اسحب', 'اكتب', 'اقر�
             'اكمل', 'قارن', 'اجب', 'ابحث', 'صحح', 'فكر', 'قرر', 'استخدم', 'صنف', 'راجع', 'حاول', 'استكشف', 'احكم',
             'تابع', 'اصنع', 'افتح', 'ضع', 'حدد', 'لون', 'ارسم', 'خطط', 'صف', 'اشرح', 'توقع', 'لاحظ', 'انقل', 'كرر',
             'تدرب', 'تامل', 'تعلم', 'ابن', 'قل', 'سجل', 'تحقق', 'تخيل', 'اكتشف', 'عين', 'ميز', 'استخرج', 'اعرب',
-            'حلل', 'لخص', 'اربط', 'ادخل', 'انطق', 'ردد', 'اقرأ'}
+            'حلل', 'لخص', 'اربط', 'ادخل', 'انطق', 'ردد', 'اقرأ', 'العب'}
 DIACRITICS = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u0640]')
 
 

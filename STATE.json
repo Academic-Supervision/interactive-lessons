@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.26.0",
+  "version": "2.27.0",
   "last_updated": "2026-12-20",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -377,7 +377,7 @@
     "doc_check": "python scripts/doc_check.py (tooling job)"
   },
   "lesson_engine": {
-    "version": "1.5.0",
+    "version": "1.6.0",
     "source": ".agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js",
     "core_types": [
       "mcq",
@@ -386,6 +386,8 @@
       "speak",
       "value",
       "ajyal_reader",
+      "interactive_video",
+      "game_embed",
       "mastery_gate",
       "mastery_remedial",
       "mastery_recheck",
@@ -404,11 +406,7 @@
     ],
     "spec": "ARCHITECTURE.md §4.21",
     "words": "WORDS in lesson-engine.js, one set per meta.lang (en, ar); scr.text wins, E.configure({ words }) replaces any",
-    "sizes": "le-* classes in lesson-engine.css from the type tokens; no inline sizes",
-    "not_yet_in_engine": [
-      "interactive_video",
-      "game_embed"
-    ]
+    "sizes": "le-* classes in lesson-engine.css from the type tokens; no inline sizes"
   },
   "entry_point": {
     "file": "AGENTS.md",
