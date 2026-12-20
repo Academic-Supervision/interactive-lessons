@@ -26,8 +26,14 @@ pages, Workbook pages (never copied, `A2.2`), the course sheet and standards car
 
 ## Stage 2 — Plan (`lessons/<lesson-id>/PLAN.md`)
 
-Read every page of the source. Write `PLAN.md` in the lesson folder with the six sections below, send
-it, and **stop**. Nothing else is built before the supervisor replies «نفّذ» or *Approve* (`A1.2`).
+Start the folder with the new-lesson tool (it writes `PLAN.md` and `REVIEW.md` from
+[`templates/`](../templates/) and builds nothing else the plan has not decided):
+
+```
+python scripts/new_lesson.py <subject> <lesson-id> --code <LESSON.CODE> --title "<title>" --unit "<unit>" --branch <branch> --course "<course and grade>"
+```
+
+Read every page of the source. Fill `PLAN.md` (the six sections below), send it, and **stop**. Nothing else is built before the supervisor replies «نفّذ» or *Approve* (`A1.2`).
 
 1. **Intake and scope.** The request's facts, confirmed against the book. If the lesson needs more than
    about 20 screens, split it into missions and say which one is built first (`A3.2`).
@@ -58,12 +64,14 @@ End the message with one line asking for «نفّذ» / *Approve*, or for change
 
 ## Stage 3 — Build (`res/js/lesson-data.js` and the lesson's own screens)
 
-1. **Folder.** `subjects/<subject>/lessons/<lesson-id>/` with `imsmanifest.xml` and `res/`. Until the
-   new-lesson tool exists (plan stage 2), use `ew5-u3-grammar/res/index.html` only as the reference for
-   how the shared files are loaded. The screens, words and media are this lesson's own; never copy
-   another lesson's screens and swap the words (`G.1`).
-2. **Shared files.** Run `python scripts/sync_shared.py`. It copies every shared file the lesson's
-   `index.html` (or portal config) asks for. Never edit a copy inside the lesson.
+1. **Folder.** Already made by `new_lesson.py` in stage 2: `res/index.html` loads the shared engine and its
+   look (`css/lesson-engine.css`), the Lesson Frame, the subject colour, Noro, `LessonKit` and the SCORM
+   bridge; `res/js/lesson-data.js` holds only the required ending (one final-check item, the mastery gate,
+   the remedial step, the second check, the finale) with «…» placeholders. Everything before the final check
+   is yours to build from the plan. Never copy another lesson's screens and swap the words (`G.1`).
+2. **Shared files.** After adding a tool to `index.html`, run `python scripts/sync_shared.py`. It copies every
+   shared file the lesson asks for. Never edit a copy inside the lesson. The lesson's own screens go in
+   `res/js/lesson-player.js` and their styles in `res/css/lesson.css`, built from the frame tokens.
 3. **Portal.** `res/intro/intro-config.js` holds the lesson's words, video and timings. Bayan is the
    default (`videoSrc: "bayan_portal.mp4"`, `emergeStart: 8.15`, `emergeFull: 9.40`, `finishAt: 9.55`,
    `tunnelEnd: { x: 0.5, y: 0.50 }`); the Ajyal portal only when the supervisor asks for it.
@@ -71,7 +79,9 @@ End the message with one line asking for «نفّذ» / *Approve*, or for change
    contract (`lab-module-skill/contract/`). Keep the engine's `?test=1` hook (`window.__T`): the browser
    audits need it.
 5. **Words.** Task lines, guide lines, titles, buttons, stems, options, hints and feedback follow `A8`
-   and `A9`; every wrong option of a practice item has its own hint (`A9.6`).
+   and `A9`. Every wrong option names its misconception code from the ladder table (contract C10); in
+   practice it also has its own hint (C11, `A9.6`); in the final check and the second check it has none
+   (C12, `A9.7`). Every objective has a final-check item (C13, `A5.3`). Replace every «…» placeholder.
 
 **Gate:** `python scripts/lesson_check.py subjects/<subject>/lessons/<lesson-id>` (no browser) shows
 0 errors, apart from missing voice clips while `meta.status` is `draft`.
@@ -97,7 +107,7 @@ End the message with one line asking for «نفّذ» / *Approve*, or for change
    `python scripts/lesson_check.py subjects/<subject>/lessons/<lesson-id> --browser` (0 errors).
 2. Look at screenshots of the key screens yourself: portal, lead-in, a vocabulary card, a discovery
    ladder, the core skill, the mastery check and the finale.
-3. Write `REVIEW.md`: the check results, then each rubric item with a score and quoted evidence (screen
+3. Fill `REVIEW.md` (the tool wrote it from [`templates/REVIEW.md`](../templates/REVIEW.md)): the check results, then each rubric item with a score and quoted evidence (screen
    id and the words on it). The review is done by a different model, or by a fresh session that did not
    build the lesson. (The rubric itself arrives in stage 3 of the plan; until then, review against the
    rule ids in `references/guards.md` whose guard is *rubric*.)

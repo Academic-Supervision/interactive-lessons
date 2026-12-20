@@ -19,7 +19,12 @@ Rule ids:
   C7  screenOrder names no screen of this lesson
   C8  the lesson has no finale, or no mastery screen
   C9  screen id does not start with scr_ (warning for boosters: they start with boost_ or challenge_)
-A lesson listed in exceptions.json "lessons" may waive named rules; each waiver says why.
+  C10 a wrong option names no misconception (ERR_… code), so the report cannot say what the learner thinks (A1.3, A9.4)
+  C11 a wrong option in practice has no hint of its own (A5.1, A9.6)
+  C12 an option in the final check or the second check carries a hint (A5.3, A9.7)
+  C13 an objective (not affective) has no item in the final check (A5.3)
+A lesson listed in exceptions.json "lessons" may waive named rules ("waive", each with a reason), or defer them
+("defer": reported as warnings until the lesson moves to the current contract; also with a reason).
 Needs: python 3, node, jsonschema (pip install jsonschema).
 """
 import argparse, glob, json, os, sys
@@ -40,7 +45,55 @@ RULES = {
     'C7': 'screenOrder names screens of this lesson',
     'C8': 'The lesson has a finale and at least one mastery screen',
     'C9': 'Screen ids start with scr_',
+    'C10': 'Every wrong option names its misconception',
+    'C11': 'Every wrong option in practice has its own hint',
+    'C12': 'No hints in the final check or the second check',
+    'C13': 'Every objective is measured in the final check',
 }
+
+# Where an item counts as the final check or the second check (no hints, A5.3): these screen types, pathType
+# "mastery", and every recheckBank item. Everything else with options is practice (core, challenge, remedial).
+CHECK_TYPES = {'mastery_recheck', 'mastery_gate', 'finale'}
+
+
+def options_in(node, path=''):
+    """Yield (path, option) for every answer option (a dict with text and isCorrect) anywhere inside node."""
+    if isinstance(node, dict):
+        if 'isCorrect' in node and 'text' in node:
+            yield path, node
+        for k, v in node.items():
+            if k != 'isCorrect':
+                yield from options_in(v, f'{path}.{k}' if path else k)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from options_in(v, f'{path}[{i}]')
+
+
+def option_findings(data, screens, boosters):
+    """C10–C13: what every option and every objective must carry (contract 1.2)."""
+    out = []
+    items = [(s.get('id', '?'), s, s.get('pathType') == 'mastery' or s.get('type') in CHECK_TYPES) for s in screens]
+    items += [(k, b, b.get('type') in CHECK_TYPES) for k, b in boosters.items() if isinstance(b, dict)]
+    rb = data.get('recheckBank') if isinstance(data.get('recheckBank'), dict) else {}
+    items += [(f'recheckBank.{k}', v, True) for k, v in rb.items()]
+    for sid, node, is_check in items:
+        for path, o in options_in(node):
+            here = f"{sid} › {path}" if path else sid
+            label = json.dumps(o.get('text'), ensure_ascii=False)[:40]
+            if o.get('isCorrect') is False and not o.get('misconception'):
+                out.append(('C10', 'error', sid, f"{here}: wrong option {label} has no misconception code "
+                                                f"(e.g. \"misconception\": \"ERR_MISSING_BE_VERB\"); take it from the plan's ladder table"))
+            if is_check and o.get('hint'):
+                out.append(('C12', 'error', sid, f"{here}: option {label} has a hint, but the final check and the second check give none"))
+            if not is_check and o.get('isCorrect') is False and not (isinstance(o.get('hint'), str) and o['hint'].strip()):
+                out.append(('C11', 'error', sid, f"{here}: wrong option {label} has no hint aimed at its mistake"))
+    measured = {s.get('objective_id') for s in screens
+                if s.get('pathType') == 'mastery' and s.get('type') not in ('finale', 'mastery_gate')}
+    for o in data.get('objectives') or []:
+        if isinstance(o, dict) and o.get('type') != 'affective' and o.get('id') not in measured:
+            out.append(('C13', 'error', 'lesson', f"objective {o.get('code', '?')} ({o.get('id')}) has no item in the final check "
+                                                  f"(a screen with pathType \"mastery\" and this objective_id)"))
+    return out
 
 
 def load_contract():
@@ -103,7 +156,8 @@ def check(data, lesson, schema=None, exceptions=None):
         schema, exceptions = load_contract()
     core = set(schema.get('x-core-types', {}))
     special = exceptions.get('types', {})
-    waived = set((exceptions.get('lessons', {}).get(lesson) or {}).get('waive', []))
+    entry = exceptions.get('lessons', {}).get(lesson) or {}
+    waived, deferred = set(entry.get('waive', [])), set(entry.get('defer', []))
     out = schema_findings(data, schema) if isinstance(data, dict) else [('C3', 'error', 'lesson', 'LESSON_DATA is not an object')]
     if not isinstance(data, dict):
         return out
@@ -160,7 +214,11 @@ def check(data, lesson, schema=None, exceptions=None):
     for key in boosters:
         if not str(key).startswith(('boost_', 'challenge_')):
             out.append(('C9', 'warn', key, f"adaptiveBoosters.{key}: booster ids start with boost_ or challenge_"))
-    return [f for f in out if f[0] not in waived]
+    # C10–C13 — options and objectives
+    out += option_findings(data, screens, boosters)
+    out = [f for f in out if f[0] not in waived]
+    return [(r, 'warn', s, m + ' [deferred until the lesson moves to this contract]') if r in deferred and lv == 'error'
+            else (r, lv, s, m) for r, lv, s, m in out]
 
 
 def lesson_dirs(all_lessons, lesson):

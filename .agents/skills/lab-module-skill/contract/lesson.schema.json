@@ -3,7 +3,7 @@
   "$id": "https://github.com/Academic-Supervision/interactive-lessons/contract/lesson.schema.json",
   "title": "Interactive lesson data contract (LESSON_DATA in res/js/lesson-data.js)",
   "description": "What a lesson's data may contain. Words on screen are checked by scripts/instruction_lint.py (PEDAGOGY A8-A9); this contract checks shape: required fields, screen types and references. Screen types outside the core list below must be approved in exceptions.json. Checked by scripts/contract_check.py (ARCHITECTURE §4.20).",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "object",
   "required": [
     "meta",
@@ -156,11 +156,13 @@
           "type": "string"
         },
         "hint": {
-          "type": "string"
+          "type": "string",
+          "description": "Required on every wrong option of a practice item, aimed at its mistake and never giving the answer (C11, PEDAGOGY A9.6); never on a final-check or second-check option (C12, A9.7)"
         },
         "misconception": {
           "type": "string",
-          "pattern": "^ERR_[A-Z0-9_]+$"
+          "pattern": "^ERR_[A-Z0-9_]+$",
+          "description": "Required on every wrong option (C10): the misconception it diagnoses, from the plan's ladder table (PEDAGOGY A9.4, G.12)"
         }
       }
     },

@@ -14,7 +14,7 @@ what belongs to one subject only. Full rules and how to add a subject: [`subject
 | `AGENTS.md`, `PEDAGOGY.md` Part A, `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md`, `STATE.json` | Entry point, general teaching rules, technique, plan, log | One copy for all subjects. |
 | `.agents/skills/lab-module-skill/assets/` | Sources of the shared modules every subject may load: Lesson Frame (the one look: 16:9 canvas, tokens, slide templates, showcase), Guide Spark (Noro), Lesson Kit, Lesson Engine, Reading Stage (AjyalReader), Sim Board, Speech Engine, telemetry, the portal intro and its videos, GSAP and the school logo | Single source of truth; copied into lessons by `sync_shared.py`. |
 | `.agents/skills/`, `.agents/rules/`, `.agents/presets/` | Agent skills, workflow rules, presets | See `AGENTS.md` §2 and the `lesson-authoring` skill. |
-| `scripts/` | Checks and build tools (`lesson_check.py`, `sync_shared.py`, `doc_check.py` for the instructions, `audio_timings.py`, `make_scorm.py` in the skill) | Work on any lesson in any subject. `lesson_check.py --browser` = 0 errors before delivery. |
+| `scripts/` | Checks and build tools (`new_lesson.py` to start a lesson, `lesson_check.py`, `sync_shared.py`, `doc_check.py` for the instructions, `audio_timings.py`, `make_scorm.py` in the skill) | Work on any lesson in any subject. `lesson_check.py --browser` = 0 errors before delivery. |
 | `design/` | Character design sources (the Noro kit) | Not shipped in lessons. |
 | `archive/skill-imports/` | The outside sources PEDAGOGY adopted (UX Writing, ID Skills, Web Typography), kept as downloaded | Reference only. |
 | `dist/` | Built SCORM zips | Ignored by git. |

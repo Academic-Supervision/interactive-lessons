@@ -1,0 +1,133 @@
+/**
+ * @version 1.0.0
+ * LessonEngine on the Lesson Frame — places the engine's title, badge, footer and buttons on the frame's tokens
+ * (ARCHITECTURE §4.19), so a screen drawn by js/lesson-engine.js sits where every other screen sits.
+ * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine-frame.css
+ * Copied by scripts/sync_shared.py; load it last. Same rules as the frame-bridge.css that ew5-u3-grammar and
+ * eg10-u1-l1-reading keep (identical in both); those lessons move to this file in system plan stage 5.
+ */
+
+
+/* --- the lesson's own colour names now read the frame's tokens --- */
+:root {
+  --blue: var(--lf-primary);
+  --blue-soft: var(--lf-primary-soft);
+  --bg: var(--lf-canvas);
+  --card: var(--lf-surface);
+  --text: var(--lf-ink);
+  --muted: var(--lf-ink-2);
+  --border: var(--lf-line);
+  --radius: var(--lf-radius-lg);
+  --shadow: var(--lf-shadow-1);
+  --shadow-sm: var(--lf-shadow-1);
+}
+
+body { background: var(--lf-backdrop); }
+
+/* --- the canvas holds the whole lesson --- */
+.lf-stage .app-shell { height: 100%; min-height: 0; }
+
+/* header: light and quiet, the same height on every screen */
+.lf-stage .top-bar {
+  flex: none;
+  height: var(--lf-header-h);
+  padding: 0 var(--lf-s6);
+  flex-wrap: nowrap;
+  background: var(--lf-surface);
+  color: var(--lf-ink);
+  border-bottom: 1px solid var(--lf-line);
+  box-shadow: none;
+}
+.lf-stage .brand-logo { height: 36px; padding: 0; background: none; border-radius: 0; }
+.lf-stage .brand-meta h1 { font-size: 17px; font-weight: 700; color: var(--lf-ink); }
+.lf-stage .brand-meta p { font-size: 13px; color: var(--lf-ink-3); }
+.lf-stage .hud-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--lf-surface);
+  color: var(--lf-ink-2);
+  border: 1.5px solid var(--lf-line);
+  font-size: var(--lf-fs-meta);
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lf-stage .hud-btn:hover { background: var(--lf-line-2); }
+}
+.lf-stage .fs-toggle.in-hud { background: var(--lf-surface); color: var(--lf-ink-2); border: 1.5px solid var(--lf-line); }
+.lf-stage .top-bar button:focus-visible { outline-color: var(--lf-primary); }
+
+.lf-stage .progress-strip { flex: none; padding: 6px var(--lf-s6); border-bottom: 1px solid var(--lf-line); }
+.lf-stage .progress-inner { max-width: none; }
+.lf-stage .mmap-fill { background: var(--lf-primary); }
+
+/* the slide area: fixed, the card fills it */
+.lf-stage .main-stage {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  padding: var(--lf-s3) var(--lf-s6) var(--lf-s4);
+  justify-content: stretch;
+}
+
+.lf-stage .screen-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px var(--lf-s7) var(--lf-s3);
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius-lg);
+  box-shadow: var(--lf-shadow-1);
+  justify-content: flex-start;
+  overflow: hidden;
+}
+/* one card colour for every path: the tag says which path it is */
+.lf-stage .screen-card.theme-core,
+.lf-stage .screen-card.theme-remedial,
+.lf-stage .screen-card.theme-challenge,
+.lf-stage .screen-card.theme-mastery { border-top-color: var(--lf-line); background: var(--lf-slide-bg, var(--lf-surface)); }
+
+.lf-stage .screen-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.lf-stage .card-footer { flex: none; margin-top: var(--lf-s2); padding-top: var(--lf-s3); border-top: 1px solid var(--lf-line-2); }
+
+/* title row: tag, guide and title always in the same place */
+.lf-stage .screen-head { margin-bottom: var(--lf-s2); min-height: 40px; }
+/* the guide (Noro) home button is 76 px tall: the head keeps room for it so it never sits on the title */
+.lf-stage .screen-head:has(#guideReplayBtn) { min-height: 76px; }
+.lf-stage .screen-card .stage-badge {
+  padding: 4px 12px;
+  border: 0;
+  background: var(--lf-primary-soft);
+  color: var(--lf-primary-ink);
+  font-weight: 700;
+}
+.lf-stage .screen-card .stage-badge.badge-remedial,
+.lf-stage .screen-card .stage-badge.adaptive { background: var(--lf-retry-soft); color: var(--lf-retry); border: 0; }
+.lf-stage .screen-card .stage-badge.badge-challenge,
+.lf-stage .screen-card .stage-badge.hots { background: #efe9fb; color: #5b3a9e; border: 0; }
+.lf-stage .screen-card .stage-badge.badge-mastery { background: var(--lf-ok-soft); color: var(--lf-ok); border: 0; }
+.lf-stage .screen-title {
+  font-size: var(--lf-fs-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--lf-ink);
+  margin-bottom: var(--lf-s2);
+}
+.lf-stage .task-line { color: var(--lf-ink-2); font-weight: 500; }
+
+/* buttons: one family; the in-task action wears the subject colour, Continue stays school navy */
+.lf-stage .btn { border-radius: 999px; font-weight: 700; }
+.lf-stage .btn-primary { background: var(--lf-brand-navy); }
+.lf-stage .btn-secondary { background: var(--lf-surface); color: var(--lf-ink-2); border: 1.5px solid var(--lf-line); }
+.lf-stage .btn-accent { background: var(--lf-primary); color: var(--lf-on-primary); }
+@media (hover: hover) and (pointer: fine) {
+  .lf-stage .btn-secondary:hover:not(:disabled) { background: var(--lf-line-2); }
+  .lf-stage .btn-accent:hover:not(:disabled) { background: var(--lf-primary-ink); filter: none; }
+}
+.lf-stage .slide-no { background: var(--lf-line-2); color: var(--lf-ink-3); }
+
+/* the finale and the mission break centre themselves inside the fixed card */
+.lf-stage [data-lf-template="summary"] .screen-body,
+.lf-stage [data-lf-template="cover"] .screen-body { justify-content: center; }
+
+/* games fill whatever room the slide has left, instead of a height taken from the window */
+.lf-stage .game-embed-wrap { flex: 1 1 auto; min-height: 0; }
+.lf-stage .game-embed-wrap:not(:fullscreen) .game-embed-iframe { height: 100%; min-height: 0; }

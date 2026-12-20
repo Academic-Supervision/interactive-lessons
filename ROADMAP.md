@@ -97,7 +97,8 @@ Before: 82 errors, 46 warnings. Now: `lesson_check.py --browser` → **13 errors
 The plan doc *خطة العمل: صندوق أدوات الدروس التفاعلية* turns the repository into a system any capable model can follow to the same quality. Each stage is its own pull request.
 - [x] Stage 0 — repository tidy: one source for every shared file (PR 16).
 - [ ] Stage 1 — the `lesson-authoring` skill (behaviour, the six stages, guards), `AGENTS.md` as the one entry point, `agent_start.md` folded into the skill, `PEDAGOGY.md` rule ids, `scripts/doc_check.py`.
-- [ ] Stage 2 — `PLAN.md` and `REVIEW.md` templates, the new-lesson tool, the contract widened to hold pedagogy shape (misconception and hint on every wrong option, every objective measured).
+- [x] Stage 2 — `PLAN.md` and `REVIEW.md` templates, the new-lesson tool (`scripts/new_lesson.py`), the contract widened to 1.2 (C10–C13: misconception on every wrong option, hints in practice only, every objective measured); the engine's look is a shared file (`lesson-engine.css`) (2026-12-20, Claude).
+  - Found by the trial lesson, for stage 4: the engine writes some English words and a few sizes inline (finale, mastery gate), so an Arabic lesson's core screens still show English; options without an icon get a gear.
 - [ ] Stage 3 — the rubric (R1–R10 with level descriptions), independent review, model and anti-model screens, the failure log; calibration on the current lessons.
 - [ ] Stage 4 — toolbox: a contract per tool and a generated index, imported skills sorted, missing small tools, the skill kits joined, missing checks (contrast, keyboard, 44 px targets, tokens, fidelity).
 - [ ] Stage 5 — move the writing lesson, then EG10, through the new gates.

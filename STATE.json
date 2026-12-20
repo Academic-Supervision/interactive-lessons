@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.18.0",
+  "version": "2.19.0",
   "last_updated": "2026-12-20",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -414,5 +414,19 @@
       "REVIEW.md",
       "SCORM package"
     ]
+  },
+  "new_lesson": {
+    "tool": "scripts/new_lesson.py",
+    "templates": ".agents/skills/lesson-authoring/templates/",
+    "writes": "PLAN.md, REVIEW.md, res/ wired to the shared toolbox, lesson-data.js with only the required ending (draft)",
+    "self_test": "python scripts/new_lesson.py --self-test"
+  },
+  "contract_version": "1.2.0",
+  "contract_rules_1_2": {
+    "C10": "every wrong option names its misconception",
+    "C11": "every practice wrong option has its own hint",
+    "C12": "no hint in the final check or the second check",
+    "C13": "every objective has a final-check item",
+    "defer": "lessons built before 1.2 show these as warnings until they move (system plan stage 5)"
   }
 }

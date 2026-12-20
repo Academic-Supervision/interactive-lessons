@@ -23,7 +23,7 @@ R10 cultural fit.
 |---|---|---|
 | `A1.1` | Intake facts | `plan` |
 | `A1.2` | Plan first, build after «نفّذ» | `approval` |
-| `A1.3` | Can-do objectives, every graded item mapped | `contract` · `rubric:R1` |
+| `A1.3` | Can-do objectives, every graded item mapped | `contract` · `check:contract_check C13` · `rubric:R1` |
 | `A2.1` | Book's language and level ceiling | `rubric:R5` · `rubric:R6` |
 | `A2.2` | Workbook isolation | `plan` · `rubric:R5` |
 | `A2.3` | Every form, distractor, image and tag verified | `rubric:R5` |
@@ -43,9 +43,9 @@ R10 cultural fit.
 | `A4.12` | Meaning pictures large enough | `rubric:R7` |
 | `A4.13` | Fixed slide number | `tool:lesson-frame` |
 | `A4.14` | Spoken guide line and one task line | `check:instruction_lint T1` · `check:instruction_lint G1` |
-| `A5.1` | Hint first, answer after two misses | `tool:lesson-engine` · `check:instruction_lint Q5` |
+| `A5.1` | Hint first, answer after two misses | `tool:lesson-engine` · `check:contract_check C11` · `check:instruction_lint Q5` |
 | `A5.2` | Branching around 80 % success | `tool:lesson-engine` · `rubric:R1` |
-| `A5.3` | Mastery check: no hints, every objective, remedial loop | `contract` · `check:instruction_lint Q6` · `rubric:R1` |
+| `A5.3` | Mastery check: no hints, every objective, remedial loop | `contract` · `check:contract_check C12` · `check:contract_check C13` · `check:instruction_lint Q6` · `rubric:R1` |
 | `A5.4` | Recycling and a fluency round | `rubric:R1` |
 | `A6.1` | No scores or counters during the lesson | `tool:lesson-engine` · `rubric:R7` |
 | `A6.2` | Varied praise gestures | `tool:guide-spark` |
@@ -65,10 +65,10 @@ R10 cultural fit.
 | `A9.1` | One problem in the stem | `check:instruction_lint Q10` · `rubric:R4` |
 | `A9.2` | Two to four options | `check:instruction_lint Q2` |
 | `A9.3` | Options look alike | `check:instruction_lint Q3` · `check:instruction_lint Q4` · `check:instruction_lint Q9` · `check:instruction_lint Q11` |
-| `A9.4` | Distractors are real, tagged errors | `rubric:R4` |
+| `A9.4` | Distractors are real, tagged errors | `check:contract_check C10` · `rubric:R4` |
 | `A9.5` | Shuffled, no answer streaks | `tool:lesson-kit` |
-| `A9.6` | A hint per wrong option, never the answer | `check:instruction_lint Q5` · `check:instruction_lint Q7` · `rubric:R3` |
-| `A9.7` | No hints in the final checks | `check:instruction_lint Q6` |
+| `A9.6` | A hint per wrong option, never the answer | `check:contract_check C11` · `check:instruction_lint Q5` · `check:instruction_lint Q7` · `rubric:R3` |
+| `A9.7` | No hints in the final checks | `check:contract_check C12` · `check:instruction_lint Q6` |
 | `B1.1` | Meaning, sound, form, use | `rubric:R2` |
 | `B1.2` | Contrasting cases with a CCQ each | `rubric:R2` |
 | `B1.3` | Say the marker sentence | `tool:speech-engine` · `rubric:R2` |
@@ -112,4 +112,4 @@ R10 cultural fit.
 | `G.9` | Target words vs quiet blockers | `tool:reading-stage` · `plan` |
 | `G.10` | One step per task line on multi-step screens | `check:instruction_lint T4` · `rubric:R7` |
 | `G.11` | Drag first, tap fallback, keep correct on retry | `rubric:R9` |
-| `G.12` | Directed CCQ ladder, misconception-locked hints | `plan` · `rubric:R2` · `rubric:R3` |
+| `G.12` | Directed CCQ ladder, misconception-locked hints | `plan` · `check:contract_check C10` · `check:contract_check C11` · `rubric:R2` · `rubric:R3` |

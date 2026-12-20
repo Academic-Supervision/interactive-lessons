@@ -42,6 +42,8 @@ jobs:
         run: python scripts/doc_check.py
       - name: The contract rejects broken lesson data
         run: python scripts/contract_check_test.py
+      - name: A new lesson starts wired and passes the contract (English and Arabic)
+        run: python scripts/new_lesson.py --self-test
       - name: SCORM bridge against a strict fake LMS
         run: node scripts/scorm_bridge_test.js .agents/skills/lab-module-skill/scripts/scorm.js
       - name: Contract report for every lesson (does not fail the run)

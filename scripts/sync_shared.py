@@ -33,6 +33,9 @@ SHARED = [
     ('.agents/skills/lab-module-skill/assets/lesson-frame/lesson-frame.js', 'js/lesson-frame.js'),
     ('.agents/skills/lab-module-skill/assets/speech-engine/speech-engine-router.js', 'js/speech-engine-router.js'),  # on-device pronunciation match (§4.15)
     ('.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js', 'js/lesson-engine.js'),   # LessonEngine: shell + core screens (§4.21)
+    ('.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.css', 'css/lesson-engine.css'),  # its look (new lessons; older ones keep lesson.css)
+    ('.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine-frame.css', 'css/lesson-engine-frame.css'),  # on the Lesson Frame (load last)
+    ('.agents/skills/lab-module-skill/assets/lesson-engine/star_burst.mp4', 'assets/video/star_burst.mp4', 'css/lesson-engine.css'),  # the engine's finale burst
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.js', 'js/ajyal-reader.js'),     # AjyalReader v1.5 (§4.11c, §4.17)
     ('.agents/skills/lab-module-skill/assets/reading-stage/ajyal-reader.css', 'css/ajyal-reader.css'),
     ('.agents/skills/lab-module-skill/assets/sim-board/sim-board-3d.js', 'js/sim-board-3d.js'),         # SimBoard 3D (§4.3)
