@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 1 — a contract for every shared tool, and the toolbox list
+- **Why:** system plan stage 4: a model chooses tools from one list that says what each is for and when not to use it, and every shared file belongs to a tool someone described.
+- **`tool.json` in every tool folder** (14: LessonEngine, Lesson Frame, LessonKit, Guide Spark, Portal, AjyalReader, SimBoard 3D, Speech Engine Router, Telemetry, SCORM bridge, School identity, Vendor libraries, Writing Workshop, Arabic writing checker): name, version, kind, subject, purpose, use when, not for, provides, what it reads from the lesson, how it is loaded, PEDAGOGY rules, checks, docs; `sources` for shared files kept outside the folder (subject colours, `scorm.js`, Lexend). New folder `assets/scorm-bridge/` holds only the bridge's contract.
+- **New `scripts/tool_index.py`:** checks every contract (fields, rule ids, check scripts, READMEs) and that each of the 36 shared files in `sync_shared.py` belongs to exactly one tool; writes `.agents/skills/lab-module-skill/TOOLS.md`. `--check` runs on GitHub.
+- **Docs:** `lab-module-skill/SKILL.md` (the toolbox at a glance), `workflow.md` stage 2 (choose tools from `TOOLS.md`), `README.md`; STATE.json 2.21.0.
+
 ## [2026-12-20] | Model: Claude Code | Scope: Stage 3 — the rubric, the independent review, and its first calibration
 - **Why:** system plan stage 3: the parts of quality no script can check are scored the same way by any reviewer, with evidence, against one floor.
 - **New references in `.agents/skills/lesson-authoring/references/`:** `rubric.md` (R1–R10, four levels each, floor 3, the rules each item judges, caps from machine errors, the weakest screen decides, evidence or 1, shared readings of *form*, *reveal*, *gives the answer*, *target*, *offends the audience*); `review-method.md` (who reviews, seven steps, writing evidence, what a reviewer never does, calibration: 8 of 10 items within one point); `examples.md` (a model and an anti-model for every item, real screens marked as such); `failure-log.md` (23 failures, each with its sign, guard and remedy); `calibration.md` (rounds).

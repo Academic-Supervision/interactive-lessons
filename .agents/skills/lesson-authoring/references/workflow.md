@@ -53,7 +53,7 @@ Read every page of the source. Fill `PLAN.md` (the six sections below), send it,
    - **Zero-contradiction test:** every hint targets its own misconception and never contradicts the target.
 5. **Screen plan.** A numbered table: `# | Stage (A3) | Tool or screen type | Objective | What the learner
    does`. The screens, their number and order are this lesson's own (`A3.1`). Name the tool for each
-   screen from `lab-module-skill`; a screen type of the lesson's own needs one line of reason and the
+   screen from the toolbox list, `.agents/skills/lab-module-skill/TOOLS.md`; a screen type of the lesson's own needs one line of reason and the
    supervisor's approval.
 6. **Media and screening.** Every image, clip and 3D scene, with its source and its cultural screening
    (`G.8`), and the Workbook isolation (`A2.2`).

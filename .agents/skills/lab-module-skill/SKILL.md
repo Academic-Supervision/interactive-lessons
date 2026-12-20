@@ -11,6 +11,13 @@ description: >-
 
 > **Pedagogy Prerequisite:** All instructional design, stage ordering, component behavior, adaptive routing, color coding, teacher voice rules, and mastery report requirements live exclusively in **[PEDAGOGY.md](../../../PEDAGOGY.md)**. Do not invent or override pedagogical rules here.
 
+## The toolbox at a glance
+
+[`TOOLS.md`](./TOOLS.md) lists every shared tool with what it is for, when to use it and when not, what it reads
+from the lesson, how a lesson loads it, and the rules and checks behind it. It is generated from each tool's
+`tool.json` by `python scripts/tool_index.py`; GitHub fails a change that leaves a shared file without a tool or
+the list out of date. Choose a lesson's tools from it.
+
 ## Scope of This Skill (`lab-module-skill`)
 This folder provides the **technical implementation scripts and templates** for building and packaging interactive modules:
 

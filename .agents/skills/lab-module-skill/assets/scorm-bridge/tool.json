@@ -1,0 +1,33 @@
+{
+  "name": "SCORM bridge",
+  "version": "2.0.1",
+  "kind": "lms",
+  "subject": null,
+  "purpose": "The one file that talks to the LMS (SCORM 1.2): four contact points, save guard, the final report with colour-banded objectives.",
+  "use_when": [
+    "every lesson"
+  ],
+  "not_for": [
+    "any other code calling the LMS API"
+  ],
+  "provides": [
+    "window.AjyalScorm"
+  ],
+  "data": [
+    "res/report-map.json"
+  ],
+  "load": "js/scorm.js, first script in <head>",
+  "rules": [
+    "A6.5"
+  ],
+  "checks": [
+    "scorm_bridge_test",
+    "report_map"
+  ],
+  "docs": [
+    "ARCHITECTURE.md §4.14"
+  ],
+  "sources": [
+    ".agents/skills/lab-module-skill/scripts/scorm.js"
+  ]
+}

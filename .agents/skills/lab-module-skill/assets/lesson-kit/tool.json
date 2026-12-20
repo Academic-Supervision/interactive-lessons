@@ -1,0 +1,31 @@
+{
+  "name": "LessonKit",
+  "version": "1.0.0",
+  "kind": "helpers",
+  "subject": null,
+  "purpose": "Answer-option order with the anti-streak rule, the task line under the title, and progress slots.",
+  "use_when": [
+    "every lesson (the engine uses it)"
+  ],
+  "not_for": [],
+  "provides": [
+    "LessonKit.order",
+    "LessonKit.placeTaskLine",
+    "LessonKit.watchTaskLines",
+    "LessonKit.slotsHtml"
+  ],
+  "data": [
+    "options[] (order only)"
+  ],
+  "load": "css/lesson-kit.css, js/lesson-kit.js before the engine",
+  "rules": [
+    "A8.3",
+    "A9.5"
+  ],
+  "checks": [
+    "instruction_lint"
+  ],
+  "docs": [
+    "ARCHITECTURE.md §4.13"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Vendor libraries",
+  "version": "gsap 3.15.1",
+  "kind": "vendor",
+  "subject": null,
+  "purpose": "Third-party code shared by every lesson: GSAP for motion.",
+  "use_when": [
+    "any motion; one motion system (ARCHITECTURE §4.3)"
+  ],
+  "not_for": [
+    "decorative motion (A4.6)"
+  ],
+  "provides": [
+    "window.gsap"
+  ],
+  "data": [],
+  "load": "js/vendor/gsap.min.js before the engine",
+  "rules": [
+    "A4.6"
+  ],
+  "checks": [
+    "sync_shared"
+  ],
+  "docs": [
+    "ARCHITECTURE.md §4.3"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "School identity",
+  "version": "1.0.0",
+  "kind": "identity",
+  "subject": null,
+  "purpose": "The school logo and the one Latin typeface (Lexend, OFL).",
+  "use_when": [
+    "every lesson"
+  ],
+  "not_for": [],
+  "provides": [
+    "assets/logo.png",
+    "fonts/lexend-latin-wght.woff2"
+  ],
+  "data": [],
+  "load": "<img src=\"assets/logo.png\">; Lexend through lesson-frame.css",
+  "rules": [],
+  "checks": [
+    "sync_shared"
+  ],
+  "docs": [
+    ".agents/rules/school-identity.md"
+  ],
+  "sources": [
+    ".agents/presets/video-explainer/fonts/lexend-latin-wght.woff2"
+  ]
+}

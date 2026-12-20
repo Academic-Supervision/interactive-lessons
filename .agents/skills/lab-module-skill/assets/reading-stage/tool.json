@@ -1,0 +1,37 @@
+{
+  "name": "AjyalReader",
+  "version": "1.5.0",
+  "kind": "reader",
+  "subject": null,
+  "purpose": "The reading stage for every model text: movable split, book-page reference, focus tracking, tap-to-recall glosses, silent reading first, then synced listening and tap-any-word pronunciation.",
+  "use_when": [
+    "any continuous text the learner reads (G.4)"
+  ],
+  "not_for": [
+    "single sentences (use the frame's sentence templates)"
+  ],
+  "provides": [
+    "screen type ajyal_reader (engine)",
+    "AjyalReader API"
+  ],
+  "data": [
+    "text sections, glossary, questions with evidence",
+    "res/js/wordbank.js for the word sprite"
+  ],
+  "load": "css/ajyal-reader.css, js/ajyal-reader.js before the engine",
+  "rules": [
+    "G.4",
+    "G.9",
+    "B3.3",
+    "B3.4",
+    "B3.5"
+  ],
+  "checks": [
+    "type_audit",
+    "media_check"
+  ],
+  "docs": [
+    "README.md",
+    "ARCHITECTURE.md §4.11c, §4.17"
+  ]
+}

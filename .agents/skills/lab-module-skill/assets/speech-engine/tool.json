@@ -1,0 +1,32 @@
+{
+  "name": "Speech Engine Router",
+  "version": "1.1.0",
+  "kind": "speech",
+  "subject": null,
+  "purpose": "On-device pronunciation matching for speaking steps: local browser recognition or local Whisper, word chips, no audio leaves the device.",
+  "use_when": [
+    "the learner says a marker sentence or a target (B1.3, B5)"
+  ],
+  "not_for": [
+    "grading pronunciation with a score (A6)"
+  ],
+  "provides": [
+    "screen type speak (lesson player)",
+    "SpeechEngineRouter.evaluatePhrase, listenAndEvaluate, evaluateAudio"
+  ],
+  "data": [
+    "speak screens: listenTimes, autoCheck, retryAudio, items[].keyWords"
+  ],
+  "load": "js/speech-engine-router.js before the engine",
+  "rules": [
+    "B1.3",
+    "B5.1",
+    "B5.2"
+  ],
+  "checks": [
+    "gate_audit"
+  ],
+  "docs": [
+    "ARCHITECTURE.md §4.15"
+  ]
+}
