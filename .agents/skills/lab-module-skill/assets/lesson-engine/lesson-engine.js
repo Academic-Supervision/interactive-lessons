@@ -1,11 +1,11 @@
 /**
- * @version 1.4.0
+ * @version 1.5.0
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
  *
  * The engine owns: the screen queue and navigation, the footer and its next cue, the guide voice
- * and studio audio, the core screen types (mcq, concept, check, value, ajyal_reader, mastery_gate, mastery_remedial,
+ * and studio audio, the core screen types (mcq, concept, check, speak, value, ajyal_reader, mastery_gate, mastery_remedial,
  * mastery_recheck, finale), the mastery path, the SCORM final report, the teacher drawer, and the
  * ?test=1 hook (window.__T) that the browser audits use.
  *
@@ -99,7 +99,16 @@
       checkBtn: 'Check ✓', checkClear: '↺ Clear', checkPlaceholder: 'Tap the tiles in order…',
       checkTrap: 'One of these tiles does not belong in the sentence.', checkIncomplete: 'The sentence is not finished yet: add the missing words.',
       checkOrder: 'Check the order of the words.', checkTyped: 'Not yet. Read the sentence again.', checkEmpty: 'Type your answer in the box.',
-      checkStartsWith: 'It starts with: {x}…', checkModel: 'Here is the sentence: “{full}”', checkTypeLabel: 'Your answer'
+      checkStartsWith: 'It starts with: {x}…', checkModel: 'Here is the sentence: “{full}”', checkTypeLabel: 'Your answer',
+      speakTeacher: 'Teacher', speakRecord: 'Record me', speakRecordAgain: 'Record again', speakStop: 'Stop', speakMe: 'Me',
+      speakListened: 'Times you listened', speakSentences: 'Sentences', speakNext: 'Next sentence', speakFinish: 'Finish',
+      speakSelf: "Did yours sound like the teacher's?", speakYes: 'Yes, it did!', speakAgain: '↺ Try again',
+      speakNoMic: 'Say it aloud with the teacher.', speakSaid: 'I said it aloud', speakChecking: 'Checking your sentence…',
+      speakPassed: 'Clear! Every key word came through.', speakKeys: 'Nearly. Say the underlined key words clearly.',
+      speakNotYet: 'Not yet. Listen once more, then try again.', speakDone: 'Well done! You said every sentence.',
+      speakPrivacy: 'Your voice stays on this device. Nothing is saved or sent.',
+      consentTitle: 'Turn on the voice checker?', consentBody: 'It listens to your voice on this device only. It downloads once (about {mb} MB) and then works in every lesson.',
+      consentNo: 'Not now', consentYes: 'Download'
     },
     ar: {
       progressLabel: 'المهمّة', again: '↺ ابدأ الدرس من جديد',
@@ -133,7 +142,16 @@
       checkBtn: 'تحقّق ✓', checkClear: '↺ امسح', checkPlaceholder: 'اضغط البطاقات بالترتيب…',
       checkTrap: 'في الجملة بطاقة لا مكان لها فيها.', checkIncomplete: 'لم تكتمل الجملة بعد: أضف الكلمات الناقصة.',
       checkOrder: 'راجع ترتيب الكلمات.', checkTyped: 'ليس بعد. اقرأ الجملة مرّة أخرى.', checkEmpty: 'اكتب إجابتك في المربّع.',
-      checkStartsWith: 'تبدأ بـ: {x}…', checkModel: 'وهذه هي الجملة: «{full}»', checkTypeLabel: 'إجابتك'
+      checkStartsWith: 'تبدأ بـ: {x}…', checkModel: 'وهذه هي الجملة: «{full}»', checkTypeLabel: 'إجابتك',
+      speakTeacher: 'المعلّم', speakRecord: 'سجّل صوتي', speakRecordAgain: 'سجّل مرّة أخرى', speakStop: 'أوقف', speakMe: 'صوتي',
+      speakListened: 'مرّات الاستماع', speakSentences: 'الجمل', speakNext: 'الجملة التالية', speakFinish: 'أنهيت',
+      speakSelf: 'هل جاء نطقك قريبًا من نطق المعلّم؟', speakYes: 'نعم، جاء قريبًا', speakAgain: '↺ حاول مرّة أخرى',
+      speakNoMic: 'انطق الجملة بصوتٍ مسموع مع المعلّم.', speakSaid: 'نطقتها بصوتٍ مسموع', speakChecking: 'نراجع نطقك…',
+      speakPassed: 'واضح! جاءت الكلمات المهمّة كلّها.', speakKeys: 'قاربت. انطق الكلمات التي تحتها خطّ بوضوح.',
+      speakNotYet: 'ليس بعد. استمع مرّة أخرى، ثم حاول.', speakDone: 'أحسنت! نطقت الجمل كلّها.',
+      speakPrivacy: 'يبقى صوتك على هذا الجهاز، فلا يُحفظ ولا يُرسل.',
+      consentTitle: 'أتشغّل مدقّق النطق؟', consentBody: 'يستمع إلى صوتك على هذا الجهاز وحده. يُنزَّل مرّة واحدة (نحو {mb} ميغابايت)، ثم يعمل في كلّ درس.',
+      consentNo: 'ليس الآن', consentYes: 'نزّله'
     }
   };
   const LANG = (DATA.meta && WORDS[DATA.meta.lang]) ? DATA.meta.lang : 'en';
@@ -415,6 +433,7 @@
       return Boolean(ar && (scr.readerConfig.sections || []).every((s) => (s.tasks || []).every((t) => ar.solved[t.id])));
     }
     if (scr.type === 'value') return Boolean(STATE.value.choiceId);
+    if (scr.type === 'speak') return Boolean(STATE.speak && STATE.speak[scr.id] && STATE.speak[scr.id].done);
     if (scr.type === 'mastery_gate') return Boolean(STATE.mastery.checked);
     if (scr.type === 'mastery_remedial') return Boolean(STATE.mastery.remedialReviewed);
     if (scr.type === 'mastery_recheck') return Boolean(STATE.mastery.recheckAttempted);
@@ -658,6 +677,244 @@
       host.appendChild(card);
     });
     if (isMast && st.fb) host.insertAdjacentHTML('afterend', `<div class="feedback-box ok"><span>🌟</span><div>${esc(st.fb)}</div></div>`);
+  }
+
+  // --- speak: listen, record, compare (contract core type; PEDAGOGY B1.3, B5). The learner hears the teacher
+  // listenTimes times (the record button waits until then), records, plays the recording back beside the teacher's
+  // sound shape, and self-checks. In an English lesson with the Speech Engine Router loaded, the recording is also
+  // matched on the device: word chips show what was clear, keyWords must be clear to pass, and after two tries
+  // without a pass the learner may move on. No microphone: "I said it aloud". Nothing is stored or sent (B5.4).
+  const SPEAK = { stream: null, recorder: null, url: null, me: null, router: null, engine: null, ctx: null, waves: {} };
+
+  function speakCtx() {
+    if (!SPEAK.ctx) { const C = global.AudioContext || global.webkitAudioContext; SPEAK.ctx = C ? new C() : null; }
+    return SPEAK.ctx;
+  }
+  function drawWave(canvas, buffer, color) {
+    if (!canvas || !buffer) return;
+    const g = canvas.getContext('2d');
+    const data = buffer.getChannelData(0);
+    const w = canvas.width, h = canvas.height, step = Math.max(1, Math.floor(data.length / w));
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = color;
+    for (let x = 0; x < w; x++) {
+      let peak = 0;
+      for (let i = x * step; i < (x + 1) * step && i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+      const bar = Math.max(1, peak * h * 0.9);
+      g.fillRect(x, (h - bar) / 2, 1, bar);
+    }
+  }
+  function speakReset() {
+    if (SPEAK.recorder && SPEAK.recorder.state === 'recording') { try { SPEAK.recorder.stop(); } catch (e) {} }
+    if (SPEAK.url) { URL.revokeObjectURL(SPEAK.url); SPEAK.url = null; }
+    SPEAK.me = null;
+  }
+
+  // The one-time download card for the on-device voice checker (Whisper), in the lesson's language. Resolves true / false.
+  function askSpeakConsent(sizeLabel) {
+    return new Promise((resolve) => {
+      const old = document.getElementById('leConsent');
+      if (old) old.remove();
+      const mb = String(sizeLabel || '').replace(/[^\d]/g, '') || '40';
+      const card = document.createElement('div');
+      card.id = 'leConsent';
+      card.className = 'le-consent';
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-modal', 'true');
+      card.setAttribute('aria-labelledby', 'leConsentTitle');
+      card.innerHTML = `<div class="le-consent-box">
+          <h3 id="leConsentTitle">${esc(w('consentTitle'))}</h3>
+          <p>${esc(w('consentBody', { mb }))}</p>
+          <div class="le-consent-bar" id="leConsentBar" aria-hidden="true"></div>
+          <div class="le-consent-actions">
+            <button type="button" class="btn btn-secondary" data-ans="no">${esc(w('consentNo'))}</button>
+            <button type="button" class="btn btn-accent" data-ans="yes">${esc(w('consentYes'))}</button>
+          </div>
+        </div>`;
+      const done = (yes) => {
+        if (!yes) { card.remove(); resolve(false); return; }
+        card.classList.add('is-loading');
+        card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+        resolve(true);
+      };
+      card.querySelector('[data-ans="yes"]').onclick = () => done(true);
+      card.querySelector('[data-ans="no"]').onclick = () => done(false);
+      document.body.appendChild(card);
+      card.querySelector('[data-ans="yes"]').focus();
+    });
+  }
+
+  function renderSpeakScreen(body, scr) {
+    startTimer(scr.id);
+    if (!STATE.speak) STATE.speak = {};
+    if (!STATE.speak[scr.id]) STATE.speak[scr.id] = { idx: 0, listens: {}, recorded: {}, match: {}, tries: {}, said: {}, done: false };
+    const sp = STATE.speak[scr.id];
+    const items = scr.items || [];
+    const item = items[sp.idx] || {};
+    const need = scr.listenTimes || 0;
+    const heard = Math.min(need, sp.listens[sp.idx] || 0);
+    const micOk = Boolean(global.navigator && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && global.MediaRecorder) && !sp.micBlocked;
+    const auto = LANG === 'en' && scr.autoCheck !== false && Boolean(global.SpeechEngineRouter) && micOk && SPEAK.engine !== 'fallback';
+    const res = sp.match[sp.idx] || null;
+    const tries = sp.tries[sp.idx] || 0;
+    const hasRec = Boolean(sp.recorded[sp.idx] && SPEAK.url);
+    const last = sp.idx >= items.length - 1;
+    const nextLabel = last ? w('speakFinish') : w('speakNext');
+
+    let check = '';
+    if (sp.done) check = `<span class="le-speak-q">${esc(w('speakDone'))}</span>`;
+    else if (!micOk) check = `<span class="le-speak-q">${esc(w('speakNoMic'))}</span><button type="button" class="btn btn-accent" id="speakGood">${esc(w('speakSaid'))}</button>`;
+    else if (sp.checking) check = `<span class="le-speak-q">${esc(w('speakChecking'))}</span>`;
+    else if (auto && res) {
+      check = `<span class="le-speak-q">${esc(res.passed ? w('speakPassed') : (res.keysOk === false ? w('speakKeys') : w('speakNotYet')))}</span>`
+        + (res.passed ? `<button type="button" class="btn btn-accent" id="speakGood">${esc(nextLabel)}</button>`
+          : `<button type="button" class="btn btn-secondary" id="speakAgain">${esc(w('speakAgain'))}</button>${tries >= 2 ? `<button type="button" class="btn btn-accent" id="speakGood">${esc(nextLabel)}</button>` : ''}`);
+    } else if (hasRec) {
+      check = `<span class="le-speak-q">${esc(w('speakSelf'))}</span><button type="button" class="btn btn-secondary" id="speakAgain">${esc(w('speakAgain'))}</button><button type="button" class="btn btn-accent" id="speakGood">${esc(w('speakYes'))}</button>`;
+    }
+    const words = String(item.text || '').split(/\s+/).filter(Boolean);
+    const chips = auto && res && Array.isArray(res.words) && res.words.length
+      ? `<div class="le-speak-chips" aria-live="polite">${res.words.map((x) => `<span class="le-chip is-${esc(x.status || 'miss')}${x.key ? ' is-key' : ''}">${esc(x.word)}</span>`).join('')}</div>` : '';
+    const stress = Array.isArray(item.stressWords)
+      ? `<div class="le-speak-stress" aria-label="${esc(item.stressTip || '')}">${item.stressWords.map((x) => `<span class="${x.strong ? 'is-strong' : 'is-weak'}">${esc(x.text)}</span>`).join(' ')}</div>${item.stressTip ? `<p class="le-speak-tip">${esc(item.stressTip)}</p>` : ''}` : '';
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-${esc(scr.pathType || 'core')}">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue || '')}</span>
+      </div>
+      ${scr.title ? `<h2 class="screen-title">${esc(scr.title)}</h2>` : ''}
+      <div class="le-speak">
+        ${items.length > 1 && global.LessonKit ? `<div class="le-speak-slots">${global.LessonKit.slotsHtml(sp.done ? items.length : sp.idx, items.length, w('speakSentences'))}</div>` : ''}
+        <div class="le-speak-strip">
+          ${item.image ? `<img class="le-speak-thumb" src="${esc(item.image)}" alt="" />` : ''}
+          <p class="le-speak-sentence" data-clip-words="${esc(item.audio || '')}">${Array.isArray(item.parts) ? rolePartsHtml(item.parts) : words.map((x) => `<span class="spoken-word">${esc(x)}</span>`).join(' ')}</p>
+        </div>
+        ${chips || stress}
+        <div class="le-speak-grid">
+          <div class="le-speak-voice">
+            <button type="button" class="btn btn-secondary le-speak-btn" id="speakTeacher">🔊 ${esc(w('speakTeacher'))}</button>
+            <canvas class="le-speak-wave" id="speakWaveT" width="480" height="56" aria-hidden="true"></canvas>
+            ${need && global.LessonKit ? `<span class="le-speak-listens" id="speakListens">${global.LessonKit.slotsHtml(heard, need, w('speakListened'))}</span>` : ''}
+          </div>
+          <div class="le-speak-voice">
+            ${micOk && !sp.done ? `<button type="button" class="btn btn-accent le-speak-btn ${sp.recording ? 'is-rec' : ''}" id="speakMic" ${heard < need ? 'disabled aria-disabled="true"' : ''}>🎙 ${esc(sp.recording ? w('speakStop') : hasRec ? w('speakRecordAgain') : w('speakRecord'))}</button>` : ''}
+            <canvas class="le-speak-wave" id="speakWaveS" width="480" height="56" aria-hidden="true"></canvas>
+            ${hasRec ? `<button type="button" class="btn btn-secondary le-speak-btn" id="speakMe">▶ ${esc(w('speakMe'))}</button>` : ''}
+          </div>
+        </div>
+        <div class="le-speak-check ${check ? '' : 'is-empty'}">${check}</div>
+        <p class="le-speak-privacy">${esc(w('speakPrivacy'))}</p>
+      </div>
+    `;
+
+    const tKey = item.audio;
+    const waveT = body.querySelector('#speakWaveT');
+    if (tKey && SPEAK.waves[tKey]) drawWave(waveT, SPEAK.waves[tKey], '#1d5bd6');
+    else if (tKey && AUDIO_IDS.has(tKey) && speakCtx()) {
+      fetch('audio/' + encodeURIComponent(tKey) + '.mp3').then((r) => r.arrayBuffer()).then((b) => speakCtx().decodeAudioData(b))
+        .then((buf) => { SPEAK.waves[tKey] = buf; drawWave(document.getElementById('speakWaveT'), buf, '#1d5bd6'); }).catch(() => {});
+    }
+    if (hasRec && SPEAK.me) drawWave(body.querySelector('#speakWaveS'), SPEAK.me, '#e68a1e');
+
+    body.querySelector('#speakTeacher').onclick = (e) => playStudioAudio(item.audio, e.currentTarget, {
+      mode: 'user',
+      onEnd: () => {
+        if (!need || (sp.listens[sp.idx] || 0) >= need) return;
+        sp.listens[sp.idx] = (sp.listens[sp.idx] || 0) + 1;
+        if (sp.listens[sp.idx] >= need) telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'listen_gate_open', response_payload: { sentence: item.text, listens: need }, duration_ms: elapsedMs(scr.id) });
+        renderCurrentScreen();
+      }
+    });
+    const me = body.querySelector('#speakMe');
+    if (me) me.onclick = () => { stopAllAudio(); const a = new Audio(SPEAK.url); a.play().catch(() => {}); };
+
+    const finish = (r) => {
+      sp.checking = false;
+      if (r && !r.fallback) {
+        sp.match[sp.idx] = r;
+        sp.tries[sp.idx] = tries + 1;
+        telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id, action_type: 'pronunciation_match',
+          response_payload: { sentence: item.text, engine: r.engine, passed: r.passed, match_score: r.score, key_words_ok: r.keysOk !== false, try: tries + 1, stored: false },
+          duration_ms: elapsedMs(scr.id) });
+        playStudioAudio(r.passed ? 'praise_great_job' : (scr.retryAudio || 'try_again_clue'), null, { mode: 'user' });
+      } else if (r && r.fallback) SPEAK.engine = 'fallback';
+      renderCurrentScreen();
+    };
+
+    const mic = body.querySelector('#speakMic');
+    if (mic) mic.onclick = async () => {
+      if (mic.disabled) return;
+      if (sp.recording) { try { SPEAK.recorder.stop(); } catch (e) {} try { if (SPEAK.router) SPEAK.router.stop(); } catch (e) {} return; }
+      stopAllAudio();
+      if (auto && !SPEAK.router) {
+        SPEAK.router = new global.SpeechEngineRouter({
+          lang: 'en-GB', privacy: 'on-device', passThreshold: 75, maxRecordMs: scr.maxRecordMs || 7000,
+          onConsentRequest: ({ sizeLabel }) => askSpeakConsent(sizeLabel),
+          onDownloadProgress: (pct) => { const el = document.getElementById('leConsentBar'); if (el) el.style.setProperty('--p', Math.max(0, Math.min(100, pct)) + '%'); },
+          onFallback: ({ reason }) => telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speech_engine_fallback', response_payload: { reason } })
+        });
+        try { SPEAK.engine = await SPEAK.router.init(); } catch (e) { SPEAK.engine = 'fallback'; }
+        const card = document.getElementById('leConsent');
+        if (card) card.remove();
+      }
+      try {
+        if (!SPEAK.stream) SPEAK.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (e) {
+        sp.micBlocked = true;
+        telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speaking_mic_blocked', response_payload: { sentence: item.text } });
+        renderCurrentScreen();
+        return;
+      }
+      speakReset();
+      sp.match[sp.idx] = null;
+      const chunks = [];
+      const rec = new MediaRecorder(SPEAK.stream);
+      SPEAK.recorder = rec;
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onstop = async () => {
+        sp.recording = false;
+        const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+        SPEAK.url = URL.createObjectURL(blob);
+        sp.recorded[sp.idx] = true;
+        try { SPEAK.me = await speakCtx().decodeAudioData(await blob.arrayBuffer()); } catch (e) { SPEAK.me = null; }
+        telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speaking_attempt', response_payload: { sentence: item.text, stored: false }, duration_ms: elapsedMs(scr.id) });
+        if (auto && SPEAK.engine === 'whisper' && SPEAK.me) {
+          sp.checking = true; renderCurrentScreen();
+          SPEAK.router.evaluateAudio(item.text, SPEAK.me.getChannelData(0), SPEAK.me.sampleRate, { keyWords: item.keyWords }).then(finish).catch(() => finish(null));
+          return;
+        }
+        if (sp.webPending) sp.checking = true;
+        renderCurrentScreen();
+      };
+      rec.start();
+      sp.recording = true;
+      renderCurrentScreen();
+      machineTimers.push(setTimeout(() => { try { if (rec.state === 'recording') rec.stop(); } catch (e) {} }, scr.maxRecordMs || 7000));
+      if (auto && SPEAK.engine === 'webspeech') {
+        sp.webPending = true;
+        SPEAK.router.listenAndEvaluate(item.text, { keyWords: item.keyWords }).then((r) => {
+          sp.webPending = false;
+          try { if (rec.state === 'recording') rec.stop(); } catch (e) {}
+          const show = () => (sp.recording ? machineTimers.push(setTimeout(show, 80)) : finish(r));
+          show();
+        }).catch(() => { sp.webPending = false; finish(null); });
+      }
+    };
+
+    const again = body.querySelector('#speakAgain');
+    if (again) again.onclick = () => { sp.recorded[sp.idx] = false; sp.match[sp.idx] = null; speakReset(); renderCurrentScreen(); };
+    const good = body.querySelector('#speakGood');
+    if (good) good.onclick = () => {
+      const r = sp.match[sp.idx];
+      sp.said[sp.idx] = true;
+      telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, action_type: 'speaking_self_check',
+        response_payload: { sentence: item.text, self_rating: r ? (r.passed ? 'matched' : 'moved_on_after_tries') : (micOk ? 'similar' : 'said_aloud') }, duration_ms: elapsedMs(scr.id) });
+      speakReset();
+      if (!last) sp.idx += 1;
+      else { sp.done = true; showPraise(w('greatWork'), false); }
+      renderCurrentScreen();
+    };
   }
 
   // --- check: one production item (contract core type). kind 'build': tap the tiles in order (with trap tiles);
@@ -1706,6 +1963,7 @@
     mcq: renderMcqScreen,
     check: renderCheckScreen,
     concept: renderConceptScreen,
+    speak: renderSpeakScreen,
     ajyal_reader: renderAjyalReaderScreen,
     value: renderValueScreen,
     mastery_gate: renderMasteryGate,
@@ -1716,7 +1974,7 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.4.0',
+    version: '1.5.0',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
     playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,

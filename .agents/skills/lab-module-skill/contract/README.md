@@ -46,6 +46,18 @@ The engine renders `check` (LessonEngine 1.3.0): the learner builds a sentence f
 
 A typed answer is compared without case, end punctuation, extra spaces or (in Arabic) diacritics. C10–C12 read these items too: each trap and each listed wrong answer names its misconception, has a hint in practice, and has none in the final check. C17: every target word and every trap is a tile. `ERR_INCOMPLETE` and `ERR_WORD_ORDER` may have their own hint in `hints`; otherwise the engine's words are used.
 
+## Speaking: `speak` (LessonEngine 1.5.0)
+
+The engine renders `speak`: the learner hears the teacher `listenTimes` times, records, plays the recording back beside the teacher's sound shape, and checks. Every lesson gets the self-check (*Did yours sound like the teacher's?*; with no microphone, *I said it aloud*). An English lesson that loads `js/speech-engine-router.js` before `js/lesson-engine.js` also gets the on-device match (ARCHITECTURE §4.15): word chips, `keyWords` must be clear to pass, and after two tries the learner may go on. Nothing is stored or sent.
+
+```js
+{ "id": "scr_speak_1", "type": "speak", "pathType": "core", "objective_id": "…O4", "cue": "Listen three times, then record the sentence.",
+  "listenTimes": 3, "items": [
+    { "text": "Large bridges are designed by engineers.", "audio": "speak_bridges", "keyWords": ["are", "designed"],
+      "stressWords": [ { "text": "Large BRIDges", "strong": true }, { "text": "are" }, { "text": "deSIGNED", "strong": true } ],
+      "stressTip": "Say \"are\" and \"by\" short and light." } ] }
+```
+
 Lessons built before 1.2 list these rules under `defer` in `exceptions.json`: their findings are warnings, still shown, until the lesson moves to the toolbox (system plan stage 5). A new lesson never defers.
 
 `meta.status`: `ready` (default) or `draft`. A draft may be merged while its voice clips are still being recorded: those findings become warnings, and so does the Guide Spark's replay and nudge check while the lesson has no clip at all. Nothing else is relaxed.

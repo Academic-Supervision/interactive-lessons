@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 6 — speaking in the engine
+- **Why:** `speak` (listen, record, compare; PEDAGOGY B1.3, B5) is a core type that only the grammar lesson's own code could draw; a new lesson had no shared way to have the learner say the language.
+- **LessonEngine 1.5.0, `speak`:** a listen gate (`listenTimes`, shown as slots) before the record button opens; one recording with `MediaRecorder`, played back beside the teacher's sound shape; stress words and a tip when the data has them. Self-check in every lesson (*Did yours sound like the teacher's?*; no microphone or a refused one → *I said it aloud*). In an English lesson that loads the Speech Engine Router, the on-device match (§4.15): the engine draws the one-time download card in the lesson's words, shows word chips (clear, nearly, not heard; key words underlined), and lets the learner go on after two tries. The router matches English only, so Arabic uses the self-check. Nothing is stored or sent. Words in both languages; `le-*` classes from the type tokens.
+- **`type_audit.py`:** the speak question and tip are labels (18 px floor); the privacy line is meta (14 px).
+- **Checked:** an English and an Arabic trial lesson in Chromium with a fake microphone: the listen gate, record and stop, play-back, self-check, the refused-microphone path, and (with a stand-in router) a miss then a pass, the download card and its progress bar; 0 console errors; `lesson_check --browser` on both.
+- **Still not in the engine:** `interactive_video`, `game_embed`. Docs: `ARCHITECTURE.md` §4.15, §4.20, §4.21; the contract `README.md`; `tool.json`, `TOOLS.md`; STATE.json 2.26.0.
+
 ## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 5 — the concept check in the engine
 - **Why:** `concept` (a model sentence and one concept-check question, PEDAGOGY B: meaning before form) is a core type in the contract that only the grammar lesson's own code could draw; a new lesson had no shared way to ask a concept-check question about a sentence.
 - **LessonEngine 1.4.0, `concept`:** the sentence in its parts, each coloured by its role (`subject`, `verb`, `object`, `rest`, and the grammar lesson's `obj`, `be`, `v3`, `agent`); a `blank` part is a gap the right card fills; an optional listen button; the question on cards with icons when named. Practice: a hint under the wrong card, the right card glows after the second miss and shows with its feedback after the last try; in the final check one silent try. Words in both languages; `le-*` classes from the type tokens.

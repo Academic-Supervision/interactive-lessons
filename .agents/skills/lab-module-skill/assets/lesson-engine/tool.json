@@ -1,6 +1,6 @@
 {
   "name": "LessonEngine",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "kind": "player",
   "subject": null,
   "purpose": "The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types.",
@@ -11,7 +11,7 @@
     "a lesson's own screen types: register them in lesson-player.js"
   ],
   "provides": [
-    "screen types: mcq, concept, check (build / type), value, ajyal_reader, mastery_gate, mastery_remedial, mastery_recheck, finale",
+    "screen types: mcq, concept, check (build / type), speak (listen, record, self-check; on-device match in English with the Speech Engine Router), value, ajyal_reader, mastery_gate, mastery_remedial, mastery_recheck, finale",
     "API: LessonEngine.extend(fn(E)) with E.registerScreen, E.addState, E.addIcons, E.on, E.configure",
     "words: every word it shows in the lesson's language (meta.lang: en, ar); a lesson replaces any with E.configure({ words })",
     "sizes: le-* classes in css/lesson-engine.css; no inline sizes"
@@ -25,7 +25,7 @@
     "recheckBank",
     "adaptiveBoosters"
   ],
-  "load": "css/lesson-engine.css (after the theme), css/lesson-engine-frame.css (last); js/lesson-engine.js after js/lesson-data.js and before js/lesson-player.js",
+  "load": "css/lesson-engine.css (after the theme), css/lesson-engine-frame.css (last); js/lesson-engine.js after js/lesson-data.js and before js/lesson-player.js; for speak's automatic match, js/speech-engine-router.js before js/lesson-engine.js",
   "rules": [
     "A5.1",
     "A5.2",
