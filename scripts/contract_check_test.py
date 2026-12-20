@@ -52,6 +52,19 @@ PRACTICE = {'id': 'scr_p1', 'type': 'mcq', 'stage_id': 'stage_4_practice', 'path
                 {'text': 'a', 'isCorrect': True}, {'text': 'b', 'isCorrect': False, 'misconception': 'ERR_B', 'hint': 'Look again.'}]}
 
 
+PLAYER = {'text': ''}
+
+
+def with_own(d, registered=True):
+    """Declare and use a lesson-own type 'story_map'; the fake player registers it unless registered is False."""
+    d['ownTypes'] = {'story_map': {'reason': 'A map the learner fills as the story moves.', 'approved': '2026-12-20'}}
+    s = copy.deepcopy(PRACTICE)
+    s.update(id='scr_map', type='story_map')
+    d['screens'].insert(0, s)
+    PLAYER['text'] = "E.registerScreen('story_map', { render() {}, isReady() { return true; } });" if registered else ''
+    return s
+
+
 def with_practice(d):
     d['screens'].insert(0, copy.deepcopy(PRACTICE))
     return d['screens'][0]
@@ -65,6 +78,11 @@ NEW_CASES = [
     ('practice wrong option with an empty hint', 'C11', lambda d: with_practice(d)['options'][1].update(hint=' ')),
     ('final-check option with a hint', 'C12', lambda d: first(d, 'mcq')['options'][1].update(hint='Look again.')),
     ('second-check option with a hint', 'C12', lambda d: first(d, 'mastery_recheck')['options'][1].update(hint='Look again.')),
+    ('own type with a core type\'s name', 'C14', lambda d: d.update(ownTypes={'mcq': {'reason': 'A reason long enough.', 'approved': '2026-12-20'}})),
+    ('own type without a reason', 'C3', lambda d: (with_own(d), d['ownTypes']['story_map'].pop('reason'))),
+    ('own type with a malformed approval date', 'C3', lambda d: (with_own(d), d['ownTypes']['story_map'].update(approved='soon'))),
+    ('own type the player does not register', 'C15', lambda d: with_own(d, registered=False)),
+    ('screen type neither core, exception nor declared', 'C1', lambda d: d['screens'][0].update(type='story_map')),
     ('objective with no final-check item', 'C13', lambda d: d['objectives'].append(
         {'id': 'ZZ.TEST.O2', 'code': 'O2', 'type': 'skill', 'title_en': 'Second objective'})),
 ]
@@ -93,10 +111,16 @@ def main():
     clean = [f for f in cc.check(with_p, 'zz-starter', schema, exceptions) if f[1] == 'error']
     print(('PASS' if not clean else 'FAIL') + ' the starter with a well-formed practice item has no errors' + (f': {clean[:3]}' if clean else ''))
     fails += bool(clean)
+    with_o = copy.deepcopy(STARTER)
+    with_own(with_o)
+    clean = [f for f in cc.check(with_o, 'zz-starter', schema, exceptions, PLAYER['text']) if f[1] == 'error']
+    print(('PASS' if not clean else 'FAIL') + ' the starter with a declared, registered own type has no errors' + (f': {clean[:3]}' if clean else ''))
+    fails += bool(clean)
     for label, rule, breaker in NEW_CASES:
         d = copy.deepcopy(STARTER)
+        PLAYER['text'] = ''
         breaker(d)
-        got = [f for f in cc.check(d, 'zz-starter', schema, exceptions) if f[1] == 'error']
+        got = [f for f in cc.check(d, 'zz-starter', schema, exceptions, PLAYER['text']) if f[1] == 'error']
         hit = [f for f in got if f[0] == rule]
         fails += not hit
         print(f"{'PASS' if hit else 'FAIL'} {rule} {label}" + (f' → {hit[0][3]}' if hit else f' (got {[f[0] for f in got]})'))
@@ -105,7 +129,7 @@ def main():
     ok = bool(deferred) and all(f[1] == 'warn' for f in deferred)
     fails += not ok
     print(f"{'PASS' if ok else 'FAIL'} defer: {NAME}'s C10 findings are warnings ({len(deferred)})")
-    total = len(CASES) + len(NEW_CASES) + 4
+    total = len(CASES) + len(NEW_CASES) + 5
     print(f'{total - fails} passed, {fails} failed')
     sys.exit(1 if fails else 0)
 

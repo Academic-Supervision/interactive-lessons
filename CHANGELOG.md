@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 2 — a lesson's own screen types (contract 1.3), and the skills index
+- **Why:** two supervisor decisions (2026-12-20): a lesson may have screen types of its own, declared in its data, so lessons are not forced into the 12 shared types; and the general skills stay where every tool can find them, with an index that tells them from the system.
+- **Contract 1.3.0:** new `ownTypes` in the lesson data, `{ "<type>": { "reason": "…", "approved": "YYYY-MM-DD" } }`. `contract_check.py` accepts a declared type (C1) and adds C14 (an own type never takes a core type's name), C15 (the lesson's `lesson-player.js` registers it with `E.registerScreen`) and C16 (warning: declared but unused). `contract_check_test.py` now proves 29 kinds of broken data are rejected. `exceptions.json` keeps the 45 types of the lessons built before 1.3; no new entries.
+- **New `.agents/skills/README.md`:** the two system skills first, then the 35 general skills grouped by area with when to consult each. They are not moved: Claude Code, Gemini, Cursor and Codex discover skills one level deep only, and `setup-links.ps1` links that level. `doc_check.py` fails if a skill folder is missing from the index.
+- **Docs:** `lesson-authoring` `SKILL.md` §3 and §8, `workflow.md` stage 2, the `PLAN.md` template and the starter `lesson-player.js`, the contract `README.md`, `ARCHITECTURE.md` §4.20, `AGENTS.md`; STATE.json 2.22.0.
+
 ## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 1 — a contract for every shared tool, and the toolbox list
 - **Why:** system plan stage 4: a model chooses tools from one list that says what each is for and when not to use it, and every shared file belongs to a tool someone described.
 - **`tool.json` in every tool folder** (14: LessonEngine, Lesson Frame, LessonKit, Guide Spark, Portal, AjyalReader, SimBoard 3D, Speech Engine Router, Telemetry, SCORM bridge, School identity, Vendor libraries, Writing Workshop, Arabic writing checker): name, version, kind, subject, purpose, use when, not for, provides, what it reads from the lesson, how it is loaded, PEDAGOGY rules, checks, docs; `sources` for shared files kept outside the folder (subject colours, `scorm.js`, Lexend). New folder `assets/scorm-bridge/` holds only the bridge's contract.

@@ -137,14 +137,26 @@ def check_rubric(problems):
     return len(found)
 
 
+def check_skills_index(problems):
+    """Every skill folder is named on .agents/skills/README.md (system skills or general references)."""
+    index = read('.agents/skills/README.md')
+    folders = [d for d in sorted(os.listdir(os.path.join(ROOT, '.agents', 'skills')))
+               if os.path.isfile(os.path.join(ROOT, '.agents', 'skills', d, 'SKILL.md'))]
+    for d in folders:
+        if f'`{d}`' not in index:
+            problems.append(f'.agents/skills/README.md: skill {d} is not listed')
+    return len(folders)
+
+
 def main():
     problems = []
+    skills = check_skills_index(problems)
     rules = check_rules(problems)
     docs, paths = check_paths(problems)
     items = check_rubric(problems)
     for p in problems:
         print('error ', p)
-    print(f'rules: {rules} with guards; rubric: {items} items; paths: {paths} checked in {docs} docs; problems: {len(problems)}')
+    print(f'rules: {rules} with guards; rubric: {items} items; skills listed: {skills}; paths: {paths} checked in {docs} docs; problems: {len(problems)}')
     sys.exit(1 if problems else 0)
 
 
