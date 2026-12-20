@@ -126,6 +126,7 @@ interactive-lessons/
 > Moved from `PEDAGOGY.md` on 2026-12-01. When a convention here conflicts with `PEDAGOGY.md`, the pedagogy wins.
 
 ### 4.1 Portal intro (`assets/intro/intro.html`)
+- **One page, one setting file (2026-12-20):** `assets/intro/intro.html` is shared and copied into each lesson's `res/intro/` by `sync_shared.py`; the lesson keeps only `res/intro/intro-config.js` (`window.INTRO`: subject, unit, kind, title, labels, `videoSrc`, `worldImage`, `emergeStart` / `emergeFull` / `finishAt`, `tunnelEnd`). The portal videos (`ajyal_portal.mp4`, `bayan_portal.mp4`, and the Bayan 1080p master) live in `assets/intro/` and are copied when the settings name them. Never edit `intro.html` inside a lesson. The rest of this section describes the older v1 page; the current behaviour is §4.9 (*Start*, *Portal emerge*).
 - Sound-unlock gate first, with a visible `Skip Intro` control.
 - Play `ajyal_portal.mp4`; reveal the Stage 1 story image out of the tunnel centre (`scale` + circular portal emerge, `t ≈ 7.15s–9.05s`). No white or bright flash overlays.
 

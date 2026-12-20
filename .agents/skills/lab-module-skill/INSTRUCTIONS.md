@@ -12,7 +12,7 @@
 1. **Responsive Stage Container:** Ensure desktop (`1366x768`) and tablet (`1024x768`) landscape viewports render cleanly with zero horizontal overflow (`scrollWidth <= innerWidth`), zero clipped interactive targets, and responsive stacking on narrower widths (`<= 920px`). Show a landscape prompt only for narrow portrait phones when appropriate.
 2. **Three.js Scene Docking (when 3D scenes are used):** Use `three.js` local vendor bundles (never external CDNs). Dock asymmetric 3D canvases with `camera.setViewOffset` so UI panels do not cover focal objects, and re-dock on resize / `MutationObserver`.
 3. **Intro Iframe (`assets/intro/intro.html`):**
-   - Load via fullscreen `<iframe id="introF" allow="autoplay">` and configure `window.INTRO` (`lang`, `school`, `subject`, `title`, `videoSrc`, `worldImage`, `logoSrc`, `autoEnterAfterVideo`).
+   - Load via fullscreen `<iframe id="introF" allow="autoplay">`. The page is shared (copied by `scripts/sync_shared.py`); the lesson configures it only in `res/intro/intro-config.js` (`window.INTRO`: `lang`, `subject`, `unit`, `kind`, `title`, `videoSrc`, `worldImage`, `emergeStart`, `emergeFull`, `finishAt`, `tunnelEnd`, `autoEnterAfterVideo`).
    - Window message protocol:
      - Child sends `parent.postMessage({ ajyalIntro: 'ready' }, '*')` on load.
      - Child calls `parent.__ajyalUnlockAudio()` (if defined) and sends `parent.postMessage({ ajyalIntro: 'start' }, '*')` when finished or skipped.

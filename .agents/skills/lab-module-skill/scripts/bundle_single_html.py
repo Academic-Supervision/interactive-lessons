@@ -10,6 +10,9 @@ intro_path = R + ('intro/intro.html' if os.path.exists(R + 'intro/intro.html') e
 intro_dir = os.path.dirname(intro_path) + '/'
 intro = open(intro_path, encoding='utf-8').read()
 intro = re.sub(r'<script src="(js/[^"]+)"></script>', lambda m: '<script>' + js(m.group(1)) + '</script>', intro)
+# the lesson's portal settings (intro/intro-config.js, next to the shared portal page)
+intro = re.sub(r'<script src="(intro-config\.js)"></script>',
+               lambda m: '<script>' + open(intro_dir + m.group(1), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>', intro)
 for p in set(re.findall(r'(?:img|assets)/[A-Za-z0-9_./-]+|[A-Za-z0-9_-]+\.mp4', intro)):
     cand = os.path.normpath(os.path.join(intro_dir, p))
     if os.path.isfile(cand):
