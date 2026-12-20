@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.19.0",
+  "version": "2.20.0",
   "last_updated": "2026-12-20",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -428,5 +428,11 @@
     "C12": "no hint in the final check or the second check",
     "C13": "every objective has a final-check item",
     "defer": "lessons built before 1.2 show these as warnings until they move (system plan stage 5)"
+  },
+  "review": {
+    "rubric": ".agents/skills/lesson-authoring/references/rubric.md",
+    "method": ".agents/skills/lesson-authoring/references/review-method.md",
+    "floor": "every item R1-R10 at 3 of 4",
+    "calibration": "round 1, 2026-12-20, ew5-u3-grammar: 10/10 within one point"
   }
 }

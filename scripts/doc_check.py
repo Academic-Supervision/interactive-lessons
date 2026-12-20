@@ -7,6 +7,8 @@
 2. Paths. Every repository path the entry docs, the rules and the two project skills write in backticks
    (`.agents/...`, `scripts/...`, `subjects/...`, `res/...`, root files) exists. Placeholders such as
    `subjects/<subject>/...` are skipped.
+3. Rubric. references/rubric.md describes each item R1-R10 once (a "## R<n>" section with levels 4, 3, 2 and 1),
+   and the REVIEW.md template scores the same ten items.
 
 Usage (from the repository root):
   python scripts/doc_check.py          report; exit 1 if anything is wrong
@@ -112,13 +114,37 @@ def check_paths(problems):
     return len(docs), n
 
 
+RUBRIC = '.agents/skills/lesson-authoring/references/rubric.md'
+REVIEW_TEMPLATE = '.agents/skills/lesson-authoring/templates/REVIEW.md'
+
+
+def check_rubric(problems):
+    text = read(RUBRIC)
+    sections = re.split(r'^## (R\d+)\b', text, flags=re.M)
+    found = {sections[i]: sections[i + 1] for i in range(1, len(sections) - 1, 2)}
+    for n in range(1, 11):
+        item = f'R{n}'
+        if item not in found:
+            problems.append(f'{RUBRIC}: no section "## {item}"')
+            continue
+        for level in '4321':
+            if not re.search(rf'^\| {level} \|', found[item], re.M):
+                problems.append(f'{RUBRIC}: {item} has no level {level}')
+    review = read(REVIEW_TEMPLATE)
+    for n in range(1, 11):
+        if not re.search(rf'^\| R{n} ', review, re.M):
+            problems.append(f'{REVIEW_TEMPLATE}: no row for R{n}')
+    return len(found)
+
+
 def main():
     problems = []
     rules = check_rules(problems)
     docs, paths = check_paths(problems)
+    items = check_rubric(problems)
     for p in problems:
         print('error ', p)
-    print(f'rules: {rules} with guards; paths: {paths} checked in {docs} docs; problems: {len(problems)}')
+    print(f'rules: {rules} with guards; rubric: {items} items; paths: {paths} checked in {docs} docs; problems: {len(problems)}')
     sys.exit(1 if problems else 0)
 
 

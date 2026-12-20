@@ -23,7 +23,10 @@ judgement. When this skill and your habits differ, follow this skill.
 ## 1. Read first, in this order
 
 1. `STATE.json`, the top of `CHANGELOG.md`, and `ROADMAP.md` (what changed recently and what is open).
-2. This skill in full, then [`references/workflow.md`](./references/workflow.md) for the stage you are in.
+2. This skill in full, then [`references/workflow.md`](./references/workflow.md) for the stage you are in, and
+   [`references/failure-log.md`](./references/failure-log.md) (what models get wrong here). For a review:
+   [`references/review-method.md`](./references/review-method.md), [`references/rubric.md`](./references/rubric.md)
+   and [`references/examples.md`](./references/examples.md).
 3. `PEDAGOGY.md`, all of Part A, then the Part B strand(s) the lesson needs. Rules carry ids (`A9.4`,
    `B2.3`, `G.8`). Cite those ids in your plan and in your review.
 4. The subject sheet `subjects/<subject>/README.md`. It sets the language, the direction, the teacher voice,
@@ -49,7 +52,7 @@ and `REVIEW.md` from [`templates/`](./templates/) and the shared toolbox wired i
 | 2 | Plan | `subjects/<subject>/lessons/<lesson-id>/PLAN.md` | Supervisor replies «نفّذ» / *Approve* |
 | 3 | Build | `res/js/lesson-data.js`, and any screen of the lesson's own | `lesson_check.py` (no browser) shows 0 errors |
 | 4 | Voice and media | `voice_lines.json`, `VOICE_SCRIPT.md`, `res/audio/`, images, clips | `media_check.py` shows 0 errors; every image screened (`G.8`) |
-| 5 | Review | `REVIEW.md` in the lesson folder | Every rubric item meets its floor (rubric: stage 3 of the plan) |
+| 5 | Review | `REVIEW.md` in the lesson folder | Every rubric item meets its floor ([`references/rubric.md`](./references/rubric.md)) |
 | 6 | Delivery | Pull request with green checks; SCORM package | Supervisor merges |
 
 ## 3. Required, and free

@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-20] | Model: Claude Code | Scope: Stage 3 — the rubric, the independent review, and its first calibration
+- **Why:** system plan stage 3: the parts of quality no script can check are scored the same way by any reviewer, with evidence, against one floor.
+- **New references in `.agents/skills/lesson-authoring/references/`:** `rubric.md` (R1–R10, four levels each, floor 3, the rules each item judges, caps from machine errors, the weakest screen decides, evidence or 1, shared readings of *form*, *reveal*, *gives the answer*, *target*, *offends the audience*); `review-method.md` (who reviews, seven steps, writing evidence, what a reviewer never does, calibration: 8 of 10 items within one point); `examples.md` (a model and an anti-model for every item, real screens marked as such); `failure-log.md` (23 failures, each with its sign, guard and remedy); `calibration.md` (rounds).
+- **Calibration round 1 on `ew5-u3-grammar`:** two fresh sessions scored independently: 10 of 10 items within one point, 8 identical. The two splits (R1 *form*, R8 *a more fitting tool*) led to the shared readings and rewritten R2, R6 and R8 lines.
+- **What the round found:** the reference lesson is below the floor on 8–9 items; among them `team_engineers.jpg` still breaks `G.8` (ROADMAP said it was replaced; corrected), a screen labelled *Workbook p. 30*, hints that give the answer, and the machine screens revealing *is / are* before the learner tries. Fixed when the lesson moves (stage 5).
+- **`doc_check.py`** also checks the rubric: ten sections with four levels each, and the `REVIEW.md` template scoring the same ten items.
+- **Docs:** `SKILL.md` read order and the stage 5 gate, `workflow.md` stage 5, `guards.md`, the `REVIEW.md` template (a cap column), `ROADMAP.md`; STATE.json 2.20.0.
+
 ## [2026-12-20] | Model: Claude Code | Scope: Stage 2 — plan and review templates, the new-lesson tool, contract 1.2
 - **Why:** system plan stage 2 (approved 2026-12-20): every lesson starts from the same files, and the contract holds the pedagogy shape a machine can check, so any model is held to the same floor.
 - **Templates (`.agents/skills/lesson-authoring/templates/`):** `PLAN.md` (the six plan sections with their tables and the three ladder tests), `REVIEW.md` (check results, rubric R1–R10 with floor and quoted evidence, verdict and fix rounds), and the starter lesson files.

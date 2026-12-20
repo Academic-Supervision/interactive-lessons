@@ -13,7 +13,7 @@ or tool that does not exist.
 | `plan` | Checked in `PLAN.md` before the supervisor's «نفّذ» |
 | `approval` | Needs the supervisor's explicit approval |
 
-**Rubric items** (their level descriptions arrive in stage 3 of the plan): R1 objectives, activities
+**Rubric items** (levels, floor and caps: [`rubric.md`](./rubric.md)): R1 objectives, activities
 and mastery aligned · R2 discovery logic · R3 feedback and hints · R4 distractors are real errors ·
 R5 faithful to the book, Workbook isolated · R6 language fits the level and age · R7 screen clarity and
 load · R8 variety, engagement, and the tool fits the content · R9 accessibility and comfort ·
