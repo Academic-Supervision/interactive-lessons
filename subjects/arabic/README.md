@@ -20,4 +20,4 @@ None yet. The first Arabic lesson goes in `subjects/arabic/lessons/<id>/`, with 
 
 ## Sources (`knowledge/`)
 
-None yet. Arabic teaching sources (rules, error banks, mechanics) go in `subjects/arabic/knowledge/`.
+None yet. Arabic teaching sources (rules, error banks, mechanics) go in a `knowledge/` folder in this subject when the first one is written.

@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.17.0",
+  "version": "2.18.0",
   "last_updated": "2026-12-20",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -78,8 +78,9 @@
       "fake-LMS browser flow: report + save point + 4 contact points"
     ]
   },
-  "skills_count": 36,
+  "skills_count": 37,
   "skills": [
+    "lesson-authoring",
     "lab-module-skill",
     "ui-ux-pro-max",
     "emil-design-eng",
@@ -157,7 +158,8 @@
     "motivation_rule": "No scores/stars/counters on screen during the lesson; celebration stars at the end only when the final check is completed with mastery",
     "technical_conventions": "ARCHITECTURE.md §4",
     "instruction_rules": "PEDAGOGY A8 (task line under the title, guide line, feedback, titles, buttons) and A9 (questions and options)",
-    "teacher_report": "PEDAGOGY A6: sent once at the end; first-try final-check score; passed/completed; objectives colour-banded green 85+, amber 45-84, red <45, grey skipped"
+    "teacher_report": "PEDAGOGY A6: sent once at the end; first-try final-check score; passed/completed; objectives colour-banded green 85+, amber 45-84, red <45, grey skipped",
+    "rule_ids": "Every rule carries an id (A1.1 … B7.4, A3.1/A3.2, A8.T, G.1 … G.12); each has a guard in .agents/skills/lesson-authoring/references/guards.md, checked by scripts/doc_check.py"
   },
   "pending": [
     "See ROADMAP.md for every open item (Phases 2-4 and housekeeping)."
@@ -371,7 +373,8 @@
     "runs_on": "every pull request + push to main",
     "tooling": "sync_shared --check, contract_check_test, scorm_bridge_test, contract report (all lessons, non-blocking)",
     "lessons": "lesson_check.py --browser on each changed lesson (blocking)",
-    "spec": "ARCHITECTURE.md Stage E"
+    "spec": "ARCHITECTURE.md Stage E",
+    "doc_check": "python scripts/doc_check.py (tooling job)"
   },
   "lesson_engine": {
     "version": "1.1.0",
@@ -397,5 +400,19 @@
       "eg10-u1-l1-reading"
     ],
     "spec": "ARCHITECTURE.md §4.21"
+  },
+  "entry_point": {
+    "file": "AGENTS.md",
+    "then": ".agents/skills/lesson-authoring/SKILL.md",
+    "workflow": ".agents/skills/lesson-authoring/references/workflow.md (replaces agent_start.md, removed 2026-12-20)",
+    "guards": ".agents/skills/lesson-authoring/references/guards.md",
+    "stage_files": [
+      "briefs/<lesson-id>.md",
+      "PLAN.md",
+      "lesson-data.js",
+      "voice_lines.json + VOICE_SCRIPT.md + res/audio",
+      "REVIEW.md",
+      "SCORM package"
+    ]
   }
 }

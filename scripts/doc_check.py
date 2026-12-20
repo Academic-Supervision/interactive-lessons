@@ -1,0 +1,126 @@
+"""Documentation check: the instructions every model reads stay true to the repository.
+
+1. Rules and guards. Every rule id in PEDAGOGY.md (`A9.4`, `B2.3`, `G.8`, ...) has a row in
+   .agents/skills/lesson-authoring/references/guards.md with at least one guard, every row names a rule that
+   exists, and every guard names something real: a script in scripts/, a shared tool folder, a rubric item R1-R10,
+   `contract`, `plan` or `approval`.
+2. Paths. Every repository path the entry docs, the rules and the two project skills write in backticks
+   (`.agents/...`, `scripts/...`, `subjects/...`, `res/...`, root files) exists. Placeholders such as
+   `subjects/<subject>/...` are skipped.
+
+Usage (from the repository root):
+  python scripts/doc_check.py          report; exit 1 if anything is wrong
+"""
+import glob, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PEDAGOGY = 'PEDAGOGY.md'
+GUARDS = '.agents/skills/lesson-authoring/references/guards.md'
+DOCS = ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'README.md', 'ARCHITECTURE.md', 'PEDAGOGY.md', 'subjects/README.md',
+        'subjects/*/README.md', '.agents/rules/*.md', '.agents/skills/lesson-authoring/**/*.md',
+        '.agents/skills/lab-module-skill/*.md', '.agents/skills/lab-module-skill/contract/README.md']
+RULE_ID = re.compile(r'`((?:A|B)\d+\.(?:\d+|T)|G\.\d+)`')
+TOOL_DIRS = ['.agents/skills/lab-module-skill/assets', 'subjects/*/components']
+SKIP = re.compile(r'[<>*…{}$|\s]|\.\.\.')
+ROOTS = ('.agents/', 'scripts/', 'subjects/', 'design/', 'archive/', '.github/', 'assets/')
+
+
+def read(rel):
+    with open(os.path.join(ROOT, rel), encoding='utf-8') as f:
+        return f.read()
+
+
+def check_rules(problems):
+    ped = read(PEDAGOGY)
+    ids = []
+    for line in ped.splitlines():
+        m = re.match(r'^\s*(?:- |\d+\. |)`((?:A|B)\d+\.(?:\d+|T)|G\.\d+)` ', line)
+        if m:
+            ids.append(m.group(1))
+    dup = {i for i in ids if ids.count(i) > 1}
+    for i in sorted(dup):
+        problems.append(f'{PEDAGOGY}: rule id {i} is used twice')
+    rows = {}
+    for line in read(GUARDS).splitlines():
+        m = re.match(r'^\| `([^`]+)` \|[^|]*\|(.*)\|\s*$', line)
+        if m:
+            rows[m.group(1)] = re.findall(r'`([^`]+)`', m.group(2))
+    tools = {os.path.basename(p) for d in TOOL_DIRS for p in glob.glob(os.path.join(ROOT, d, '*')) if os.path.isdir(p)}
+    for i in ids:
+        if i not in rows:
+            problems.append(f'{GUARDS}: rule {i} has no row (every PEDAGOGY rule needs a guard)')
+        elif not rows[i]:
+            problems.append(f'{GUARDS}: rule {i} has no guard')
+    for i, guards in rows.items():
+        if i not in ids:
+            problems.append(f'{GUARDS}: row {i} names a rule that is not in {PEDAGOGY}')
+        for g in guards:
+            kind, _, rest = g.partition(':')
+            if g in ('contract', 'plan', 'approval'):
+                continue
+            if kind == 'check':
+                name = rest.split()[0] if rest else ''
+                if not any(os.path.exists(os.path.join(ROOT, 'scripts', name + ext)) for ext in ('.py', '.js')):
+                    problems.append(f'{GUARDS}: {i}: no script scripts/{name}.py or .js')
+            elif kind == 'tool':
+                if rest not in tools:
+                    problems.append(f'{GUARDS}: {i}: no shared tool folder named {rest}')
+            elif kind == 'rubric':
+                if not re.fullmatch(r'R(10|[1-9])', rest):
+                    problems.append(f'{GUARDS}: {i}: rubric item {rest} is not R1-R10')
+            else:
+                problems.append(f'{GUARDS}: {i}: unknown guard {g}')
+    return len(ids)
+
+
+def shared_dests():
+    src = read('scripts/sync_shared.py')
+    return re.findall(r"\(\s*'[^']+',\s*'([^']+)'", src)
+
+
+def exists(token, doc):
+    t = token.split('#')[0].rstrip('/').rstrip('.,;:')
+    t = re.sub(r':\d+$', '', t)
+    cands = [os.path.join(ROOT, t), os.path.join(ROOT, os.path.dirname(doc), t),
+             os.path.join(ROOT, '.agents/skills/lab-module-skill', t)]  # `scripts/…`, `assets/…` of the toolbox skill
+    if t.startswith('res/'):
+        cands += glob.glob(os.path.join(ROOT, 'subjects/*/lessons/*', t))
+        if t[4:].rstrip('/') and any(d.startswith(t[4:]) for d in shared_dests()):
+            return True  # a shared file's place in a lesson, even if no lesson uses it yet
+    return any(os.path.exists(c) for c in cands)
+
+
+def looks_like_path(t):
+    if SKIP.search(t) or '::' in t or t.startswith(('http', '--', '-')):
+        return False
+    if t.startswith(ROOTS) or (t.startswith('res/') and t.rstrip('/') != 'res'):
+        return True
+    return False  # bare file names (PLAN.md, SKILL.md) name a file in a lesson or a skill, not one place
+
+
+def check_paths(problems):
+    docs = sorted({p for pat in DOCS for p in glob.glob(os.path.join(ROOT, pat), recursive=True)})
+    n = 0
+    for path in docs:
+        rel = os.path.relpath(path, ROOT)
+        text = read(rel)
+        for token in set(re.findall(r'`([^`\n]+)`', text)):
+            if looks_like_path(token):
+                n += 1
+                if not exists(token, rel):
+                    problems.append(f'{rel}: `{token}` does not exist')
+    return len(docs), n
+
+
+def main():
+    problems = []
+    rules = check_rules(problems)
+    docs, paths = check_paths(problems)
+    for p in problems:
+        print('error ', p)
+    print(f'rules: {rules} with guards; paths: {paths} checked in {docs} docs; problems: {len(problems)}')
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == '__main__':
+    main()
