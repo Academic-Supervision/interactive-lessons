@@ -1,5 +1,5 @@
 /**
- * @version 1.5.0
+ * @version 1.7.2
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
@@ -48,7 +48,7 @@
   const STATE_MAKERS = [];
   const CONFIG = {
     // Clips that wake the Guide Spark (Noro speaks them). Every screen's guideAudio is a guide clip too.
-    guideVoice: /_guide$|_intro$|^hook_|^gate_|^recheck_guide$|^finale_celebrate$/,
+    guideVoice: /_guide$|_intro$|^hook_|^gate_|^recheck_|^finale_/,
     progressLabel: null,         // null: WORDS.progressLabel in the lesson's language
     audioIds: null,              // null: every clip that has timings in js/audio-timings.js (AUDIO_ENV)
     againLabel: null,            // the last screen's footer button (starts the lesson again); null: WORDS.again
@@ -70,23 +70,25 @@
     en: {
       progressLabel: 'Mission', again: '↺ Explore Again',
       praise: 'Well done!', spotOn: 'Spot on!', greatWork: 'Great work!', thanks: 'Thank you!',
-      saved: 'Answer saved. Click Continue when ready!',
+      saved: 'Answer saved. Tap Continue when you are ready.',
       hintLast: 'Check the key clue above before moving on!', hintRetry: 'Look closely at the clues and try again!',
-      hearQuestion: '🔊 Hear Question', listen: '🔊 Listen',
+      hearQuestion: '🔊 Hear Question', hearSentence: '🔊 Hear the sentence', listen: '🔊 Listen',
       gateIntro: 'You finished every mastery check! Tap below to check your mission and unlock your next step.',
       gateCheck: 'Check My Mission', passTitle: 'Fantastic Mastery!',
-      passBody: 'You showed every skill of today — click Continue for your celebration!',
+      passBody: 'You showed every skill of today — tap Continue for your celebration!',
       almostTitle: 'Almost there!', almostBody: "Let's review the key ideas together, then try one more check!",
       masteryVerified: 'Mastery Verified!',
       hearGuide: 'Hear the Guide', key: 'Key {n}',
-      readyDone: 'Ready! Click Continue for one more check →',
+      readyDone: 'Ready! Tap Continue for one more check →',
       ready: 'I Reviewed All {n} Keys — Ready to Check Again!', readyOne: 'I Reviewed the Key — Ready to Check Again!',
       secondCheck: 'Second check',
       recheckPass: 'Well done! Reviewing the keys helped you master every missed skill.',
       recheckNotYet: 'Great effort today! Keep practising with the keys and your Workbook.',
       masteredAfter: 'Mastered After Review!',
       wellDoneName: 'Well Done, {name}!', completed: 'You completed every step of {title}{note}!',
-      nextPractice: 'Next Practice Mission:', open: 'Open', teacherReport: '📊 Teacher & SCORM Report',
+      keepGoingTitle: 'Good work today!', keepGoing: 'You worked hard on {title}{note}. Your teacher will help you practise the parts that need more time.',
+      gateFirst: 'Check your mission first.',
+      nextPractice: 'Next Practice Mission:', open: 'Open', teacherReport: '📊 Teacher report',
       repFirst: 'Mastered ({s}/{n} first check)', repAfter: 'Mastered After Review (Initial {s}/{n} → Rematch Passed)',
       repNot: 'not_mastered (Initial {s}/{n} • Rematch Unmet)', repVerified: '✓ Verified', repFollowUp: 'Needs Follow-Up',
       stMastered: 'Mastered', stDeveloping: 'With Support', stNeedsSupport: 'Needs Support', stInternalized: 'Reflected ✓', stNotStarted: 'Pending',
@@ -111,7 +113,7 @@
       consentNo: 'Not now', consentYes: 'Download',
       videoPlay: '▶ Play', videoPause: '⏸ Pause', videoResume: '▶ Play this part', videoReplay: '↺ Watch the film again',
       videoPart: 'Part {n} of {total}', videoLine: 'How much of the film you watched', videoCheck: 'The film stopped. Answer to keep watching.',
-      videoAgain: '↺ Watch this part again', videoKeep: 'Keep watching ▶', videoFinish: 'Finish the film', videoDone: 'You watched the whole film.',
+      videoAgain: '↺ Watch this part again', videoKeep: 'Keep watching ▶', videoFinish: 'Finish the film', videoDone: 'You watched the whole film.', videoCaptions: 'English',
       gameFull: '⛶ Full screen', gameDone: '✓ Game finished', gamePraise: 'Game finished!'
     },
     ar: {
@@ -119,7 +121,7 @@
       praise: 'أحسنت!', spotOn: 'إجابة صحيحة!', greatWork: 'عمل رائع!', thanks: 'شكرًا لك!',
       saved: 'حُفظت إجابتك. اضغط «التالي» حين تستعدّ.',
       hintLast: 'ارجع إلى المفتاح في الأعلى قبل أن تنتقل.', hintRetry: 'تأمّل القرائن جيّدًا، ثم حاول مرّة أخرى.',
-      hearQuestion: '🔊 استمع إلى السؤال', listen: '🔊 استمع',
+      hearQuestion: '🔊 استمع إلى السؤال', hearSentence: '🔊 استمع إلى الجملة', listen: '🔊 استمع',
       gateIntro: 'أنهيتَ أسئلة التحقّق كلّها! اضغط الزرّ لتتحقّق من إتقانك وتعرف خطوتك التالية.',
       gateCheck: 'تحقّق من إتقاني', passTitle: 'إتقان رائع!',
       passBody: 'أظهرتَ مهارات اليوم كلّها. اضغط «التالي» لتحتفل!',
@@ -133,7 +135,9 @@
       recheckNotYet: 'جهد مشكور اليوم! واصل التدرّب بالمفاتيح وبكتاب النشاط.',
       masteredAfter: 'أتقنتَ بعد المراجعة!',
       wellDoneName: 'أحسنت يا {name}!', completed: 'أتممتَ خطوات {title}{note} كلّها!',
-      nextPractice: 'مهمّة التدريب التالية:', open: 'افتح', teacherReport: '📊 تقرير المعلّم و SCORM',
+      keepGoingTitle: 'عملٌ طيّب اليوم!', keepGoing: 'اجتهدتَ في {title}{note}، وسيعينك معلّمك على التدرّب على ما يحتاج إلى وقتٍ أطول.',
+      gateFirst: 'تحقّق من مهمّتك أوّلاً.',
+      nextPractice: 'مهمّة التدريب التالية:', open: 'افتح', teacherReport: '📊 تقرير المعلّم',
       repFirst: 'أتقن ({s}/{n} في التحقّق الأوّل)', repAfter: 'أتقن بعد المراجعة (الأوّل {s}/{n}، ثم نجح في التحقّق الثاني)',
       repNot: 'لم يتقن بعدُ (الأوّل {s}/{n}، ولم ينجح في التحقّق الثاني)', repVerified: '✓ موثَّق', repFollowUp: 'يحتاج إلى متابعة',
       stMastered: 'أتقن', stDeveloping: 'بدعم', stNeedsSupport: 'يحتاج إلى دعم', stInternalized: 'تأمّل ✓', stNotStarted: 'لم يبدأ',
@@ -158,7 +162,7 @@
       consentNo: 'ليس الآن', consentYes: 'نزّله',
       videoPlay: '▶ شغّل', videoPause: '⏸ أوقف مؤقّتًا', videoResume: '▶ شغّل هذا الجزء', videoReplay: '↺ شاهد الفيلم مرّة أخرى',
       videoPart: 'الجزء {n} من {total}', videoLine: 'ما شاهدته من الفيلم', videoCheck: 'توقّف الفيلم. أجب لتكمل المشاهدة.',
-      videoAgain: '↺ شاهد هذا الجزء مرّة أخرى', videoKeep: 'أكمل المشاهدة', videoFinish: 'أنهِ الفيلم', videoDone: 'شاهدت الفيلم كلّه.',
+      videoAgain: '↺ شاهد هذا الجزء مرّة أخرى', videoKeep: 'أكمل المشاهدة', videoFinish: 'أنهِ الفيلم', videoDone: 'شاهدت الفيلم كلّه.', videoCaptions: 'العربية',
       gameFull: '⛶ ملء الشاشة', gameDone: '✓ أنهيت اللعبة', gamePraise: 'أنهيت اللعبة!'
     }
   };
@@ -402,14 +406,34 @@
     }
   }
 
+  // A7.3 (v1.7.2): once an item is answered, the teacher says the target sentence (`modelAudio`): it plays once
+  // by itself, and a button replays it. Nothing shows until the clip is recorded.
+  const MODEL_PLAYED = {};
+  function addModelAudio(host, clip, key) {
+    if (!host || !clip || !AUDIO_IDS.has(clip)) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'audio-btn le-model-audio';
+    b.textContent = w('hearSentence');
+    b.onclick = () => playStudioAudio(clip, b, { mode: 'user' });
+    host.appendChild(b);
+    if (!MODEL_PLAYED[key + ':' + clip]) { MODEL_PLAYED[key + ':' + clip] = true; playStudioAudio(clip, b, { mode: 'user' }); }
+  }
+
   function triggerScreenGuide(scr, force = false) {
     if (typeof CONFIG.triggerGuide === 'function') { CONFIG.triggerGuide(scr, force); return; }
     if (!scr || !STATE.introDone || (SCREENS[scr.type] && SCREENS[scr.type].selfGuided)) return;
     if (!force && STATE.guidedScreens[scr.id]) return;
     STATE.guidedScreens[scr.id] = true;
     const btn = document.getElementById('guideReplayBtn');
-    if (scr.guideAudio && AUDIO_IDS.has(scr.guideAudio)) {
-      playStudioAudio(scr.guideAudio, btn, { mode: force ? 'user' : 'auto' });
+    let clip = scr.guideAudio;
+    // The finale celebrates only mastery: a learner who has not mastered hears a warm, non-celebrating clip
+    if (scr.type === 'finale' && MASTERY_TOTAL) {
+      const fs = STATE.mastery && STATE.mastery.finalStatus;
+      if (fs && fs !== 'mastered_first_try' && fs !== 'mastered_after_remedial') clip = scr.notYetAudio || 'finale_keep_going';
+    }
+    if (clip && AUDIO_IDS.has(clip)) {
+      playStudioAudio(clip, btn, { mode: force ? 'user' : 'auto' });
     }
   }
 
@@ -606,6 +630,7 @@
     if (st.fb) {
       fbHost.innerHTML = `<div class="feedback-box ${st.kind === 'ok' ? 'ok' : 'hint'}"><span>${st.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`;
     }
+    if (st.locked) addModelAudio(fbHost, scr.modelAudio, scr.id);
   }
 
   // --- concept: a model sentence in its parts (each part coloured by its role) and one concept-check question
@@ -984,7 +1009,8 @@
     const wrap = document.createElement('div');
     wrap.className = 'le-check le-check-' + (item.kind === 'build' ? 'build' : 'type');
     host.appendChild(wrap);
-    if (item.prompt) wrap.insertAdjacentHTML('beforeend', `<p class="q-prompt-lg">${esc(item.prompt)}</p>`);
+    const stem = item.prompt || scr.prompt;   // the item's own stem, else the screen's
+    if (stem) wrap.insertAdjacentHTML('beforeend', `<p class="q-prompt-lg">${esc(stem)}</p>`);
 
     const attempt = (given, payload) => {
       const res = evaluateCheck(item, given);
@@ -1077,11 +1103,14 @@
     if (st.fb) {
       wrap.insertAdjacentHTML('beforeend', `<div class="feedback-box ${st.kind === 'ok' ? 'ok' : 'hint'}"><span>${st.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`);
     }
+    if (st.locked) addModelAudio(wrap, item.modelAudio, scr.id);
   }
 
   // --- interactive_video: a film in scenes with checkpoints (contract core type; PEDAGOGY A4: in-context input).
   // Each scene shows a picture (a slow zoom) or a short clip, with its caption under the narration clip. A scene
-  // lasts as long as its narration (else durationSec, else 5 s). At a scene with a checkpoint the film stops and
+  // lasts as long as its narration (else durationSec, else 5 s). A scene may instead be a stretch of one film with its
+  // own sound (v1.7.0): videoSrc with start and end in seconds, no narration, optional captions (a .vtt file); every
+  // scene of the film names the same videoSrc, and the clip's own time ends the scene. At a scene with a checkpoint the film stops and
   // asks; practice gives a hint on a wrong answer and shows the right one after the last try; the learner may
   // watch that part again before answering, then taps Keep watching. Ready when the film has ended.
   const VIDEO = { timer: null, token: 0, active: null };
@@ -1110,11 +1139,18 @@
     renderCurrentScreen();
     const token = VIDEO.token;
     const clip = document.getElementById('leVideoClip');
-    if (clip) { try { clip.currentTime = 0; const p = clip.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    const from = Number(sc.start) || 0;
+    const ownSound = Boolean(sc.videoSrc && sc.end != null && !sc.audio);   // a stretch of one film, with its own sound
+    if (clip) {
+      clip.muted = !ownSound || !STATE.soundEnabled;
+      const go = () => { try { clip.currentTime = from; const p = clip.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+      if (clip.readyState >= 1) go(); else clip.addEventListener('loadedmetadata', go, { once: true });
+    }
     const voiced = Boolean(sc.audio && STATE.soundEnabled && AUDIO_IDS.has(sc.audio));
     const env = voiced && global.AUDIO_ENV && global.AUDIO_ENV[sc.audio];
     // AUDIO_ENV holds one character per 20 ms of the clip, so its length is the clip's length
-    const totalMs = voiced && typeof env === 'string' && env.length ? env.length * 20 : (sc.durationSec || 5) * 1000;
+    const totalMs = voiced && typeof env === 'string' && env.length ? env.length * 20
+      : ownSound ? Math.max(0.5, Number(sc.end) - from) * 1000 : (sc.durationSec || 5) * 1000;
     const t0 = performance.now();
     let ended = false;
     const end = () => {
@@ -1131,12 +1167,15 @@
     };
     VIDEO.timer = setInterval(() => {
       if (token !== VIDEO.token) return;
-      vs.progress = Math.min(1, (performance.now() - t0) / totalMs);
+      // a film with its own sound runs on the clip's clock (it may wait to load); anything else on the wall clock
+      vs.progress = ownSound && clip ? Math.max(0, Math.min(1, (clip.currentTime - from) * 1000 / totalMs))
+        : Math.min(1, (performance.now() - t0) / totalMs);
       const fill = document.querySelector('.le-video-fill');
       if (fill) fill.style.width = Math.round(((vs.idx + vs.progress) / scr.scenes.length) * 100) + '%';
       // the narration ends the scene; the timer is the fallback when there is none (or it fails to play)
       if (!voiced && vs.progress >= 1) end();
       if (voiced && performance.now() - t0 > totalMs + 4000) end();
+      if (ownSound && clip && clip.ended) end();
     }, 120);
     if (voiced) playStudioAudio(sc.audio, null, { mode: 'user', onEnd: () => machineTimers.push(setTimeout(end, 350)) });
   }
@@ -1167,9 +1206,9 @@
         <div class="le-video-main">
         <div class="le-video-stage">
           ${sc.videoSrc
-            ? `<video id="leVideoClip" class="le-video-media" src="${esc(sc.videoSrc)}" ${voiced ? 'muted' : ''} playsinline preload="auto" ${sc.image ? `poster="${esc(sc.image)}"` : ''}></video>`
+            ? `<video id="leVideoClip" class="le-video-media" src="${esc(sc.videoSrc)}" ${voiced || sc.end == null ? 'muted' : ''} playsinline preload="auto" ${sc.image ? `poster="${esc(sc.image)}"` : ''}>${sc.captions ? `<track kind="captions" srclang="${esc(DATA.meta.lang || 'en')}" label="${esc(w('videoCaptions'))}" src="${esc(sc.captions)}" default />` : ''}</video>`
             : sc.image ? `<img class="le-video-media ${kb ? 'is-kb' : ''}" style="${kb ? `--kb-ms:${Math.round((sc.durationSec || 6) * 1000 + 1500)}ms` : ''}" src="${esc(sc.image)}" alt="${esc(sc.alt || '')}" />` : ''}
-          <p class="le-video-caption" data-clip-words="${esc(sc.audio || '')}">${words.map((x) => `<span class="spoken-word">${esc(x)}</span>`).join(' ')}</p>
+          ${words.length ? `<p class="le-video-caption" data-clip-words="${esc(sc.audio || '')}">${words.map((x) => `<span class="spoken-word">${esc(x)}</span>`).join(' ')}</p>` : ''}
         </div>
         <div class="le-video-bar">
           ${!vs.playing && !askCp && !vs.ended ? modernPointerHtml('leVideoHand', 'right', 'guide-hand inline-hand') : ''}
@@ -1356,9 +1395,9 @@
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="predict-split">
         <div class="le-col">
-          <div class="passage-visual-box">
+          ${scr.image ? `<div class="passage-visual-box">
             <img src="${esc(scr.image)}" alt="${esc(scr.imageAlt || scr.title)}" />
-          </div>
+          </div>` : ''}
           <div class="context-banner le-value-quote">
             <span>${esc(scr.quote)}</span>
             ${scr.guideAudio ? `<button type="button" class="audio-btn" id="valQuoteBtn">${esc(w('listen'))}</button>` : ''}
@@ -1489,12 +1528,12 @@
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div class="remedial-split">
+      <div class="remedial-split${scr.videoSrc || scr.image ? '' : ' is-solo'}">
         <div>
-          <div class="machine-media-frame le-remedial-media">
+          ${scr.videoSrc ? `<div class="machine-media-frame le-remedial-media">
             <video id="remedialGuideVid" class="machine-media-el" src="${esc(scr.videoSrc)}" autoplay loop muted playsinline controls></video>
             ${tx.videoTag ? `<span class="machine-media-tag">${esc(tx.videoTag)}</span>` : ''}
-          </div>
+          </div>` : (scr.image ? `<div class="machine-media-frame le-remedial-media"><img class="machine-media-el" src="${esc(scr.image)}" alt="${esc(scr.imageAlt || '')}" /></div>` : '')}
           <div class="le-remedial-hear">
             <button type="button" class="audio-btn" id="remedialHearGuideBtn">🔊 ${esc(tx.hearLabel || w('hearGuide'))}</button>
           </div>
@@ -1595,9 +1634,10 @@
         });
         if (ms.recheckPassed) {
           showPraise(w('masteredAfter'), false);
-          playStudioAudio('recheck_pass', null, { mode: 'user' });
+          playStudioAudio(scr.passAudio || 'recheck_pass', null, { mode: 'user' });
         } else {
-          playStudioAudio('finale_celebrate', null, { mode: 'user' });
+          // not mastered: a warm, non-celebrating clip, never the finale celebration
+          playStudioAudio(scr.notYetAudio || 'recheck_not_yet', null, { mode: 'user' });
         }
         renderCurrentScreen();
       };
@@ -1679,8 +1719,11 @@
 
   function renderFinale(body, scr) {
     const lmsName = global.SCORM && global.SCORM.name ? global.SCORM.name() : '';
-    const titleText = lmsName ? w('wellDoneName', { name: lmsName }) : scr.title;
+    const fs = STATE.mastery.finalStatus;
+    const mastered = !MASTERY_TOTAL || fs === 'mastered_first_try' || fs === 'mastered_after_remedial';
+    const titleText = !mastered ? w('keepGoingTitle') : (lmsName ? w('wellDoneName', { name: lmsName }) : scr.title);
     const wb = scr.workbook || null;
+    const note = scr.sourceNote ? ` (${esc(scr.sourceNote)})` : '';
 
     // Student screen shows ONLY celebratory qualitative Can-Do achievement + Celebration Stars + Workbook invitation (PEDAGOGY.md A6)
     body.innerHTML = `
@@ -1689,14 +1732,14 @@
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <div class="finale-hero-box">
-        <div class="le-finale-stars" aria-hidden="true">🌟🏆🌟</div>
+        ${mastered ? '<div class="le-finale-stars" aria-hidden="true">🌟🏆🌟</div>' : ''}
         <h2 class="screen-title le-finale-title">${esc(titleText)}</h2>
         <p class="finale-message">
-          ${wh('completed', { title: `<em>${esc(DATA.meta.title)}</em>`, note: scr.sourceNote ? ` (${esc(scr.sourceNote)})` : '' })}
+          ${wh(mastered ? 'completed' : 'keepGoing', { title: `<em>${esc(DATA.meta.title)}</em>`, note })}
         </p>
-        <div class="finale-can-do-list">
+        ${mastered ? `<div class="finale-can-do-list">
           ${(scr.canDoSummary || []).map((line) => `<div class="finale-can-do-item">✓ ${esc(line)}</div>`).join('')}
-        </div>
+        </div>` : ''}
         ${wb ? `<div class="wb-invite le-finale-wb">
           <span>📘</span>
           <span><strong>${esc(wb.label || w('nextPractice'))}</strong> ${esc(w('open'))} <em>${esc(wb.book)}</em> ${esc(wb.task || '')}</span>
@@ -1711,7 +1754,7 @@
       STATE.drawerOpen = true;
       renderTelemetryDrawer();
     };
-    startFinaleCelebration();
+    if (mastered) startFinaleCelebration();
   }
 
   // --- Teacher-Only Report Drawer (Detailed Mastery Stats & not_mastered Flag Strictly Here) ---
@@ -1869,6 +1912,11 @@
       next.type = 'button';
       next.className = 'btn btn-primary' + (readyNext ? ' btn-next-ready' : '');
       next.textContent = w('continue');
+      // the mastery gate and the second check cannot be skipped: their result decides what comes next (A5.3)
+      if (!readyNext && (scr.type === 'mastery_gate' || scr.type === 'mastery_recheck')) {
+        next.disabled = true;
+        next.title = w('gateFirst');
+      }
       // a screen may take the first Continue for itself (def.onContinue returns true when it did)
       next.onclick = () => { if (typeof def.onContinue === 'function' && def.onContinue(scr)) return; navigate(1); };
       nextWrap.appendChild(next);
@@ -2215,10 +2263,10 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.6.0',
+    version: '1.7.2',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
-    playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,
+    playStudioAudio, addModelAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,
     renderCurrentScreen, navigate, renderTelemetryDrawer, clearAsyncVisuals,
     saveProgress, loadProgress, jumpToScreen,
     registerScreen(type, def) {

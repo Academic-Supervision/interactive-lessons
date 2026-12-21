@@ -1,6 +1,6 @@
 {
   "name": "Writing Workshop",
-  "version": "1.1.0",
+  "version": "1.5.1",
   "kind": "writing",
   "subject": "english",
   "purpose": "The English writing bench: plan, draft, revise with hint-first offline checks (nspell en-GB and the Arabic-L1 rule pack), compare with a reformulated model.",

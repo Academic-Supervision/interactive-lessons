@@ -493,6 +493,7 @@ body {
   padding: clamp(12px, calc(1.25 * var(--lf-vw, 1vw)), 18px) clamp(15px, calc(1.7 * var(--lf-vw, 1vw)), 22px);
   font-size: clamp(1.02rem, calc(1.28 * var(--lf-vw, 1vw)), 1.32rem);
   font-weight: 700;
+  line-height: 1.4;
   color: var(--text);
   cursor: pointer;
   transition: transform 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
@@ -982,7 +983,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 
 .screen-card[data-screen-type="value"] .options-col { gap: 8px; }
 
-.screen-card[data-screen-type="value"] .opt-btn { padding: 8px 16px; line-height: 1.25; font-weight: 600; }
+.screen-card[data-screen-type="value"] .opt-btn { padding: 8px 16px; line-height: 1.5; font-weight: 600; }
 
 .screen-card .opt-btn { font-weight: 600; }
 
@@ -1012,7 +1013,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .le-key-detail { color: var(--muted); margin-top: 2px; font-size: var(--fs-label, 18px); }
 #remedialReadyBtn { margin-top: 4px; }
 
-.le-recheck { max-width: 740px; margin: 0 auto; }
+.le-recheck { max-width: 920px; margin: 0 auto; }
 .le-recheck-slots { margin-bottom: 10px; }
 
 .le-finale-stars { font-size: 2.4rem; line-height: 1; }
@@ -1166,3 +1167,14 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 /* Targets (PEDAGOGY A4.15): every control the learner taps is at least 44 x 44 px */
 .btn { min-height: 48px; }
 .hud-btn, .audio-btn, .mini-step-btn { min-height: 44px; }
+
+/* v1.7.1: a reteach screen without a film or picture gives the keys the width; the listen button keeps 44 px (A4.15) */
+.remedial-split.is-solo { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.audio-btn { min-height: 44px; }
+/* 1.7.2: the film checkpoint fits with its feedback and both buttons after two misses (G.10) */
+.le-video-cp .le-video-cp-opts { gap: 8px; }
+.le-video-cp .opt-btn { padding-block: 8px; min-height: 48px; }
+.le-video-cp .feedback-box { padding-block: 8px; }
+/* 1.7.2: the film shows its whole 16:9 frame (labels and maps the hints point to stay in view) */
+.le-video-stage { width: min(100%, calc(44vh * 16 / 9)); }
+video.le-video-media { object-fit: contain; }

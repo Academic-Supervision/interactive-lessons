@@ -1,6 +1,6 @@
 """Access audit (PEDAGOGY A4.15). Opens every lesson screen at 1366x768 and reports, for what the learner sees:
   - CONTRAST  text below 4.5 : 1 against what is behind it (3 : 1 for large text: >= 24 px, or >= 18.7 px bold),
-  - TARGET    a control smaller than 44 x 44 px (a link inside a sentence is exempt),
+  - TARGET    a control smaller than 44 x 44 px (a link or a word-button inside a sentence is exempt),
   - KEYBOARD  something that reacts to a tap (pointer cursor) but cannot be reached with Tab,
   - NAME      a control with no name a screen reader can read,
   - FOCUS     (warning) a control that shows no visible change when it takes keyboard focus.
@@ -90,7 +90,7 @@ JS = r"""(MIN) => {
   const ctrls = Array.from(document.querySelectorAll(FOCUSABLE)).filter((el) => !el.closest('#introF') && el.tabIndex >= 0 && shown(el) && !off(el));
   for (const el of ctrls) {
     const r = el.getBoundingClientRect();
-    const inline = el.tagName === 'A' && el.closest('p, li, span') && getComputedStyle(el).display === 'inline';
+    const inline = (el.tagName === 'A' || el.getAttribute('role') === 'button') && el.parentElement && el.parentElement.closest('p, li, span') && getComputedStyle(el).display === 'inline';
     if (!inline && (r.width + 0.5 < MIN || r.height + 0.5 < MIN)) out.target.push([Math.round(r.width) + 'x' + Math.round(r.height), label(el).slice(0, 30), tag(el)]);
     if (!label(el)) out.name.push(['no name', '', tag(el)]);
   }

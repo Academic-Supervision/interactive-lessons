@@ -9,25 +9,37 @@
     "id": "para_guide",
     "screen": "scr_para_architect",
     "voice": "Sulafat (en-GB)",
-    "say": "Order these four sentences from the Seikan Tunnel feature into two logical paragraphs, then label each job."
+    "say": "Drag each sentence into the right paragraph to build two clear paragraphs about the Seikan Tunnel."
   },
   {
     "id": "passive_guide",
     "screen": "scr_passive_micro",
     "voice": "Sulafat (en-GB)",
-    "say": "Choose the sentence that uses Present Simple Passive with are and the past participle."
+    "say": "Choose the sentence with a correct passive verb."
+  },
+  {
+    "id": "build_guide",
+    "screen": "scr_passive_build",
+    "voice": "Sulafat (en-GB)",
+    "say": "Tap the tiles in order to build one passive sentence about the tunnel."
   },
   {
     "id": "punct_guide",
     "screen": "scr_punct_lab",
     "voice": "Sulafat (en-GB)",
-    "say": "Tap the underlined words and clause breaks to fix capitals, full stops, and linkers."
+    "say": "Tap the words that need a capital letter or a full stop. Leave the right words as they are."
   },
   {
     "id": "red_pen_guide",
     "screen": "scr_red_pen",
     "voice": "Sulafat (en-GB)",
     "say": "Find each highlighted mistake for punctuation, spelling, or grammar, then choose the clean fix."
+  },
+  {
+    "id": "value_guide",
+    "screen": "scr_value",
+    "voice": "Sulafat (en-GB)",
+    "say": "Choose one way you write with care, like an engineer."
   },
   {
     "id": "mast_1_guide",
@@ -39,7 +51,7 @@
     "id": "mast_2_guide",
     "screen": "scr_mast_2",
     "voice": "Sulafat (en-GB)",
-    "say": "Tap the word tiles in order to build one accurate passive sentence without hints."
+    "say": "Tap the tiles in order to build one passive sentence. There are no hints in this check."
   },
   {
     "id": "mast_3_guide",
@@ -51,7 +63,7 @@
     "id": "mast_4_guide",
     "screen": "scr_mast_4",
     "voice": "Sulafat (en-GB)",
-    "say": "Type one clean corrected sentence about the Channel Tunnel with capitals and a full stop."
+    "say": "Type one sentence from the plan note, as you did in the workshop. There are no hints in this check."
   },
   {
     "id": "mast_gate_guide",
@@ -76,5 +88,86 @@
     "screen": "scr_mastery_recheck",
     "voice": "Sulafat (en-GB)",
     "say": "Choose the best answer carefully using the four writing keys."
+  },
+  {
+    "id": "recheck_pass",
+    "screen": "scr_mastery_recheck",
+    "voice": "Sulafat (en-GB)",
+    "say": "Well done! You used the four writing keys. Tap Continue."
+  },
+  {
+    "id": "recheck_not_yet",
+    "screen": "scr_mastery_recheck",
+    "voice": "Sulafat (en-GB)",
+    "say": "Good try. You worked hard today. Your teacher will help you practise the writing keys. Tap Continue."
+  },
+  {
+    "id": "finale_keep_going",
+    "screen": "scr_finale",
+    "voice": "Sulafat (en-GB)",
+    "say": "Good work today! You worked hard on your Channel Tunnel feature. Your teacher will help you practise the parts that need more time."
+  },
+  {
+    "id": "model_passive_micro",
+    "screen": "scr_passive_micro",
+    "voice": "Sulafat (en-GB)",
+    "say": "Cars and buses are carried through the tunnel by shuttle trains.",
+    "kind": "model sentence"
+  },
+  {
+    "id": "model_passive_build",
+    "screen": "scr_passive_build",
+    "voice": "Sulafat (en-GB)",
+    "say": "Lorries are carried under the sea.",
+    "kind": "model sentence"
+  },
+  {
+    "id": "model_mast_2",
+    "screen": "scr_mast_2",
+    "voice": "Sulafat (en-GB)",
+    "say": "Cars and buses are carried through the tunnel.",
+    "kind": "model sentence"
+  },
+  {
+    "id": "model_mast_3",
+    "screen": "scr_mast_3",
+    "voice": "Sulafat (en-GB)",
+    "say": "The tunnel goes under the sea, and buses are carried in 35 minutes.",
+    "kind": "model sentence"
+  },
+  {
+    "id": "model_punct_r1",
+    "screen": "scr_punct_lab",
+    "voice": "Sulafat (en-GB)",
+    "say": "The Channel Tunnel joins England and France. Its length is 50.450 km.",
+    "kind": "model sentence"
+  },
+  {
+    "id": "model_punct_r2",
+    "screen": "scr_punct_lab",
+    "voice": "Sulafat (en-GB)",
+    "say": "Shuttle trains carry cars and buses under the sea. The crossing takes 35 minutes.",
+    "kind": "model sentence"
+  },
+  {
+    "id": "model_punct_r3",
+    "screen": "scr_punct_lab",
+    "voice": "Sulafat (en-GB)",
+    "say": "A service tunnel runs between the two train tunnels, so engineers can get into the train tunnels through cross-passages.",
+    "kind": "model sentence"
+  },
+  {
+    "id": "model_red_pen",
+    "screen": "scr_red_pen",
+    "voice": "Sulafat (en-GB)",
+    "say": "There are three tunnels between England and France. Fast trains carry thousands of passengers safely every day.",
+    "kind": "model sentence"
+  },
+  {
+    "id": "model_seikan",
+    "screen": "scr_para_architect",
+    "voice": "Sulafat (en-GB)",
+    "say": "The Seikan Tunnel is an undersea rail tunnel in Japan. It is 53.85 kilometres long, and 23.3 kilometres of it are under the sea. Trains travel through the tunnel 240 metres below the sea. Two emergency stations are built inside it, so passengers can escape safely.",
+    "kind": "model sentence"
   }
 ]

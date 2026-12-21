@@ -15,7 +15,7 @@
 ## 1. Verified Existing Sulafat Clips in `res/audio/` (8 Clips)
 | Clip ID | Status | Transcript |
 |---|---|---|
-| `audience_guide` | Active (`scr_hook_channel`) | Tap each of the three tunnels in the 3D cutaway to discover how trains cross under the sea between England and France. |
+| `audience_guide` | Archived (screen 1 is now the film, which has its own sound) | Tap each of the three tunnels in the 3D cutaway to discover how trains cross under the sea between England and France. |
 | `model_laerdal` | Active (`scr_model_read`, 72 words exact match) | The Lærdal Tunnel is in Norway. It is the longest road tunnel in the world, and its total length is 24.5 kilometres. Cars drive straight through the mountain instead of climbing high, snowy roads. There are three huge caves inside the tunnel with bright blue and yellow lights. These caves help drivers stay awake and safe. Emergency phones and fire stations are placed along the tunnel so engineers can help drivers quickly. |
 | `praise_spot_on` | Active (positive feedback) | Spot on. |
 | `try_again_clue` | Active (hint feedback) | Not quite yet. Check the text clue and try again. |
@@ -27,23 +27,45 @@
 ---
 
 ## 2. Missing Guide Clips to Generate (`Sulafat` / British RP — `voice_lines.json`)
+The table is `voice_lines.json` as it stands (2026-12-21, after review round 2; rows 15–17 are new: the second check and the finale now have their own clips for mastered and not mastered). `scr_writing_workshop` uses the recorded `ww_revise_guide`; `scr_value` now has an A2 guide line (`value_guide`, row 18), so `value_craft` is archived.
+
 | # | File ID (`res/audio/<id>.mp3`) | Screen | Exact Line (`guideIntro`) |
 |---|---|---|---|
 | 1 | `audience_purpose` | `scr_audience_check` | Choose who will read your Channel Tunnel feature so you pick the right style and accurate facts. |
-| 2 | `para_guide` | `scr_para_architect` | Order these four sentences from the Seikan Tunnel feature into two logical paragraphs, then label each job. |
-| 3 | `passive_guide` | `scr_passive_micro` | Choose the sentence that uses Present Simple Passive with are and the past participle. |
-| 4 | `punct_guide` | `scr_punct_lab` | Tap the underlined words and clause breaks to fix capitals, full stops, and linkers. |
-| 5 | `red_pen_guide` | `scr_red_pen` | Find each highlighted mistake for punctuation, spelling, or grammar, then choose the clean fix. |
-| 6 | `workshop_guide` | `scr_writing_workshop` | Write two clear paragraphs from your diagram facts for the school science magazine, then check punctuation, spelling, and grammar. |
-| 7 | `value_guide` | `scr_value` | Choose thoughtfully: engineers never take shortcuts, and writers check every detail so their work is clear, accurate, and proud to share. |
-| 8 | `mast_1_guide` | `scr_mast_1` | Choose carefully without hints: which fact fits paragraph two rather than paragraph one? |
-| 9 | `mast_2_guide` | `scr_mast_2` | Tap the word tiles in order to build one accurate passive sentence without hints. |
-| 10 | `mast_3_guide` | `scr_mast_3` | Choose the clean sentence that repairs every capital, plural, and passive mistake. |
-| 11 | `mast_4_guide` | `scr_mast_4` | Type one clean corrected sentence about the Channel Tunnel with capitals and a full stop. |
-| 12 | `mast_gate_guide` | `scr_mastery_gate` | Tap the button below to verify your four writing checks and unlock your next step. |
-| 13 | `gate_pass` | `scr_mastery_gate` (pass) | Mastery verified! Click Continue for your celebration and Workbook step. |
-| 14 | `gate_remedial` | `scr_mastery_remedial` | Review these four writing keys closely, then tap below for one quick rematch check. |
-| 15 | `recheck_guide` | `scr_mastery_recheck` | Choose the best answer carefully using the four writing keys. |
+| 2 | `para_guide` | `scr_para_architect` | Drag each sentence into the right paragraph to build two clear paragraphs about the Seikan Tunnel. |
+| 3 | `passive_guide` | `scr_passive_micro` | Choose the sentence with a correct passive verb. |
+| 4 | `build_guide` | `scr_passive_build` | Tap the tiles in order to build one passive sentence about the tunnel. |
+| 5 | `punct_guide` | `scr_punct_lab` | Tap the words that need a capital letter or a full stop. Leave the right words as they are. |
+| 6 | `red_pen_guide` | `scr_red_pen` | Find each highlighted mistake for punctuation, spelling, or grammar, then choose the clean fix. |
+| 7 | `mast_1_guide` | `scr_mast_1` | Choose carefully without hints: which fact fits paragraph two rather than paragraph one? |
+| 8 | `mast_2_guide` | `scr_mast_2` | Tap the tiles in order to build one passive sentence. There are no hints in this check. |
+| 9 | `mast_3_guide` | `scr_mast_3` | Choose the clean sentence that repairs every capital, plural, and passive mistake. |
+| 10 | `mast_4_guide` | `scr_mast_4` | Type one sentence from the plan note, as you did in the workshop. There are no hints in this check. |
+| 11 | `mast_gate_guide` | `scr_mastery_gate` | Tap the button below to verify your four writing checks and unlock your next step. |
+| 12 | `gate_pass` | `scr_mastery_gate` | Mastery verified! Tap Continue for your celebration and Workbook step. |
+| 13 | `gate_remedial` | `scr_mastery_remedial` | Review these four writing keys closely, then tap below for one quick rematch check. |
+| 14 | `recheck_guide` | `scr_mastery_recheck` | Choose the best answer carefully using the four writing keys. |
+| 15 | `recheck_pass` | `scr_mastery_recheck` | Well done! You used the four writing keys. Tap Continue. |
+| 16 | `recheck_not_yet` | `scr_mastery_recheck` (not mastered) | Good try. You worked hard today. Your teacher will help you practise the writing keys. Tap Continue. |
+| 17 | `finale_keep_going` | `scr_finale` (not mastered) | Good work today! You worked hard on your Channel Tunnel feature. Your teacher will help you practise the parts that need more time. |
+| 18 | `value_guide` | `scr_value` | Choose one way you write with care, like an engineer. |
+
+
+
+## 2b. Model sentences (A7.3): the teacher says each target sentence after the answer
+The engine plays the clip once when the item is answered and shows *Hear the sentence* to replay it (`modelAudio`). Until a clip is recorded, nothing shows.
+
+| # | File ID | Screen | Exact sentence |
+|---|---|---|---|
+| 1 | `model_passive_micro` | `scr_passive_micro` | Cars and buses are carried through the tunnel by shuttle trains. |
+| 2 | `model_passive_build` | `scr_passive_build` | Lorries are carried under the sea. |
+| 3 | `model_mast_2` | `scr_mast_2` | Cars and buses are carried through the tunnel. |
+| 4 | `model_mast_3` | `scr_mast_3` | The tunnel goes under the sea, and buses are carried in 35 minutes. |
+| 5 | `model_punct_r1` | `scr_punct_lab` | The Channel Tunnel joins England and France. Its length is 50.450 km. |
+| 6 | `model_punct_r2` | `scr_punct_lab` | Shuttle trains carry cars and buses under the sea. The crossing takes 35 minutes. |
+| 7 | `model_punct_r3` | `scr_punct_lab` | A service tunnel runs between the two train tunnels, so engineers can get into the train tunnels through cross-passages. |
+| 8 | `model_red_pen` | `scr_red_pen` | There are three tunnels between England and France. Fast trains carry thousands of passengers safely every day. |
+| 9 | `model_seikan` | `scr_para_architect` | The Seikan Tunnel is an undersea rail tunnel in Japan. It is 53.85 kilometres long, and 23.3 kilometres of it are under the sea. Trains travel through the tunnel 240 metres below the sea. Two emergency stations are built inside it, so passengers can escape safely. |
 
 ---
 

@@ -81,6 +81,7 @@
   cursor: pointer; transition: all 0.16s ease; min-height: 150px;
 }
 .ww-plan-col:hover { border-color: #3b82f6; background: #f8fbff; }
+.ww-plan-task { font-size: 14.5px; font-weight: 700; color: #10254a; }
 .ww-plan-col h4 { margin: 0; font-size: 14.5px; color: #10254a; display: flex; align-items: center; justify-content: space-between; }
 .ww-plan-item {
   background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
@@ -240,3 +241,76 @@
 }
 .ww-topic-chip.is-hit { background: #ecfdf5; border-color: #10b981; color: #065f46; }
 .ww-topic-chip.is-miss { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+
+/* ---- On the Lesson Frame (2026-12-21): the same workshop on the fixed 1366 x 768 slide, sized from the frame tokens.
+   The learner's English at --lf-fs-body (PEDAGOGY A4.11); step tabs and labels at --lf-fs-label; every control at
+   least 44 px tall and the plan columns reachable with Tab (A4.15). */
+.lf-stage .ww-shell { gap: var(--lf-s1); }
+.lf-stage .ww-audience-bar { padding: var(--lf-s1) var(--lf-s3); gap: var(--lf-s2); margin: 0; font-size: var(--lf-fs-label); }
+.lf-stage .ww-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--lf-s1); margin: 0; }
+.lf-stage .ww-step-btn { font-size: var(--lf-fs-label); min-height: 48px; padding: var(--lf-s1) var(--lf-s2); justify-content: center; }
+.lf-stage .ww-panel { padding: var(--lf-s2) var(--lf-s3); gap: var(--lf-s1); }
+.lf-stage .ww-fact-pool { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--lf-s1); }
+.lf-stage .ww-fact-chip { font-size: var(--lf-fs-body); line-height: 1.3; min-height: 44px; padding: var(--lf-s1) var(--lf-s2); width: 100%; text-align: start; }
+.lf-stage .ww-grid-2 { gap: var(--lf-s2); }
+.lf-stage .ww-plan-col { padding: var(--lf-s1) var(--lf-s3); min-height: 0; gap: 2px; }
+.lf-stage .ww-plan-col:focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; }
+.lf-stage .ww-plan-col h4 { margin: 0 0 2px; font-size: var(--lf-fs-label); }
+.lf-stage .ww-plan-item { font-size: var(--lf-fs-body); line-height: 1.3; }
+.lf-stage .ww-plan-empty { font-size: var(--lf-fs-label); line-height: 1.5; color: var(--lf-ink-2); }
+.lf-stage .ww-actions { justify-content: flex-end; margin-top: 2px; }
+.lf-stage .ww-btn, .lf-stage .ww-headline-chip, .lf-stage .ww-starter-btn { font-size: var(--lf-fs-label); min-height: 44px; padding: var(--lf-s1) var(--lf-s3); }
+.lf-stage .ww-fb, .lf-stage .ww-frame-text, .lf-stage .ww-textarea, .lf-stage .ww-model-sent, .lf-stage .ww-input { font-size: var(--lf-fs-body); line-height: 1.4; }
+.lf-stage .ww-plan-task { font-size: var(--lf-fs-label); color: var(--lf-ink); }
+
+/* ---- v1.4.0 (2026-12-21): slots instead of counters on the plan (A6.1, A8.3), plain labels, the draft note. */
+.ww-plan-slots { display: inline-flex; gap: 4px; align-items: center; }
+.ww-plan-slot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #94a3b8; background: transparent; }
+.ww-plan-slot.is-full { background: #10b981; border-color: #10b981; }
+.ww-meta-label { font-weight: 700; color: #10254a; }
+.ww-author { margin-inline-start: auto; min-width: 190px; }
+.ww-draft-note { color: #92400e; font-weight: 700; margin-inline-end: auto; }
+.ww-check-title { font-weight: 800; color: #10254a; }
+.ww-model-kicker { color: #047857; }
+.lf-stage .ww-plan-slot { border-color: var(--lf-ink-2); }
+.lf-stage .ww-plan-slot.is-full { background: var(--lf-ok); border-color: var(--lf-ok); }
+.lf-stage .ww-meta-label, .lf-stage .ww-check-title, .lf-stage .ww-draft-note { font-size: var(--lf-fs-label); }
+.lf-stage .ww-meta-label, .lf-stage .ww-check-title { color: var(--lf-ink); }
+.lf-stage .ww-fact-chip, .lf-stage .ww-plan-item, .lf-stage .ww-fb, .lf-stage .ww-textarea, .lf-stage .ww-input { line-height: 1.5; }
+.lf-stage .ww-annotated + .ww-textarea { min-height: 60px; height: 66px; }
+.lf-stage .ww-annotated { min-height: 0; padding: 8px 12px; }
+.lf-stage .ww-check-list { gap: 4px; }
+
+/* ---- v1.5.0 (2026-12-21, review round 2): each paragraph once in Revise, the checks before drafting,
+   the five-way comparison in words (G.6, A6.1), text the learner reads at body size (A4.11). */
+.ww-remember { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ww-remember-chip { border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 10px; background: #f8fafc; color: #10254a; }
+.ww-clue { color: #78350f; font-weight: 600; }
+.ww-try-line { color: #475569; }
+.ww-draft-box.is-editing { border-color: #1d5bd6; }
+.ww-view-tabs { display: flex; gap: 6px; }
+.ww-view-tab { border: 2px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 6px 14px; font-weight: 700; cursor: pointer; min-height: 44px; }
+.ww-view-tab.is-active { border-color: #1d5bd6; background: #eef4ff; color: #10254a; }
+.ww-cmp { display: grid; gap: 2px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+.ww-cmp-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1.3fr); gap: 10px; padding: 6px 12px; background: #fff; }
+.ww-cmp-row:nth-child(even) { background: #f8fafc; }
+.ww-cmp-head { background: #10254a !important; color: #fff; font-weight: 800; }
+.ww-cmp-name { font-weight: 700; color: #10254a; }
+.lf-stage .ww-annotated, .lf-stage .ww-rev-edit, .lf-stage .ww-mag-p, .lf-stage .ww-cmp-row { font-size: var(--lf-fs-body); line-height: 1.45; }
+.lf-stage .ww-clue, .lf-stage .ww-try-line, .lf-stage .ww-draft-box h4, .lf-stage .ww-gate-nudge, .lf-stage .ww-check-item,
+.lf-stage .ww-remember-chip, .lf-stage .ww-view-tab, .lf-stage .ww-topic-chip, .lf-stage .ww-hint-top { font-size: var(--lf-fs-label); }
+.lf-stage .ww-mark-tag { font-size: 14px; }
+.lf-stage .ww-rev-edit { min-height: 150px; height: auto; }
+.lf-stage .ww-cmp-head { font-size: var(--lf-fs-label); }
+.ww-view-tabs { align-items: center; flex-wrap: wrap; }
+.ww-published { margin-inline-start: auto; color: #065f46; font-weight: 700; }
+.lf-stage .ww-published { font-size: var(--lf-fs-label); }
+.lf-stage .ww-cmp-row { padding-block: 4px; }
+.lf-stage .ww-mag-p:last-child { margin-bottom: 0; }
+.lf-stage .ww-check-item { padding-block: 4px; }
+/* v1.5.1 (review round 3): the type floor at 1366 (A4.11) */
+.lf-stage .ww-praise-bar, .lf-stage .ww-nonsense-gate, .lf-stage .ww-fb { font-size: var(--lf-fs-label); }
+.lf-stage .ww-legend, .lf-stage .ww-code-pill, .lf-stage .ww-badge-num, .lf-stage .ww-mag-kicker, .lf-stage .ww-mag-by,
+.lf-stage .ww-sugg-row { font-size: max(14px, var(--lf-fs-meta)); }
+.lf-stage .ww-mark-tag { font-size: 14px; }
+.lf-stage .ww-draft-box > .ww-textarea:not(.ww-rev-edit) { min-height: 88px; }

@@ -3,7 +3,7 @@
   "$id": "https://github.com/Academic-Supervision/interactive-lessons/contract/lesson.schema.json",
   "title": "Interactive lesson data contract (LESSON_DATA in res/js/lesson-data.js)",
   "description": "What a lesson's data may contain. Words on screen are checked by scripts/instruction_lint.py (PEDAGOGY A8-A9); this contract checks shape: required fields, screen types and references. Screen types outside the core list below are declared by the lesson in ownTypes (with a reason and the plan's approval date) or, for lessons built before 1.3, listed in exceptions.json. Checked by scripts/contract_check.py (ARCHITECTURE §4.20).",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "type": "object",
   "required": [
     "meta",
@@ -681,9 +681,34 @@
                 "items": {
                   "type": "object",
                   "required": [
-                    "id",
-                    "audio",
-                    "caption"
+                    "id"
+                  ],
+                  "anyOf": [
+                    {
+                      "required": [
+                        "audio",
+                        "caption"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "videoSrc",
+                        "end"
+                      ],
+                      "properties": {
+                        "start": {
+                          "type": "number",
+                          "minimum": 0
+                        },
+                        "end": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "captions": {
+                          "type": "string"
+                        }
+                      }
+                    }
                   ]
                 }
               }

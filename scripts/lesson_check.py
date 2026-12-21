@@ -213,7 +213,14 @@ def main():
             else:
                 finding('accessibility', 'error', 'test hook', 'could not add the test hook to a copy (no init anchor found)')
         audio_dir = os.path.join(res, 'audio')
-        silent_draft = status == 'draft' and not (os.path.isdir(audio_dir) and any(f.endswith('.mp3') for f in os.listdir(audio_dir)))
+        # a draft whose guide lines are not all recorded yet: the screens where Noro would replay a line or nudge a
+        # pointer may be the silent ones, so those two checks are voice-production findings (warnings) until it is ready
+        try:
+            guide_ids = {x.get('guideAudio') for x in (load_data(lesson).get('screens') or []) if x.get('guideAudio')}
+        except SystemExit:
+            guide_ids = set()
+        recorded = {f[:-4] for f in os.listdir(audio_dir) if f.endswith('.mp3')} if os.path.isdir(audio_dir) else set()
+        silent_draft = status == 'draft' and (not recorded or bool(guide_ids - recorded))
         jobs = (('type_audit.py', ['--a11y'], 'type and reading'), ('spark_audit.py', [], 'Guide Spark'),
                 ('gate_audit.py', [], 'screen gate'), ('a11y_audit.py', [], 'access'))
         # A lesson built before the access rule (PEDAGOGY A4.15) may defer it in exceptions.json: its findings stay
@@ -242,7 +249,7 @@ def main():
                 elif script == 'spark_audit.py' and l.startswith('   ') and t:
                     if silent_draft and re.search(r'(replay|nudge) check not reached', t):
                         # a draft with no recorded clip yet: Noro has no line to replay and no pointer to nudge
-                        finding('accessibility', 'warn', label, '[draft, no clips yet] ' + t[:300])
+                        finding('accessibility', 'warn', label, '[draft, guide clips missing] ' + t[:300])
                     else:
                         finding('accessibility', 'error', label, t[:300])
                     n += 1

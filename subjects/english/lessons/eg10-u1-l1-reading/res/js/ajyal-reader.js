@@ -159,7 +159,7 @@
         if (matchKw) {
           const gEntry = (cfg.glossary || {})[matchKw];
           const kwCls = (gEntry && gEntry.tier === 'blocker') ? 'ar-kw-blocker' : 'ar-kw';
-          return `<span class="ar-w ${kwCls}" data-wi="${idx}" data-kw="${matchKw}">${esc(tok)}</span>`;
+          return `<span class="ar-w ${kwCls}" data-wi="${idx}" data-kw="${matchKw}" tabindex="0" role="button">${esc(tok)}</span>`;
         }
         return `<span class="ar-w" data-wi="${idx}">${esc(tok)}</span>`;
       }).join('');
@@ -523,6 +523,8 @@
       const pop = container.querySelector('#arPopover'), paper = container.querySelector('#arPaper'), popClose = container.querySelector('#arPopClose');
       if (popClose && pop) popClose.onclick = () => pop.classList.remove('is-open');
       container.querySelectorAll('.ar-kw, .ar-kw-blocker').forEach((kwEl) => {
+        // a glossed word is a control: Tab reaches it, Enter or Space opens it (PEDAGOGY A4.15)
+        kwEl.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); kwEl.click(); } };
         kwEl.onclick = (ev) => {
           ev.stopPropagation();
           const g = (cfg.glossary || {})[kwEl.dataset.kw]; if (!g || !pop || !paper) return;
