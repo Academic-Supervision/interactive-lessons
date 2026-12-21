@@ -102,7 +102,7 @@ R10 cultural fit.
 | `B7.2` | Model audio and mouth shape per sound | `rubric:R8` |
 | `B7.3` | Minimal pairs for Arabic speakers | `rubric:R4` |
 | `B7.4` | Tricky words apart | `rubric:R8` |
-| `G.1` | Composed from the toolbox, never a cloned shell | `check:sync_shared` · `check:gate_audit` · `rubric:R8` |
+| `G.1` | Composed from the toolbox, never a cloned shell | `check:sync_shared` · `check:gate_audit` · `check:token_check` · `rubric:R8` |
 | `G.2` | Noro guides; real audiences for tasks | `rubric:R8` |
 | `G.3` | Grounded 3D scenes with a decision | `tool:sim-board` · `rubric:R8` |
 | `G.4` | AjyalReader for every model text | `tool:reading-stage` · `rubric:R5` |

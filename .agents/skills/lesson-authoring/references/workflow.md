@@ -87,6 +87,9 @@ End the message with one line asking for «نفّذ» / *Approve*, or for change
    and paragraphs as in the book; it is not packaged). If the unit has Workbook items, copy them into
    `source/workbook.md`. `fidelity_check.py` then proves every reading line is the book's, word for word
    (F1, F2, `A2.1`), and that no Workbook sentence is in the lesson (F3, `A2.2`).
+7. **Look.** A screen of the lesson's own is styled in `res/css/lesson.css` with the frame's tokens only
+   (`var(--lf-…)` for colour, size and face; a new colour named once as the lesson's own `--property`).
+   `token_check.py` lists every raw value (K1–K4, `G.1`, ARCHITECTURE §4.19).
 
 **Gate:** `python scripts/lesson_check.py subjects/<subject>/lessons/<lesson-id>` (no browser) shows
 0 errors, apart from missing voice clips while `meta.status` is `draft`.

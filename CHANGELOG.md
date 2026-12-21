@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-21] | Model: Claude Code | Scope: Stage 4, part 10 — the frame-token check
+- **Why:** the last of the plan's missing checks ("frame values"). The Lesson Frame names every colour, type size and face once, but nothing stopped a lesson's own CSS from writing its own, so lessons drift apart in look and a change to the frame never reaches them.
+- **New `scripts/token_check.py`:** reads the stylesheets a lesson owns (every `res/css/*.css` that `sync_shared.py` does not copy in, and `<style>` in `index.html`). K1: a colour written as a value outside a custom-property definition (it names the token when the value is one, e.g. `#ffffff` is `--lf-surface`). K2: a font size in px, rem or pt (also inside the `font` shorthand). K3: a font face written out. K4: the lesson redefines a `--lf-` token. A colour the frame lacks is named once as the lesson's own `--property`; anything inside `var(…)` passes.
+- **`lesson_check.py`** runs it in the editorial layer (no browser). Lessons built before it defer `K` in `exceptions.json`: one warning with the counts instead of hundreds of lines (grammar 743, reading 1009, writing 274, EG10 341, qudurat 146), until stage 5 moves them onto the tokens.
+- **Rule (draft for the supervisor's approval):** `PEDAGOGY G.1` gains one sentence: a lesson's own styles take colour, type size and face from the frame tokens. Guard `check:token_check`.
+- **Checked:** the starter lessons (English and Arabic) give 0; planted faults (a hex colour, an `rgba()` in a gradient, a colour name in a shadow, a 22 px size, a written face, a `font` shorthand, a redefined `--lf-primary`) each give their rule, while a lesson-named colour, `currentColor`, `em` sizes and `var()` fallbacks pass.
+- **Docs:** `PEDAGOGY.md` G.1; `guards.md`; `workflow.md` stage 3, step 7; `ARCHITECTURE.md` §4.19 and the scripts list; `lesson_check.py` docstring; STATE.json 2.30.0.
+
 ## [2026-12-21] | Model: Claude Code | Scope: Stage 4, part 9 — the source check
 - **Why:** the plan's other missing check. Nothing compared a lesson's reading text with the book, or the lesson with the Workbook; both rules (A2.1, A2.2) rested on the rubric alone.
 - **New `scripts/fidelity_check.py`:** the lesson keeps its sources beside `res/` (not packaged): `source/book.md` (the book's reading texts, copied letter by letter) and, when there is one, `source/workbook.md`. F1: a reading text with no book source. F2: a heading or sentence of a reading text that is not in the book, word for word (with the nearest line from the book, so the change is easy to see). F3: a Workbook sentence of six words or more in the lesson data. Only quotes, dashes, spaces and Markdown marks are made plain; letters, case, punctuation and diacritics must match.
