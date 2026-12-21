@@ -42,7 +42,7 @@ body { background: var(--lf-backdrop); }
 .lf-stage .brand-meta h1 { font-size: 17px; font-weight: 700; color: var(--lf-ink); }
 .lf-stage .brand-meta p { font-size: 13px; color: var(--lf-ink-3); }
 .lf-stage .hud-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   background: var(--lf-surface);
   color: var(--lf-ink-2);

@@ -49,6 +49,7 @@
 - `A4.12` Pictures that carry meaning are large enough to read their details; never a thumbnail beside the key sentence.
 - `A4.13` Every slide shows a small fixed number so teachers can point to it.
 - `A4.14` Instructions follow A8: the guide speaks them, and one short written task line sits under the screen title. Captions show the English being spoken in dialogues and texts.
+- `A4.15` **Access for every learner:** text stands out from what is behind it by at least 4.5 : 1 (3 : 1 for text of 24 px and over, or bold text of 18.7 px and over); every control the learner taps is at least 44 × 44 px; every control can be reached with Tab and used with Enter or Space, and shows where the keyboard focus is; every control has a name a screen reader can read (its words, or an `aria-label` for an icon). Nothing that reacts to a tap is out of the keyboard's reach.
 
 ### A5. Feedback and adaptation
 - `A5.1` **Practice feedback:** a wrong answer first gets a guiding hint that pushes the learner to self-correct; it never gives the answer. After 2 misses, the correct option is highlighted.

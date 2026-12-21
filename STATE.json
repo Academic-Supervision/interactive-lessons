@@ -3,8 +3,8 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.27.0",
-  "last_updated": "2026-12-20",
+  "version": "2.28.0",
+  "last_updated": "2026-12-21",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {

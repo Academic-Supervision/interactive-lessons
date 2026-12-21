@@ -18,7 +18,8 @@ What runs:
   instructional  instruction_lint Q rules (questions and options)
   editorial      instruction_lint T, H, G, L rules (task lines, titles, guide lines, language)
   accessibility  (--browser, in parallel) type_audit --a11y, spark_audit (every screen), gate_audit (every screen on
-                 desktop and tablet sizes, Chromium + WebKit when installed, also after the right answer)
+                 desktop and tablet sizes, Chromium + WebKit when installed, also after the right answer),
+                 a11y_audit (contrast, 44 px targets, keyboard, control names, focus rings; PEDAGOGY A4.15)
 Needs: python 3, node, jsonschema (pip install jsonschema); for --browser: pip install playwright (set CHROME to a Chrome / Chromium if needed).
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
@@ -178,9 +179,17 @@ def main():
         audio_dir = os.path.join(res, 'audio')
         silent_draft = status == 'draft' and not (os.path.isdir(audio_dir) and any(f.endswith('.mp3') for f in os.listdir(audio_dir)))
         jobs = (('type_audit.py', ['--a11y'], 'type and reading'), ('spark_audit.py', [], 'Guide Spark'),
-                ('gate_audit.py', [], 'screen gate'))
+                ('gate_audit.py', [], 'screen gate'), ('a11y_audit.py', [], 'access'))
+        # A lesson built before the access rule (PEDAGOGY A4.15) may defer it in exceptions.json: its findings stay
+        # visible as warnings until the lesson moves to the toolbox (system plan stage 5).
+        access_deferred = False
+        try:
+            exc = json.load(open(os.path.join(ROOT, '.agents', 'skills', 'lab-module-skill', 'contract', 'exceptions.json'), encoding='utf-8'))
+            access_deferred = 'A4.15' in ((exc.get('lessons') or {}).get(os.path.basename(lesson.rstrip('/\\'))) or {}).get('defer', [])
+        except (OSError, ValueError):
+            pass
         from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(max_workers=3) as ex:
+        with ThreadPoolExecutor(max_workers=4) as ex:
             results = list(ex.map(lambda j: run([py, os.path.join(HERE, j[0]), target] + j[1], timeout=2400), jobs))
         for (script, _, label), (code, out) in zip(jobs, results):
             m = re.search(r'^problems:\s*(\d+)', out, re.M)
@@ -206,6 +215,11 @@ def main():
                 elif script == 'gate_audit.py' and t.startswith('GATE '):
                     parts = t.split(' ', 2)
                     finding('accessibility', 'error' if parts[1] == 'error' else 'warn', label, parts[2][:300]); n += parts[1] == 'error'
+                elif script == 'a11y_audit.py' and t.startswith(('CONTRAST ', 'TARGET ', 'KEYBOARD ', 'NAME ')):
+                    finding('accessibility', 'warn' if access_deferred else 'error', label, ('[deferred A4.15] ' if access_deferred else '') + t[:300])
+                    n += 1
+                elif script == 'a11y_audit.py' and t.startswith('FOCUS '):
+                    finding('accessibility', 'warn', label, t[:300])
                 elif script == 'gate_audit.py' and t.startswith('SUMMARY '):
                     ok_lines.append(f'{label} {t[8:]}')
             if int(m.group(1)) and not n:

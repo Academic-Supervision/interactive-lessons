@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-21] | Model: Claude Code | Scope: Stage 4, part 8 — an access rule and its check
+- **Why:** the plan's missing checks. Nothing in the system measured contrast, touch-target size, keyboard reach or control names, so a lesson could pass every check and still shut out a learner who uses a keyboard or sees poorly.
+- **New rule `PEDAGOGY A4.15` (draft for the supervisor's approval):** text contrast at least 4.5 : 1 (3 : 1 for large text); every control at least 44 × 44 px; every control reachable with Tab, usable with Enter or Space, with a visible focus ring and a readable name; nothing tappable out of the keyboard's reach. Guarded by `check:a11y_audit` and rubric R9.
+- **New `scripts/a11y_audit.py`:** opens every screen at 1366 × 768 and reports CONTRAST, TARGET, KEYBOARD and NAME findings (errors) and FOCUS (warnings). A finding the shell repeats on every screen is listed once. Text over a picture is measured against the nearest solid colour and marked, to be checked by eye too. `lesson_check --browser` runs it beside the other three audits.
+- **What it found in the shared engine, fixed:** the header buttons (36 px), the footer buttons (42 px) and the listen buttons (32 px) were under 44 px; the reteach keys looked tappable (pointer) but could not be reached with Tab and did nothing a button did not already do, so they no longer show a pointer. Trial lessons with every core screen type now report 0 in English and Arabic.
+- **Lessons built before the rule** defer A4.15 in `exceptions.json`: their findings show as warnings (grammar 58, reading 71: mostly small targets, the mission map's labels at 3.5 : 1, and tap-only boxes) and are fixed when each lesson moves to the toolbox (stage 5).
+- **Docs:** `PEDAGOGY.md` A4.15; `guards.md`; `rubric.md` R9; `ARCHITECTURE.md` scripts list; `lesson_check.py` docstring; STATE.json 2.28.0.
+
 ## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 7 — the film and the game in the engine (all twelve core types)
 - **Why:** `interactive_video` and `game_embed` were the last core types the engine could not draw; only the grammar lesson's own code had them, with bridge words and English labels written in.
 - **LessonEngine 1.6.0, `interactive_video`:** scenes of pictures (slow zoom, none under reduced motion) or short clips, each with a caption under its narration; a scene lasts as long as its clip. At a checkpoint the film stops and the question sits beside the picture: hint, right answer after the last try (default 2), *Watch this part again*, *Keep watching*. Checkpoint dots on the progress line, no scores. Leaving the screen stops the film and its timers.
