@@ -83,6 +83,10 @@ End the message with one line asking for «نفّذ» / *Approve*, or for change
    and `A9`. Every wrong option names its misconception code from the ladder table (contract C10); in
    practice it also has its own hint (C11, `A9.6`); in the final check and the second check it has none
    (C12, `A9.7`). Every objective has a final-check item (C13, `A5.3`). Replace every «…» placeholder.
+6. **Sources.** Copy the book's reading texts, letter by letter, into `source/book.md` beside `res/` (headings
+   and paragraphs as in the book; it is not packaged). If the unit has Workbook items, copy them into
+   `source/workbook.md`. `fidelity_check.py` then proves every reading line is the book's, word for word
+   (F1, F2, `A2.1`), and that no Workbook sentence is in the lesson (F3, `A2.2`).
 
 **Gate:** `python scripts/lesson_check.py subjects/<subject>/lessons/<lesson-id>` (no browser) shows
 0 errors, apart from missing voice clips while `meta.status` is `draft`.

@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-21] | Model: Claude Code | Scope: Stage 4, part 9 — the source check
+- **Why:** the plan's other missing check. Nothing compared a lesson's reading text with the book, or the lesson with the Workbook; both rules (A2.1, A2.2) rested on the rubric alone.
+- **New `scripts/fidelity_check.py`:** the lesson keeps its sources beside `res/` (not packaged): `source/book.md` (the book's reading texts, copied letter by letter) and, when there is one, `source/workbook.md`. F1: a reading text with no book source. F2: a heading or sentence of a reading text that is not in the book, word for word (with the nearest line from the book, so the change is easy to see). F3: a Workbook sentence of six words or more in the lesson data. Only quotes, dashes, spaces and Markdown marks are made plain; letters, case, punctuation and diacritics must match.
+- **`lesson_check.py`** runs it in the editorial layer (no browser needed). Lessons built before it defer `A2.1` in `exceptions.json`, so their findings are warnings until stage 5 copies their book text into `source/`.
+- **Checked:** on a copy of `ew5-u3-reading` with its text as the source, one changed word (*the water*) gave F2 with the book's line beside it, and a Workbook sentence gave F3; curly quotes alone gave nothing.
+- **Docs:** `workflow.md` stage 3, step 6; `guards.md` (A2.1, A2.2); `ARCHITECTURE.md` scripts list; `lesson_check.py` docstring; STATE.json 2.29.0.
+
 ## [2026-12-21] | Model: Claude Code | Scope: Stage 4, part 8 — an access rule and its check
 - **Why:** the plan's missing checks. Nothing in the system measured contrast, touch-target size, keyboard reach or control names, so a lesson could pass every check and still shut out a learner who uses a keyboard or sees poorly.
 - **New rule `PEDAGOGY A4.15` (draft for the supervisor's approval):** text contrast at least 4.5 : 1 (3 : 1 for large text); every control at least 44 × 44 px; every control reachable with Tab, usable with Enter or Space, with a visible focus ring and a readable name; nothing tappable out of the keyboard's reach. Guarded by `check:a11y_audit` and rubric R9.
