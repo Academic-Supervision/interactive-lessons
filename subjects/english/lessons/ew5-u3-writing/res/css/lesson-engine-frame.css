@@ -140,7 +140,7 @@ body { background: var(--lf-backdrop); }
 .lf-stage .ar-grid { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); gap: var(--lf-s3); align-items: stretch; min-height: 0; }
 .lf-stage .ar-paper { padding: var(--lf-s2) var(--lf-s3); max-height: 452px; overflow-y: auto; }
 .lf-stage .ar-tools { padding-bottom: var(--lf-s1); margin-bottom: var(--lf-s1); gap: var(--lf-s1); flex-wrap: nowrap; }
-.lf-stage .ar-banner { float: right; width: 150px; height: 84px; margin: 2px 0 var(--lf-s1) var(--lf-s3); border-radius: var(--lf-radius-sm); }
+.lf-stage .ar-banner { float: right; width: 220px; height: 146px; min-height: 146px; flex: none; margin: 2px 0 var(--lf-s1) var(--lf-s3); border-radius: var(--lf-radius-sm); }
 .lf-stage .ar-passage { max-width: none; display: block; }
 .lf-stage .ar-sec-heading { font-size: var(--lf-fs-body); line-height: 1.4; }
 .lf-stage .ar-sent, .lf-stage .ar-w { font-size: var(--lf-fs-body); line-height: 1.45; }

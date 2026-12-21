@@ -262,3 +262,21 @@
 .lf-stage .ww-btn, .lf-stage .ww-headline-chip, .lf-stage .ww-starter-btn { font-size: var(--lf-fs-label); min-height: 44px; padding: var(--lf-s1) var(--lf-s3); }
 .lf-stage .ww-fb, .lf-stage .ww-frame-text, .lf-stage .ww-textarea, .lf-stage .ww-model-sent, .lf-stage .ww-input { font-size: var(--lf-fs-body); line-height: 1.4; }
 .lf-stage .ww-plan-task { font-size: var(--lf-fs-label); color: var(--lf-ink); }
+
+/* ---- v1.4.0 (2026-12-21): slots instead of counters on the plan (A6.1, A8.3), plain labels, the draft note. */
+.ww-plan-slots { display: inline-flex; gap: 4px; align-items: center; }
+.ww-plan-slot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #94a3b8; background: transparent; }
+.ww-plan-slot.is-full { background: #10b981; border-color: #10b981; }
+.ww-meta-label { font-weight: 700; color: #10254a; }
+.ww-author { margin-inline-start: auto; min-width: 190px; }
+.ww-draft-note { color: #92400e; font-weight: 700; margin-inline-end: auto; }
+.ww-check-title { font-weight: 800; color: #10254a; }
+.ww-model-kicker { color: #047857; }
+.lf-stage .ww-plan-slot { border-color: var(--lf-ink-2); }
+.lf-stage .ww-plan-slot.is-full { background: var(--lf-ok); border-color: var(--lf-ok); }
+.lf-stage .ww-meta-label, .lf-stage .ww-check-title, .lf-stage .ww-draft-note { font-size: var(--lf-fs-label); }
+.lf-stage .ww-meta-label, .lf-stage .ww-check-title { color: var(--lf-ink); }
+.lf-stage .ww-fact-chip, .lf-stage .ww-plan-item, .lf-stage .ww-fb, .lf-stage .ww-textarea, .lf-stage .ww-input { line-height: 1.5; }
+.lf-stage .ww-annotated + .ww-textarea { min-height: 60px; height: 66px; }
+.lf-stage .ww-annotated { min-height: 0; padding: 8px 12px; }
+.lf-stage .ww-check-list { gap: 4px; }

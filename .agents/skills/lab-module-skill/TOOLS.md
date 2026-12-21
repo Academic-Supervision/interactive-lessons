@@ -19,7 +19,7 @@
 | [Speech Engine Router](#speech-engine-router) | 1.1.0 | speech | all | On-device pronunciation matching for speaking steps: local browser recognition or local Whisper, word chips, no audio leaves the device. | the learner says a marker sentence or a target (B1.3, B5) | grading pronunciation with a score (A6) |
 | [Vendor libraries](#vendor-libraries) | gsap 3.15.1 | vendor | all | Third-party code shared by every lesson: GSAP for motion. | any motion; one motion system (ARCHITECTURE §4.3) | decorative motion (A4.6) |
 | [Arabic writing checker](#arabic-writing-checker) | 1.0.0 | writing | arabic | Offline, hint-first Arabic writing feedback: Hunspell with Ayaspell, and the Ajyal rules (punctuation, hamza, taa marbuta, and more), with an online layer that can plug in. | Arabic writing lessons | English writing |
-| [Writing Workshop](#writing-workshop) | 1.2.0 | writing | english | The English writing bench: plan, draft, revise with hint-first offline checks (nspell en-GB and the Arabic-L1 rule pack), compare with a reformulated model. | English writing lessons (B6) | Arabic writing (use arabic-writing) |
+| [Writing Workshop](#writing-workshop) | 1.4.0 | writing | english | The English writing bench: plan, draft, revise with hint-first offline checks (nspell en-GB and the Arabic-L1 rule pack), compare with a reformulated model. | English writing lessons (B6) | Arabic writing (use arabic-writing) |
 
 ## AjyalReader
 
@@ -205,7 +205,7 @@ Third-party code shared by every lesson: GSAP for motion.
 
 ## Writing Workshop
 
-`subjects/english/components/writing-workshop/` · v1.2.0 · writing · english only
+`subjects/english/components/writing-workshop/` · v1.4.0 · writing · english only
 
 The English writing bench: plan, draft, revise with hint-first offline checks (nspell en-GB and the Arabic-L1 rule pack), compare with a reformulated model.
 

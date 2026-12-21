@@ -97,19 +97,19 @@ window.LESSON_DATA = {
               {
                 "text": "England and France",
                 "isCorrect": true,
-                "feedback": "Spot on! It joins England and France beneath the English Channel."
+                "feedback": "Spot on! It joins England and France under the English Channel."
               },
               {
-                "text": "Norway and Sweden",
+                "text": "England and Belgium",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_COUNTRIES",
-                "hint": "Listen to the opening line about the English Channel."
+                "hint": "Watch the map at the start again: where does the tunnel come out on the other side?"
               },
               {
-                "text": "Japan and Spain",
+                "text": "France and Spain",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_COUNTRIES",
-                "hint": "Check the two countries linked in the coastal cutaway."
+                "hint": "The tunnel goes under the sea. Watch the map at the start again: where does it begin?"
               }
             ]
           }
@@ -132,21 +132,21 @@ window.LESSON_DATA = {
             "question": "How many tunnels run side by side beneath the seabed?",
             "options": [
               {
-                "text": "Three tunnels: two rail tunnels and a middle service tunnel",
+                "text": "Three: two train tunnels and a service tunnel",
                 "isCorrect": true,
-                "feedback": "Exact match! Two large rail tunnels flank a smaller middle service tunnel."
+                "feedback": "Yes! Two train tunnels, with a smaller service tunnel in the middle."
               },
               {
-                "text": "One single wide motorway tunnel for cars to drive through",
+                "text": "Two: one train tunnel for each direction",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_TUNNEL_COUNT",
-                "hint": "Cars ride on shuttle trains — count the tunnels in the seabed cutaway."
+                "hint": "Count the round tunnels in the seabed picture. Look in the middle too."
               },
               {
-                "text": "Five separate tunnels built above the water",
+                "text": "One: a wide road tunnel for cars",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_TUNNEL_COUNT",
-                "hint": "Look at the cutaway showing two outer bores and one middle bore."
+                "hint": "Cars ride on trains here. Count the round tunnels in the seabed picture."
               }
             ]
           }
@@ -169,21 +169,21 @@ window.LESSON_DATA = {
             "question": "Why did engineers build cross-passages every 375 metres from the middle tunnel?",
             "options": [
               {
-                "text": "So engineers can reach the train tunnels quickly and safely",
+                "text": "So engineers can reach the train tunnels quickly",
                 "isCorrect": true,
-                "feedback": "Brilliant! Engineers use the middle tunnel and 375 m cross-passages for fresh air, checks, and quick help."
+                "feedback": "Brilliant! Engineers use the middle tunnel and the cross-passages for fresh air, checks and quick help."
               },
               {
-                "text": "So heavy lorries can overtake passenger trains",
+                "text": "So passengers can walk from England to France",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_SERVICE_TUNNEL",
-                "hint": "The middle tunnel is narrower and used by engineers in a yellow service van."
+                "hint": "Passengers stay on the trains. Who uses the middle tunnel in the film?"
               },
               {
-                "text": "So ferries and cargo ships can sail under the sea",
+                "text": "So lorries can drive through on their own",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_SERVICE_TUNNEL",
-                "hint": "Ferries stay on top of the sea — think about tunnel safety and fresh air."
+                "hint": "Lorries ride on trains here. Who drives the small van in the middle tunnel?"
               }
             ]
           }
@@ -211,26 +211,24 @@ window.LESSON_DATA = {
       "prompt": "What are you writing today, and who will read it?",
       "options": [
         {
-          "text": "A factual science feature explaining tunnel details for Grade 5 classmates.",
+          "text": "A factual feature that explains the tunnel to Grade 5 classmates.",
           "icon": "mag",
           "isCorrect": true,
-          "feedback": "Exact match! Clear headings, two paragraphs, and accurate diagram facts help classmates learn quickly."
+          "feedback": "Exactly! Real facts in two clear paragraphs help your classmates learn."
         },
         {
-          "text": "A short birthday postcard telling a funny holiday joke to one best friend.",
+          "text": "A personal story about my own trip through the tunnel for my family.",
           "icon": "chat",
           "isCorrect": false,
-          "misconceptionCode": "AUDIENCE_GENRE_ERR",
-          "hint": "Check the engineering notes on your desk — is this a personal note or a science magazine explanation?",
-          "misconception": "ERR_GENRE_PERSONAL_NOTE"
+          "misconception": "ERR_GENRE_PERSONAL_NOTE",
+          "hint": "Who reads the school science magazine, and what do they want to learn?"
         },
         {
-          "text": "A fantasy adventure story about brave dragon riders under a hidden ocean castle.",
+          "text": "A list of tunnel facts with no paragraphs, for my own notebook.",
           "icon": "spark",
           "isCorrect": false,
-          "misconceptionCode": "AUDIENCE_FICTION_ERR",
-          "hint": "An explanation uses real facts like 50.450 km and 35 minutes — not imaginary characters.",
-          "misconception": "ERR_GENRE_FICTION"
+          "misconception": "ERR_GENRE_FACT_LIST",
+          "hint": "Look at the task again: how many paragraphs will you write, and who will read them?"
         }
       ]
     },
@@ -329,21 +327,21 @@ window.LESSON_DATA = {
                 "evidenceId": "s4",
                 "options": [
                   {
-                    "text": "Paragraph 1 covers place and length; Paragraph 2 covers caves and safety.",
+                    "text": "Paragraph 1: place and length. Paragraph 2: caves and safety.",
                     "isCorrect": true,
-                    "feedback": "Sharp noticing! Group general location and length in Paragraph 1, then design and safety in Paragraph 2."
+                    "feedback": "Sharp noticing! Paragraph 1 is about the tunnel; Paragraph 2 shows how it works and keeps drivers safe."
                   },
                   {
-                    "text": "Paragraph 1 lists fire stations; Paragraph 2 names Norway.",
+                    "text": "Paragraph 1: caves and safety. Paragraph 2: place and length.",
                     "isCorrect": false,
-                    "hint": "Check sentence 1 in Paragraph 1 and sentences 4 to 6 in Paragraph 2.",
-                    "misconception": "ERR_PARA_JOB_SWAP"
+                    "misconception": "ERR_PARA_JOB_SWAP",
+                    "hint": "Read sentence 1 again. What does it tell you about the tunnel?"
                   },
                   {
-                    "text": "Both paragraphs repeat the same fact about snowy roads.",
+                    "text": "Paragraph 1: snowy roads. Paragraph 2: snowy roads again.",
                     "isCorrect": false,
-                    "hint": "Notice how each paragraph covers a new job: Overview first, Safety design second.",
-                    "misconception": "ERR_PARA_REPEAT"
+                    "misconception": "ERR_PARA_REPEAT",
+                    "hint": "Read the first sentence of each paragraph. Does each one start a new idea?"
                   }
                 ]
               },
@@ -351,10 +349,10 @@ window.LESSON_DATA = {
                 "id": "t_mod_2",
                 "kind": "tap_evidence",
                 "stageTag": "Read 2 • Tap the Evidence",
-                "prompt": "Tap the sentence in Paragraph 2 that shows a passive safety verb and explains rapid help.",
+                "prompt": "Tap the sentence in Paragraph 2 with a passive verb.",
                 "evidenceId": "s6",
-                "feedback": "Spot on! \"are placed\" focuses on safety stations placed along the tunnel for drivers.",
-                "hint": "Look at the last sentence for \"Emergency phones and fire stations\"."
+                "feedback": "Spot on! \"are placed\" is a passive verb: we care about the phones, not who put them there.",
+                "hint": "Which sentence in Paragraph 2 has are + a past participle?"
               }
             ]
           }
@@ -377,38 +375,54 @@ window.LESSON_DATA = {
         {
           "id": "b1",
           "order": 1,
-          "slotHint": "Where the tunnel is",
+          "para": 1,
+          "slot": 0,
           "role": "Where it is",
-          "text": "The Seikan Tunnel is an undersea rail tunnel in northern Japan."
+          "text": "The Seikan Tunnel is an undersea rail tunnel in Japan.",
+          "roleHint": "Read the sentence again: does it tell you a place?",
+          "orderHint": "Which sentence names the tunnel? A paragraph starts by saying what it is about."
         },
         {
           "id": "b2",
           "order": 2,
-          "slotHint": "How long it is",
-          "role": "Size and route",
-          "text": "It is 53.85 kilometres long, and fast trains travel deep beneath the sea."
+          "para": 1,
+          "slot": 1,
+          "role": "How long it is",
+          "text": "It is 53.85 kilometres long, and 23.3 kilometres of it are under the sea.",
+          "roleHint": "Look for the numbers in this sentence. What do they measure?",
+          "orderHint": "Who is \"It\"? This sentence must come after the one that names the tunnel."
         },
         {
           "id": "b3",
           "order": 3,
-          "slotHint": "Main design feature",
-          "role": "Design and lights",
-          "text": "Two strong tracks and bright safety lights keep every journey smooth."
+          "para": 2,
+          "role": "How the trains travel",
+          "text": "Trains travel through the tunnel 240 metres below the sea.",
+          "roleHint": "What moves in this sentence, and where?",
+          "orderHint": "Is this about the tunnel itself, or about how it works inside?"
         },
         {
           "id": "b4",
           "order": 4,
-          "slotHint": "How it keeps people safe",
+          "para": 2,
           "role": "How it keeps people safe",
-          "text": "Heavy storms never stop passengers, because trains are protected safely underground."
+          "text": "Two emergency stations are built inside it, so passengers can escape safely.",
+          "roleHint": "What happens in an emergency? Read the end of the sentence.",
+          "orderHint": "Is this about the tunnel itself, or about how it works inside?"
         }
       ],
       "roleOptions": [
         "Where it is",
-        "Size and route",
-        "Design and lights",
+        "How long it is",
+        "How the trains travel",
         "How it keeps people safe"
-      ]
+      ],
+      "paraHeads": [
+        "Paragraph 1: About the tunnel",
+        "Paragraph 2: How the tunnel works"
+      ],
+      "roleMisconception": "ERR_PARA_JOB_SWAP",
+      "sourceNote": "Seikan Tunnel facts: length 53.85 km, 23.3 km under the seabed, track 240 m below sea level, two former stations kept as emergency exits (Japan Atlas, web-japan.org; Wikipedia, Seikan Tunnel)."
     },
     {
       "id": "scr_passive_micro",
@@ -419,7 +433,7 @@ window.LESSON_DATA = {
       "badge": "Stage 3 • Passive Focus",
       "title": "Choose the passive verb",
       "cue": "Choose the sentence that builds the passive cleanly.",
-      "guideIntro": "Choose the sentence that uses Present Simple Passive with are and the past participle.",
+      "guideIntro": "Choose the sentence with a correct passive verb.",
       "guideAudio": "passive_guide",
       "prompt": "How should we explain shuttle transport inside your Channel Tunnel draft?",
       "options": [
@@ -433,19 +447,57 @@ window.LESSON_DATA = {
           "text": "Cars and buses carried through the tunnel by shuttle trains.",
           "icon": "warn",
           "isCorrect": false,
-          "misconceptionCode": "ARABIC_PASSIVE_OMIT_BE",
-          "hint": "Passive needs TWO parts: add \"are\" before the past participle \"carried\".",
+          "hint": "Cars and buses do not carry themselves. What helper verb comes before carried?",
           "misconception": "ERR_MISSING_BE_VERB"
         },
         {
           "text": "Cars and buses are carry through the tunnel with shuttle trains.",
           "icon": "warn",
           "isCorrect": false,
-          "misconceptionCode": "ARABIC_PASSIVE_BASE_V1",
-          "hint": "After \"are\", change base verb \"carry\" to past participle \"carried\", and use \"by\" for the train.",
+          "hint": "Look at the verb after are. Is it the base form or the past participle?",
           "misconception": "ERR_PASSIVE_BASE_VERB"
         }
       ]
+    },
+    {
+      "id": "scr_passive_build",
+      "type": "check",
+      "stage_id": "stage_3_language",
+      "pathType": "core",
+      "objective_id": "EW5.U3.WRIT.O2",
+      "badge": "Stage 3 • Build It",
+      "title": "Build a passive sentence",
+      "cue": "Tap the tiles in order to build the sentence.",
+      "guideIntro": "Tap the tiles in order to build one passive sentence about the tunnel.",
+      "guideAudio": "build_guide",
+      "maxAttempts": 3,
+      "item": {
+        "kind": "build",
+        "prompt": "Build one sentence: what happens to lorries in the tunnel?",
+        "full": "Lorries are carried under the sea.",
+        "tiles": [
+          "carried",
+          "under the sea.",
+          "Lorries",
+          "carry",
+          "are"
+        ],
+        "target": [
+          "Lorries",
+          "are",
+          "carried",
+          "under the sea."
+        ],
+        "traps": {
+          "carry": "ERR_PASSIVE_BASE_VERB"
+        },
+        "hints": {
+          "ERR_PASSIVE_BASE_VERB": "Look at the verb after are. Is it the base form or the past participle?",
+          "ERR_INCOMPLETE": "Read your sentence aloud. Is a word missing?",
+          "ERR_WORD_ORDER": "Who or what is carried? Start with it, then the two verb parts."
+        },
+        "feedback": "Well built! Lorries are carried: the lorries do not move by themselves."
+      }
     },
     {
       "id": "scr_punct_lab",
@@ -455,103 +507,138 @@ window.LESSON_DATA = {
       "objective_id": "EW5.U3.WRIT.O2",
       "badge": "Stage 3 • Sentence Repair Lab",
       "title": "Repair and join sentences",
-      "cue": "Tap errors to repair and join each sentence.",
-      "guideIntro": "Tap the underlined words and clause breaks to fix capitals, full stops, and linkers.",
+      "cue": "Tap each word that needs a capital or full stop.",
+      "guideIntro": "Tap the words that need a capital letter or a full stop. Leave the right words as they are.",
       "guideAudio": "punct_guide",
       "rounds": [
         {
           "id": "r1",
           "mode": "repair",
-          "instruction": "Break this run-on sentence and fix all missing capitals and full stops:",
+          "instruction": "Make two sentences. Tap only the words that need a change:",
           "tokens": [
             {
               "id": "t1",
               "bad": "the",
               "good": "The",
               "needsFix": true,
-              "hint": "Start every sentence with a capital letter."
+              "hint": "How does every sentence start?"
             },
             {
               "id": "t2",
               "bad": "channel",
               "good": "Channel",
               "needsFix": true,
-              "hint": "Capitalize landmark names like Channel Tunnel."
+              "hint": "Channel Tunnel is a name. How do names start?"
             },
             {
               "id": "t3",
               "bad": "tunnel",
               "good": "Tunnel",
               "needsFix": true,
-              "hint": "Tunnel is part of the name Channel Tunnel."
+              "hint": "Channel Tunnel is a name. How do names start?"
             },
             {
               "id": "t4",
               "bad": "joins",
               "good": "joins",
-              "needsFix": false
+              "alt": "Joins",
+              "needsFix": false,
+              "hint": "This word is in the middle of a sentence. Does it need a capital?"
             },
             {
               "id": "t5",
               "bad": "england",
               "good": "England",
               "needsFix": true,
-              "hint": "Always capitalize country names like England."
+              "hint": "Which words are names of countries? How do names start?"
             },
             {
               "id": "t6",
               "bad": "and",
               "good": "and",
-              "needsFix": false
+              "alt": "and.",
+              "needsFix": false,
+              "hint": "Read on: is the first idea finished after and?"
             },
             {
               "id": "t7",
               "bad": "france",
               "good": "France.",
               "needsFix": true,
-              "hint": "Capitalize France and add a full stop before the new thought."
+              "hint": "Where does the first idea end? And how does a country name start?"
             },
             {
               "id": "t8",
               "bad": "and its",
               "good": "Its",
               "needsFix": true,
-              "hint": "Cut the extra \"and\" chain and start cleanly with \"Its\"."
+              "hint": "Does a new sentence need and at its start?"
             },
             {
               "id": "t9",
               "bad": "length is 50.450 km",
               "good": "length is 50.450 km.",
               "needsFix": true,
-              "hint": "Finish the second sentence with a full stop (.)."
+              "hint": "How does every sentence end?"
             }
           ]
         },
         {
           "id": "r2",
           "mode": "repair",
-          "instruction": "Split the two joined clauses and fix capitals and end punctuation:",
+          "instruction": "Make two sentences. Tap only the words that need a change:",
           "tokens": [
             {
               "id": "u1",
-              "bad": "shuttle trains",
-              "good": "Shuttle trains",
+              "bad": "shuttle",
+              "good": "Shuttle",
               "needsFix": true,
-              "hint": "Capitalize the first word of the sentence."
+              "hint": "How does every sentence start?"
             },
             {
               "id": "u2",
-              "bad": "carry lorries under the sea",
-              "good": "carry lorries under the sea.",
-              "needsFix": true,
-              "hint": "End the first complete clause with a full stop (.)."
+              "bad": "trains",
+              "good": "trains",
+              "alt": "Trains",
+              "needsFix": false,
+              "hint": "Is trains the first word of its sentence?"
             },
             {
               "id": "u3",
-              "bad": "the crossing takes 35 minutes",
-              "good": "The crossing takes 35 minutes.",
+              "bad": "carry",
+              "good": "carry",
+              "alt": "carry.",
+              "needsFix": false,
+              "hint": "Is the idea finished after carry? Carry what?"
+            },
+            {
+              "id": "u4",
+              "bad": "lorries under the sea",
+              "good": "lorries under the sea.",
               "needsFix": true,
-              "hint": "Start the new sentence with Capital T and finish with a full stop."
+              "hint": "Where does the first idea end?"
+            },
+            {
+              "id": "u5",
+              "bad": "the",
+              "good": "The",
+              "needsFix": true,
+              "hint": "How does a new sentence start?"
+            },
+            {
+              "id": "u6",
+              "bad": "crossing",
+              "good": "crossing",
+              "alt": "Crossing",
+              "needsFix": false,
+              "hint": "Is crossing the first word of its sentence?"
+            },
+            {
+              "id": "u7",
+              "bad": "takes 35 minutes",
+              "good": "takes 35 minutes.",
+              "needsFix": true,
+              "hint": "How does every sentence end?"
             }
           ]
         },
@@ -559,26 +646,28 @@ window.LESSON_DATA = {
           "id": "r3",
           "mode": "combine",
           "instruction": "Choose the best linker to join these two diagram facts into one smooth sentence:",
-          "factA": "A service tunnel runs between the two main tubes",
+          "factA": "A service tunnel runs between the two train tunnels",
           "factB": "engineers can reach passengers quickly through cross-passages.",
           "options": [
             {
               "linker": "so",
               "isCorrect": true,
-              "preview": "A service tunnel runs between the two main tubes, so engineers can reach passengers quickly through cross-passages.",
-              "feedback": "Spot on! \"so\" shows the helpful result cleanly without repeating \"and\"."
+              "preview": "A service tunnel runs between the two train tunnels, so engineers can reach passengers quickly through cross-passages.",
+              "feedback": "Spot on! \"so\" shows the result: the service tunnel helps engineers reach people quickly."
             },
             {
               "linker": "but",
               "isCorrect": false,
-              "preview": "A service tunnel runs between the two main tubes, but engineers can reach passengers quickly through cross-passages.",
-              "hint": "\"but\" shows a contrast or problem — reaching passengers quickly is a positive result!"
+              "misconception": "ERR_LINKER_CONTRAST",
+              "preview": "A service tunnel runs between the two train tunnels, but engineers can reach passengers quickly through cross-passages.",
+              "hint": "\"but\" joins two ideas that disagree. Do these two ideas disagree?"
             },
             {
-              "linker": "although it",
+              "linker": "because",
               "isCorrect": false,
-              "preview": "A service tunnel runs between the two main tubes, although it engineers can reach passengers quickly.",
-              "hint": "Adding \"although it\" repeats the subject and flips the meaning — choose the result linker."
+              "misconception": "ERR_LINKER_CAUSE_RESULT",
+              "preview": "A service tunnel runs between the two train tunnels, because engineers can reach passengers quickly through cross-passages.",
+              "hint": "Which comes first: the service tunnel, or the quick help? Choose the linker that shows a result."
             }
           ]
         }
@@ -636,7 +725,6 @@ window.LESSON_DATA = {
           "id": "e1",
           "bad": "tunnel",
           "code": "G",
-          "codeHint": "Numbers greater than one need a plural noun (-s) — that is a Grammar (G) rule.",
           "options": [
             {
               "text": "tunnels",
@@ -652,16 +740,19 @@ window.LESSON_DATA = {
             {
               "text": "tunnel",
               "isCorrect": false,
-              "hint": "Do not leave nouns singular after numbers like three or 35.",
+              "hint": "There are three of them. How does the noun change after three?",
               "misconception": "ERR_PLURAL_AFTER_NUMBER"
             }
-          ]
+          ],
+          "codeHints": {
+            "P": "The capitals and full stops are fine here. Look at the word after three.",
+            "SP": "Every letter of the word is right. Is it the right form after three?"
+          }
         },
         {
           "id": "e2",
           "bad": "france.",
           "code": "P",
-          "codeHint": "Capital letters for countries are checked under Capital / Punctuation (P).",
           "options": [
             {
               "text": "France.",
@@ -677,16 +768,19 @@ window.LESSON_DATA = {
             {
               "text": "Frence.",
               "isCorrect": false,
-              "hint": "Keep the correct spelling \"France\" with a capital F.",
+              "hint": "Say the country slowly. Which vowel comes after Fr-?",
               "misconception": "ERR_SPELLING_PROPER_NOUN"
             }
-          ]
+          ],
+          "codeHints": {
+            "SP": "Every letter is spelt right. Look at the first letter of the country name.",
+            "G": "The word form is right. Look at the first letter of the country name."
+          }
         },
         {
           "id": "e3",
           "bad": "pasengers",
           "code": "SP",
-          "codeHint": "Missing a double consonant (-ss-) is a Spelling (SP) mistake.",
           "options": [
             {
               "text": "passengers",
@@ -696,16 +790,20 @@ window.LESSON_DATA = {
             {
               "text": "passngers",
               "isCorrect": false,
-              "hint": "Sound out every vowel: pass-en-gers needs an \"e\" after -ss-.",
+              "hint": "Say it slowly in three parts. Is a vowel missing?",
               "misconception": "ERR_SPELLING_MISSING_VOWEL"
             },
             {
               "text": "pasenger",
               "isCorrect": false,
-              "hint": "Keep the double -ss- and plural -s for \"passengers\".",
+              "hint": "Is it one person, or thousands of them? And count the s letters.",
               "misconception": "ERR_SPELLING_DOUBLE_LETTER"
             }
-          ]
+          ],
+          "codeHints": {
+            "P": "The capitals and full stops are fine here. Say the word slowly: are all its letters there?",
+            "G": "The word is already plural. Say it slowly: are all its letters there?"
+          }
         }
       ]
     },
@@ -767,10 +865,10 @@ window.LESSON_DATA = {
       "cue": "Choose the detail that belongs in paragraph two.",
       "guideIntro": "Choose carefully without hints: which fact fits paragraph two rather than paragraph one?",
       "guideAudio": "mast_1_guide",
-      "prompt": "Which Channel Tunnel detail belongs in Paragraph 2 (Design & Safety)?",
+      "prompt": "Which Channel Tunnel detail belongs in Paragraph 2 (how the tunnel works)?",
       "options": [
         {
-          "text": "Cross-passages link the service tunnel to the main tubes.",
+          "text": "Cross-passages link the service tunnel to the train tunnels.",
           "icon": "tunnel",
           "isCorrect": true
         },
@@ -778,14 +876,12 @@ window.LESSON_DATA = {
           "text": "The Channel Tunnel is 50.450 km long and joins England and France together.",
           "icon": "map",
           "isCorrect": false,
-          "misconceptionCode": "MAST_PARA_MIX",
           "misconception": "ERR_PARA_OVERVIEW_FACT"
         },
         {
           "text": "Fast Eurostar passenger trains reach central Paris from London in 2½ hours.",
           "icon": "train",
           "isCorrect": false,
-          "misconceptionCode": "MAST_PARA_MIX",
           "misconception": "ERR_OFF_TOPIC_FACT"
         }
       ]
@@ -800,25 +896,31 @@ window.LESSON_DATA = {
       "objective_id": "EW5.U3.WRIT.O2",
       "badge": "Mastery Check • Build",
       "title": "Build a passive sentence",
-      "cue": "Tap the word tiles in order.",
-      "guideIntro": "Tap the word tiles in order to build one accurate passive sentence without hints.",
+      "cue": "Tap the tiles in order to build the sentence.",
+      "guideIntro": "Tap the tiles in order to build one passive sentence. There are no hints in this check.",
       "guideAudio": "mast_2_guide",
-      "prompt": "Build one accurate Present Simple Passive sentence from these Channel Tunnel word tiles:",
+      "prompt": "Build one sentence: what happens to cars and buses?",
       "item": {
         "kind": "build",
-        "full": "Cars and buses are carried through the tunnel in 35 minutes.",
+        "full": "Cars and buses are carried through the tunnel.",
         "tiles": [
+          "the tunnel.",
+          "carried",
           "Cars and buses",
-          "are carried",
-          "through the tunnel",
-          "in 35 minutes."
+          "through",
+          "are",
+          "carry"
         ],
         "target": [
           "Cars and buses",
-          "are carried",
-          "through the tunnel",
-          "in 35 minutes."
-        ]
+          "are",
+          "carried",
+          "through",
+          "the tunnel."
+        ],
+        "traps": {
+          "carry": "ERR_PASSIVE_BASE_VERB"
+        }
       }
     },
     {
@@ -845,14 +947,12 @@ window.LESSON_DATA = {
           "text": "the undersea tunnel goes under water, and 35 minutes are needed for every lorrie.",
           "icon": "warn",
           "isCorrect": false,
-          "misconceptionCode": "MAST_EDIT_MISS",
           "misconception": "ERR_CAPITAL_AND_SPELLING"
         },
         {
           "text": "The tunnel go smoothly under water, and 35 minute is needed for the lorries.",
           "icon": "warn",
           "isCorrect": false,
-          "misconceptionCode": "MAST_EDIT_MISS",
           "misconception": "ERR_SV_AGREEMENT_PLURAL"
         }
       ]
@@ -866,13 +966,14 @@ window.LESSON_DATA = {
       "maxAttempts": 1,
       "objective_id": "EW5.U3.WRIT.O4",
       "badge": "Mastery Check • Edit",
-      "title": "Edit a tunnel fact sentence",
-      "cue": "Type the corrected sentence with clean punctuation.",
-      "guideIntro": "Type one clean corrected sentence about the Channel Tunnel with capitals and a full stop.",
+      "title": "Write a sentence from a note",
+      "cue": "Type one sentence from the plan note.",
+      "guideIntro": "Type one sentence from the plan note, as you did in the workshop. There are no hints in this check.",
       "guideAudio": "mast_4_guide",
-      "prompt": "Rewrite this rough diagram note as one clean English sentence (fix capitals, plural noun, verb, and full stop):",
-      "roughNote": "thirty-eight kilometre of the tunnel go under the sea",
-      "examplePlaceholder": "Type your corrected sentence here..."
+      "prompt": "Turn this plan note into one sentence for your feature, with a capital letter, a verb and a full stop:",
+      "roughNote": "3 tunnels / under the sea",
+      "examplePlaceholder": "Type your sentence here...",
+      "noteLabel": "Plan note:"
     },
     {
       "id": "scr_mastery_gate",
@@ -896,7 +997,7 @@ window.LESSON_DATA = {
       "stage_id": "stage_6_mastery",
       "pathType": "remedial",
       "objective_id": "EW5.U3.WRIT.O4",
-      "badge": "Blueprint Review • Four Keys",
+      "badge": "Review • Four keys",
       "title": "Four writing keys",
       "cue": "Review the four keys, then tap below.",
       "guideIntro": "Review these four writing keys closely, then tap below for one quick rematch check.",
@@ -905,26 +1006,26 @@ window.LESSON_DATA = {
         {
           "num": 1,
           "cls": "m-p",
-          "title": "Two-Paragraph Structure (O1)",
-          "detail": "P1: Where, length & time. P2: Three tunnels & service safety."
+          "title": "Two paragraphs",
+          "detail": "Paragraph 1: where, how long, how fast. Paragraph 2: how it works inside."
         },
         {
           "num": 2,
           "cls": "m-g",
-          "title": "Capitals, Full Stops & Passive (O2)",
-          "detail": "Capitalize England, France, Paris. Break long chains; use are + V3."
+          "title": "Capitals, full stops and the passive",
+          "detail": "Capitals for names: England, France. A full stop after each idea. Passive: are carried."
         },
         {
           "num": 3,
           "cls": "m-sp",
-          "title": "P, SP & G Proofreading (O3)",
-          "detail": "Fix P (capitals, .), SP (passengers, engineers), G (three tunnels)."
+          "title": "P, SP and G",
+          "detail": "P: capitals and full stops. SP: spelling. G: grammar (three tunnels)."
         },
         {
           "num": 4,
           "cls": "m-v3",
-          "title": "Complete Fact Sentences (O4)",
-          "detail": "Example: Thirty-eight kilometres of the tunnel go under the sea."
+          "title": "From a note to a sentence",
+          "detail": "38 km / under the sea → Thirty-eight kilometres of the tunnel go under the sea."
         }
       ]
     },
@@ -940,7 +1041,7 @@ window.LESSON_DATA = {
       "cue": "Choose the answer using the four keys.",
       "guideIntro": "Choose the best answer carefully using the four writing keys.",
       "guideAudio": "recheck_guide",
-      "prompt": "Which two-sentence plan fits Paragraph 1 of a Channel Tunnel science magazine explanation?",
+      "prompt": "Which two sentences fit Paragraph 1 (about the tunnel)?",
       "options": [
         {
           "text": "It joins England and France. Its length is 50.450 kilometres.",
@@ -948,16 +1049,16 @@ window.LESSON_DATA = {
           "isCorrect": true
         },
         {
-          "text": "Cross-passages sit every 375 metres. Engineers use the middle tunnel.",
+          "text": "Cross-passages are every 375 metres. Engineers use the middle tunnel.",
           "icon": "tunnel",
           "isCorrect": false,
           "misconception": "ERR_PARA_SAFETY_FACT"
         },
         {
-          "text": "three tunnel joins france. it crosses water in one minute.",
+          "text": "It joins England and France. Engineers use the middle tunnel.",
           "icon": "warn",
           "isCorrect": false,
-          "misconception": "ERR_CAPITAL_AND_PLURAL"
+          "misconception": "ERR_PARA_MIXED_FACTS"
         }
       ]
     },
@@ -991,13 +1092,13 @@ window.LESSON_DATA = {
           "isCorrect": true
         },
         {
-          "text": "Safety fire alarms and service-tunnel cross-passages.",
+          "text": "Fire alarms and the cross-passages of the service tunnel.",
           "icon": "tunnel",
           "isCorrect": false,
           "misconception": "ERR_PARA_SAFETY_FACT"
         },
         {
-          "text": "Emergency phone numbers and Norway cave lighting.",
+          "text": "Emergency phones and the coloured lights in the caves.",
           "icon": "warn",
           "isCorrect": false,
           "misconception": "ERR_OFF_TOPIC_FACT"
@@ -1010,21 +1111,21 @@ window.LESSON_DATA = {
       "prompt": "Which sentence combines two Channel Tunnel facts with clean grammar and punctuation?",
       "options": [
         {
-          "text": "There are three tunnels, and cars are carried through on shuttle trains.",
+          "text": "There are three tunnels, and cars are carried on shuttle trains.",
           "icon": "train",
           "isCorrect": true
         },
         {
-          "text": "there are three tunnel and cars carried on shuttle train",
+          "text": "There are three tunnels, and cars carried on shuttle trains.",
           "icon": "warn",
           "isCorrect": false,
-          "misconception": "ERR_CAPITAL_AND_PLURAL"
+          "misconception": "ERR_MISSING_BE_VERB"
         },
         {
-          "text": "There is three tunnels, so cars is carry on shuttle trains.",
+          "text": "There are three tunnel, and cars are carried on shuttle trains.",
           "icon": "warn",
           "isCorrect": false,
-          "misconception": "ERR_SV_AGREEMENT_PLURAL"
+          "misconception": "ERR_PLURAL_AFTER_NUMBER"
         }
       ]
     },
@@ -1063,16 +1164,16 @@ window.LESSON_DATA = {
           "isCorrect": true
         },
         {
-          "text": "thirty-eight kilometre of the tunnel goes under the sea",
+          "text": "Thirty-eight kilometre of the tunnel go under the sea.",
+          "icon": "warn",
+          "isCorrect": false,
+          "misconception": "ERR_PLURAL_AFTER_NUMBER"
+        },
+        {
+          "text": "thirty-eight kilometres of the tunnel go under the sea.",
           "icon": "warn",
           "isCorrect": false,
           "misconception": "ERR_NOTE_NOT_SENTENCE"
-        },
-        {
-          "text": "It goes 38 km and under the sea and tunnel and water.",
-          "icon": "warn",
-          "isCorrect": false,
-          "misconception": "ERR_RUN_ON_AND"
         }
       ]
     }

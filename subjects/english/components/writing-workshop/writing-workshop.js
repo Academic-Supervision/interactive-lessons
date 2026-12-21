@@ -160,7 +160,33 @@
     }
 
     function isPlanDone() { return facts.every((f) => state.placed[f.id] === f.target); }
-    function isDraftReady() { return state.p1.trim().length >= 20 && state.p2.trim().length >= 20; }
+    // A frame's gap is three or more underscores; the learner fills it. Sentences copied whole from the
+    // model or the starters do not count as the learner's writing (B6.1, independent stage).
+    const GAP = /_{3,}/;
+    const normSent = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9½ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const sentencesOf = (txt) => String(txt || '').split(/(?<=[.!?])\s+/).map(normSent).filter(Boolean);
+    const GIVEN = new Set(
+      sentencesOf(`${cfg.modelP1 || ''} ${cfg.modelP2 || ''}`)
+        .concat(...(cfg.paragraphs || []).map((pc) => sentencesOf((pc.starters || []).filter((s) => !GAP.test(s)).join(' '))))
+    );
+    function copiedShare() {
+      const sents = sentencesOf(`${state.p1} ${state.p2}`);
+      if (!sents.length) return 0;
+      return sents.filter((s) => GIVEN.has(s)).length / sents.length;
+    }
+    function draftProblem() {
+      if (state.p1.trim().length < 20 || state.p2.trim().length < 20) return 'short';
+      if (GAP.test(state.p1) || GAP.test(state.p2)) return 'gap';
+      if (sentencesOf(state.p1).length < 2 || sentencesOf(state.p2).length < 2) return 'sentences';
+      if (copiedShare() >= 0.8) return 'copied';
+      return null;
+    }
+    const DRAFT_NOTES = {
+      gap: 'Fill every ___ gap with your own words.',
+      sentences: 'Write at least two sentences in each paragraph.',
+      copied: 'Write the sentences in your own words, not copied ones.'
+    };
+    function isDraftReady() { return !draftProblem(); }
     function isChecklistDone() { return checklist.every((c) => Boolean(state.checks[c.id])); }
 
     function runCheck(text, paraCfg, paraKey) {
@@ -229,20 +255,20 @@
 
       // 3. Optional school LMS / AI review webhook
       if (cfg.submitEndpoint && typeof global.fetch === 'function') {
-        state.submitStatus = 'Sending to teacher platform…';
+        state.submitStatus = 'Sending to your teacher…';
         global.fetch(cfg.submitEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         }).then((r) => {
-          state.submitStatus = r.ok ? 'Saved for teacher review ✓' : 'Saved locally in this browser.';
+          state.submitStatus = r.ok ? 'Saved for your teacher ✓' : 'Saved in this browser.';
           render();
         }).catch(() => {
-          state.submitStatus = 'Saved locally in this browser.';
+          state.submitStatus = 'Saved in this browser.';
           render();
         });
       } else {
-        state.submitStatus = 'Saved for teacher review ✓';
+        state.submitStatus = 'Saved for your teacher ✓';
       }
 
       if (typeof callbacks.onPublish === 'function') callbacks.onPublish(payload);
@@ -291,6 +317,10 @@
       render();
     }
 
+    const paraName = (i) => ((cfg.paragraphs || [])[i] || {}).title || `Paragraph ${i + 1}`;
+    // slots that fill as facts are placed: no numbers on the learner's screen (A6.1, A8.3)
+    const planSlots = (n, of) => `<span class="ww-plan-slots" aria-hidden="true">${Array.from({ length: of }, (_, i) => `<span class="ww-plan-slot${i < n ? ' is-full' : ''}"></span>`).join('')}</span>`;
+
     function render() {
       const planDone = isPlanDone();
       const draftReady = isDraftReady();
@@ -320,26 +350,25 @@
         const p2Facts = facts.filter((f) => state.placed[f.id] === 'p2');
         bodyHtml = `
           <div class="ww-panel">
-            <div class="ww-plan-task">Sort the 6 facts from Pupil's Book p. 46 into Paragraph 1 and Paragraph 2 before you write:</div>
+            <div class="ww-plan-task">${esc(cfg.planTask || 'Sort the facts into Paragraph 1 and Paragraph 2 before you write.')}</div>
             <div class="ww-fact-pool">
               ${remaining.length
                 ? remaining.map((f) => `<button type="button" class="ww-fact-chip${state.selectedFactId === f.id ? ' is-selected' : ''}" data-fid="${esc(f.id)}">${esc(f.text)}</button>`).join('')
-                : '<span class="ww-fb ok">✓ All 6 facts sorted! Your writing plan is ready.</span>'}
+                : '<span class="ww-fb ok">✓ All the facts are sorted. Your writing plan is ready.</span>'}
             </div>
             <div class="ww-grid-2">
-              <div class="ww-plan-col" data-col="p1" role="button" tabindex="0" aria-label="Paragraph 1: Information">
-                <h4><span>Paragraph 1: Information</span><span>${p1Facts.length} / 3</span></h4>
-                ${p1Facts.map((f) => `<div class="ww-plan-item">✓ ${esc(f.text)}</div>`).join('') || '<span class="ww-plan-empty">Tap a fact above, then tap here for general facts, length & travel time.</span>'}
+              <div class="ww-plan-col" data-col="p1" role="button" tabindex="0" aria-label="${esc(paraName(0))}">
+                <h4><span>${esc(paraName(0))}</span>${planSlots(p1Facts.length, facts.filter((f) => f.target === 'p1').length)}</h4>
+                ${p1Facts.map((f) => `<div class="ww-plan-item">✓ ${esc(f.text)}</div>`).join('') || '<span class="ww-plan-empty">Tap a fact above, then tap here.</span>'}
               </div>
-              <div class="ww-plan-col" data-col="p2" role="button" tabindex="0" aria-label="Paragraph 2: How It Works">
-                <h4><span>Paragraph 2: How It Works</span><span>${p2Facts.length} / 3</span></h4>
-                ${p2Facts.map((f) => `<div class="ww-plan-item">✓ ${esc(f.text)}</div>`).join('') || '<span class="ww-plan-empty">Tap a fact above, then tap here for tunnels, trains & safety passages.</span>'}
+              <div class="ww-plan-col" data-col="p2" role="button" tabindex="0" aria-label="${esc(paraName(1))}">
+                <h4><span>${esc(paraName(1))}</span>${planSlots(p2Facts.length, facts.filter((f) => f.target === 'p2').length)}</h4>
+                ${p2Facts.map((f) => `<div class="ww-plan-item">✓ ${esc(f.text)}</div>`).join('') || '<span class="ww-plan-empty">Tap a fact above, then tap here.</span>'}
               </div>
             </div>
             ${state.planFb ? `<div class="ww-fb ${state.planFbKind}">${esc(state.planFb)}</div>` : ''}
             <div class="ww-actions">
-              <span class="ww-plan-empty">Planning separates <em>what to say</em> from <em>how to write it</em>.</span>
-              <button type="button" class="ww-btn primary" id="wwToDraft" ${planDone ? '' : 'disabled'}>${planDone ? 'Go to Step 2: Draft →' : 'Sort all 6 facts to unlock Draft'}</button>
+              <button type="button" class="ww-btn primary" id="wwToDraft" ${planDone ? '' : 'disabled'}>${planDone ? 'Go to Step 2: Draft →' : 'Sort every fact first'}</button>
             </div>
           </div>
         `;
@@ -349,9 +378,9 @@
         bodyHtml = `
           <div class="ww-panel">
             <div class="ww-meta-row">
-              <span style="font-size:13.5px;font-weight:700;color:#10254a;">Magazine Headline:</span>
+              <span class="ww-meta-label">Headline:</span>
               ${(cfg.headlines || []).map((h) => `<button type="button" class="ww-headline-chip${state.headline === h ? ' is-active' : ''}" data-hl="${esc(h)}">${esc(h)}</button>`).join('')}
-              <input type="text" class="ww-input" id="wwAuthorInput" placeholder="Your first name (optional)" value="${esc(state.authorName)}" style="margin-left:auto;min-width:190px;" />
+              <input type="text" class="ww-input ww-author" id="wwAuthorInput" placeholder="Your first name (optional)" value="${esc(state.authorName)}" />
             </div>
             <div class="ww-grid-2">
               <div class="ww-draft-box">
@@ -371,6 +400,7 @@
             </div>
             <div class="ww-actions">
               <button type="button" class="ww-btn" id="wwBackPlan">← Back to Plan</button>
+              <span class="ww-draft-note" id="wwDraftNote">${esc(DRAFT_NOTES[draftProblem()] || '')}</span>
               <button type="button" class="ww-btn primary" id="wwToRevise" ${draftReady ? '' : 'disabled'}>Go to Step 3: Revise & Edit →</button>
             </div>
           </div>
@@ -389,29 +419,28 @@
         refreshHarperForCurrentDraft();
         const totalIssues = r1.issues.length + r2.issues.length;
         const combinedPraise = r1.stats.factsHit + r2.stats.factsHit >= 3
-          ? `Great explanation! You included ${r1.stats.factsHit + r2.stats.factsHit} real Channel Tunnel facts for your classmates.`
+          ? 'Great explanation! You used real facts for your classmates.'
           : (r1.contentPraise || 'Good start! Now polish your writing so it is clear and accurate.');
 
         bodyHtml = `
           <div class="ww-panel">
-            ${nonsenseBlocked ? `<div class="ww-nonsense-gate"><span>🛑</span><div><strong>Not Real English Yet:</strong> ${esc(nonsenseReason)}</div></div>` : `<div class="ww-praise-bar"><span>🌟</span><div><strong>Content First:</strong> ${esc(combinedPraise)} ${totalIssues === 0 ? 'Your draft looks super clean!' : `Tap any highlighted badge below (${totalIssues} selective ${totalIssues === 1 ? 'tip' : 'tips'}) to polish it.`}</div></div>`}
-            <div class="ww-legend">
-              <span>Selective Codes:</span>
+            ${activeObj ? '' : (nonsenseBlocked ? `<div class="ww-nonsense-gate"><span>🛑</span><div><strong>Not Real English Yet:</strong> ${esc(nonsenseReason)}</div></div>` : `<div class="ww-praise-bar"><span>🌟</span><div><strong>Content First:</strong> ${esc(combinedPraise)} ${totalIssues === 0 ? 'Your draft looks clean!' : 'Tap each highlighted word below to polish it.'}</div></div>`)}
+            ${activeObj || unresolvedCount === 0 ? '' : `<div class="ww-legend">
+              <span>Codes:</span>
               <span class="ww-code-pill ww-code-P">P · Capitals &amp; Punctuation</span>
               <span class="ww-code-pill ww-code-SP">SP · Spelling (en-GB)</span>
               <span class="ww-code-pill ww-code-G">G · Grammar</span>
-              <span style="margin-left:auto;font-size:11.5px;color:#475569;">${harperReady ? '⚡ Harper (en-GB) + Ajyal Rules' : (harperStatus === 'loading' ? '⏳ Loading Harper… (nspell meanwhile)' : '⚡ nspell (en-GB) + Ajyal Rules')}</span>
-            </div>
+            </div>`}
             <div class="ww-grid-2">
               <div class="ww-draft-box">
-                <h4>Paragraph 1 — Tap highlights, then edit below</h4>
+                <h4>${unresolvedCount > 0 ? 'Paragraph 1 — Tap highlights, then edit below' : esc(paraName(0))}</h4>
                 <div class="ww-annotated">${renderAnnotatedText(state.p1, r1.issues, 'p1', state.activeIssueKey)}</div>
-                <textarea class="ww-textarea" id="wwRevP1" style="min-height:84px;">${esc(state.p1)}</textarea>
+                ${unresolvedCount > 0 ? `<textarea class="ww-textarea" id="wwRevP1" style="min-height:64px;">${esc(state.p1)}</textarea>` : ''}
               </div>
               <div class="ww-draft-box">
-                <h4>Paragraph 2 — Tap highlights, then edit below</h4>
+                <h4>${unresolvedCount > 0 ? 'Paragraph 2 — Tap highlights, then edit below' : esc(paraName(1))}</h4>
                 <div class="ww-annotated">${renderAnnotatedText(state.p2, r2.issues, 'p2', state.activeIssueKey)}</div>
-                <textarea class="ww-textarea" id="wwRevP2" style="min-height:84px;">${esc(state.p2)}</textarea>
+                ${unresolvedCount > 0 ? `<textarea class="ww-textarea" id="wwRevP2" style="min-height:64px;">${esc(state.p2)}</textarea>` : ''}
               </div>
             </div>
             ${activeObj ? `
@@ -438,8 +467,8 @@
                 `}
               </div>
             ` : ''}
-            <div class="ww-check-list">
-              <div style="font-size:13.5px;font-weight:800;color:#10254a;">Self-Check Before Publishing (tick all 3 to unlock the Reformulated Model):</div>
+            ${unresolvedCount > 0 ? '' : `<div class="ww-check-list">
+              <div class="ww-check-title">Before you publish, tick each check:</div>
               ${checklist.map((c) => {
                 const blocked = nonsenseBlocked || (c.id === 'c_caps' && pIssueCount > 0);
                 return `
@@ -449,11 +478,11 @@
                   </label>
                 `;
               }).join('')}
-            </div>
-            ${unresolvedCount > 0 ? `<div class="ww-gate-nudge">🔍 Polish ${unresolvedCount} remaining ${unresolvedCount === 1 ? 'highlight' : 'highlights'} above before publishing your magazine feature.</div>` : ''}
+            </div>`}
+            ${unresolvedCount > 0 && !activeObj ? '<div class="ww-gate-nudge">🔍 Fix the highlighted words above before you publish.</div>' : ''}
             <div class="ww-actions">
               <button type="button" class="ww-btn" id="wwBackDraft">← Back to Draft</button>
-              <button type="button" class="ww-btn primary" id="wwToPublish" ${canPublish ? '' : 'disabled'}>Publish & Compare with Model →</button>
+              <button type="button" class="ww-btn primary" id="wwToPublish" ${canPublish ? '' : 'disabled'}>Publish and compare →</button>
             </div>
           </div>
         `;
@@ -461,34 +490,8 @@
         const cmp = Engine && typeof Engine.analyzeVsModel === 'function'
           ? Engine.analyzeVsModel(state.p1, state.p2, cfg)
           : null;
+        // what the learner sees: the facts they used, as ticks; no counts, scores or percentages (A6.1)
         const metricsHtml = cmp ? `
-          <div class="ww-metrics-grid">
-            <div class="ww-metric-card">
-              <span class="ww-metric-label">Word Count</span>
-              <span class="ww-metric-val">${cmp.words} words</span>
-              <span class="ww-metric-sub">Target: ${cmp.wordTargetMin}–${cmp.wordTargetMax} (Model: ${cmp.modelWords})</span>
-            </div>
-            <div class="ww-metric-card">
-              <span class="ww-metric-label">Sentences</span>
-              <span class="ww-metric-val">${cmp.totalSents} total</span>
-              <span class="ww-metric-sub">P1: ${cmp.p1Sents} · P2: ${cmp.p2Sents} · Avg ${cmp.avgWordsPerSent} w/sent</span>
-            </div>
-            <div class="ww-metric-card">
-              <span class="ww-metric-label">Complexity</span>
-              <span class="ww-metric-val" style="font-size:15px;">${esc(cmp.complexityLevel)}</span>
-              <span class="ww-metric-sub">${cmp.linkersFound.length} linkers · ${cmp.passiveCount} passive verb${cmp.passiveCount === 1 ? '' : 's'}</span>
-            </div>
-            <div class="ww-metric-card">
-              <span class="ww-metric-label">Topic Coverage</span>
-              <span class="ww-metric-val">${cmp.topicPct}%</span>
-              <span class="ww-metric-sub">${cmp.topicHits.filter((x) => x.hit).length} / ${cmp.topicHits.length} PB p. 46 facts</span>
-            </div>
-            <div class="ww-metric-card">
-              <span class="ww-metric-label">English Validity</span>
-              <span class="ww-metric-val">${cmp.realEnglishPct}%</span>
-              <span class="ww-metric-sub">0 unresolved P / SP / G flags</span>
-            </div>
-          </div>
           <div class="ww-topic-chips">
             ${cmp.topicHits.map((t) => `<span class="ww-topic-chip ${t.hit ? 'is-hit' : 'is-miss'}">${t.hit ? '✓' : '+'} ${esc(t.label)}</span>`).join('')}
           </div>
@@ -498,7 +501,7 @@
           <div class="ww-panel">
             <div class="ww-praise-bar">
               <span>📰</span>
-              <div><strong>Published!</strong> ${esc(state.submitStatus || 'Saved in SCORM 1.2 for teacher review ✓')} Compare your writing metrics and phrasing against the reformulated model.</div>
+              <div><strong>Published!</strong> ${esc(state.submitStatus || 'Saved for your teacher ✓')} Compare your feature with the model.</div>
             </div>
             ${metricsHtml}
             <div class="ww-grid-2">
@@ -510,7 +513,7 @@
                 <p class="ww-mag-p">${esc(state.p2)}</p>
               </div>
               <div class="ww-model-card">
-                <div class="ww-mag-kicker" style="color:#047857;">Reformulated Model (Compare &amp; Notice)</div>
+                <div class="ww-mag-kicker ww-model-kicker">Model feature</div>
                 <h3 class="ww-mag-title" style="color:#064e3b;">${esc(cfg.modelTitle || 'The Channel Tunnel')}</h3>
                 <div class="ww-mag-by" style="color:#065f46;">Notice the capitals, passive verbs, and clear 2-paragraph split</div>
                 <p class="ww-mag-p">${esc(cfg.modelP1)}</p>
@@ -599,6 +602,8 @@
         const syncReadyBtn = () => {
           const btn = container.querySelector('#wwToRevise');
           if (btn) btn.disabled = !isDraftReady();
+          const note = container.querySelector('#wwDraftNote');
+          if (note) note.textContent = DRAFT_NOTES[draftProblem()] || '';
         };
         if (p1El) p1El.oninput = () => { state.p1 = p1El.value; syncReadyBtn(); };
         if (p2El) p2El.oninput = () => { state.p2 = p2El.value; syncReadyBtn(); };
@@ -722,5 +727,5 @@
     };
   }
 
-  global.WritingWorkshop = { version: '1.3.0', mount };
+  global.WritingWorkshop = { version: '1.4.0', mount };
 })(window);

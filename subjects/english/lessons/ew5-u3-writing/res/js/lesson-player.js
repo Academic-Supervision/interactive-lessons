@@ -116,6 +116,9 @@
       }
       const st = STATE.paraArch[scr.id];
       const itemsById = Object.fromEntries(scr.items.map((x) => [x.id, x]));
+      const heads = scr.paraHeads || ['Paragraph 1', 'Paragraph 2'];
+      const slotPara = [1, 1, 2, 2];
+      const fitsSlot = (item, i) => Boolean(item) && item.para === slotPara[i] && (item.slot == null || item.slot === i);
       const slots = global.LessonKit ? global.LessonKit.slotsHtml((st.step === 'tag' ? 1 : 0) + (st.done ? 1 : 0), 2, 'Paragraph steps') : '';
       const activeCue = st.step === 'order' ? scr.cue : (scr.cueStep2 || 'Drag each job label onto its sentence.');
 
@@ -143,7 +146,7 @@
           const item = pid ? itemsById[pid] : null;
           const isLocked = Boolean(st.lockedSlots[slotIdx]);
           const isNext = !item && slotIdx === firstEmptyIdx;
-          const hint = scr.items[slotIdx] ? scr.items[slotIdx].slotHint : `Sentence ${slotIdx + 1}`;
+          const hint = `Sentence ${slotIdx % 2 + 1}`;
           return `
             <button type="button" class="pa-slot ${item ? 'is-filled' : ''} ${isLocked ? 'is-locked' : ''} ${isNext ? 'is-next' : ''}"
               data-slot="${slotIdx}" data-locked="${isLocked ? '1' : '0'}" ${(!item || isLocked) ? 'aria-disabled="true"' : ''}>
@@ -157,14 +160,14 @@
           <div class="pa-grid">
             <div class="pa-col">
               <div class="pa-para-group">
-                <div class="pa-para-head">Paragraph 1 — Overview</div>
+                <div class="pa-para-head">${esc(heads[0])}</div>
                 <div class="pa-slots">
                   ${renderSlotHtml(0)}
                   ${renderSlotHtml(1)}
                 </div>
               </div>
               <div class="pa-para-group">
-                <div class="pa-para-head">Paragraph 2 — Design &amp; Safety</div>
+                <div class="pa-para-head">${esc(heads[1])}</div>
                 <div class="pa-slots">
                   ${renderSlotHtml(2)}
                   ${renderSlotHtml(3)}
@@ -219,12 +222,13 @@
         if (chk) {
           chk.onclick = () => {
             st.attempts += 1;
-            const expected = ['b1', 'b2', 'b3', 'b4'];
             let wrongCount = 0;
-            expected.forEach((id, i) => {
-              if (st.slotIds[i] === id) {
+            let firstWrong = null;
+            st.slotIds.forEach((id, i) => {
+              if (fitsSlot(itemsById[id], i)) {
                 st.lockedSlots[i] = true;
               } else {
+                if (!firstWrong) firstWrong = itemsById[id];
                 st.slotIds[i] = null;
                 wrongCount += 1;
               }
@@ -237,6 +241,7 @@
               action_type: 'attempt_submitted',
               attempt_number: st.attempts,
               is_correct: exact,
+              misconception_code: exact ? null : 'ERR_PARA_ORDER',
               duration_ms: elapsedMs(scr.id)
             });
             if (exact) {
@@ -245,7 +250,9 @@
               st.fbKind = 'ok';
               playStudioAudio('praise_spot_on');
             } else {
-              st.fb = 'Green boxes are locked in! Place the remaining cards using the slot clues.';
+              const anyLocked = st.lockedSlots.some(Boolean);
+              st.fb = (firstWrong && firstWrong.orderHint) || 'Check the boxes that are still empty.';
+              if (anyLocked) st.fb += ' The green boxes are right.';
               st.fbKind = 'hint';
               playStudioAudio('try_again_clue');
             }
@@ -253,7 +260,8 @@
           };
         }
       } else {
-        const ordered = scr.items.slice().sort((a, b) => a.order - b.order);
+        // step 2 shows the sentences as the learner placed them
+        const ordered = st.slotIds.map((id) => itemsById[id]).filter(Boolean);
         const shuffledRoles = orderedOptions('para_arch_roles_' + scr.id, scr.roleOptions, scr);
         const lockedRoles = new Set(
           ordered.filter((it) => st.rolesPicked[it.id] === it.role).map((it) => it.role)
@@ -279,14 +287,14 @@
           <div class="pa-grid pa-grid-tags">
             <div class="pa-col">
               <div class="pa-para-group">
-                <div class="pa-para-head">Paragraph 1 — Overview</div>
+                <div class="pa-para-head">${esc(heads[0])}</div>
                 <div class="pa-role-list">
                   ${renderRoleRow(ordered[0])}
                   ${renderRoleRow(ordered[1])}
                 </div>
               </div>
               <div class="pa-para-group">
-                <div class="pa-para-head">Paragraph 2 — Design &amp; Safety</div>
+                <div class="pa-para-head">${esc(heads[1])}</div>
                 <div class="pa-role-list">
                   ${renderRoleRow(ordered[2])}
                   ${renderRoleRow(ordered[3])}
@@ -329,7 +337,17 @@
               st.fb = null;
             }
           } else {
-            st.fb = 'Not quite — check whether this sentence gives location, size, features, or safety value.';
+            st.fb = item.roleHint || 'Read the sentence again: what job does it do?';
+            telemetry.track({
+              stage_id: scr.stage_id,
+              activity_id: scr.id + '_jobs',
+              objective_id: scr.objective_id,
+              action_type: 'attempt_submitted',
+              is_correct: false,
+              misconception_code: scr.roleMisconception || 'ERR_PARA_JOB_SWAP',
+              response_payload: { sentence: item.id, picked: role },
+              duration_ms: elapsedMs(scr.id)
+            });
             st.fbKind = 'hint';
             playStudioAudio('try_again_clue');
           }
@@ -395,14 +413,14 @@
           <div class="cc-tokens">
             ${(cur.tokens || []).map((tok) => {
               const active = Boolean(st.toggled[tok.id]);
-              const shown = active ? tok.good : tok.bad;
-              const cls = roundSolved ? 'is-ok' : (active ? 'is-edited' : (tok.needsFix ? 'is-warn' : 'is-plain'));
-              return `<button type="button" class="cc-tok ${cls}" data-tid="${esc(tok.id)}" ${roundSolved || !tok.needsFix ? 'disabled' : ''}>${esc(shown)}</button>`;
+              const shown = roundSolved ? tok.good : (active ? (tok.needsFix ? tok.good : (tok.alt || tok.good)) : tok.bad);
+              const cls = roundSolved ? 'is-ok' : (active ? 'is-edited' : 'is-plain');
+              return `<button type="button" class="cc-tok ${cls}" data-tid="${esc(tok.id)}" aria-pressed="${active ? 'true' : 'false'}" ${roundSolved ? 'disabled' : ''}>${esc(shown)}</button>`;
             }).join(' ')}
           </div>
           <div class="cc-actions">
             ${!roundSolved
-              ? `<button type="button" class="btn btn-primary" id="ccCheckBtn">Check Repair</button>`
+              ? `<button type="button" class="btn btn-primary" id="ccCheckBtn">Check</button>`
               : st.rIdx < rounds.length - 1
                 ? `<button type="button" class="btn btn-primary" id="ccNextBtn">Next Sentence →</button>`
                 : ''}
@@ -420,7 +438,7 @@
         if (chk) {
           chk.onclick = () => {
             st.attempts += 1;
-            const missed = (cur.tokens || []).find((tok) => tok.needsFix && !st.toggled[tok.id]);
+            const missed = (cur.tokens || []).find((tok) => Boolean(tok.needsFix) !== Boolean(st.toggled[tok.id]));
             const ok = !missed;
             telemetry.track({
               stage_id: scr.stage_id,
@@ -429,6 +447,7 @@
               action_type: 'attempt_submitted',
               attempt_number: st.attempts,
               is_correct: ok,
+              misconception_code: ok ? null : (missed.needsFix ? 'ERR_MISSED_CAPITAL_OR_STOP' : 'ERR_OVER_CORRECTION'),
               duration_ms: elapsedMs(scr.id)
             });
             if (ok) {
@@ -437,7 +456,7 @@
               st.fbKind = 'ok';
               playStudioAudio('praise_spot_on');
             } else {
-              st.fb = missed.hint || 'Tap each underlined error word to capitalize or add a full stop.';
+              st.fb = missed.hint || 'Read the sentence again. Which words need a capital or a full stop?';
               st.fbKind = 'hint';
               playStudioAudio('try_again_clue');
             }
@@ -484,6 +503,7 @@
               action_type: 'attempt_submitted',
               attempt_number: st.attempts,
               is_correct: ok,
+              misconception_code: ok ? null : (opt.misconception || null),
               duration_ms: elapsedMs(scr.id)
             });
             if (ok) {
@@ -581,7 +601,7 @@
               st.fbKind = 'ok';
               playStudioAudio('praise_spot_on');
             } else {
-              st.fb = activeBug.codeHint;
+              st.fb = (activeBug.codeHints && activeBug.codeHints[picked]) || activeBug.codeHint || 'Look at the word again: is it a capital, a spelling or a grammar mistake?';
               st.fbKind = 'hint';
               playStudioAudio('try_again_clue');
             }
@@ -706,17 +726,18 @@
       }
     }
 
+    // "3 tunnels / under the sea" → one sentence: a capital (or the number) first, a full stop last,
+    // three tunnels (plural), under the sea, and a plural verb (There are …, … run / go / lie …).
     function validateMastType(val) {
       const raw = String(val || '').trim();
       if (!raw) return false;
-      const startsCapOr38 = /^([A-Z]|38\b)/.test(raw);
+      const startsCap = /^([A-Z]|3\b)/.test(raw);
       const endsPunct = /[.!]$/.test(raw);
       const low = raw.toLowerCase();
-      const hasPluralUnits = /\bkilometres\b|\bkm\b/.test(low) && !/\bkilometre\b/.test(low);
-      const hasNumber = /\b(thirty-eight|38)\b/.test(low);
+      const hasTunnels = /\b(three|3)\s+(\w+\s+)?tunnels\b/.test(low);
       const hasUnderSea = /\bunder\s+the\s+sea\b/.test(low);
-      const hasVerb = /\b(go|goes|run|runs|are|is|lie|lies|travel|travels|stretch|stretches)\b/.test(low);
-      return startsCapOr38 && endsPunct && hasPluralUnits && hasNumber && hasUnderSea && hasVerb;
+      const hasVerb = /\b(are|run|go|lie|pass|travel)\b/.test(low) && !/\bthere is\b|\btunnels (is|runs|goes|lies)\b/.test(low);
+      return startsCap && endsPunct && hasTunnels && hasUnderSea && hasVerb;
     }
 
     function renderMastType(body, scr) {
@@ -733,7 +754,7 @@
         <p class="task-line">${esc(scr.cue)}</p>
         <div class="mcq-single-wrap">
           <p class="q-prompt-lg">${esc(scr.prompt)}</p>
-          <div class="mt-note-card">Diagram note: <strong>${esc(scr.roughNote)}</strong></div>
+          <div class="mt-note-card">${esc(scr.noteLabel || 'Note:')} <strong>${esc(scr.roughNote)}</strong></div>
           <div class="mt-input-row">
             <input id="mtInput" type="text" class="mt-input" value="${esc(st.text)}" placeholder="${esc(scr.examplePlaceholder || '')}" ${st.attempted ? 'disabled' : ''} aria-label="Corrected sentence input" />
             <button type="button" class="btn btn-primary" id="mtSubmitBtn" ${st.attempted ? 'disabled' : ''}>Submit Sentence</button>

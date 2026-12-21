@@ -9,19 +9,25 @@
     "id": "para_guide",
     "screen": "scr_para_architect",
     "voice": "Sulafat (en-GB)",
-    "say": "Order these four sentences from the Seikan Tunnel feature into two logical paragraphs, then label each job."
+    "say": "Drag each sentence into the right paragraph to build two clear paragraphs about the Seikan Tunnel."
   },
   {
     "id": "passive_guide",
     "screen": "scr_passive_micro",
     "voice": "Sulafat (en-GB)",
-    "say": "Choose the sentence that uses Present Simple Passive with are and the past participle."
+    "say": "Choose the sentence with a correct passive verb."
+  },
+  {
+    "id": "build_guide",
+    "screen": "scr_passive_build",
+    "voice": "Sulafat (en-GB)",
+    "say": "Tap the tiles in order to build one passive sentence about the tunnel."
   },
   {
     "id": "punct_guide",
     "screen": "scr_punct_lab",
     "voice": "Sulafat (en-GB)",
-    "say": "Tap the underlined words and clause breaks to fix capitals, full stops, and linkers."
+    "say": "Tap the words that need a capital letter or a full stop. Leave the right words as they are."
   },
   {
     "id": "red_pen_guide",
@@ -39,7 +45,7 @@
     "id": "mast_2_guide",
     "screen": "scr_mast_2",
     "voice": "Sulafat (en-GB)",
-    "say": "Tap the word tiles in order to build one accurate passive sentence without hints."
+    "say": "Tap the tiles in order to build one passive sentence. There are no hints in this check."
   },
   {
     "id": "mast_3_guide",
@@ -51,7 +57,7 @@
     "id": "mast_4_guide",
     "screen": "scr_mast_4",
     "voice": "Sulafat (en-GB)",
-    "say": "Type one clean corrected sentence about the Channel Tunnel with capitals and a full stop."
+    "say": "Type one sentence from the plan note, as you did in the workshop. There are no hints in this check."
   },
   {
     "id": "mast_gate_guide",

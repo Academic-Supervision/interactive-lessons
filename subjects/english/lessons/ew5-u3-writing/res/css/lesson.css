@@ -365,3 +365,11 @@
    the body size; every tappable word at least 44 px tall. */
 .pa-tile, .pa-slot-text, .pa-role-chip, .cc-tok, .rp-code-btn { font-size: var(--lf-fs-body); line-height: 1.5; }
 .pa-tile, .pa-slot, .pa-role-chip, .pa-role-drop, .cc-tok, .rp-code-btn, .rp-err-chip { min-height: 44px; }
+
+/* The jobs step fits the slide (A4.1): the sentences take the wide column, the job chips the narrow one,
+   and the sentences use the reading weight, not bold, so fewer lines wrap. */
+.pa-grid.pa-grid-tags { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); }
+.pa-grid-tags .pa-role-sent { font-weight: 600; line-height: 1.4; }
+.pa-grid-tags .pa-role-drop { padding-block: 4px; }
+.pa-grid-tags .pa-para-group { padding-block: 6px; }
+.pa-grid-tags .pa-role-list { gap: 4px; }

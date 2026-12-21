@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1c — the writing lesson after review round 1
+- **Why:** the independent review scored nine of ten rubric items under 3 while every check was green (`subjects/english/lessons/ew5-u3-writing/REVIEW.md`, round 1). The supervisor chose to fix all of it before the merge request. What changed is listed by rubric item in the lesson's `PLAN.md` §8.
+- **The lesson:** a build practice (`scr_passive_build`) before the final check's build item, whose tiles are now mixed with the verb split and a trap; the final rewrite starts from a plan note. The repair lab shows no marks and counts a needless change as a mistake. The paragraph builder names the paragraphs only, with sourced Seikan facts and one hint per job. Hints ask instead of telling; distractors are near misses with one error each; one name per paragraph on every screen; no developer words. `voice_lines.json` and `VOICE_SCRIPT.md` match the guide lines. The unused `tunnel_construction.jpg` is gone.
+- **Writing Workshop 1.4.0:** sentence frames with gaps; the draft must be the learner's own (gaps filled, two sentences a paragraph, under 80 % copied); slots instead of counts; no metrics or percentages on publish; no *Harper*, *Selective*, *Reformulated* or *SCORM* on screen; every state fits the slide.
+- **LessonEngine 1.7.1 (words and type):** *Tap*, not *Click*; *Teacher report*; option buttons and the value screen at a comfortable line height. The reader's photo on the frame is 220 × 146 px (it was squeezed to a strip). The reteach screen shows its film or picture only when the data has one (it showed an empty black player), and the listen button is 44 px tall.
+- **Checked:** each changed screen walked in Chromium at 1366 × 768 (wrong then right answers, tapping every word in the repair lab, frames only and a copied model in the workshop, an open hint and the checklist), every state at 549 / 549 px with no page scroll, 0 console errors.
+- **Docs:** the workshop `README.md` and `tool.json`; `ARCHITECTURE.md` §4.21; STATE.json 2.32.0.
+
 ## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1b — the mastery path holds (LessonEngine 1.7.1)
 - **Why:** the writing lesson's independent review (round 1, `subjects/english/lessons/ew5-u3-writing/REVIEW.md`) found two engine faults that every lesson shared: *Continue* on the mastery gate went straight to the finale without the check, and the finale showed the trophy, the stars and the can-do ticks after a failed second check (against `A5.3`, `A6.3` and ARCHITECTURE's own mastery rule). No check caught either.
 - **Fix:** Continue is disabled on `mastery_gate` and `mastery_recheck` until the check is made. The finale celebrates only a mastered lesson; `not_mastered` gets *Good work today!* and a line that the teacher will help with what needs more time (English and Arabic words). The teacher report is unchanged.

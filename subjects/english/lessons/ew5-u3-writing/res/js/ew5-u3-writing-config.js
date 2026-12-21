@@ -45,52 +45,50 @@ window.EW5_U3_WRITING_CONFIG = {
       "target": "p1",
       "text": "Joins England and France",
       "okMsg": "Yes! That is general information for Paragraph 1.",
-      "hint": "Does that tell what the tunnel is (Paragraph 1) or how trains move inside it (Paragraph 2)?"
+      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
     },
     {
       "id": "f2",
       "target": "p1",
       "text": "Total length: 50.450 km (38 km under the sea)",
       "okMsg": "Spot on! Key length numbers belong in Paragraph 1.",
-      "hint": "Length and size facts introduce the tunnel in Paragraph 1."
+      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
     },
     {
       "id": "f3",
       "target": "p1",
       "text": "London to Paris by train takes 2½ hours",
       "okMsg": "Correct! Travel time is part of the general information in Paragraph 1.",
-      "hint": "General travel time belongs with tunnel information in Paragraph 1."
+      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
     },
     {
       "id": "f4",
       "target": "p2",
       "text": "Three tunnels under the English Channel",
-      "okMsg": "Yes! Explaining the 3-tunnel system starts Paragraph 2.",
-      "hint": "The three-tunnel layout explains how the tunnel works (Paragraph 2)."
+      "okMsg": "Yes! Explaining the three tunnels starts Paragraph 2.",
+      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
     },
     {
       "id": "f5",
       "target": "p2",
       "text": "Trains carry lorries, cars, buses (35 mins) & passengers",
       "okMsg": "Spot on! How different trains carry vehicles and passengers goes in Paragraph 2.",
-      "hint": "What the trains carry explains how the tunnel works (Paragraph 2)."
+      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
     },
     {
       "id": "f6",
       "target": "p2",
       "text": "Middle service tunnel + passages every 375 m for engineers",
       "okMsg": "Great! The service tunnel and 375 m passages explain how engineers keep it working.",
-      "hint": "The service tunnel and cross-passages explain how the tunnel works safely (Paragraph 2)."
+      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
     }
   ],
   "paragraphs": [
     {
-      "title": "Paragraph 1: Information about the tunnel",
-      "placeholder": "Write 2–3 sentences giving key facts: which countries it joins, its length, and the London–Paris travel time.",
+      "title": "Paragraph 1: About the tunnel",
+      "placeholder": "Write two or three sentences: the countries it joins, how long it is, and the train time from London to Paris.",
       "starters": [
-        "The Channel Tunnel joins England and France.",
-        "Its total length is 50.450 km, and 38 km is under the sea.",
-        "The train journey from London to Paris takes 2½ hours."
+        "The Channel Tunnel joins ___ and ___."
       ],
       "factKeywords": [
         "england",
@@ -103,12 +101,9 @@ window.EW5_U3_WRITING_CONFIG = {
     },
     {
       "title": "Paragraph 2: How the tunnel works",
-      "placeholder": "Explain the three tunnels, what the trains carry (use passive: are carried), and how the service tunnel helps engineers.",
+      "placeholder": "Write about the three tunnels, what the trains carry (use are carried), and how the service tunnel helps engineers.",
       "starters": [
-        "There are three tunnels under the English Channel.",
-        "Some trains carry lorries only, while cars and buses are carried under the sea in 35 minutes.",
-        "There are also trains which carry passengers only.",
-        "In the middle, there is a service tunnel with passages every 375 m so engineers can get into the train tunnels."
+        "There are ___ tunnels under the English Channel."
       ],
       "factKeywords": [
         "three",
@@ -128,14 +123,15 @@ window.EW5_U3_WRITING_CONFIG = {
     },
     {
       "id": "c_split",
-      "label": "Paragraph 1 gives facts about the tunnel, and Paragraph 2 explains how it works."
+      "label": "Paragraph 1 is about the tunnel, and Paragraph 2 explains how the tunnel works."
     },
     {
       "id": "c_pass",
-      "label": "I used clear linking words or passive voice (e.g., \"are carried\") and fixed my highlighted tips."
+      "label": "I used linking words or the passive (are carried), and I fixed my highlighted words."
     }
   ],
   "modelTitle": "The Channel Tunnel",
   "modelP1": "The Channel Tunnel joins England and France under the English Channel. Its total length is 50.450 km, and 38 km of the tunnel is under the sea. By train, the journey from London to Paris takes only 2½ hours.",
-  "modelP2": "There are three tunnels under the sea. Some trains carry lorries only, and cars and buses are carried under the sea in just 35 minutes. There are also trains which carry passengers only. Between the two train tunnels, there is a service tunnel with passages every 375 m so engineers can reach the train tunnels safely."
+  "modelP2": "There are three tunnels under the sea. Some trains carry lorries only, and cars and buses are carried under the sea in just 35 minutes. There are also trains which carry passengers only. Between the two train tunnels, there is a service tunnel with passages every 375 m so engineers can reach the train tunnels safely.",
+  "planTask": "Sort the six facts from Pupil's Book p. 46 into Paragraph 1 and Paragraph 2 before you write."
 };

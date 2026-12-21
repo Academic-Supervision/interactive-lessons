@@ -19,7 +19,7 @@
 | Unit and lesson | Unit 3: Tunnels and Bridges · Writing, a factual explanation | `meta` |
 | Student Book pages | Pupil's Book p. 46: the model text *The Lærdal Tunnel* | `meta.subtitle`; **the page itself is needed** (see §7) |
 | Workbook pages (isolation only) | not in the repository; none used | — |
-| Missions | 17 screens: one mission, no split (`A3.2`) | `screens` |
+| Missions | 18 screens after review round 1 (a build practice added): one mission, no split (`A3.2`) | `screens` |
 
 ## 2. Objectives (unchanged)
 
@@ -52,14 +52,15 @@ The order and the content stay. What changes is **who draws each screen**.
 | 3 | `scr_model_read` | own code | engine `ajyal_reader` | none |
 | 4 | `scr_para_architect` | own `para_architect` | **own type, kept** | task line names *drag* in the guide line (`G3`) |
 | 5 | `scr_passive_micro` | own code | engine `mcq` | engine look |
+| 5b | `scr_passive_build` (new, review round 1) | — | engine `check`, *build* mode, practice with hints and a trap tile | the build form is practised before the final check uses it (`A5.3`) |
 | 6 | `scr_punct_lab` | own `clause_combiner` | **own type, kept** | none |
 | 7 | `scr_red_pen` | own `red_pen_clinic` | **own type, kept** | none |
 | 8 | `scr_writing_workshop` | own `writing_workshop` | **own type, kept** (draws the shared Writing Workshop tool) | none |
 | 9 | `scr_value` | own code | engine `value` | engine look |
 | 10 | `scr_mast_1` | own code | engine `mcq` (final check: one silent try) | none |
-| 11 | `scr_mast_2` | own `mast_order` | engine `check`, *build* mode (tiles in order) | the same tiles, the engine's build screen |
+| 11 | `scr_mast_2` | own `mast_order` | engine `check`, *build* mode: mixed tiles, the verb in two tiles and a trap tile | the learner builds the passive, not a ready-made chip |
 | 12 | `scr_mast_3` | own code | engine `mcq` | none |
-| 13 | `scr_mast_4` | own `mast_type` (rewrite a rough note as one sentence) | **own type, kept**: the engine's `check` types one missing word, not a whole sentence | none |
+| 13 | `scr_mast_4` | own `mast_type` (rewrite a rough note as one sentence) | **own type, kept**: the engine's `check` types one missing word, not a whole sentence | the note is a plan note (*3 tunnels / under the sea*) turned into a sentence: the drafting step of O4, practised in the workshop's draft |
 | 14–17 | gate, reteach, second check, finale | own code | engine `mastery_gate`, `mastery_remedial`, `mastery_recheck`, `finale` | engine look and words |
 
 **Screen types of the lesson's own** (declared in `ownTypes`, each with its reason; approving this plan approves them):
@@ -90,13 +91,13 @@ the test hook). Its own `lesson.css` keeps only the five own screens, rewritten 
 **Done when:** the four lines above hold, `REVIEW.md` is written by a fresh reviewer with every rubric item at 3 or
 more, and the supervisor merges.
 
-## 6. Media and screening (unchanged)
+## 6. Media and screening
 
 | Asset | Screen | Source | Screening (`G.8`) |
 |---|---|---|---|
 | `norway_laerdal_tunnel.jpg` | 3 | photo | done when built (no people) |
-| `blocker_*.jpg` (4) | 3 | generated | done when built |
-| `tunnel_construction.jpg` | remedial | photo | done when built |
+| `blocker_*.jpg` (4) | 3 | generated | done when built; `blocker_total.jpg` checked at full size in round 1: the signs read 3 km, 2 km and 4 km, the total 9 km |
+| Seikan Tunnel facts | 4 | Japan Atlas (web-japan.org) and Wikipedia, *Seikan Tunnel*: 53.85 km, 23.3 km under the seabed, track 240 m below sea level, two former stations kept as emergency exits | no picture |
 | `video/channel_tunnel_hook.mp4` with its `.vtt` | 1 | the lesson's own film | no people |
 
 ## 7. What the build needs from the supervisor
@@ -110,3 +111,30 @@ more, and the supervisor merges.
 ---
 
 Approve with «نفّذ» / *Approve*, or reply with the changes you want.
+
+## 8. Review round 1 (2026-12-21): what changed
+
+The independent review (`REVIEW.md`, round 1) scored nine items under 3. The supervisor chose to fix all of it
+before the merge request. What changed, by rubric item:
+
+- **R1:** the mastery gate cannot be skipped and the finale celebrates only mastery (LessonEngine 1.7.1, every
+  lesson). `scr_mast_2` mixes its tiles, splits *are carried* and adds the trap *carry*; the new practice screen
+  `scr_passive_build` teaches the build form first. `scr_mast_4` turns a plan note into a sentence.
+- **R2 / R8:** `scr_punct_lab` shows no marks; every word can be tapped, and a needless change is as wrong as a
+  missed one. `scr_para_architect` names the two paragraphs only, so step 2 is a real choice; within a paragraph,
+  the order is checked only where the words force it (*It* after the tunnel's name). The workshop's draft gives one
+  frame with gaps per paragraph; the learner must fill the gaps, write two sentences a paragraph, and not copy the
+  model (Writing Workshop 1.4.0).
+- **R3 / R4:** hints ask a question and do not name the answer (passive, red pen, film, reader, paragraph
+  builder, plan); each wrong code has its own hint. Film checks, audience, linker, second-check options are
+  near misses with one error each and the same end punctuation.
+- **R5:** the Seikan sentences now carry sourced facts (§6). The reader's photo is 220 × 146 px. Still waiting:
+  Pupil's Book p. 46 (§7).
+- **R6:** one name per paragraph on every screen and in the workshop (*Paragraph 1: About the tunnel*, *Paragraph 2:
+  How the tunnel works*); *train tunnels* throughout; no developer words (Blueprint, V3, Harper, Selective, SCORM,
+  Reformulated); *tap*, not *click*.
+- **R7:** every state of the paragraph builder and the workshop fits 1366 × 768; the workshop shows slots that fill,
+  not counts or percentages.
+- **R9:** option text at line height 1.4 or more; `voice_lines.json` matches every screen's guide line. The guide
+  clips and the 42 reader word clips still need recording (§7).
+- **R10:** the unused `tunnel_construction.jpg` is removed.

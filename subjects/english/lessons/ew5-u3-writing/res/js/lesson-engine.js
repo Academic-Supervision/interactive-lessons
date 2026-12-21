@@ -70,7 +70,7 @@
     en: {
       progressLabel: 'Mission', again: '↺ Explore Again',
       praise: 'Well done!', spotOn: 'Spot on!', greatWork: 'Great work!', thanks: 'Thank you!',
-      saved: 'Answer saved. Click Continue when ready!',
+      saved: 'Answer saved. Tap Continue when you are ready.',
       hintLast: 'Check the key clue above before moving on!', hintRetry: 'Look closely at the clues and try again!',
       hearQuestion: '🔊 Hear Question', listen: '🔊 Listen',
       gateIntro: 'You finished every mastery check! Tap below to check your mission and unlock your next step.',
@@ -79,7 +79,7 @@
       almostTitle: 'Almost there!', almostBody: "Let's review the key ideas together, then try one more check!",
       masteryVerified: 'Mastery Verified!',
       hearGuide: 'Hear the Guide', key: 'Key {n}',
-      readyDone: 'Ready! Click Continue for one more check →',
+      readyDone: 'Ready! Tap Continue for one more check →',
       ready: 'I Reviewed All {n} Keys — Ready to Check Again!', readyOne: 'I Reviewed the Key — Ready to Check Again!',
       secondCheck: 'Second check',
       recheckPass: 'Well done! Reviewing the keys helped you master every missed skill.',
@@ -88,7 +88,7 @@
       wellDoneName: 'Well Done, {name}!', completed: 'You completed every step of {title}{note}!',
       keepGoingTitle: 'Good work today!', keepGoing: 'You worked hard on {title}{note}. Your teacher will help you practise the parts that need more time.',
       gateFirst: 'Check your mission first.',
-      nextPractice: 'Next Practice Mission:', open: 'Open', teacherReport: '📊 Teacher & SCORM Report',
+      nextPractice: 'Next Practice Mission:', open: 'Open', teacherReport: '📊 Teacher report',
       repFirst: 'Mastered ({s}/{n} first check)', repAfter: 'Mastered After Review (Initial {s}/{n} → Rematch Passed)',
       repNot: 'not_mastered (Initial {s}/{n} • Rematch Unmet)', repVerified: '✓ Verified', repFollowUp: 'Needs Follow-Up',
       stMastered: 'Mastered', stDeveloping: 'With Support', stNeedsSupport: 'Needs Support', stInternalized: 'Reflected ✓', stNotStarted: 'Pending',
@@ -137,7 +137,7 @@
       wellDoneName: 'أحسنت يا {name}!', completed: 'أتممتَ خطوات {title}{note} كلّها!',
       keepGoingTitle: 'عملٌ طيّب اليوم!', keepGoing: 'اجتهدتَ في {title}{note}، وسيعينك معلّمك على التدرّب على ما يحتاج إلى وقتٍ أطول.',
       gateFirst: 'تحقّق من مهمّتك أوّلاً.',
-      nextPractice: 'مهمّة التدريب التالية:', open: 'افتح', teacherReport: '📊 تقرير المعلّم و SCORM',
+      nextPractice: 'مهمّة التدريب التالية:', open: 'افتح', teacherReport: '📊 تقرير المعلّم',
       repFirst: 'أتقن ({s}/{n} في التحقّق الأوّل)', repAfter: 'أتقن بعد المراجعة (الأوّل {s}/{n}، ثم نجح في التحقّق الثاني)',
       repNot: 'لم يتقن بعدُ (الأوّل {s}/{n}، ولم ينجح في التحقّق الثاني)', repVerified: '✓ موثَّق', repFollowUp: 'يحتاج إلى متابعة',
       stMastered: 'أتقن', stDeveloping: 'بدعم', stNeedsSupport: 'يحتاج إلى دعم', stInternalized: 'تأمّل ✓', stNotStarted: 'لم يبدأ',
@@ -1505,12 +1505,12 @@
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <h2 class="screen-title">${esc(scr.title)}</h2>
-      <div class="remedial-split">
+      <div class="remedial-split${scr.videoSrc || scr.image ? '' : ' is-solo'}">
         <div>
-          <div class="machine-media-frame le-remedial-media">
+          ${scr.videoSrc ? `<div class="machine-media-frame le-remedial-media">
             <video id="remedialGuideVid" class="machine-media-el" src="${esc(scr.videoSrc)}" autoplay loop muted playsinline controls></video>
             ${tx.videoTag ? `<span class="machine-media-tag">${esc(tx.videoTag)}</span>` : ''}
-          </div>
+          </div>` : (scr.image ? `<div class="machine-media-frame le-remedial-media"><img class="machine-media-el" src="${esc(scr.image)}" alt="${esc(scr.imageAlt || '')}" /></div>` : '')}
           <div class="le-remedial-hear">
             <button type="button" class="audio-btn" id="remedialHearGuideBtn">🔊 ${esc(tx.hearLabel || w('hearGuide'))}</button>
           </div>
