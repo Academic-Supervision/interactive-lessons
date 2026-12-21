@@ -81,6 +81,7 @@
   cursor: pointer; transition: all 0.16s ease; min-height: 150px;
 }
 .ww-plan-col:hover { border-color: #3b82f6; background: #f8fbff; }
+.ww-plan-task { font-size: 14.5px; font-weight: 700; color: #10254a; }
 .ww-plan-col h4 { margin: 0; font-size: 14.5px; color: #10254a; display: flex; align-items: center; justify-content: space-between; }
 .ww-plan-item {
   background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
@@ -240,3 +241,24 @@
 }
 .ww-topic-chip.is-hit { background: #ecfdf5; border-color: #10b981; color: #065f46; }
 .ww-topic-chip.is-miss { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+
+/* ---- On the Lesson Frame (2026-12-21): the same workshop on the fixed 1366 x 768 slide, sized from the frame tokens.
+   The learner's English at --lf-fs-body (PEDAGOGY A4.11); step tabs and labels at --lf-fs-label; every control at
+   least 44 px tall and the plan columns reachable with Tab (A4.15). */
+.lf-stage .ww-shell { gap: var(--lf-s1); }
+.lf-stage .ww-audience-bar { padding: var(--lf-s1) var(--lf-s3); gap: var(--lf-s2); margin: 0; font-size: var(--lf-fs-label); }
+.lf-stage .ww-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--lf-s1); margin: 0; }
+.lf-stage .ww-step-btn { font-size: var(--lf-fs-label); min-height: 48px; padding: var(--lf-s1) var(--lf-s2); justify-content: center; }
+.lf-stage .ww-panel { padding: var(--lf-s2) var(--lf-s3); gap: var(--lf-s1); }
+.lf-stage .ww-fact-pool { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--lf-s1); }
+.lf-stage .ww-fact-chip { font-size: var(--lf-fs-body); line-height: 1.3; min-height: 44px; padding: var(--lf-s1) var(--lf-s2); width: 100%; text-align: start; }
+.lf-stage .ww-grid-2 { gap: var(--lf-s2); }
+.lf-stage .ww-plan-col { padding: var(--lf-s1) var(--lf-s3); min-height: 0; gap: 2px; }
+.lf-stage .ww-plan-col:focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; }
+.lf-stage .ww-plan-col h4 { margin: 0 0 2px; font-size: var(--lf-fs-label); }
+.lf-stage .ww-plan-item { font-size: var(--lf-fs-body); line-height: 1.3; }
+.lf-stage .ww-plan-empty { font-size: var(--lf-fs-label); line-height: 1.5; color: var(--lf-ink-2); }
+.lf-stage .ww-actions { justify-content: flex-end; margin-top: 2px; }
+.lf-stage .ww-btn, .lf-stage .ww-headline-chip, .lf-stage .ww-starter-btn { font-size: var(--lf-fs-label); min-height: 44px; padding: var(--lf-s1) var(--lf-s3); }
+.lf-stage .ww-fb, .lf-stage .ww-frame-text, .lf-stage .ww-textarea, .lf-stage .ww-model-sent, .lf-stage .ww-input { font-size: var(--lf-fs-body); line-height: 1.4; }
+.lf-stage .ww-plan-task { font-size: var(--lf-fs-label); color: var(--lf-ink); }

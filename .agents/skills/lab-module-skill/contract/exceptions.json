@@ -38,13 +38,6 @@
       "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
       "approved": "2026-12-18"
     },
-    "clause_combiner": {
-      "lessons": [
-        "ew5-u3-writing"
-      ],
-      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
-      "approved": "2026-12-18"
-    },
     "collocations": {
       "lessons": [
         "eg10-u1-l1-reading"
@@ -115,13 +108,6 @@
       "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
       "approved": "2026-12-18"
     },
-    "hook_tunnel": {
-      "lessons": [
-        "ew5-u3-writing"
-      ],
-      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
-      "approved": "2026-12-18"
-    },
     "hook_valley": {
       "lessons": [
         "ew5-u3-reading"
@@ -150,20 +136,6 @@
       "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
       "approved": "2026-12-18"
     },
-    "mast_order": {
-      "lessons": [
-        "ew5-u3-writing"
-      ],
-      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
-      "approved": "2026-12-18"
-    },
-    "mast_type": {
-      "lessons": [
-        "ew5-u3-writing"
-      ],
-      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
-      "approved": "2026-12-18"
-    },
     "mastery_check": {
       "lessons": [
         "eg10-u1-l1-reading"
@@ -181,13 +153,6 @@
     "mission_break": {
       "lessons": [
         "ew5-u3-grammar"
-      ],
-      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
-      "approved": "2026-12-18"
-    },
-    "para_architect": {
-      "lessons": [
-        "ew5-u3-writing"
       ],
       "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
       "approved": "2026-12-18"
@@ -223,13 +188,6 @@
     "reader_tf": {
       "lessons": [
         "eg10-u1-l1-reading"
-      ],
-      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
-      "approved": "2026-12-18"
-    },
-    "red_pen_clinic": {
-      "lessons": [
-        "ew5-u3-writing"
       ],
       "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
       "approved": "2026-12-18"
@@ -310,13 +268,6 @@
       ],
       "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
       "approved": "2026-12-18"
-    },
-    "writing_workshop": {
-      "lessons": [
-        "ew5-u3-writing"
-      ],
-      "reason": "Bespoke screen in a lesson built before the contract (2026-12-18). Kept as it is; a new lesson uses a core type or asks for approval.",
-      "approved": "2026-12-18"
     }
   },
   "lessons": {
@@ -365,19 +316,6 @@
       "defer_reason_fidelity": "The source check (fidelity_check, 2026-12-21: reading texts word for word against source/book.md, no Workbook item) came after this lesson was built; its findings stay visible as warnings until the lesson moves to the toolbox and its book text is copied into source/ (system plan stage 5).",
       "defer_reason_tokens": "The frame-token check (token_check, 2026-12-21: the lesson's own CSS takes colour and type from the Lesson Frame tokens, K1-K4) came after this lesson was built; lesson_check shows its count as one warning until the lesson moves to the toolbox (system plan stage 5)."
     },
-    "ew5-u3-writing": {
-      "defer": [
-        "C10",
-        "A4.15",
-        "A2.1",
-        "K"
-      ],
-      "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
-      "defer_approved": "2026-12-20",
-      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5).",
-      "defer_reason_fidelity": "The source check (fidelity_check, 2026-12-21: reading texts word for word against source/book.md, no Workbook item) came after this lesson was built; its findings stay visible as warnings until the lesson moves to the toolbox and its book text is copied into source/ (system plan stage 5).",
-      "defer_reason_tokens": "The frame-token check (token_check, 2026-12-21: the lesson's own CSS takes colour and type from the Lesson Frame tokens, K1-K4) came after this lesson was built; lesson_check shows its count as one warning until the lesson moves to the toolbox (system plan stage 5)."
-    },
     "qd-v-527-bridge": {
       "defer": [
         "C10",
@@ -392,6 +330,13 @@
       "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5).",
       "defer_reason_fidelity": "The source check (fidelity_check, 2026-12-21: reading texts word for word against source/book.md, no Workbook item) came after this lesson was built; its findings stay visible as warnings until the lesson moves to the toolbox and its book text is copied into source/ (system plan stage 5).",
       "defer_reason_tokens": "The frame-token check (token_check, 2026-12-21: the lesson's own CSS takes colour and type from the Lesson Frame tokens, K1-K4) came after this lesson was built; lesson_check shows its count as one warning until the lesson moves to the toolbox (system plan stage 5)."
+    },
+    "ew5-u3-writing": {
+      "defer": [
+        "A2.1"
+      ],
+      "defer_reason_fidelity": "Moved to the toolbox on 2026-12-21 (stage 5) with every other check at zero. Its book page (Pupil's Book p. 46) is not in the repository yet; the reading text stays deferred until the page is copied into source/book.md.",
+      "defer_approved": "2026-12-21"
     }
   }
 }

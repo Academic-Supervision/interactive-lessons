@@ -320,25 +320,25 @@
         const p2Facts = facts.filter((f) => state.placed[f.id] === 'p2');
         bodyHtml = `
           <div class="ww-panel">
-            <div style="font-size:14.5px;font-weight:700;color:#10254a;">Sort the 6 facts from Pupil's Book p. 46 into Paragraph 1 and Paragraph 2 before you write:</div>
+            <div class="ww-plan-task">Sort the 6 facts from Pupil's Book p. 46 into Paragraph 1 and Paragraph 2 before you write:</div>
             <div class="ww-fact-pool">
               ${remaining.length
                 ? remaining.map((f) => `<button type="button" class="ww-fact-chip${state.selectedFactId === f.id ? ' is-selected' : ''}" data-fid="${esc(f.id)}">${esc(f.text)}</button>`).join('')
                 : '<span class="ww-fb ok">✓ All 6 facts sorted! Your writing plan is ready.</span>'}
             </div>
             <div class="ww-grid-2">
-              <div class="ww-plan-col" data-col="p1">
+              <div class="ww-plan-col" data-col="p1" role="button" tabindex="0" aria-label="Paragraph 1: Information">
                 <h4><span>Paragraph 1: Information</span><span>${p1Facts.length} / 3</span></h4>
-                ${p1Facts.map((f) => `<div class="ww-plan-item">✓ ${esc(f.text)}</div>`).join('') || '<span style="font-size:13px;color:#64748b;">Tap a fact above, then tap here for general facts, length & travel time.</span>'}
+                ${p1Facts.map((f) => `<div class="ww-plan-item">✓ ${esc(f.text)}</div>`).join('') || '<span class="ww-plan-empty">Tap a fact above, then tap here for general facts, length & travel time.</span>'}
               </div>
-              <div class="ww-plan-col" data-col="p2">
+              <div class="ww-plan-col" data-col="p2" role="button" tabindex="0" aria-label="Paragraph 2: How It Works">
                 <h4><span>Paragraph 2: How It Works</span><span>${p2Facts.length} / 3</span></h4>
-                ${p2Facts.map((f) => `<div class="ww-plan-item">✓ ${esc(f.text)}</div>`).join('') || '<span style="font-size:13px;color:#64748b;">Tap a fact above, then tap here for tunnels, trains & safety passages.</span>'}
+                ${p2Facts.map((f) => `<div class="ww-plan-item">✓ ${esc(f.text)}</div>`).join('') || '<span class="ww-plan-empty">Tap a fact above, then tap here for tunnels, trains & safety passages.</span>'}
               </div>
             </div>
             ${state.planFb ? `<div class="ww-fb ${state.planFbKind}">${esc(state.planFb)}</div>` : ''}
             <div class="ww-actions">
-              <span style="font-size:13px;color:#64748b;">Planning separates <em>what to say</em> from <em>how to write it</em>.</span>
+              <span class="ww-plan-empty">Planning separates <em>what to say</em> from <em>how to write it</em>.</span>
               <button type="button" class="ww-btn primary" id="wwToDraft" ${planDone ? '' : 'disabled'}>${planDone ? 'Go to Step 2: Draft →' : 'Sort all 6 facts to unlock Draft'}</button>
             </div>
           </div>
@@ -564,6 +564,7 @@
           };
         });
         container.querySelectorAll('.ww-plan-col').forEach((col) => {
+          col.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); col.click(); } };
           col.onclick = () => {
             if (!state.selectedFactId) {
               state.planFb = 'Tap a fact chip at the top first, then tap Paragraph 1 or Paragraph 2.';

@@ -12,18 +12,18 @@
 | [SCORM bridge](#scorm-bridge) | 2.0.1 | lms | all | The one file that talks to the LMS (SCORM 1.2): four contact points, save guard, the final report with colour-banded objectives. | every lesson | any other code calling the LMS API |
 | [Lesson Frame](#lesson-frame) | 1.0.0 | look | all | One calm look for every screen: the fixed 16:9 canvas, design tokens (--lf-*), header, progress and footer, and nine registered slide templates; the subject colour comes from subjects/<subject>/theme/lesson-theme.css. | every lesson; build a lesson's own screen from the tokens and a template | hard-coded colours or sizes the tokens already name |
 | [Portal](#portal) | 2.0.0 | media | all | The opening portal: one shared page that plays the Bayan (default) or Ajyal video and reveals the lesson's first picture in place; each lesson keeps only its words and timings in res/intro/intro-config.js. | every lesson; Bayan unless the supervisor asks for Ajyal | — |
-| [LessonEngine](#lessonengine) | 1.6.0 | player | all | The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types. | every new lesson (scripts/new_lesson.py wires it) | a lesson's own screen types: register them in lesson-player.js |
-| [AjyalReader](#ajyalreader) | 1.5.0 | reader | all | The reading stage for every model text: movable split, book-page reference, focus tracking, tap-to-recall glosses, silent reading first, then synced listening and tap-any-word pronunciation. | any continuous text the learner reads (G.4) | single sentences (use the frame's sentence templates) |
+| [LessonEngine](#lessonengine) | 1.7.0 | player | all | The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types. | every new lesson (scripts/new_lesson.py wires it) | a lesson's own screen types: register them in lesson-player.js |
+| [AjyalReader](#ajyalreader) | 1.5.1 | reader | all | The reading stage for every model text: movable split, book-page reference, focus tracking, tap-to-recall glosses, silent reading first, then synced listening and tap-any-word pronunciation. | any continuous text the learner reads (G.4) | single sentences (use the frame's sentence templates) |
 | [Telemetry](#telemetry) | 3.0.0 | report | all | Learning events and the per-objective snapshot for the teacher drawer and the final SCORM report; each lesson names its storage key on the script tag. | every lesson | showing results to the learner during the lesson (A6.1) |
 | [SimBoard 3D](#simboard-3d) | 2.8.0 | simulation | all | An offline 3D diorama where the learner makes a decision and sees its physical consequence, with voice-synced cues and an instrument readout. | content where something moves or changes and the learner decides (G.3, A4.8) | decoration; a 3D scene without a decision |
 | [Speech Engine Router](#speech-engine-router) | 1.1.0 | speech | all | On-device pronunciation matching for speaking steps: local browser recognition or local Whisper, word chips, no audio leaves the device. | the learner says a marker sentence or a target (B1.3, B5) | grading pronunciation with a score (A6) |
 | [Vendor libraries](#vendor-libraries) | gsap 3.15.1 | vendor | all | Third-party code shared by every lesson: GSAP for motion. | any motion; one motion system (ARCHITECTURE §4.3) | decorative motion (A4.6) |
 | [Arabic writing checker](#arabic-writing-checker) | 1.0.0 | writing | arabic | Offline, hint-first Arabic writing feedback: Hunspell with Ayaspell, and the Ajyal rules (punctuation, hamza, taa marbuta, and more), with an online layer that can plug in. | Arabic writing lessons | English writing |
-| [Writing Workshop](#writing-workshop) | 1.1.0 | writing | english | The English writing bench: plan, draft, revise with hint-first offline checks (nspell en-GB and the Arabic-L1 rule pack), compare with a reformulated model. | English writing lessons (B6) | Arabic writing (use arabic-writing) |
+| [Writing Workshop](#writing-workshop) | 1.2.0 | writing | english | The English writing bench: plan, draft, revise with hint-first offline checks (nspell en-GB and the Arabic-L1 rule pack), compare with a reformulated model. | English writing lessons (B6) | Arabic writing (use arabic-writing) |
 
 ## AjyalReader
 
-`.agents/skills/lab-module-skill/assets/reading-stage/` · v1.5.0 · reader
+`.agents/skills/lab-module-skill/assets/reading-stage/` · v1.5.1 · reader
 
 The reading stage for every model text: movable split, book-page reference, focus tracking, tap-to-recall glosses, silent reading first, then synced listening and tap-any-word pronunciation.
 
@@ -79,11 +79,11 @@ One calm look for every screen: the fixed 16:9 canvas, design tokens (--lf-*), h
 
 ## LessonEngine
 
-`.agents/skills/lab-module-skill/assets/lesson-engine/` · v1.6.0 · player
+`.agents/skills/lab-module-skill/assets/lesson-engine/` · v1.7.0 · player
 
 The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types.
 
-- **Provides:** screen types: all twelve core types — mcq, concept, check (build / type), speak (listen, record, self-check; on-device match in English with the Speech Engine Router), value, ajyal_reader, interactive_video (scenes with checkpoints), game_embed (a game page that posts bayanGame: 'complete'), mastery_gate, mastery_remedial, mastery_recheck, finale; API: LessonEngine.extend(fn(E)) with E.registerScreen, E.addState, E.addIcons, E.on, E.configure; words: every word it shows in the lesson's language (meta.lang: en, ar); a lesson replaces any with E.configure({ words }); sizes: le-* classes in css/lesson-engine.css; no inline sizes
+- **Provides:** screen types: all twelve core types — mcq, concept, check (build / type), speak (listen, record, self-check; on-device match in English with the Speech Engine Router), value, ajyal_reader, interactive_video (scenes with checkpoints; pictures under narration, or stretches of one film with its own sound and captions), game_embed (a game page that posts bayanGame: 'complete'), mastery_gate, mastery_remedial, mastery_recheck, finale; API: LessonEngine.extend(fn(E)) with E.registerScreen, E.addState, E.addIcons, E.on, E.configure; words: every word it shows in the lesson's language (meta.lang: en, ar); a lesson replaces any with E.configure({ words }); sizes: le-* classes in css/lesson-engine.css; no inline sizes
 - **Reads from the lesson:** meta.lang; LESSON_DATA.screens; screenOrder; progressMap; mission2Start; recheckBank; adaptiveBoosters
 - **Loaded by:** css/lesson-engine.css (after the theme), css/lesson-engine-frame.css (last); js/lesson-engine.js after js/lesson-data.js and before js/lesson-player.js; for speak's automatic match, js/speech-engine-router.js before js/lesson-engine.js
 - **Shared files** (copied by `scripts/sync_shared.py`): `.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine-frame.css`, `.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.css`, `.agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js`, `.agents/skills/lab-module-skill/assets/lesson-engine/star_burst.mp4`
@@ -205,7 +205,7 @@ Third-party code shared by every lesson: GSAP for motion.
 
 ## Writing Workshop
 
-`subjects/english/components/writing-workshop/` · v1.1.0 · writing · english only
+`subjects/english/components/writing-workshop/` · v1.2.0 · writing · english only
 
 The English writing bench: plan, draft, revise with hint-first offline checks (nspell en-GB and the Arabic-L1 rule pack), compare with a reformulated model.
 

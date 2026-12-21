@@ -131,3 +131,26 @@ body { background: var(--lf-backdrop); }
 /* games fill whatever room the slide has left, instead of a height taken from the window */
 .lf-stage .game-embed-wrap { flex: 1 1 auto; min-height: 0; }
 .lf-stage .game-embed-wrap:not(:fullscreen) .game-embed-iframe { height: 100%; min-height: 0; }
+
+/* ---- ajyal_reader on the frame (v1.7.0, 2026-12-21): the reader fits the slide, its type on the frame scale
+   (PEDAGOGY A4.11: the text the learner reads at --lf-fs-body), its controls at least 44 px (A4.15). The canvas
+   never changes width, so the drag-to-resize splitter is not needed: two fixed columns, text and tasks. */
+.lf-stage .ar-wrap { gap: var(--lf-s1); min-height: 0; }
+.lf-stage .ar-topbar, .lf-stage .ar-tip, .lf-stage .ar-splitter { display: none; }
+.lf-stage .ar-grid { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); gap: var(--lf-s3); align-items: stretch; min-height: 0; }
+.lf-stage .ar-paper { padding: var(--lf-s2) var(--lf-s3); max-height: 452px; overflow-y: auto; }
+.lf-stage .ar-tools { padding-bottom: var(--lf-s1); margin-bottom: var(--lf-s1); gap: var(--lf-s1); flex-wrap: nowrap; }
+.lf-stage .ar-banner { float: right; width: 150px; height: 84px; margin: 2px 0 var(--lf-s1) var(--lf-s3); border-radius: var(--lf-radius-sm); }
+.lf-stage .ar-passage { max-width: none; display: block; }
+.lf-stage .ar-sec-heading { font-size: var(--lf-fs-body); line-height: 1.4; }
+.lf-stage .ar-sent, .lf-stage .ar-w { font-size: var(--lf-fs-body); line-height: 1.45; }
+.lf-stage .ar-sent { display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1px 4px; margin: 0 3px 0 0; }
+.lf-stage .ar-tab, .lf-stage .ar-ctrl-btn, .lf-stage .ar-stage-pill, .lf-stage .ar-next-btn, .lf-stage .ar-pb-badge {
+  font-size: var(--lf-fs-label); line-height: 1.3; height: auto; min-height: 48px; padding: var(--lf-s1) var(--lf-s3); box-sizing: border-box;
+}
+.lf-stage .ar-tab, .lf-stage .ar-ctrl-btn, .lf-stage .ar-next-btn { min-width: 44px; }
+.lf-stage .ar-task-panel { padding: var(--lf-s2) var(--lf-s3); gap: var(--lf-s1); justify-content: flex-start; max-height: 452px; overflow-y: auto; }
+.lf-stage .ar-q-text, .lf-stage .ar-opt, .lf-stage .ar-fb, .lf-stage .ar-hunt-card { font-size: var(--lf-fs-body); line-height: 1.4; }
+.lf-stage .ar-opt { padding: var(--lf-s1) var(--lf-s3); min-height: 44px; }
+.lf-stage .ar-opts { gap: var(--lf-s1); }
+.lf-stage .ar-kw:focus-visible, .lf-stage .ar-kw-blocker:focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; border-radius: 4px; }

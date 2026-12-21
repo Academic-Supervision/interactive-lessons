@@ -1,21 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest identifier="ajyal_ew5_u3_writing" version="1.0" xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2" xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
   <metadata><schema>ADL SCORM</schema><schemaversion>1.2</schemaversion></metadata>
-  <organizations default="org1">
-    <organization identifier="org1">
-      <title>Unit 3 Writing — The Channel Tunnel Feature | Ajyal Al-Mawaheb Schools</title>
-      <item identifier="item1" identifierref="res1" isvisible="true"><title>Unit 3 Writing — The Channel Tunnel Feature | Ajyal Al-Mawaheb Schools</title></item>
-    </organization>
-  </organizations>
-  <resources>
-    <resource identifier="res1" type="webcontent" adlcp:scormtype="sco" href="res/index.html">
-      <file href="res/assets/logo.png"/>
-      <file href="res/assets/norway_laerdal_tunnel.jpg"/>
-      <file href="res/assets/blocker_total.jpg"/>
-      <file href="res/assets/blocker_instead.jpg"/>
+  <organizations default="org1"><organization identifier="org1"><title>Unit 3 Writing — The Channel Tunnel</title>
+    <item identifier="item1" identifierref="res1" isvisible="true"><title>Unit 3 Writing — The Channel Tunnel</title></item></organization></organizations>
+  <resources><resource identifier="res1" type="webcontent" adlcp:scormtype="sco" href="res/index.html">
       <file href="res/assets/blocker_caves.jpg"/>
       <file href="res/assets/blocker_emergency.jpg"/>
+      <file href="res/assets/blocker_instead.jpg"/>
+      <file href="res/assets/blocker_total.jpg"/>
+      <file href="res/assets/logo.png"/>
+      <file href="res/assets/norway_laerdal_tunnel.jpg"/>
       <file href="res/assets/tunnel_construction.jpg"/>
+      <file href="res/assets/video/star_burst.mp4"/>
       <file href="res/audio/audience_guide.mp3"/>
       <file href="res/audio/finale_celebrate.mp3"/>
       <file href="res/audio/hook_channel.mp3"/>
@@ -27,36 +23,40 @@
       <file href="res/audio/ww_revise_guide.mp3"/>
       <file href="res/css/ajyal-reader.css"/>
       <file href="res/css/guide-spark.css"/>
+      <file href="res/css/lesson-engine-frame.css"/>
+      <file href="res/css/lesson-engine.css"/>
+      <file href="res/css/lesson-frame.css"/>
       <file href="res/css/lesson-kit.css"/>
+      <file href="res/css/lesson-theme.css"/>
       <file href="res/css/lesson.css"/>
-      <file href="res/css/sim-board-3d.css"/>
       <file href="res/css/writing-workshop.css"/>
       <file href="res/fonts/OFL-Lexend.txt"/>
       <file href="res/fonts/lexend-latin-wght.woff2"/>
       <file href="res/index.html"/>
       <file href="res/intro/ajyal_portal.mp4"/>
+      <file href="res/intro/intro-config.js"/>
       <file href="res/intro/intro.html"/>
       <file href="res/js/ajyal-reader.js"/>
       <file href="res/js/audio-timings.js"/>
       <file href="res/js/ew5-u3-writing-config.js"/>
       <file href="res/js/guide-spark.js"/>
       <file href="res/js/lesson-data.js"/>
+      <file href="res/js/lesson-engine.js"/>
+      <file href="res/js/lesson-frame.js"/>
       <file href="res/js/lesson-kit.js"/>
       <file href="res/js/lesson-player.js"/>
       <file href="res/js/scorm.js"/>
-      <file href="res/js/sim-board-3d.js"/>
       <file href="res/js/telemetry.js"/>
       <file href="res/js/vendor/compa.scorm.js"/>
       <file href="res/js/vendor/gsap.min.js"/>
       <file href="res/js/vendor/harper/harper-adapter.js"/>
-      <file href="res/js/vendor/harper/harper.wasm"/>
       <file href="res/js/vendor/harper/harper-wasm-gz.js"/>
+      <file href="res/js/vendor/harper/harper.wasm"/>
       <file href="res/js/wordbank.js"/>
       <file href="res/js/writing-workshop-engine.js"/>
       <file href="res/js/writing-workshop.js"/>
       <file href="res/report-map.json"/>
-      <file href="res/video/channel_tunnel_hook.mp4" />
-      <file href="res/video/channel_tunnel_hook.vtt" />
-    </resource>
-  </resources>
+      <file href="res/video/channel_tunnel_hook.mp4"/>
+      <file href="res/video/channel_tunnel_hook.vtt"/>
+  </resource></resources>
 </manifest>

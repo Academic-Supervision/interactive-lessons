@@ -8,7 +8,7 @@
 |---|---|
 | Lesson code | `EW5.U3.WRITING.P46` |
 | Brief | none (built before briefs); this plan stands in for it |
-| Status | sent 2026-12-21 |
+| Status | approved 2026-12-21 («نفّذ»); built the same day, with one change to screen 1 (see the note under §5) |
 
 ## 1. Intake and scope
 
@@ -47,7 +47,7 @@ The order and the content stay. What changes is **who draws each screen**.
 
 | # | Screen | Now | After the move | Change the learner sees |
 |---|---|---|---|---|
-| 1 | `scr_hook_channel` | own `hook_tunnel` (3D cutaway, three tunnels) | **own type, kept** | task line fixed: it says *Watch the video* but the screen is a 3D model to tap (`G3`) |
+| 1 | `scr_hook_channel` | own `hook_tunnel` (a 118-second film of the Channel Tunnel with three checks) | engine `interactive_video`, the film cut into six parts with its own sound and subtitles | the engine's film screen: the same film and the same three questions, with a hint after a miss and *Watch this part again* |
 | 2 | `scr_audience_check` | own code | engine `mcq` | engine look, hint after a miss |
 | 3 | `scr_model_read` | own code | engine `ajyal_reader` | none |
 | 4 | `scr_para_architect` | own `para_architect` | **own type, kept** | task line names *drag* in the guide line (`G3`) |
@@ -63,22 +63,28 @@ The order and the content stay. What changes is **who draws each screen**.
 | 14–17 | gate, reteach, second check, finale | own code | engine `mastery_gate`, `mastery_remedial`, `mastery_recheck`, `finale` | engine look and words |
 
 **Screen types of the lesson's own** (declared in `ownTypes`, each with its reason; approving this plan approves them):
-- `hook_tunnel`: a 3D cutaway of the three tunnels the learner explores before writing; no core type holds a 3D model.
 - `para_architect`: two-step drag of sentences into paragraphs, then job labels onto sentences; the heart of `B6.1` *notice*.
 - `clause_combiner`: tap to repair and join clauses in rounds; no core type edits a sentence in place.
 - `red_pen_clinic`: find each highlighted error and choose its fix with its P / SP / G code (`G.6`).
 - `writing_workshop`: mounts the shared Writing Workshop (`G.6`); a later step may make it a core type for every lesson.
 - `mast_type`: the final-check rewrite of a rough note; a later step may add a *rewrite* mode to the engine's `check`.
 
+**A change made while building (2026-12-21).** This plan called screen 1 a 3D cutaway to keep as the lesson's own
+type. That was wrong: the screen plays the lesson's film of the Channel Tunnel (117.6 s, with subtitles) and stops
+three times for a question. The engine's `interactive_video` could only show pictures under narration, so it gained a
+film mode (LessonEngine 1.7.0): a scene can be a stretch of one film with its own sound. Screen 1 now uses it, so the
+lesson keeps **five** own types, not six, and the unused 3D files (`sim-board-3d`) are removed. The film, its words
+and its three questions are unchanged.
+
 **The shell.** The lesson takes the starter's `index.html` (engine, frame, engine stylesheets, Noro's home button,
-the test hook). Its own `lesson.css` keeps only the six own screens, rewritten on the frame tokens
-(`token_check` 0). Its `lesson-player.js` keeps only the six renderers and registers them with the engine.
+the test hook). Its own `lesson.css` keeps only the five own screens, rewritten on the frame tokens
+(`token_check` 0). Its `lesson-player.js` keeps only the five renderers and registers them with the engine.
 
 **The checks it must pass, with no deferral left:**
 - Contract: every wrong option gets a misconception code (`C10`, 26 options) from the Arab-learner error bank
   (`subjects/english/knowledge/l1-arabic/`); codes only, the words on screen do not change.
 - Access (`A4.15`), source (`A2.1`, see §7), frame tokens (`K`): all at 0, so `ew5-u3-writing` leaves the
-  `defer` lists in `exceptions.json`, and its 6 bespoke types leave `exceptions.types` for `ownTypes`.
+  `defer` lists in `exceptions.json`, and its bespoke types leave `exceptions.types` (five of them for `ownTypes`).
 - `lesson_check --browser`: 0 errors. Voice clips: see §7.
 
 **Done when:** the four lines above hold, `REVIEW.md` is written by a fresh reviewer with every rubric item at 3 or
@@ -91,7 +97,7 @@ more, and the supervisor merges.
 | `norway_laerdal_tunnel.jpg` | 3 | photo | done when built (no people) |
 | `blocker_*.jpg` (4) | 3 | generated | done when built |
 | `tunnel_construction.jpg` | remedial | photo | done when built |
-| 3D cutaway | 1 | `sim-board-3d` | no people |
+| `video/channel_tunnel_hook.mp4` with its `.vtt` | 1 | the lesson's own film | no people |
 
 ## 7. What the build needs from the supervisor
 

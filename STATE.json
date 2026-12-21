@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.30.0",
+  "version": "2.31.0",
   "last_updated": "2026-12-21",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -377,7 +377,7 @@
     "doc_check": "python scripts/doc_check.py (tooling job)"
   },
   "lesson_engine": {
-    "version": "1.6.0",
+    "version": "1.7.0",
     "source": ".agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js",
     "core_types": [
       "mcq",
@@ -398,10 +398,10 @@
     "data_fields": "screenOrder, mission2Start (save point and resume), progressMap {stops, missionBreak, missions}",
     "migrated": [
       "ew5-u3-reading",
-      "ew5-u3-grammar"
+      "ew5-u3-grammar",
+      "ew5-u3-writing"
     ],
     "to_migrate": [
-      "ew5-u3-writing",
       "eg10-u1-l1-reading"
     ],
     "spec": "ARCHITECTURE.md §4.21",
@@ -428,7 +428,7 @@
     "writes": "PLAN.md, REVIEW.md, res/ wired to the shared toolbox, lesson-data.js with only the required ending (draft)",
     "self_test": "python scripts/new_lesson.py --self-test"
   },
-  "contract_version": "1.4.0",
+  "contract_version": "1.5.0",
   "contract_rules_1_2": {
     "C10": "every wrong option names its misconception",
     "C11": "every practice wrong option has its own hint",

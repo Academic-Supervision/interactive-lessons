@@ -73,7 +73,9 @@ The engine renders `speak`: the learner hears the teacher `listenTimes` times, r
 { "id": "scr_game", "type": "game_embed", "cue": "Play the game, then tap Continue.", …, "gameId": "verb-gate-runner", "gameSrc": "games/verb-gate-runner.html" }
 ```
 
-A scene lasts as long as its narration clip (`durationSec` only when there is none yet). A game page tells the lesson it ended with `window.parent.postMessage({ bayanGame: 'complete', gameId: '<gameId>' }, '*')`; Continue is never locked by a game.
+A scene lasts as long as its narration clip (`durationSec` only when there is none yet).
+
+**A film with its own sound (contract 1.5, LessonEngine 1.7.0, 2026-12-21):** a scene may instead be a stretch of one clip: `{ "id": "vs_1", "videoSrc": "video/film.mp4", "start": 0, "end": 19.4, "captions": "video/film.vtt" }`. It plays with the clip's own sound, so it has no `audio` and no `caption`. Every scene needs either `audio` and `caption`, or `videoSrc` and `end`. A game page tells the lesson it ended with `window.parent.postMessage({ bayanGame: 'complete', gameId: '<gameId>' }, '*')`; Continue is never locked by a game.
 
 Lessons built before 1.2 list these rules under `defer` in `exceptions.json`: their findings are warnings, still shown, until the lesson moves to the toolbox (system plan stage 5). A new lesson never defers.
 

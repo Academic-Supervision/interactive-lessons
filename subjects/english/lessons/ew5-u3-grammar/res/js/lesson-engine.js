@@ -1,5 +1,5 @@
 /**
- * @version 1.5.0
+ * @version 1.7.0
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
@@ -111,7 +111,7 @@
       consentNo: 'Not now', consentYes: 'Download',
       videoPlay: '▶ Play', videoPause: '⏸ Pause', videoResume: '▶ Play this part', videoReplay: '↺ Watch the film again',
       videoPart: 'Part {n} of {total}', videoLine: 'How much of the film you watched', videoCheck: 'The film stopped. Answer to keep watching.',
-      videoAgain: '↺ Watch this part again', videoKeep: 'Keep watching ▶', videoFinish: 'Finish the film', videoDone: 'You watched the whole film.',
+      videoAgain: '↺ Watch this part again', videoKeep: 'Keep watching ▶', videoFinish: 'Finish the film', videoDone: 'You watched the whole film.', videoCaptions: 'English',
       gameFull: '⛶ Full screen', gameDone: '✓ Game finished', gamePraise: 'Game finished!'
     },
     ar: {
@@ -158,7 +158,7 @@
       consentNo: 'ليس الآن', consentYes: 'نزّله',
       videoPlay: '▶ شغّل', videoPause: '⏸ أوقف مؤقّتًا', videoResume: '▶ شغّل هذا الجزء', videoReplay: '↺ شاهد الفيلم مرّة أخرى',
       videoPart: 'الجزء {n} من {total}', videoLine: 'ما شاهدته من الفيلم', videoCheck: 'توقّف الفيلم. أجب لتكمل المشاهدة.',
-      videoAgain: '↺ شاهد هذا الجزء مرّة أخرى', videoKeep: 'أكمل المشاهدة', videoFinish: 'أنهِ الفيلم', videoDone: 'شاهدت الفيلم كلّه.',
+      videoAgain: '↺ شاهد هذا الجزء مرّة أخرى', videoKeep: 'أكمل المشاهدة', videoFinish: 'أنهِ الفيلم', videoDone: 'شاهدت الفيلم كلّه.', videoCaptions: 'العربية',
       gameFull: '⛶ ملء الشاشة', gameDone: '✓ أنهيت اللعبة', gamePraise: 'أنهيت اللعبة!'
     }
   };
@@ -1081,7 +1081,9 @@
 
   // --- interactive_video: a film in scenes with checkpoints (contract core type; PEDAGOGY A4: in-context input).
   // Each scene shows a picture (a slow zoom) or a short clip, with its caption under the narration clip. A scene
-  // lasts as long as its narration (else durationSec, else 5 s). At a scene with a checkpoint the film stops and
+  // lasts as long as its narration (else durationSec, else 5 s). A scene may instead be a stretch of one film with its
+  // own sound (v1.7.0): videoSrc with start and end in seconds, no narration, optional captions (a .vtt file); every
+  // scene of the film names the same videoSrc, and the clip's own time ends the scene. At a scene with a checkpoint the film stops and
   // asks; practice gives a hint on a wrong answer and shows the right one after the last try; the learner may
   // watch that part again before answering, then taps Keep watching. Ready when the film has ended.
   const VIDEO = { timer: null, token: 0, active: null };
@@ -1110,11 +1112,18 @@
     renderCurrentScreen();
     const token = VIDEO.token;
     const clip = document.getElementById('leVideoClip');
-    if (clip) { try { clip.currentTime = 0; const p = clip.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    const from = Number(sc.start) || 0;
+    const ownSound = Boolean(sc.videoSrc && sc.end != null && !sc.audio);   // a stretch of one film, with its own sound
+    if (clip) {
+      clip.muted = !ownSound || !STATE.soundEnabled;
+      const go = () => { try { clip.currentTime = from; const p = clip.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} };
+      if (clip.readyState >= 1) go(); else clip.addEventListener('loadedmetadata', go, { once: true });
+    }
     const voiced = Boolean(sc.audio && STATE.soundEnabled && AUDIO_IDS.has(sc.audio));
     const env = voiced && global.AUDIO_ENV && global.AUDIO_ENV[sc.audio];
     // AUDIO_ENV holds one character per 20 ms of the clip, so its length is the clip's length
-    const totalMs = voiced && typeof env === 'string' && env.length ? env.length * 20 : (sc.durationSec || 5) * 1000;
+    const totalMs = voiced && typeof env === 'string' && env.length ? env.length * 20
+      : ownSound ? Math.max(0.5, Number(sc.end) - from) * 1000 : (sc.durationSec || 5) * 1000;
     const t0 = performance.now();
     let ended = false;
     const end = () => {
@@ -1131,12 +1140,15 @@
     };
     VIDEO.timer = setInterval(() => {
       if (token !== VIDEO.token) return;
-      vs.progress = Math.min(1, (performance.now() - t0) / totalMs);
+      // a film with its own sound runs on the clip's clock (it may wait to load); anything else on the wall clock
+      vs.progress = ownSound && clip ? Math.max(0, Math.min(1, (clip.currentTime - from) * 1000 / totalMs))
+        : Math.min(1, (performance.now() - t0) / totalMs);
       const fill = document.querySelector('.le-video-fill');
       if (fill) fill.style.width = Math.round(((vs.idx + vs.progress) / scr.scenes.length) * 100) + '%';
       // the narration ends the scene; the timer is the fallback when there is none (or it fails to play)
       if (!voiced && vs.progress >= 1) end();
       if (voiced && performance.now() - t0 > totalMs + 4000) end();
+      if (ownSound && clip && clip.ended) end();
     }, 120);
     if (voiced) playStudioAudio(sc.audio, null, { mode: 'user', onEnd: () => machineTimers.push(setTimeout(end, 350)) });
   }
@@ -1167,9 +1179,9 @@
         <div class="le-video-main">
         <div class="le-video-stage">
           ${sc.videoSrc
-            ? `<video id="leVideoClip" class="le-video-media" src="${esc(sc.videoSrc)}" ${voiced ? 'muted' : ''} playsinline preload="auto" ${sc.image ? `poster="${esc(sc.image)}"` : ''}></video>`
+            ? `<video id="leVideoClip" class="le-video-media" src="${esc(sc.videoSrc)}" ${voiced || sc.end == null ? 'muted' : ''} playsinline preload="auto" ${sc.image ? `poster="${esc(sc.image)}"` : ''}>${sc.captions ? `<track kind="captions" srclang="${esc(DATA.meta.lang || 'en')}" label="${esc(w('videoCaptions'))}" src="${esc(sc.captions)}" default />` : ''}</video>`
             : sc.image ? `<img class="le-video-media ${kb ? 'is-kb' : ''}" style="${kb ? `--kb-ms:${Math.round((sc.durationSec || 6) * 1000 + 1500)}ms` : ''}" src="${esc(sc.image)}" alt="${esc(sc.alt || '')}" />` : ''}
-          <p class="le-video-caption" data-clip-words="${esc(sc.audio || '')}">${words.map((x) => `<span class="spoken-word">${esc(x)}</span>`).join(' ')}</p>
+          ${words.length ? `<p class="le-video-caption" data-clip-words="${esc(sc.audio || '')}">${words.map((x) => `<span class="spoken-word">${esc(x)}</span>`).join(' ')}</p>` : ''}
         </div>
         <div class="le-video-bar">
           ${!vs.playing && !askCp && !vs.ended ? modernPointerHtml('leVideoHand', 'right', 'guide-hand inline-hand') : ''}
@@ -1356,9 +1368,9 @@
       <h2 class="screen-title">${esc(scr.title)}</h2>
       <div class="predict-split">
         <div class="le-col">
-          <div class="passage-visual-box">
+          ${scr.image ? `<div class="passage-visual-box">
             <img src="${esc(scr.image)}" alt="${esc(scr.imageAlt || scr.title)}" />
-          </div>
+          </div>` : ''}
           <div class="context-banner le-value-quote">
             <span>${esc(scr.quote)}</span>
             ${scr.guideAudio ? `<button type="button" class="audio-btn" id="valQuoteBtn">${esc(w('listen'))}</button>` : ''}
@@ -2215,7 +2227,7 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.6.0',
+    version: '1.7.0',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
     playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,
