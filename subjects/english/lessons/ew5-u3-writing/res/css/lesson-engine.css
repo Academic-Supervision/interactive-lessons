@@ -1013,7 +1013,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .le-key-detail { color: var(--muted); margin-top: 2px; font-size: var(--fs-label, 18px); }
 #remedialReadyBtn { margin-top: 4px; }
 
-.le-recheck { max-width: 740px; margin: 0 auto; }
+.le-recheck { max-width: 920px; margin: 0 auto; }
 .le-recheck-slots { margin-bottom: 10px; }
 
 .le-finale-stars { font-size: 2.4rem; line-height: 1; }

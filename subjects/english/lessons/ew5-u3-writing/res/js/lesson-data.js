@@ -1084,10 +1084,10 @@ window.LESSON_DATA = {
     "EW5.U3.WRIT.O1": {
       "objective_id": "EW5.U3.WRIT.O1",
       "kind": "choose",
-      "prompt": "Which facts belong together inside Paragraph 1 of a Channel Tunnel explanation?",
+      "prompt": "Which facts belong in Paragraph 1 (about the tunnel)?",
       "options": [
         {
-          "text": "Location between England and France, total length, and journey time.",
+          "text": "Where it goes, how long it is, and the travel time.",
           "icon": "map",
           "isCorrect": true
         },
@@ -1108,7 +1108,7 @@ window.LESSON_DATA = {
     "EW5.U3.WRIT.O2": {
       "objective_id": "EW5.U3.WRIT.O2",
       "kind": "choose",
-      "prompt": "Which sentence combines two Channel Tunnel facts with clean grammar and punctuation?",
+      "prompt": "Which sentence joins two facts correctly?",
       "options": [
         {
           "text": "There are three tunnels, and cars are carried on shuttle trains.",
@@ -1132,7 +1132,7 @@ window.LESSON_DATA = {
     "EW5.U3.WRIT.O3": {
       "objective_id": "EW5.U3.WRIT.O3",
       "kind": "choose",
-      "prompt": "What kind of error is missing the capital letter in \"paris\"?",
+      "prompt": "What kind of mistake is \"paris\" without a capital?",
       "options": [
         {
           "text": "P — Capital / Punctuation",
@@ -1156,7 +1156,7 @@ window.LESSON_DATA = {
     "EW5.U3.WRIT.O4": {
       "objective_id": "EW5.U3.WRIT.O4",
       "kind": "choose",
-      "prompt": "Which sentence correctly turns the note \"38 km / under sea\" into a finished factual sentence?",
+      "prompt": "Which sentence turns the note \"38 km / under the sea\" into a sentence?",
       "options": [
         {
           "text": "Thirty-eight kilometres of the tunnel go under the sea.",
