@@ -43,6 +43,7 @@ R10 cultural fit.
 | `A4.12` | Meaning pictures large enough | `rubric:R7` |
 | `A4.13` | Fixed slide number | `tool:lesson-frame` |
 | `A4.14` | Spoken guide line and one task line | `check:instruction_lint T1` · `check:instruction_lint G1` |
+| `A4.15` | Contrast, 44 px targets, keyboard, names | `check:a11y_audit` · `rubric:R9` |
 | `A5.1` | Hint first, answer after two misses | `tool:lesson-engine` · `check:contract_check C11` · `check:instruction_lint Q5` |
 | `A5.2` | Branching around 80 % success | `tool:lesson-engine` · `rubric:R1` |
 | `A5.3` | Mastery check: no hints, every objective, remedial loop | `contract` · `check:contract_check C12` · `check:contract_check C13` · `check:instruction_lint Q6` · `rubric:R1` |

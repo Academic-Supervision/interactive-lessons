@@ -41,7 +41,7 @@ cannot. Where a machine check already covers part of an item, the check's result
 | R6 | Language level and tone | `A2.1`, `A7.4`, `A7.5`, `A8.1`, `B6.3` | `instruction_lint` L-rule error → 2 |
 | R7 | Screen clarity and load | `A4.1`, `A4.4`, `A4.6`, `A4.10`, `A4.12`, `A6.1`, `G.10` | `gate_audit` or `type_audit` error → 2 |
 | R8 | Variety and fit of the tool | `A4.3`, `A4.5`, `A4.8`, `B2.3`, `B3.4`, `B4.3`, `B5.1`, `B6.1`, `B7.2`, `B7.4`, `G.1`–`G.3`, `G.7` | a cloned shell (`G.1`) → 1 |
-| R9 | Accessibility and comfort | `A7.3`, `B2.4`, `G.11`, `A4.11` | `lesson_check --browser` accessibility error → 2 |
+| R9 | Accessibility and comfort | `A7.3`, `B2.4`, `G.11`, `A4.11`, `A4.15` | `lesson_check --browser` accessibility error → 2 |
 | R10 | Cultural fit | `G.8`, and the subject sheet's audience | an unscreened asset → 2; an asset that offends the audience → 1 |
 
 ---
