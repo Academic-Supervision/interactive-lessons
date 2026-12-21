@@ -89,7 +89,6 @@ window.LESSON_DATA = {
           "videoSrc": "video/channel_tunnel_hook.mp4",
           "start": 0,
           "end": 19.39,
-          "captions": "video/channel_tunnel_hook.vtt",
           "checkpoint": {
             "id": "vc1",
             "question": "Which two countries does the Channel Tunnel join under the sea?",
@@ -118,32 +117,30 @@ window.LESSON_DATA = {
           "id": "vs_2",
           "videoSrc": "video/channel_tunnel_hook.mp4",
           "start": 19.39,
-          "end": 41.82,
-          "captions": "video/channel_tunnel_hook.vtt"
+          "end": 41.82
         },
         {
           "id": "vs_3",
           "videoSrc": "video/channel_tunnel_hook.mp4",
           "start": 41.82,
           "end": 60.07,
-          "captions": "video/channel_tunnel_hook.vtt",
           "checkpoint": {
             "id": "vc2",
             "question": "How many tunnels run side by side beneath the seabed?",
             "options": [
               {
-                "text": "Three: two train tunnels and a service tunnel",
+                "text": "Three: two for trains, one for engineers",
                 "isCorrect": true,
                 "feedback": "Yes! Two train tunnels, with a smaller service tunnel in the middle."
               },
               {
-                "text": "Two: one train tunnel for each direction",
+                "text": "Two: one for each way the trains go",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_TUNNEL_COUNT",
                 "hint": "Count the round tunnels in the seabed picture. Look in the middle too."
               },
               {
-                "text": "One: a wide road tunnel for cars",
+                "text": "One: a wide road for cars and buses",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_TUNNEL_COUNT",
                 "hint": "Cars ride on trains here. Count the round tunnels in the seabed picture."
@@ -155,32 +152,30 @@ window.LESSON_DATA = {
           "id": "vs_4",
           "videoSrc": "video/channel_tunnel_hook.mp4",
           "start": 60.07,
-          "end": 81.77,
-          "captions": "video/channel_tunnel_hook.vtt"
+          "end": 81.77
         },
         {
           "id": "vs_5",
           "videoSrc": "video/channel_tunnel_hook.mp4",
           "start": 81.77,
           "end": 102.53,
-          "captions": "video/channel_tunnel_hook.vtt",
           "checkpoint": {
             "id": "vc3",
-            "question": "Why did engineers build cross-passages every 375 metres from the middle tunnel?",
+            "question": "Why are there cross-passages every 375 metres?",
             "options": [
               {
-                "text": "So engineers can reach the train tunnels quickly",
+                "text": "So engineers can reach the trains quickly",
                 "isCorrect": true,
                 "feedback": "Brilliant! Engineers use the middle tunnel and the cross-passages for fresh air, checks and quick help."
               },
               {
-                "text": "So passengers can walk from England to France",
+                "text": "So passengers can walk to France",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_SERVICE_TUNNEL",
                 "hint": "Passengers stay on the trains. Who uses the middle tunnel in the film?"
               },
               {
-                "text": "So lorries can drive through on their own",
+                "text": "So lorries can drive on their own",
                 "isCorrect": false,
                 "misconception": "ERR_FACT_SERVICE_TUNNEL",
                 "hint": "Lorries ride on trains here. Who drives the small van in the middle tunnel?"
@@ -192,8 +187,7 @@ window.LESSON_DATA = {
           "id": "vs_6",
           "videoSrc": "video/channel_tunnel_hook.mp4",
           "start": 102.53,
-          "end": 117.6,
-          "captions": "video/channel_tunnel_hook.vtt"
+          "end": 117.6
         }
       ]
     },
@@ -424,7 +418,8 @@ window.LESSON_DATA = {
       "roleMisconception": "ERR_PARA_JOB_SWAP",
       "sourceNote": "Seikan Tunnel facts: length 53.85 km, 23.3 km under the seabed, track 240 m below sea level, two former stations kept as emergency exits (Japan Atlas, web-japan.org; Wikipedia, Seikan Tunnel).",
       "image": "assets/seikan_cutaway.png",
-      "imageAlt": "A drawing of the Seikan Tunnel under the Tsugaru Strait in Japan: 53.85 km long, 23.3 km under the sea, the trains 240 m below the sea, with two emergency stations."
+      "imageAlt": "A drawing of the Seikan Tunnel between Honshu and Hokkaido in Japan: 53.85 km long, 23.3 km under the sea, the trains 240 m below the sea, and two emergency stations marked with green exit signs.",
+      "modelAudio": "model_seikan"
     },
     {
       "id": "scr_passive_micro",
@@ -434,7 +429,7 @@ window.LESSON_DATA = {
       "objective_id": "EW5.U3.WRIT.O2",
       "badge": "Stage 3 • Passive Focus",
       "title": "Choose the passive verb",
-      "cue": "Choose the sentence that builds the passive cleanly.",
+      "cue": "Choose the sentence with a correct passive verb.",
       "guideIntro": "Choose the sentence with a correct passive verb.",
       "guideAudio": "passive_guide",
       "prompt": "Which sentence tells how cars and buses go through the tunnel?",
@@ -443,7 +438,7 @@ window.LESSON_DATA = {
           "text": "Cars and buses are carried through the tunnel by shuttle trains.",
           "icon": "train",
           "isCorrect": true,
-          "feedback": "Well done! Plural subject + \"are\" + past participle \"carried\" builds clean Present Simple Passive."
+          "feedback": "Well done! Cars and buses are carried: they do not move by themselves."
         },
         {
           "text": "Cars and buses carried through the tunnel by shuttle trains.",
@@ -459,7 +454,8 @@ window.LESSON_DATA = {
           "hint": "Look at the verb after are. Is it the base form or the past participle?",
           "misconception": "ERR_PASSIVE_BASE_VERB"
         }
-      ]
+      ],
+      "modelAudio": "model_passive_micro"
     },
     {
       "id": "scr_passive_build",
@@ -498,7 +494,8 @@ window.LESSON_DATA = {
           "ERR_INCOMPLETE": "Read your sentence aloud. Is a word missing?",
           "ERR_WORD_ORDER": "Who or what is carried? Start with it, then the two verb parts."
         },
-        "feedback": "Well built! Lorries are carried: the lorries do not move by themselves."
+        "feedback": "Well built! Lorries are carried: the lorries do not move by themselves.",
+        "modelAudio": "model_passive_build"
       }
     },
     {
@@ -583,7 +580,8 @@ window.LESSON_DATA = {
               "needsFix": true,
               "hint": "How does every sentence end?"
             }
-          ]
+          ],
+          "modelAudio": "model_punct_r1"
         },
         {
           "id": "r2",
@@ -642,7 +640,8 @@ window.LESSON_DATA = {
               "needsFix": true,
               "hint": "How does every sentence end?"
             }
-          ]
+          ],
+          "modelAudio": "model_punct_r2"
         },
         {
           "id": "r3",
@@ -672,7 +671,8 @@ window.LESSON_DATA = {
               "hint": "Read it aloud: does the second idea explain why there is a service tunnel?"
             }
           ],
-          "cue": "Choose the linker that joins the two facts."
+          "cue": "Choose the linker that joins the two facts.",
+          "modelAudio": "model_punct_r3"
         }
       ]
     },
@@ -808,7 +808,8 @@ window.LESSON_DATA = {
             "G": "The word is already plural. Say it slowly: are all its letters there?"
           }
         }
-      ]
+      ],
+      "modelAudio": "model_red_pen"
     },
     {
       "id": "scr_writing_workshop",
@@ -837,8 +838,8 @@ window.LESSON_DATA = {
       "badge": "Values • Care & Excellence",
       "title": "Write with accuracy and care",
       "cue": "Choose why accuracy matters in engineering writing.",
-      "guideIntro": "Choose thoughtfully: engineers never take shortcuts, and writers check every detail so their work is clear, accurate, and proud to share.",
-      "guideAudio": "value_craft",
+      "guideIntro": "Choose one way you write with care, like an engineer.",
+      "guideAudio": "value_guide",
       "quote": "“Careful engineers keep a tunnel safe. Careful writers keep facts clear.”",
       "choices": [
         {
@@ -870,8 +871,8 @@ window.LESSON_DATA = {
       "maxAttempts": 1,
       "objective_id": "EW5.U3.WRIT.O1",
       "badge": "Mastery Check • Structure",
-      "title": "Check paragraph two focus",
-      "cue": "Choose the detail that belongs in paragraph two.",
+      "title": "Check Paragraph 2",
+      "cue": "Choose the detail that belongs in Paragraph 2.",
       "guideIntro": "Choose carefully without hints: which fact fits paragraph two rather than paragraph one?",
       "guideAudio": "mast_1_guide",
       "prompt": "Which Channel Tunnel detail belongs in Paragraph 2 (how the tunnel works)?",
@@ -929,7 +930,8 @@ window.LESSON_DATA = {
         "traps": {
           "carry": "ERR_PASSIVE_BASE_VERB"
         },
-        "prompt": "Build one sentence: what happens to cars and buses?"
+        "prompt": "Build one sentence: what happens to cars and buses?",
+        "modelAudio": "model_mast_2"
       }
     },
     {
@@ -964,7 +966,8 @@ window.LESSON_DATA = {
           "isCorrect": false,
           "misconception": "ERR_CAPITAL_AND_SPELLING"
         }
-      ]
+      ],
+      "modelAudio": "model_mast_3"
     },
     {
       "id": "scr_mast_4",
@@ -1094,10 +1097,10 @@ window.LESSON_DATA = {
       "guideIntro": "Try the Unit 3 writing page in your Workbook next. Your Channel Tunnel magazine feature is published and ready to share.",
       "guideAudio": "finale_celebrate",
       "canDoSummary": [
-        "Organised an explanation clearly across two purposeful paragraphs",
-        "Joined engineering facts cleanly with capitals, full stops, and passive verbs",
-        "Edited spelling (SP), punctuation (P), and grammar (G) with detective eyes",
-        "Planned, drafted, revised, and published a Channel Tunnel feature"
+        "I put my facts in two clear paragraphs.",
+        "I joined facts with capitals, full stops and \"are carried\".",
+        "I found and fixed P, SP and G mistakes.",
+        "I planned, wrote and checked my feature."
       ],
       "notYetAudio": "finale_keep_going"
     }
@@ -1154,24 +1157,24 @@ window.LESSON_DATA = {
     "EW5.U3.WRIT.O3": {
       "objective_id": "EW5.U3.WRIT.O3",
       "kind": "choose",
-      "prompt": "What kind of mistake is \"paris\" without a capital?",
+      "prompt": "Read: \"The train goes to paris every day.\" Which sentence fixes it?",
       "options": [
         {
-          "text": "P — Capital / Punctuation",
+          "text": "The train goes to Paris every day.",
           "icon": "check",
           "isCorrect": true
         },
         {
-          "text": "SP — Spelling error",
+          "text": "The train go to Paris every day.",
           "icon": "warn",
           "isCorrect": false,
-          "misconception": "ERR_CODE_SP_FOR_P"
+          "misconception": "ERR_SV_AGREEMENT_SINGULAR"
         },
         {
-          "text": "G — Plural noun grammar",
+          "text": "The train goes to Pariss every day.",
           "icon": "warn",
           "isCorrect": false,
-          "misconception": "ERR_CODE_G_FOR_P"
+          "misconception": "ERR_SPELLING_PROPER_NOUN"
         }
       ]
     },

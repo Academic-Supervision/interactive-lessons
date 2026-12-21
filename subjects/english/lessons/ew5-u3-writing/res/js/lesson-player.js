@@ -13,14 +13,25 @@
 (function (global) {
   'use strict';
   global.LessonEngine.extend(function (E) {
-    const { STATE, telemetry, esc, startTimer, elapsedMs, playStudioAudio, renderCurrentScreen,
+    const { STATE, telemetry, esc, startTimer, elapsedMs, playStudioAudio, addModelAudio, renderCurrentScreen,
       refreshFooterNextCue, orderedOptions, getSvgIcon, getScreenDef } = E;
 
     E.addState(() => ({ paraArch: {}, punctLab: {}, redPen: {}, wwPublished: false, wwPayload: null, wwState: null, mastType: {} }));
 
+    // After a keyboard move the screen redraws; focus goes to the next thing to do, so Tab need not start again.
+    let kbdUsed = false;
+    function restoreKeyboardFocus(host, st) {
+      if (!kbdUsed || !host) return;
+      const next = (st.selectedRole && host.querySelector('.pa-role-drop[tabindex="0"]'))
+        || host.querySelector('.pa-tile, .pa-role-chip, #paCheckOrderBtn, .pa-role-drop[tabindex="0"]');
+      if (next) next.focus({ preventScroll: true });
+    }
+
     function attachPointerDrag(sourceEls, targetEls, onDrop, onTap) {
       sourceEls.forEach((srcEl) => {
         srcEl.style.touchAction = 'none';
+        // A4.15: Enter or Space on a tile (a click with no pointer, detail 0) does what a tap does
+        srcEl.addEventListener('click', (ev) => { if (ev.detail === 0 && !srcEl.disabled && typeof onTap === 'function') { kbdUsed = true; onTap(srcEl); } });
         srcEl.addEventListener('pointerdown', (ev) => {
           if (srcEl.disabled || ev.button > 0) return;
           const startX = ev.clientX;
@@ -274,7 +285,7 @@
           const isWrong = Boolean(picked) && !isRight;
           return `
             <div class="pa-role-drop ${isRight ? 'is-ok' : (isWrong ? 'is-wrong' : '')}"
-              data-item="${esc(item.id)}" data-locked="${isRight ? '1' : '0'}">
+              data-item="${esc(item.id)}" data-locked="${isRight ? '1' : '0'}" ${isRight ? '' : 'role="button" tabindex="0"'} aria-label="${esc(item.text)}">
               <div class="pa-role-sent">${esc(item.text)}</div>
               <div class="pa-role-slot ${isRight ? 'is-ok' : (isWrong ? 'is-wrong' : '')}">
                 ${isRight ? '✓ ' + esc(picked) : (isWrong ? esc(picked) + ' — try another' : 'Drop job here')}
@@ -302,7 +313,7 @@
               </div>
             </div>
             <div class="pa-col">
-              ${scr.image ? `<img class="pa-photo" src="${esc(scr.image)}" alt="${esc(scr.imageAlt || '')}" />` : ''}
+              ${scr.image ? `<button type="button" class="pa-photo-btn" id="paZoomBtn" aria-label="Show the picture bigger"><img class="pa-photo" src="${esc(scr.image)}" alt="${esc(scr.imageAlt || '')}" /><span class="pa-zoom-hint">🔍 Bigger</span></button>` : ''}
               <div class="pa-col-title">Sentence jobs</div>
               <div class="pa-pool" id="paRolePool">
                 ${remainingRoles.map((r) => `
@@ -369,6 +380,7 @@
         );
 
         host.querySelectorAll('.pa-role-drop').forEach((row) => {
+          row.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); kbdUsed = true; row.click(); } };
           row.onclick = () => {
             if (row.dataset.locked === '1') return;
             if (st.selectedRole) {
@@ -378,10 +390,23 @@
         });
       }
 
+      // A4.12: the picture opens full width over the task, so its numbers can be read; Close or Escape returns
+      const zb = body.querySelector('#paZoomBtn');
+      if (zb) zb.onclick = () => { st.zoom = true; renderCurrentScreen(); };
+      if (st.zoom && scr.image) {
+        host.insertAdjacentHTML('beforeend', `<div class="pa-zoom" role="dialog" aria-label="${esc(scr.imageAlt || '')}"><img src="${esc(scr.image)}" alt="${esc(scr.imageAlt || '')}" /><button type="button" class="btn btn-primary" id="paZoomClose">Close</button></div>`);
+        const close = () => { st.zoom = false; renderCurrentScreen(); const b = document.getElementById('paZoomBtn'); if (b) b.focus({ preventScroll: true }); };
+        const cb = host.querySelector('#paZoomClose');
+        cb.onclick = close;
+        cb.onkeydown = (ev) => { if (ev.key === 'Escape') close(); };
+        cb.focus({ preventScroll: true });
+      }
       const fbBox = body.querySelector('#paraArchFb');
       if (st.fb) {
         fbBox.innerHTML = `<div class="feedback-box ${st.fbKind === 'ok' ? 'ok' : 'hint'}"><span>${st.fbKind === 'ok' ? '✓' : '💡'}</span><div>${esc(st.fb)}</div></div>`;
       }
+      if (st.done && addModelAudio) addModelAudio(fbBox, scr.modelAudio, scr.id);
+      restoreKeyboardFocus(body, st);   // A7.3: the four sentences, said by the teacher
     }
 
     function renderClauseCombiner(body, scr) {
@@ -527,6 +552,7 @@
       if (st.fb) {
         body.querySelector('#ccFb').innerHTML = `<div class="feedback-box ${esc(st.fbKind)}"><span>${st.fbKind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`;
       }
+      if (st.fbKind === 'ok' && addModelAudio) addModelAudio(body.querySelector('#ccFb'), cur.modelAudio, scr.id + ':' + cur.id);   // A7.3: the repaired sentence
     }
 
     function renderRedPenClinic(body, scr) {
@@ -670,6 +696,7 @@
       if (st.fb) {
         body.querySelector('#rpFb').innerHTML = `<div class="feedback-box ${esc(st.fbKind)}"><span>${st.fbKind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`;
       }
+      if (st.done && addModelAudio) addModelAudio(body.querySelector('#rpFb'), scr.modelAudio, scr.id);   // A7.3: the clean sentence
     }
 
     function renderWritingWorkshopScreen(body, scr) {

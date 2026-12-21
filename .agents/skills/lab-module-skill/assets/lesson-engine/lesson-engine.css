@@ -1175,3 +1175,6 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 .le-video-cp .le-video-cp-opts { gap: 8px; }
 .le-video-cp .opt-btn { padding-block: 8px; min-height: 48px; }
 .le-video-cp .feedback-box { padding-block: 8px; }
+/* 1.7.2: the film shows its whole 16:9 frame (labels and maps the hints point to stay in view) */
+.le-video-stage { width: min(100%, calc(44vh * 16 / 9)); }
+video.le-video-media { object-fit: contain; }

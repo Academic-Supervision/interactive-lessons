@@ -377,3 +377,9 @@
 /* Review round 2: the Seikan cutaway sits above the sentence jobs (step 2, where depth and length decide the job) */
 .pa-photo { display: block; width: 100%; max-height: 132px; object-fit: contain; border-radius: 10px; flex: none; }
 .pa-grid-tags .pa-photo { max-height: 130px; }
+.pa-photo-btn { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 10px; }
+.pa-photo-btn:focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; }
+.pa-zoom-hint { position: absolute; inset-inline-end: 6px; bottom: 6px; background: var(--lf-surface); color: var(--lf-ink); border-radius: 8px; padding: 2px 8px; font-size: var(--lf-fs-meta); font-weight: 700; }
+#paraArchHost { position: relative; }
+.pa-zoom { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--lf-s2); background: var(--lf-surface); border-radius: var(--lf-radius-sm); }
+.pa-zoom img { width: 100%; max-height: calc(100% - 64px); object-fit: contain; }

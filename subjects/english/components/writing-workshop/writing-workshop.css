@@ -308,3 +308,9 @@
 .lf-stage .ww-cmp-row { padding-block: 4px; }
 .lf-stage .ww-mag-p:last-child { margin-bottom: 0; }
 .lf-stage .ww-check-item { padding-block: 4px; }
+/* v1.5.1 (review round 3): the type floor at 1366 (A4.11) */
+.lf-stage .ww-praise-bar, .lf-stage .ww-nonsense-gate, .lf-stage .ww-fb { font-size: var(--lf-fs-label); }
+.lf-stage .ww-legend, .lf-stage .ww-code-pill, .lf-stage .ww-badge-num, .lf-stage .ww-mag-kicker, .lf-stage .ww-mag-by,
+.lf-stage .ww-sugg-row { font-size: max(14px, var(--lf-fs-meta)); }
+.lf-stage .ww-mark-tag { font-size: 14px; }
+.lf-stage .ww-draft-box > .ww-textarea:not(.ww-rev-edit) { min-height: 88px; }

@@ -72,7 +72,7 @@
       praise: 'Well done!', spotOn: 'Spot on!', greatWork: 'Great work!', thanks: 'Thank you!',
       saved: 'Answer saved. Tap Continue when you are ready.',
       hintLast: 'Check the key clue above before moving on!', hintRetry: 'Look closely at the clues and try again!',
-      hearQuestion: '🔊 Hear Question', listen: '🔊 Listen',
+      hearQuestion: '🔊 Hear Question', hearSentence: '🔊 Hear the sentence', listen: '🔊 Listen',
       gateIntro: 'You finished every mastery check! Tap below to check your mission and unlock your next step.',
       gateCheck: 'Check My Mission', passTitle: 'Fantastic Mastery!',
       passBody: 'You showed every skill of today — tap Continue for your celebration!',
@@ -121,7 +121,7 @@
       praise: 'أحسنت!', spotOn: 'إجابة صحيحة!', greatWork: 'عمل رائع!', thanks: 'شكرًا لك!',
       saved: 'حُفظت إجابتك. اضغط «التالي» حين تستعدّ.',
       hintLast: 'ارجع إلى المفتاح في الأعلى قبل أن تنتقل.', hintRetry: 'تأمّل القرائن جيّدًا، ثم حاول مرّة أخرى.',
-      hearQuestion: '🔊 استمع إلى السؤال', listen: '🔊 استمع',
+      hearQuestion: '🔊 استمع إلى السؤال', hearSentence: '🔊 استمع إلى الجملة', listen: '🔊 استمع',
       gateIntro: 'أنهيتَ أسئلة التحقّق كلّها! اضغط الزرّ لتتحقّق من إتقانك وتعرف خطوتك التالية.',
       gateCheck: 'تحقّق من إتقاني', passTitle: 'إتقان رائع!',
       passBody: 'أظهرتَ مهارات اليوم كلّها. اضغط «التالي» لتحتفل!',
@@ -406,6 +406,20 @@
     }
   }
 
+  // A7.3 (v1.7.2): once an item is answered, the teacher says the target sentence (`modelAudio`): it plays once
+  // by itself, and a button replays it. Nothing shows until the clip is recorded.
+  const MODEL_PLAYED = {};
+  function addModelAudio(host, clip, key) {
+    if (!host || !clip || !AUDIO_IDS.has(clip)) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'audio-btn le-model-audio';
+    b.textContent = w('hearSentence');
+    b.onclick = () => playStudioAudio(clip, b, { mode: 'user' });
+    host.appendChild(b);
+    if (!MODEL_PLAYED[key + ':' + clip]) { MODEL_PLAYED[key + ':' + clip] = true; playStudioAudio(clip, b, { mode: 'user' }); }
+  }
+
   function triggerScreenGuide(scr, force = false) {
     if (typeof CONFIG.triggerGuide === 'function') { CONFIG.triggerGuide(scr, force); return; }
     if (!scr || !STATE.introDone || (SCREENS[scr.type] && SCREENS[scr.type].selfGuided)) return;
@@ -616,6 +630,7 @@
     if (st.fb) {
       fbHost.innerHTML = `<div class="feedback-box ${st.kind === 'ok' ? 'ok' : 'hint'}"><span>${st.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`;
     }
+    if (st.locked) addModelAudio(fbHost, scr.modelAudio, scr.id);
   }
 
   // --- concept: a model sentence in its parts (each part coloured by its role) and one concept-check question
@@ -1088,6 +1103,7 @@
     if (st.fb) {
       wrap.insertAdjacentHTML('beforeend', `<div class="feedback-box ${st.kind === 'ok' ? 'ok' : 'hint'}"><span>${st.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`);
     }
+    if (st.locked) addModelAudio(wrap, item.modelAudio, scr.id);
   }
 
   // --- interactive_video: a film in scenes with checkpoints (contract core type; PEDAGOGY A4: in-context input).
@@ -2250,7 +2266,7 @@
     version: '1.7.2',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
-    playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,
+    playStudioAudio, addModelAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,
     renderCurrentScreen, navigate, renderTelemetryDrawer, clearAsyncVisuals,
     saveProgress, loadProgress, jumpToScreen,
     registerScreen(type, def) {

@@ -508,7 +508,7 @@
                 return `
                   <label class="ww-check-item${blocked ? ' is-blocked' : ''}">
                     <input type="checkbox" data-chk="${esc(c.id)}" ${state.checks[c.id] && !blocked ? 'checked' : ''} ${blocked ? 'disabled' : ''} />
-                    <span>${esc(c.label)}${blocked ? ' <em style="color:#b45309;">(fix P highlights first)</em>' : ''}</span>
+                    <span>${esc(c.short || c.label)}${blocked ? ' <em style="color:#b45309;">(fix P highlights first)</em>' : ''}</span>
                   </label>
                 `;
               }).join('')}
@@ -774,5 +774,5 @@
     };
   }
 
-  global.WritingWorkshop = { version: '1.5.0', mount };
+  global.WritingWorkshop = { version: '1.5.1', mount };
 })(window);

@@ -27,7 +27,7 @@
 ---
 
 ## 2. Missing Guide Clips to Generate (`Sulafat` / British RP — `voice_lines.json`)
-The table is `voice_lines.json` as it stands (2026-12-21, after review round 2; rows 15–17 are new: the second check and the finale now have their own clips for mastered and not mastered). `scr_writing_workshop` and `scr_value` use the recorded `ww_revise_guide` and `value_craft`.
+The table is `voice_lines.json` as it stands (2026-12-21, after review round 2; rows 15–17 are new: the second check and the finale now have their own clips for mastered and not mastered). `scr_writing_workshop` uses the recorded `ww_revise_guide`; `scr_value` now has an A2 guide line (`value_guide`, row 18), so `value_craft` is archived.
 
 | # | File ID (`res/audio/<id>.mp3`) | Screen | Exact Line (`guideIntro`) |
 |---|---|---|---|
@@ -48,7 +48,24 @@ The table is `voice_lines.json` as it stands (2026-12-21, after review round 2; 
 | 15 | `recheck_pass` | `scr_mastery_recheck` | Well done! You used the four writing keys. Tap Continue. |
 | 16 | `recheck_not_yet` | `scr_mastery_recheck` (not mastered) | Good try. You worked hard today. Your teacher will help you practise the writing keys. Tap Continue. |
 | 17 | `finale_keep_going` | `scr_finale` (not mastered) | Good work today! You worked hard on your Channel Tunnel feature. Your teacher will help you practise the parts that need more time. |
+| 18 | `value_guide` | `scr_value` | Choose one way you write with care, like an engineer. |
 
+
+
+## 2b. Model sentences (A7.3): the teacher says each target sentence after the answer
+The engine plays the clip once when the item is answered and shows *Hear the sentence* to replay it (`modelAudio`). Until a clip is recorded, nothing shows.
+
+| # | File ID | Screen | Exact sentence |
+|---|---|---|---|
+| 1 | `model_passive_micro` | `scr_passive_micro` | Cars and buses are carried through the tunnel by shuttle trains. |
+| 2 | `model_passive_build` | `scr_passive_build` | Lorries are carried under the sea. |
+| 3 | `model_mast_2` | `scr_mast_2` | Cars and buses are carried through the tunnel. |
+| 4 | `model_mast_3` | `scr_mast_3` | The tunnel goes under the sea, and 35 minutes are needed for lorries. |
+| 5 | `model_punct_r1` | `scr_punct_lab` | The Channel Tunnel joins England and France. Its length is 50.450 km. |
+| 6 | `model_punct_r2` | `scr_punct_lab` | Shuttle trains carry lorries under the sea. The crossing takes 35 minutes. |
+| 7 | `model_punct_r3` | `scr_punct_lab` | A service tunnel runs between the two train tunnels, so engineers can reach passengers quickly through cross-passages. |
+| 8 | `model_red_pen` | `scr_red_pen` | There are three tunnels between England and France. Fast trains carry thousands of passengers safely every day. |
+| 9 | `model_seikan` | `scr_para_architect` | The Seikan Tunnel is an undersea rail tunnel in Japan. It is 53.85 kilometres long, and 23.3 kilometres of it are under the sea. Trains travel through the tunnel 240 metres below the sea. Two emergency stations are built inside it, so passengers can escape safely. |
 
 ---
 

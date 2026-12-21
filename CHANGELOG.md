@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1e — the writing lesson after review round 3 (the last)
+- **Why:** round 3 of 3 left six items under 3 (`subjects/english/lessons/ew5-u3-writing/REVIEW.md`). No fourth round: the verdict is the supervisor's. Every fix within the builder's reach is done; the lesson's `PLAN.md` §10 lists them and what waits on the supervisor.
+- **LessonEngine 1.7.2 (same release):** `modelAudio` on `mcq` screens and `check` items plays the target sentence after the answer, with a replay button (A7.3), and `E.addModelAudio` for a lesson's own types; the film is never cropped.
+- **Writing Workshop 1.5.1:** the type floor, short checklist labels in Revise, an A2 nonsense line.
+- **Checked:** the changed screens and every film check after two misses at 1366 × 768 (549 / 549), 0 console errors.
+
 ## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1d — the writing lesson after review round 2
 - **Why:** review round 2 scored R1–R9 at 2 with 31 fixes (`subjects/english/lessons/ew5-u3-writing/REVIEW.md`). The supervisor's choice holds: fix everything, then the last review. The lesson's `PLAN.md` §9 lists the changes by fix number, and what is not done or waits on the supervisor.
 - **The lesson:** the final rewrite is scored in five parts and accepts any agreeing verb; the build check shows its stem; the reteach no longer answers the second check; one hint per workshop fact; near-miss distractors with one error each; a Seikan cutaway drawn from the sourced facts; the value screen at A2; the not-mastered path has its own warm clips.

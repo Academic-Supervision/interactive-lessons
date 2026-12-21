@@ -97,7 +97,7 @@ more, and the supervisor merges.
 |---|---|---|---|
 | `norway_laerdal_tunnel.jpg` | 3 | photo | done when built (no people) |
 | `blocker_*.jpg` (4) | 3 | generated | done when built; `blocker_total.jpg` checked at full size in round 1: the signs read 3 km, 2 km and 4 km, the total 9 km |
-| Seikan Tunnel facts | 4 | Japan Atlas (web-japan.org) and Wikipedia, *Seikan Tunnel*: 53.85 km, 23.3 km under the seabed, track 240 m below sea level, two former stations kept as emergency exits | `assets/seikan_cutaway.png`: a schematic cutaway drawn for this lesson from these facts (side view; depth not to scale). G.8 screen: no people, no brands; the only words are the two island names, "the sea" and the three numbers. The two red crosses are the emergency stations (in the alt text). |
+| Seikan Tunnel facts | 4 | Japan Atlas (web-japan.org) and Wikipedia, *Seikan Tunnel*: 53.85 km, 23.3 km under the seabed, track 240 m below sea level, two former stations kept as emergency exits | `assets/seikan_cutaway.png`: a schematic cutaway drawn for this lesson from these facts (side view; depth not to scale). G.8 screen: no people, no brands; the only words are the two island names, "the sea" and the three numbers. The two emergency stations are marked with the green emergency-exit sign (a door and an arrow), not a cross: a safety sign every learner knows, with no religious or organisational emblem (G.8, review round 3). |
 | `video/channel_tunnel_hook.mp4` with its `.vtt` | 1 | the lesson's own film | no people |
 
 ## 7. What the build needs from the supervisor
@@ -170,3 +170,27 @@ still holds: fix everything, then a last review. What changed, by fix number in 
 - **R8 (28):** step 4 compares in five ways, in words.
 - **R9 (30):** learner text in Revise and Compare at body size. **Waiting (29, 31):** the recorded clips and a
   WebKit run, on the supervisor's machine.
+
+## 10. Review round 3 (2026-12-21): the last round, and what changed after it
+
+Round 3 of 3 (`REVIEW.md`) scored R1, R2, R3 and R5 at 3; R4, R6, R7, R8 and R10 at 2; R9 at 1, with 15 fixes.
+The method allows no fourth round, so the verdict goes to the supervisor. The builder then made every fix within
+reach, by fix number:
+
+- **1–2 (R4):** the O3 second check asks for the repair (*"The train goes to paris every day."*), with one error per
+  wrong option; the film checks' options are the same length and detail.
+- **3, 10 (R6, R8):** the film's subtitle file is removed (its lines were the narration, above A2, across the picture).
+  The film keeps its own sound; an A2 narration needs a new soundtrack in the locked voice (the supervisor's).
+- **4–5 (R6):** the finale's can-do lines, the passive feedback and cue, the value guide line (new clip `value_guide`),
+  the `scr_mast_1` title and cue, and the workshop's nonsense line are at A2, with no percentage.
+- **6–8 (R7):** the three film checks fit after two misses (measured at 1366: 549 / 549); the film shows its whole 16:9
+  frame; the workshop's checklist state fits.
+- **9 (R7):** the Seikan picture opens full width with *🔍 Bigger* (Close or Escape returns).
+- **11 (R9):** the paragraph builder works by keyboard: Enter or Space places a sentence or picks a job, the job rows
+  are buttons, and focus moves to the next thing to do.
+- **12 (R9):** every target sentence has a model clip line (`VOICE_SCRIPT.md` §2b) and plays after the answer once
+  recorded. **Waiting:** the recordings.
+- **13 (R9):** the workshop's type floor (Writing Workshop 1.5.1).
+- **15 (R10):** the emergency stations carry the green exit sign, not a cross (§6).
+- **Waiting on the supervisor:** the recordings (14 guide clips, 4 mastery clips, `value_guide`, 9 model sentences,
+  42 reader words), a WebKit run (14), Pupil's Book p. 46, and an A2 film narration if the film should have subtitles.

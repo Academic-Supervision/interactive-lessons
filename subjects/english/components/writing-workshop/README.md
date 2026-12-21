@@ -24,6 +24,11 @@ Shared zero-CDN, offline SCORM 1.2 writing workbench for all Ajyal Al-Mawaheb **
 2. **Clue on tap:** `clueFor()` gives a short clue that names what to check, never the fix. Rule clues come from `CLUE_RULES` (matched on the issue title); the checker's own hint is used only if none of its suggestions appears in it; Harper hints are never shown (they often name the fix). The card title is the code name, not the rule.
 3. **Answer after two tries:** a try = the same highlight is still there but its words changed. After `LADDER_TRIES` (2), *Show me the answer* reveals the rule and the suggestions as buttons. Each reveal is pushed to `state.support.answersRevealed`, sent to `opts.onSupport({ level: 'answer_revealed', para, code, title, word, source })`, and summarised in the publish payload as `revisionSupport` (`hintsOpened`, `answersRevealed`, `revealed[]`); the SCORM save point carries `rv` (count) and `rvc` (codes). The final LMS report is unchanged (score and objectives only).
 
+## v1.5.1 (2026-12-21): found by review round 3
+- The checklist in Revise uses the short labels, so the clean-draft state fits; the draft boxes are a little shorter so the step fits at 1024 too.
+- Type floor (A4.11): praise bar, nonsense gate and feedback at `--lf-fs-label`; legend, code pills, step numbers, kicker and byline at 14 px or more.
+- The nonsense gate says *Some words are not real English yet. Write about the Channel Tunnel with your plan.* (no percentage, A6.1).
+
 ## v1.5.0 (2026-12-21): found by review round 2
 - **Each paragraph once in Revise.** The paragraphs show as text with marks to tap; tapping a mark turns that paragraph into the editor, with the marked words selected. No second copy under the text.
 - **The checks before writing.** The draft step shows the checklist as short chips (`checklist[i].short`, else the label), so the learner knows them before drafting (B6.2).
