@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1b — the mastery path holds (LessonEngine 1.7.1)
+- **Why:** the writing lesson's independent review (round 1, `subjects/english/lessons/ew5-u3-writing/REVIEW.md`) found two engine faults that every lesson shared: *Continue* on the mastery gate went straight to the finale without the check, and the finale showed the trophy, the stars and the can-do ticks after a failed second check (against `A5.3`, `A6.3` and ARCHITECTURE's own mastery rule). No check caught either.
+- **Fix:** Continue is disabled on `mastery_gate` and `mastery_recheck` until the check is made. The finale celebrates only a mastered lesson; `not_mastered` gets *Good work today!* and a line that the teacher will help with what needs more time (English and Arabic words). The teacher report is unchanged.
+- **Checked:** in the writing lesson, the gate's Continue is disabled before the check and enabled after it; a failed second check ends on the warm finale with no stars, ticks or celebration; the passing path still ends on `mastered_first_try` with the celebration; 0 console errors. Copied to the grammar, reading and writing lessons.
+- **Docs:** `ARCHITECTURE.md` §4.21; `tool.json`; STATE.json.
+
 ## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1 — the writing lesson moves to the toolbox
 - **Why:** the system plan's stage 5: lessons built before the toolbox move onto the shared engine, the Lesson Frame and every check, without changing what they teach. The supervisor approved the writing lesson's plan (`subjects/english/lessons/ew5-u3-writing/PLAN.md`) with «نفّذ».
 - **`ew5-u3-writing`:** the starter's `index.html`, the shared engine and frame; `lesson-data.js` regenerated from the old data with `meta.status: draft` (14 guide clips and `gate_pass` still to record). Eleven screens now drawn by the engine (`mcq`, `ajyal_reader`, `value`, `check` build mode for the sentence order, `interactive_video`, the gate, reteach, second check and finale); five own types declared in `ownTypes` with their reasons: `para_architect`, `clause_combiner`, `red_pen_clinic`, `writing_workshop`, `mast_type`. Every wrong option carries a misconception code from the Arab-learner error bank (C10). `lesson.css` keeps only the own screens, on the frame tokens (`token_check` 0). The unused 3D files are gone.

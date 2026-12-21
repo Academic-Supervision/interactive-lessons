@@ -1,5 +1,5 @@
 /**
- * @version 1.7.0
+ * @version 1.7.1
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
@@ -86,6 +86,8 @@
       recheckNotYet: 'Great effort today! Keep practising with the keys and your Workbook.',
       masteredAfter: 'Mastered After Review!',
       wellDoneName: 'Well Done, {name}!', completed: 'You completed every step of {title}{note}!',
+      keepGoingTitle: 'Good work today!', keepGoing: 'You worked hard on {title}{note}. Your teacher will help you practise the parts that need more time.',
+      gateFirst: 'Check your mission first.',
       nextPractice: 'Next Practice Mission:', open: 'Open', teacherReport: '📊 Teacher & SCORM Report',
       repFirst: 'Mastered ({s}/{n} first check)', repAfter: 'Mastered After Review (Initial {s}/{n} → Rematch Passed)',
       repNot: 'not_mastered (Initial {s}/{n} • Rematch Unmet)', repVerified: '✓ Verified', repFollowUp: 'Needs Follow-Up',
@@ -133,6 +135,8 @@
       recheckNotYet: 'جهد مشكور اليوم! واصل التدرّب بالمفاتيح وبكتاب النشاط.',
       masteredAfter: 'أتقنتَ بعد المراجعة!',
       wellDoneName: 'أحسنت يا {name}!', completed: 'أتممتَ خطوات {title}{note} كلّها!',
+      keepGoingTitle: 'عملٌ طيّب اليوم!', keepGoing: 'اجتهدتَ في {title}{note}، وسيعينك معلّمك على التدرّب على ما يحتاج إلى وقتٍ أطول.',
+      gateFirst: 'تحقّق من مهمّتك أوّلاً.',
       nextPractice: 'مهمّة التدريب التالية:', open: 'افتح', teacherReport: '📊 تقرير المعلّم و SCORM',
       repFirst: 'أتقن ({s}/{n} في التحقّق الأوّل)', repAfter: 'أتقن بعد المراجعة (الأوّل {s}/{n}، ثم نجح في التحقّق الثاني)',
       repNot: 'لم يتقن بعدُ (الأوّل {s}/{n}، ولم ينجح في التحقّق الثاني)', repVerified: '✓ موثَّق', repFollowUp: 'يحتاج إلى متابعة',
@@ -1691,8 +1695,11 @@
 
   function renderFinale(body, scr) {
     const lmsName = global.SCORM && global.SCORM.name ? global.SCORM.name() : '';
-    const titleText = lmsName ? w('wellDoneName', { name: lmsName }) : scr.title;
+    const fs = STATE.mastery.finalStatus;
+    const mastered = !MASTERY_TOTAL || fs === 'mastered_first_try' || fs === 'mastered_after_remedial';
+    const titleText = !mastered ? w('keepGoingTitle') : (lmsName ? w('wellDoneName', { name: lmsName }) : scr.title);
     const wb = scr.workbook || null;
+    const note = scr.sourceNote ? ` (${esc(scr.sourceNote)})` : '';
 
     // Student screen shows ONLY celebratory qualitative Can-Do achievement + Celebration Stars + Workbook invitation (PEDAGOGY.md A6)
     body.innerHTML = `
@@ -1701,14 +1708,14 @@
         <span class="cue-pill">${esc(scr.cue)}</span>
       </div>
       <div class="finale-hero-box">
-        <div class="le-finale-stars" aria-hidden="true">🌟🏆🌟</div>
+        ${mastered ? '<div class="le-finale-stars" aria-hidden="true">🌟🏆🌟</div>' : ''}
         <h2 class="screen-title le-finale-title">${esc(titleText)}</h2>
         <p class="finale-message">
-          ${wh('completed', { title: `<em>${esc(DATA.meta.title)}</em>`, note: scr.sourceNote ? ` (${esc(scr.sourceNote)})` : '' })}
+          ${wh(mastered ? 'completed' : 'keepGoing', { title: `<em>${esc(DATA.meta.title)}</em>`, note })}
         </p>
-        <div class="finale-can-do-list">
+        ${mastered ? `<div class="finale-can-do-list">
           ${(scr.canDoSummary || []).map((line) => `<div class="finale-can-do-item">✓ ${esc(line)}</div>`).join('')}
-        </div>
+        </div>` : ''}
         ${wb ? `<div class="wb-invite le-finale-wb">
           <span>📘</span>
           <span><strong>${esc(wb.label || w('nextPractice'))}</strong> ${esc(w('open'))} <em>${esc(wb.book)}</em> ${esc(wb.task || '')}</span>
@@ -1723,7 +1730,7 @@
       STATE.drawerOpen = true;
       renderTelemetryDrawer();
     };
-    startFinaleCelebration();
+    if (mastered) startFinaleCelebration();
   }
 
   // --- Teacher-Only Report Drawer (Detailed Mastery Stats & not_mastered Flag Strictly Here) ---
@@ -1881,6 +1888,11 @@
       next.type = 'button';
       next.className = 'btn btn-primary' + (readyNext ? ' btn-next-ready' : '');
       next.textContent = w('continue');
+      // the mastery gate and the second check cannot be skipped: their result decides what comes next (A5.3)
+      if (!readyNext && (scr.type === 'mastery_gate' || scr.type === 'mastery_recheck')) {
+        next.disabled = true;
+        next.title = w('gateFirst');
+      }
       // a screen may take the first Continue for itself (def.onContinue returns true when it did)
       next.onclick = () => { if (typeof def.onContinue === 'function' && def.onContinue(scr)) return; navigate(1); };
       nextWrap.appendChild(next);
@@ -2227,7 +2239,7 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.7.0',
+    version: '1.7.1',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
     playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,

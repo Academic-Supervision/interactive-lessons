@@ -377,7 +377,7 @@
     "doc_check": "python scripts/doc_check.py (tooling job)"
   },
   "lesson_engine": {
-    "version": "1.7.0",
+    "version": "1.7.1",
     "source": ".agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js",
     "core_types": [
       "mcq",
