@@ -24,8 +24,8 @@ R10 cultural fit.
 | `A1.1` | Intake facts | `plan` |
 | `A1.2` | Plan first, build after «نفّذ» | `approval` |
 | `A1.3` | Can-do objectives, every graded item mapped | `contract` · `check:contract_check C13` · `rubric:R1` |
-| `A2.1` | Book's language and level ceiling | `rubric:R5` · `rubric:R6` |
-| `A2.2` | Workbook isolation | `plan` · `rubric:R5` |
+| `A2.1` | Book's language and level ceiling | `check:fidelity_check F2` · `rubric:R5` · `rubric:R6` |
+| `A2.2` | Workbook isolation | `plan` · `check:fidelity_check F3` · `rubric:R5` |
 | `A2.3` | Every form, distractor, image and tag verified | `rubric:R5` |
 | `A3.1` | The spine is the reference, not a fixed order | `plan` · `rubric:R1` |
 | `A3.2` | Over about 20 screens: missions | `plan` |

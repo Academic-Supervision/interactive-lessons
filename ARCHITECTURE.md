@@ -54,6 +54,7 @@ interactive-lessons/
     ├── type_audit.py         # Type floor + no-scroll check (Playwright)
     ├── spark_audit.py        # Guide Spark check on every screen (Continue, then the test hook): overlap, home button, replay, reminder, pointer handover
     ├── a11y_audit.py         # Access on every screen: contrast, 44 px targets, keyboard reach, control names, focus rings (PEDAGOGY A4.15)
+    ├── fidelity_check.py     # Reading texts word for word against the lesson's source/book.md; no Workbook item (PEDAGOGY A2.1, A2.2)
     ├── gate_audit.py         # Screen gate: every screen, before and after the right answer, desktop + tablet profiles, Chromium + WebKit (§4.16)
     ├── media_check.py        # Clips referenced vs present, timings present and current, unused clips, package size, outside hosts (§4.16)
     ├── audit_server.py       # Quiet local server on a free port, shared by the browser audits (they can run in parallel)

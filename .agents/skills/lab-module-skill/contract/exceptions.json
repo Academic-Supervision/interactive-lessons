@@ -328,50 +328,60 @@
       "approved": "2026-12-18",
       "defer": [
         "C13",
-        "A4.15"
+        "A4.15",
+        "A2.1"
       ],
       "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
       "defer_approved": "2026-12-20",
-      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5)."
+      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5).",
+      "defer_reason_fidelity": "The source check (fidelity_check, 2026-12-21: reading texts word for word against source/book.md, no Workbook item) came after this lesson was built; its findings stay visible as warnings until the lesson moves to the toolbox and its book text is copied into source/ (system plan stage 5)."
     },
     "ew5-u3-grammar": {
       "defer": [
         "C10",
-        "A4.15"
+        "A4.15",
+        "A2.1"
       ],
       "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
       "defer_approved": "2026-12-20",
-      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5)."
+      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5).",
+      "defer_reason_fidelity": "The source check (fidelity_check, 2026-12-21: reading texts word for word against source/book.md, no Workbook item) came after this lesson was built; its findings stay visible as warnings until the lesson moves to the toolbox and its book text is copied into source/ (system plan stage 5)."
     },
     "ew5-u3-reading": {
       "defer": [
         "C10",
         "C13",
-        "A4.15"
+        "A4.15",
+        "A2.1"
       ],
       "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
       "defer_approved": "2026-12-20",
-      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5)."
+      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5).",
+      "defer_reason_fidelity": "The source check (fidelity_check, 2026-12-21: reading texts word for word against source/book.md, no Workbook item) came after this lesson was built; its findings stay visible as warnings until the lesson moves to the toolbox and its book text is copied into source/ (system plan stage 5)."
     },
     "ew5-u3-writing": {
       "defer": [
         "C10",
-        "A4.15"
+        "A4.15",
+        "A2.1"
       ],
       "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
       "defer_approved": "2026-12-20",
-      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5)."
+      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5).",
+      "defer_reason_fidelity": "The source check (fidelity_check, 2026-12-21: reading texts word for word against source/book.md, no Workbook item) came after this lesson was built; its findings stay visible as warnings until the lesson moves to the toolbox and its book text is copied into source/ (system plan stage 5)."
     },
     "qd-v-527-bridge": {
       "defer": [
         "C10",
         "C11",
         "C13",
-        "A4.15"
+        "A4.15",
+        "A2.1"
       ],
       "defer_reason": "Contract 1.2 (2026-12-20) asks every wrong option for a misconception code and every objective for a final-check item. This lesson was built before that; its findings stay visible as warnings until it moves to the toolbox (ROADMAP, system plan stage 5).",
       "defer_approved": "2026-12-20",
-      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5)."
+      "defer_reason_access": "The access rule (PEDAGOGY A4.15, 2026-12-21: contrast, 44 px targets, keyboard, names) came after this lesson was built; a11y_audit findings stay visible as warnings until the lesson moves to the toolbox (system plan stage 5).",
+      "defer_reason_fidelity": "The source check (fidelity_check, 2026-12-21: reading texts word for word against source/book.md, no Workbook item) came after this lesson was built; its findings stay visible as warnings until the lesson moves to the toolbox and its book text is copied into source/ (system plan stage 5)."
     }
   }
 }

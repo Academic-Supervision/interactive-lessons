@@ -16,7 +16,8 @@ What runs:
                  media (every clip present and timed, unused clips, size, outside hosts) ·
                  the player sends the final report · nothing but js/scorm.js talks to the LMS · test hook present
   instructional  instruction_lint Q rules (questions and options)
-  editorial      instruction_lint T, H, G, L rules (task lines, titles, guide lines, language)
+  editorial      instruction_lint T, H, G, L rules (task lines, titles, guide lines, language) · fidelity_check
+                 (reading texts word for word against source/book.md, no Workbook item: PEDAGOGY A2.1, A2.2)
   accessibility  (--browser, in parallel) type_audit --a11y, spark_audit (every screen), gate_audit (every screen on
                  desktop and tablet sizes, Chromium + WebKit when installed, also after the right answer),
                  a11y_audit (contrast, 44 px targets, keyboard, control names, focus rings; PEDAGOGY A4.15)
@@ -140,6 +141,22 @@ def main():
                     for m in [re.search(r'(res/audio/\S+\.mp3)', x['msg'])] if m}
         layers['functional'] = [x for x in layers['functional'] if not (
             x['check'] == 'media' and any(f'{p} does not exist' in x['msg'] for p in g5_files))]
+    # ---- editorial: the reading texts against the book, and no Workbook item (PEDAGOGY A2.1, A2.2)
+    try:
+        exc = json.load(open(os.path.join(ROOT, '.agents', 'skills', 'lab-module-skill', 'contract', 'exceptions.json'), encoding='utf-8'))
+        deferred = set(((exc.get('lessons') or {}).get(name) or {}).get('defer', []))
+    except (OSError, ValueError):
+        deferred = set()
+    code, out = run([py, os.path.join(HERE, 'fidelity_check.py'), lesson])
+    if not re.search(r'^problems:', out, re.M):
+        finding('editorial', 'error', 'fidelity', 'fidelity_check.py did not finish: ' + ' '.join(tail(out, 2)))
+    for l in out.splitlines():
+        m = re.match(r'^(ERROR|WARN)\s+(F\d)\s+(.*)$', l.strip())
+        if m:
+            late = 'A2.1' in deferred   # built before the check: warnings until it moves to the toolbox (stage 5)
+            finding('editorial', 'warn' if late or m.group(1) == 'WARN' else 'error', m.group(2), ('[deferred A2.1] ' if late else '') + m.group(3))
+        elif l.startswith('checked ') and 'reading lines' in l and code == 0:
+            ok_lines.append('fidelity: ' + l[8:])
     # ---- draft lessons: voice production is still open, so its findings are warnings (ARCHITECTURE §4.20)
     status = 'ready'
     try:
