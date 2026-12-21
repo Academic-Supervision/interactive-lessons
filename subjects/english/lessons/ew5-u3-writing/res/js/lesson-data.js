@@ -613,8 +613,8 @@ window.LESSON_DATA = {
             },
             {
               "id": "u4",
-              "bad": "lorries under the sea",
-              "good": "lorries under the sea.",
+              "bad": "cars and buses under the sea",
+              "good": "cars and buses under the sea.",
               "needsFix": true,
               "hint": "Where does the first idea end?"
             },
@@ -648,26 +648,26 @@ window.LESSON_DATA = {
           "mode": "combine",
           "instruction": "Choose the best linker to join these two diagram facts into one smooth sentence:",
           "factA": "A service tunnel runs between the two train tunnels",
-          "factB": "engineers can reach passengers quickly through cross-passages.",
+          "factB": "engineers can get into the train tunnels through cross-passages.",
           "options": [
             {
               "linker": "so",
               "isCorrect": true,
-              "preview": "A service tunnel runs between the two train tunnels, so engineers can reach passengers quickly through cross-passages.",
-              "feedback": "Spot on! \"so\" shows the result: the service tunnel helps engineers reach people quickly."
+              "preview": "A service tunnel runs between the two train tunnels, so engineers can get into the train tunnels through cross-passages.",
+              "feedback": "Spot on! \"so\" shows the result: the service tunnel lets engineers get into the train tunnels."
             },
             {
               "linker": "but",
               "isCorrect": false,
               "misconception": "ERR_LINKER_CONTRAST",
-              "preview": "A service tunnel runs between the two train tunnels, but engineers can reach passengers quickly through cross-passages.",
+              "preview": "A service tunnel runs between the two train tunnels, but engineers can get into the train tunnels through cross-passages.",
               "hint": "\"but\" joins two ideas that disagree. Do these two ideas disagree?"
             },
             {
               "linker": "because",
               "isCorrect": false,
               "misconception": "ERR_LINKER_CAUSE_RESULT",
-              "preview": "A service tunnel runs between the two train tunnels, because engineers can reach passengers quickly through cross-passages.",
+              "preview": "A service tunnel runs between the two train tunnels, because engineers can get into the train tunnels through cross-passages.",
               "hint": "Read it aloud: does the second idea explain why there is a service tunnel?"
             }
           ],
@@ -889,7 +889,7 @@ window.LESSON_DATA = {
           "misconception": "ERR_PARA_OVERVIEW_FACT"
         },
         {
-          "text": "Fast Eurostar passenger trains reach central Paris from London in 2½ hours.",
+          "text": "A train from London to Paris takes 2½ hours through the tunnel.",
           "icon": "train",
           "isCorrect": false,
           "misconception": "ERR_PARA_OVERVIEW_FACT"
@@ -947,21 +947,21 @@ window.LESSON_DATA = {
       "cue": "Choose the sentence that fixes every mistake.",
       "guideIntro": "Choose the clean sentence that repairs every capital, plural, and passive mistake.",
       "guideAudio": "mast_3_guide",
-      "prompt": "Read: \"the tunnel go under the sea and 35 minute are needed for lorrie.\" Which repair fixes every mistake?",
+      "prompt": "Read: \"the tunnel go under the sea and buse are carried in 35 minute.\" Which repair fixes every mistake?",
       "options": [
         {
-          "text": "The tunnel goes under the sea, and 35 minutes are needed for lorries.",
+          "text": "The tunnel goes under the sea, and buses are carried in 35 minutes.",
           "icon": "check",
           "isCorrect": true
         },
         {
-          "text": "The tunnel goes under the sea, and 35 minute are needed for lorries.",
+          "text": "The tunnel goes under the sea, and buses are carried in 35 minute.",
           "icon": "warn",
           "isCorrect": false,
           "misconception": "ERR_PLURAL_AFTER_NUMBER"
         },
         {
-          "text": "the tunnel goes under the sea, and 35 minutes are needed for lorrie.",
+          "text": "the tunnel goes under the sea, and buse are carried in 35 minutes.",
           "icon": "warn",
           "isCorrect": false,
           "misconception": "ERR_CAPITAL_AND_SPELLING"

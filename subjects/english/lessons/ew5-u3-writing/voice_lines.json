@@ -132,7 +132,7 @@
     "id": "model_mast_3",
     "screen": "scr_mast_3",
     "voice": "Sulafat (en-GB)",
-    "say": "The tunnel goes under the sea, and 35 minutes are needed for lorries.",
+    "say": "The tunnel goes under the sea, and buses are carried in 35 minutes.",
     "kind": "model sentence"
   },
   {
@@ -146,14 +146,14 @@
     "id": "model_punct_r2",
     "screen": "scr_punct_lab",
     "voice": "Sulafat (en-GB)",
-    "say": "Shuttle trains carry lorries under the sea. The crossing takes 35 minutes.",
+    "say": "Shuttle trains carry cars and buses under the sea. The crossing takes 35 minutes.",
     "kind": "model sentence"
   },
   {
     "id": "model_punct_r3",
     "screen": "scr_punct_lab",
     "voice": "Sulafat (en-GB)",
-    "say": "A service tunnel runs between the two train tunnels, so engineers can reach passengers quickly through cross-passages.",
+    "say": "A service tunnel runs between the two train tunnels, so engineers can get into the train tunnels through cross-passages.",
     "kind": "model sentence"
   },
   {

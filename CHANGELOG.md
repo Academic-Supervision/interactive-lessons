@@ -4,6 +4,10 @@
 
 ---
 
+## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1f — the writing lesson checked against Pupil's Book p. 46
+- **Why:** the supervisor sent the page. The six facts, the model paragraphs and the plan split match it; four sentences said more than the page.
+- **Fix:** `scr_mast_3` and punct round 2 give 35 minutes for cars and buses (not lorries); punct round 3 says engineers get into the train tunnels; the `scr_mast_1` near miss drops *Eurostar* and *central Paris*. The page's text is in `PLAN.md` §11; three model-sentence lines changed in `voice_lines.json`.
+
 ## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1e — the writing lesson after review round 3 (the last)
 - **Why:** round 3 of 3 left six items under 3 (`subjects/english/lessons/ew5-u3-writing/REVIEW.md`). No fourth round: the verdict is the supervisor's. Every fix within the builder's reach is done; the lesson's `PLAN.md` §10 lists them and what waits on the supervisor.
 - **LessonEngine 1.7.2 (same release):** `modelAudio` on `mcq` screens and `check` items plays the target sentence after the answer, with a replay button (A7.3), and `E.addModelAudio` for a lesson's own types; the film is never cropped.

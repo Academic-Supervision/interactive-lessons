@@ -193,4 +193,26 @@ reach, by fix number:
 - **13 (R9):** the workshop's type floor (Writing Workshop 1.5.1).
 - **15 (R10):** the emergency stations carry the green exit sign, not a cross (§6).
 - **Waiting on the supervisor:** the recordings (14 guide clips, 4 mastery clips, `value_guide`, 9 model sentences,
-  42 reader words), a WebKit run (14), Pupil's Book p. 46, and an A2 film narration if the film should have subtitles.
+  42 reader words), a WebKit run (14), and an A2 film narration if the film should have subtitles.
+
+## 11. Pupil's Book p. 46 received (2026-12-21): checked against the page
+
+The supervisor sent the page. Its text, word for word: *Class composition. What facts can you find about the
+Channel Tunnel? How does it work?* **1** Look at the photographs and the diagram. Read the labels and captions.
+*London to Paris travel time by train: 2½ hours.* · *The Channel Tunnel joins England and France. Total length:
+50.450 km; under the sea: 38 km.* · *west to England* · *east to France* · *Some trains carry lorries only.* ·
+*service tunnel* · *Cars and buses are carried under the sea in 35 minutes.* · *There are passages every 375m.
+Engineers can get into the train tunnels.* · *There are also trains which carry passengers only.* · *There are
+three tunnels under the English Channel.* **2** Write two paragraphs about the Channel Tunnel. Paragraph 1: Write
+information about the tunnel. Paragraph 2: Explain how the tunnel works.
+
+The six workshop facts, both model paragraphs and the plan split match the page. Four sentences said more than the
+page, and now say what it says:
+- `scr_mast_3`: *35 minutes are needed for lorries* → *buses are carried in 35 minutes* (the page gives 35 minutes
+  for cars and buses). The errors stay the same kinds: verb, plural after a number, capital and spelling.
+- `scr_punct_lab` round 2: the shuttle carries *cars and buses*, not lorries, in 35 minutes.
+- `scr_punct_lab` round 3: engineers *get into the train tunnels* through the passages (the page), not *reach
+  passengers quickly*.
+- `scr_mast_1`: the near miss is *A train from London to Paris takes 2½ hours through the tunnel.*, without *Eurostar* or *central
+  Paris*, which the page does not say.
+The three model-sentence lines that changed are marked in `voice_lines.json` and `VOICE_SCRIPT.md` §2b.

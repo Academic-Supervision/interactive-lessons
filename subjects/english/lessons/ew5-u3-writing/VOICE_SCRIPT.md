@@ -60,10 +60,10 @@ The engine plays the clip once when the item is answered and shows *Hear the sen
 | 1 | `model_passive_micro` | `scr_passive_micro` | Cars and buses are carried through the tunnel by shuttle trains. |
 | 2 | `model_passive_build` | `scr_passive_build` | Lorries are carried under the sea. |
 | 3 | `model_mast_2` | `scr_mast_2` | Cars and buses are carried through the tunnel. |
-| 4 | `model_mast_3` | `scr_mast_3` | The tunnel goes under the sea, and 35 minutes are needed for lorries. |
+| 4 | `model_mast_3` | `scr_mast_3` | The tunnel goes under the sea, and buses are carried in 35 minutes. |
 | 5 | `model_punct_r1` | `scr_punct_lab` | The Channel Tunnel joins England and France. Its length is 50.450 km. |
-| 6 | `model_punct_r2` | `scr_punct_lab` | Shuttle trains carry lorries under the sea. The crossing takes 35 minutes. |
-| 7 | `model_punct_r3` | `scr_punct_lab` | A service tunnel runs between the two train tunnels, so engineers can reach passengers quickly through cross-passages. |
+| 6 | `model_punct_r2` | `scr_punct_lab` | Shuttle trains carry cars and buses under the sea. The crossing takes 35 minutes. |
+| 7 | `model_punct_r3` | `scr_punct_lab` | A service tunnel runs between the two train tunnels, so engineers can get into the train tunnels through cross-passages. |
 | 8 | `model_red_pen` | `scr_red_pen` | There are three tunnels between England and France. Fast trains carry thousands of passengers safely every day. |
 | 9 | `model_seikan` | `scr_para_architect` | The Seikan Tunnel is an undersea rail tunnel in Japan. It is 53.85 kilometres long, and 23.3 kilometres of it are under the sea. Trains travel through the tunnel 240 metres below the sea. Two emergency stations are built inside it, so passengers can escape safely. |
 
