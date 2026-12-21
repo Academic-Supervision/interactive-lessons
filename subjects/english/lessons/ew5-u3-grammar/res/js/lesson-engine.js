@@ -108,7 +108,11 @@
       speakNotYet: 'Not yet. Listen once more, then try again.', speakDone: 'Well done! You said every sentence.',
       speakPrivacy: 'Your voice stays on this device. Nothing is saved or sent.',
       consentTitle: 'Turn on the voice checker?', consentBody: 'It listens to your voice on this device only. It downloads once (about {mb} MB) and then works in every lesson.',
-      consentNo: 'Not now', consentYes: 'Download'
+      consentNo: 'Not now', consentYes: 'Download',
+      videoPlay: '▶ Play', videoPause: '⏸ Pause', videoResume: '▶ Play this part', videoReplay: '↺ Watch the film again',
+      videoPart: 'Part {n} of {total}', videoLine: 'How much of the film you watched', videoCheck: 'The film stopped. Answer to keep watching.',
+      videoAgain: '↺ Watch this part again', videoKeep: 'Keep watching ▶', videoFinish: 'Finish the film', videoDone: 'You watched the whole film.',
+      gameFull: '⛶ Full screen', gameDone: '✓ Game finished', gamePraise: 'Game finished!'
     },
     ar: {
       progressLabel: 'المهمّة', again: '↺ ابدأ الدرس من جديد',
@@ -151,7 +155,11 @@
       speakNotYet: 'ليس بعد. استمع مرّة أخرى، ثم حاول.', speakDone: 'أحسنت! نطقت الجمل كلّها.',
       speakPrivacy: 'يبقى صوتك على هذا الجهاز، فلا يُحفظ ولا يُرسل.',
       consentTitle: 'أتشغّل مدقّق النطق؟', consentBody: 'يستمع إلى صوتك على هذا الجهاز وحده. يُنزَّل مرّة واحدة (نحو {mb} ميغابايت)، ثم يعمل في كلّ درس.',
-      consentNo: 'ليس الآن', consentYes: 'نزّله'
+      consentNo: 'ليس الآن', consentYes: 'نزّله',
+      videoPlay: '▶ شغّل', videoPause: '⏸ أوقف مؤقّتًا', videoResume: '▶ شغّل هذا الجزء', videoReplay: '↺ شاهد الفيلم مرّة أخرى',
+      videoPart: 'الجزء {n} من {total}', videoLine: 'ما شاهدته من الفيلم', videoCheck: 'توقّف الفيلم. أجب لتكمل المشاهدة.',
+      videoAgain: '↺ شاهد هذا الجزء مرّة أخرى', videoKeep: 'أكمل المشاهدة', videoFinish: 'أنهِ الفيلم', videoDone: 'شاهدت الفيلم كلّه.',
+      gameFull: '⛶ ملء الشاشة', gameDone: '✓ أنهيت اللعبة', gamePraise: 'أنهيت اللعبة!'
     }
   };
   const LANG = (DATA.meta && WORDS[DATA.meta.lang]) ? DATA.meta.lang : 'en';
@@ -408,6 +416,8 @@
   function clearAsyncVisuals() {
     machineTimers.forEach((t) => clearTimeout(t));
     machineTimers.length = 0;
+    videoStop();
+    gameStop();
     HOOKS.clearVisuals.forEach((fn) => fn());
     stopFinaleCelebration();
   }
@@ -433,6 +443,8 @@
       return Boolean(ar && (scr.readerConfig.sections || []).every((s) => (s.tasks || []).every((t) => ar.solved[t.id])));
     }
     if (scr.type === 'value') return Boolean(STATE.value.choiceId);
+    if (scr.type === 'interactive_video') return Boolean(STATE.video && STATE.video[scr.id] && STATE.video[scr.id].ended);
+    if (scr.type === 'game_embed') return Boolean(STATE.games && STATE.games[scr.id]);
     if (scr.type === 'speak') return Boolean(STATE.speak && STATE.speak[scr.id] && STATE.speak[scr.id].done);
     if (scr.type === 'mastery_gate') return Boolean(STATE.mastery.checked);
     if (scr.type === 'mastery_remedial') return Boolean(STATE.mastery.remedialReviewed);
@@ -1065,6 +1077,233 @@
     if (st.fb) {
       wrap.insertAdjacentHTML('beforeend', `<div class="feedback-box ${st.kind === 'ok' ? 'ok' : 'hint'}"><span>${st.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`);
     }
+  }
+
+  // --- interactive_video: a film in scenes with checkpoints (contract core type; PEDAGOGY A4: in-context input).
+  // Each scene shows a picture (a slow zoom) or a short clip, with its caption under the narration clip. A scene
+  // lasts as long as its narration (else durationSec, else 5 s). At a scene with a checkpoint the film stops and
+  // asks; practice gives a hint on a wrong answer and shows the right one after the last try; the learner may
+  // watch that part again before answering, then taps Keep watching. Ready when the film has ended.
+  const VIDEO = { timer: null, token: 0, active: null };
+  function videoStop() {
+    VIDEO.token += 1;
+    VIDEO.active = null;
+    if (VIDEO.timer) { clearInterval(VIDEO.timer); VIDEO.timer = null; }
+    const v = document.getElementById('leVideoClip');
+    if (v) { try { v.pause(); } catch (e) {} }
+  }
+
+  function videoState(scr) {
+    if (!STATE.video) STATE.video = {};
+    if (!STATE.video[scr.id]) STATE.video[scr.id] = { idx: 0, playing: false, atCp: false, ended: false, cps: {} };
+    return STATE.video[scr.id];
+  }
+
+  function videoStartScene(scr, idx) {
+    videoStop();
+    stopAllAudio();
+    const vs = videoState(scr);
+    const sc = (scr.scenes || [])[idx];
+    if (!sc) return;
+    vs.idx = idx; vs.playing = true; vs.atCp = false; vs.progress = 0;
+    VIDEO.active = scr.id;
+    renderCurrentScreen();
+    const token = VIDEO.token;
+    const clip = document.getElementById('leVideoClip');
+    if (clip) { try { clip.currentTime = 0; const p = clip.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+    const voiced = Boolean(sc.audio && STATE.soundEnabled && AUDIO_IDS.has(sc.audio));
+    const env = voiced && global.AUDIO_ENV && global.AUDIO_ENV[sc.audio];
+    // AUDIO_ENV holds one character per 20 ms of the clip, so its length is the clip's length
+    const totalMs = voiced && typeof env === 'string' && env.length ? env.length * 20 : (sc.durationSec || 5) * 1000;
+    const t0 = performance.now();
+    let ended = false;
+    const end = () => {
+      if (ended || token !== VIDEO.token) return;
+      ended = true;
+      videoStop();
+      const cp = sc.checkpoint;
+      if (cp && !(vs.cps[cp.id] && vs.cps[cp.id].locked)) { vs.playing = false; vs.atCp = true; renderCurrentScreen(); return; }
+      if (idx < scr.scenes.length - 1) { videoStartScene(scr, idx + 1); return; }
+      vs.playing = false; vs.ended = true; vs.progress = 1;
+      telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id, action_type: 'video_completed',
+        response_payload: { scenes: scr.scenes.length }, duration_ms: elapsedMs(scr.id) });
+      renderCurrentScreen();
+    };
+    VIDEO.timer = setInterval(() => {
+      if (token !== VIDEO.token) return;
+      vs.progress = Math.min(1, (performance.now() - t0) / totalMs);
+      const fill = document.querySelector('.le-video-fill');
+      if (fill) fill.style.width = Math.round(((vs.idx + vs.progress) / scr.scenes.length) * 100) + '%';
+      // the narration ends the scene; the timer is the fallback when there is none (or it fails to play)
+      if (!voiced && vs.progress >= 1) end();
+      if (voiced && performance.now() - t0 > totalMs + 4000) end();
+    }, 120);
+    if (voiced) playStudioAudio(sc.audio, null, { mode: 'user', onEnd: () => machineTimers.push(setTimeout(end, 350)) });
+  }
+
+  function renderInteractiveVideo(body, scr) {
+    startTimer(scr.id);
+    const vs = videoState(scr);
+    if (vs.playing && VIDEO.active !== scr.id) { vs.playing = false; vs.progress = 0; }   // left while it played
+    const scenes = scr.scenes || [];
+    const total = scenes.length;
+    const sc = scenes[vs.idx] || scenes[0] || {};
+    const cp = sc.checkpoint;
+    const cst = cp ? (vs.cps[cp.id] || null) : null;
+    const askCp = Boolean(vs.atCp && cp);
+    const pct = vs.ended ? 100 : Math.round(((vs.idx + (vs.progress || 0)) / Math.max(1, total)) * 100);
+    const kb = vs.playing && !isReducedMotion() && sc.image && !sc.videoSrc;
+    const voiced = Boolean(sc.audio && AUDIO_IDS.has(sc.audio));
+    const words = String(sc.caption || '').split(/\s+/).filter(Boolean);
+    const playLabel = vs.playing ? w('videoPause') : vs.ended ? w('videoReplay') : (vs.idx > 0 || vs.progress ? w('videoResume') : w('videoPlay'));
+
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-${esc(scr.pathType || 'core')}">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue || '')}</span>
+      </div>
+      ${scr.title ? `<h2 class="screen-title">${esc(scr.title)}</h2>` : ''}
+      <div class="le-video ${askCp ? 'is-cp' : ''}">
+        <div class="le-video-main">
+        <div class="le-video-stage">
+          ${sc.videoSrc
+            ? `<video id="leVideoClip" class="le-video-media" src="${esc(sc.videoSrc)}" ${voiced ? 'muted' : ''} playsinline preload="auto" ${sc.image ? `poster="${esc(sc.image)}"` : ''}></video>`
+            : sc.image ? `<img class="le-video-media ${kb ? 'is-kb' : ''}" style="${kb ? `--kb-ms:${Math.round((sc.durationSec || 6) * 1000 + 1500)}ms` : ''}" src="${esc(sc.image)}" alt="${esc(sc.alt || '')}" />` : ''}
+          <p class="le-video-caption" data-clip-words="${esc(sc.audio || '')}">${words.map((x) => `<span class="spoken-word">${esc(x)}</span>`).join(' ')}</p>
+        </div>
+        <div class="le-video-bar">
+          ${!vs.playing && !askCp && !vs.ended ? modernPointerHtml('leVideoHand', 'right', 'guide-hand inline-hand') : ''}
+          ${askCp ? '' : `<button type="button" class="btn btn-secondary le-video-play" id="leVideoPlay">${esc(playLabel)}</button>`}
+          <div class="le-video-line" role="progressbar" aria-label="${esc(w('videoLine'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+            <div class="le-video-fill" style="width:${pct}%"></div>
+            ${scenes.map((s, i) => (s.checkpoint ? `<span class="le-video-dot ${vs.cps[s.checkpoint.id] && vs.cps[s.checkpoint.id].locked ? 'is-done' : ''}" style="inset-inline-start:calc(${(((i + 1) / total) * 100).toFixed(2)}% - 8px)"></span>` : '')).join('')}
+          </div>
+          <span class="le-video-meta">${esc(w('videoPart', { n: Math.min(total, vs.idx + 1), total }))}</span>
+        </div>
+        </div>
+        ${askCp ? `<div class="le-video-cp" role="group" aria-labelledby="leCpQ">
+            <p class="le-video-cp-label">${esc(w('videoCheck'))}</p>
+            <p class="le-video-cp-q" id="leCpQ">${esc(cp.question || '')}</p>
+            <div class="options-col le-video-cp-opts" id="leCpOpts"></div>
+            <div id="leCpFb"></div>
+            <div class="le-video-cp-actions">
+              <button type="button" class="btn btn-secondary" id="leCpAgain">${esc(w('videoAgain'))}</button>
+              ${cst && cst.locked ? `<button type="button" class="btn btn-accent" id="leCpGo">${esc(vs.idx < total - 1 ? w('videoKeep') : w('videoFinish'))}</button>` : ''}
+            </div>
+          </div>` : (vs.ended ? `<p class="le-video-done">${esc(w('videoDone'))}</p>` : '')}
+      </div>
+    `;
+
+    const playBtn = body.querySelector('#leVideoPlay');
+    if (playBtn) playBtn.onclick = () => {
+      if (vs.playing) {
+        videoStop(); stopAllAudio();
+        vs.playing = false; vs.progress = 0;
+        renderCurrentScreen();
+        return;
+      }
+      if (vs.ended) { vs.ended = false; vs.idx = 0; vs.progress = 0; }
+      videoStartScene(scr, vs.idx);
+    };
+
+    if (!askCp) return;
+    const st = cst || (vs.cps[cp.id] = { attempts: 0, wrong: [], locked: false, solved: false, fb: null, kind: null });
+    const max = cp.maxAttempts || 2;
+    const opts = body.querySelector('#leCpOpts');
+    orderedOptions(scr.id + ':' + cp.id, cp.options || [], cp).forEach((opt) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt-btn';
+      if (st.wrong.includes(opt.text)) b.classList.add('wrong');
+      if (st.locked && opt.isCorrect) b.classList.add('correct');
+      b.disabled = st.locked || st.wrong.includes(opt.text);
+      b.innerHTML = optInner(opt);
+      b.onclick = () => {
+        if (st.locked) return;
+        st.attempts += 1;
+        if (opt.isCorrect) {
+          st.solved = true; st.locked = true; st.kind = 'ok'; st.fb = opt.feedback || w('spotOn');
+          showPraise(w('greatWork'), false);
+          playStudioAudio('praise_spot_on', null, { mode: 'user' });
+        } else {
+          st.wrong.push(opt.text);
+          st.kind = 'hint';
+          st.fb = opt.hint || (st.attempts >= max ? w('hintLast') : w('hintRetry'));
+          if (st.attempts >= max) st.locked = true;
+          else playStudioAudio('try_again_clue', null, { mode: 'user' });
+        }
+        telemetry.track({ stage_id: scr.stage_id, activity_id: cp.id, objective_id: cp.objective_id || scr.objective_id, action_type: 'attempt_submitted',
+          attempt_number: st.attempts, used_hint: st.attempts > 1, is_correct: Boolean(opt.isCorrect),
+          misconception_code: opt.isCorrect ? null : (opt.misconception || opt.misconceptionCode || null),
+          response_payload: { choice: opt.text, scene: sc.id }, duration_ms: elapsedMs(scr.id) });
+        renderCurrentScreen();
+      };
+      opts.appendChild(b);
+    });
+    if (st.fb) body.querySelector('#leCpFb').innerHTML = `<div class="feedback-box ${st.kind === 'ok' ? 'ok' : 'hint'}"><span>${st.kind === 'ok' ? '🌟' : '💡'}</span><div>${esc(st.fb)}</div></div>`;
+    body.querySelector('#leCpAgain').onclick = () => {
+      telemetry.track({ stage_id: scr.stage_id, activity_id: cp.id, action_type: 'video_part_replayed', response_payload: { scene: sc.id } });
+      videoStartScene(scr, vs.idx);
+    };
+    const go = body.querySelector('#leCpGo');
+    if (go) go.onclick = () => {
+      vs.atCp = false;
+      if (vs.idx < total - 1) { videoStartScene(scr, vs.idx + 1); return; }
+      vs.ended = true; vs.progress = 1;
+      telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id, action_type: 'video_completed',
+        response_payload: { scenes: total }, duration_ms: elapsedMs(scr.id) });
+      renderCurrentScreen();
+    };
+  }
+
+  // --- game_embed: a game page in a frame (contract core type). The game lives in the lesson (`gameSrc`, e.g.
+  // games/<id>.html) and tells the lesson it is finished with window.parent.postMessage({ bayanGame: 'complete',
+  // gameId }). Only a message from this frame counts. Continue is never locked; the screen is ready when it ends.
+  const GAME = { onMsg: null };
+  function gameStop() {
+    if (GAME.onMsg) { global.removeEventListener('message', GAME.onMsg); GAME.onMsg = null; }
+  }
+
+  function renderGameEmbed(body, scr) {
+    startTimer(scr.id);
+    gameStop();
+    if (!STATE.games) STATE.games = {};
+    const done = Boolean(STATE.games[scr.id]);
+    body.innerHTML = `
+      <div class="screen-head">
+        <span class="stage-badge badge-${esc(scr.pathType || 'core')}">${esc(scr.badge)}</span>
+        <span class="cue-pill">${esc(scr.cue || '')}</span>
+      </div>
+      <div class="le-game-head">
+        ${scr.title ? `<h2 class="screen-title">${esc(scr.title)}</h2>` : ''}
+        <span class="le-game-status ${done ? '' : 'is-empty'}" id="leGameStatus" aria-live="polite">${done ? esc(w('gameDone')) : ''}</span>
+        <button type="button" class="btn btn-secondary le-game-fs" id="leGameFs">${esc(w('gameFull'))}</button>
+      </div>
+      <div class="le-game" id="leGameWrap">
+        <iframe class="le-game-frame" id="leGameFrame" src="${esc(scr.gameSrc)}" title="${esc(scr.title || scr.gameId || '')}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      </div>
+    `;
+    const wrap = body.querySelector('#leGameWrap');
+    const frame = body.querySelector('#leGameFrame');
+    body.querySelector('#leGameFs').onclick = () => {
+      if (fsElement()) exitFullscreen();
+      else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
+      else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+    };
+    GAME.onMsg = (e) => {
+      if (!e || !e.data || e.source !== frame.contentWindow) return;
+      if (e.data.bayanGame !== 'complete' && e.data.bayanSim !== 'done') return;
+      if (e.data.gameId && scr.gameId && e.data.gameId !== scr.gameId) return;
+      if (STATE.games[scr.id]) return;
+      STATE.games[scr.id] = true;
+      telemetry.track({ stage_id: scr.stage_id, activity_id: scr.id, objective_id: scr.objective_id, action_type: 'game_completed',
+        is_correct: true, response_payload: { gameId: scr.gameId }, duration_ms: elapsedMs(scr.id) });
+      showPraise(w('gamePraise'), false);
+      const s = document.getElementById('leGameStatus');
+      if (s) { s.textContent = w('gameDone'); s.classList.remove('is-empty'); }
+      refreshFooterNextCue(scr);
+    };
+    global.addEventListener('message', GAME.onMsg);
   }
 
   // 5. Gist Scan Screen (Task Before Text + Skim Headings Peek)
@@ -1964,6 +2203,8 @@
     check: renderCheckScreen,
     concept: renderConceptScreen,
     speak: renderSpeakScreen,
+    interactive_video: renderInteractiveVideo,
+    game_embed: renderGameEmbed,
     ajyal_reader: renderAjyalReaderScreen,
     value: renderValueScreen,
     mastery_gate: renderMasteryGate,
@@ -1974,7 +2215,7 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.5.0',
+    version: '1.6.0',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
     playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,

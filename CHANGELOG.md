@@ -4,6 +4,15 @@
 
 ---
 
+## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 7 — the film and the game in the engine (all twelve core types)
+- **Why:** `interactive_video` and `game_embed` were the last core types the engine could not draw; only the grammar lesson's own code had them, with bridge words and English labels written in.
+- **LessonEngine 1.6.0, `interactive_video`:** scenes of pictures (slow zoom, none under reduced motion) or short clips, each with a caption under its narration; a scene lasts as long as its clip. At a checkpoint the film stops and the question sits beside the picture: hint, right answer after the last try (default 2), *Watch this part again*, *Keep watching*. Checkpoint dots on the progress line, no scores. Leaving the screen stops the film and its timers.
+- **`game_embed`:** the lesson's game page in a frame with a full-screen button; only a `bayanGame: 'complete'` message from that frame with that `gameId` counts. Continue is never locked.
+- **`instruction_lint.py`:** *play* / *العب* are task verbs (a game screen's cue opens with them).
+- **Words** in English and Arabic; `le-*` classes; `type_audit.py` reads the film's part counter, checkpoint label, end line and the game's status as labels.
+- **Checked:** an English and an Arabic trial lesson in Chromium: the film through both checkpoints (wrong, watch again, right; two wrong then shown), the end, leaving mid-film and coming back, a clip scene, the game's end message and a stray message from the page itself (ignored); no page scrolls, 0 console errors; `lesson_check --browser` on both.
+- **Docs:** `ARCHITECTURE.md` §4.20, §4.21; the contract `README.md`; `tool.json`, `TOOLS.md`; STATE.json 2.27.0 (`not_yet_in_engine` removed: the engine draws all twelve).
+
 ## [2026-12-20] | Model: Claude Code | Scope: Stage 4, part 6 — speaking in the engine
 - **Why:** `speak` (listen, record, compare; PEDAGOGY B1.3, B5) is a core type that only the grammar lesson's own code could draw; a new lesson had no shared way to have the learner say the language.
 - **LessonEngine 1.5.0, `speak`:** a listen gate (`listenTimes`, shown as slots) before the record button opens; one recording with `MediaRecorder`, played back beside the teacher's sound shape; stress words and a tip when the data has them. Self-check in every lesson (*Did yours sound like the teacher's?*; no microphone or a refused one → *I said it aloud*). In an English lesson that loads the Speech Engine Router, the on-device match (§4.15): the engine draws the one-time download card in the lesson's words, shows word chips (clear, nearly, not heard; key words underlined), and lets the learner go on after two tries. The router matches English only, so Arabic uses the self-check. Nothing is stored or sent. Words in both languages; `le-*` classes from the type tokens.

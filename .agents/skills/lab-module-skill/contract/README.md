@@ -58,6 +58,23 @@ The engine renders `speak`: the learner hears the teacher `listenTimes` times, r
       "stressTip": "Say \"are\" and \"by\" short and light." } ] }
 ```
 
+## A film and a game: `interactive_video`, `game_embed` (LessonEngine 1.6.0)
+
+```js
+{ "id": "scr_film", "type": "interactive_video", "objective_id": "…O3", "cue": "Watch the film and answer when it stops.", …,
+  "scenes": [
+    { "id": "vs_1", "image": "assets/stone_bridge.jpg", "alt": "A stone bridge over a river", "audio": "film_1",
+      "caption": "Strong stone arches are built across the river.",
+      "checkpoint": { "id": "vcp_1", "question": "What are built across the river?", "options": [
+        { "text": "Stone arches", "isCorrect": true, "feedback": "Yes: arches are built." },
+        { "text": "Wooden boats", "isCorrect": false, "hint": "Look at the picture again.", "misconception": "ERR_DETAIL" } ] } },
+    { "id": "vs_2", "videoSrc": "assets/video/bridge_build.mp4", "image": "assets/stone_bridge.jpg", "audio": "film_2",
+      "caption": "Giant steel beams are lifted high above the water." } ] }
+{ "id": "scr_game", "type": "game_embed", "cue": "Play the game, then tap Continue.", …, "gameId": "verb-gate-runner", "gameSrc": "games/verb-gate-runner.html" }
+```
+
+A scene lasts as long as its narration clip (`durationSec` only when there is none yet). A game page tells the lesson it ended with `window.parent.postMessage({ bayanGame: 'complete', gameId: '<gameId>' }, '*')`; Continue is never locked by a game.
+
 Lessons built before 1.2 list these rules under `defer` in `exceptions.json`: their findings are warnings, still shown, until the lesson moves to the toolbox (system plan stage 5). A new lesson never defers.
 
 `meta.status`: `ready` (default) or `draft`. A draft may be merged while its voice clips are still being recorded: those findings become warnings, and so does the Guide Spark's replay and nudge check while the lesson has no clip at all. Nothing else is relaxed.
