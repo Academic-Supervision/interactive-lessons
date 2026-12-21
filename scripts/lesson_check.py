@@ -17,7 +17,8 @@ What runs:
                  the player sends the final report · nothing but js/scorm.js talks to the LMS · test hook present
   instructional  instruction_lint Q rules (questions and options)
   editorial      instruction_lint T, H, G, L rules (task lines, titles, guide lines, language) · fidelity_check
-                 (reading texts word for word against source/book.md, no Workbook item: PEDAGOGY A2.1, A2.2)
+                 (reading texts word for word against source/book.md, no Workbook item: PEDAGOGY A2.1, A2.2),
+                 frame tokens (the lesson's own CSS uses the Lesson Frame's colour and type tokens: token_check.py, §4.19)
   accessibility  (--browser, in parallel) type_audit --a11y, spark_audit (every screen), gate_audit (every screen on
                  desktop and tablet sizes, Chromium + WebKit when installed, also after the right answer),
                  a11y_audit (contrast, 44 px targets, keyboard, control names, focus rings; PEDAGOGY A4.15)
@@ -157,6 +158,24 @@ def main():
             finding('editorial', 'warn' if late or m.group(1) == 'WARN' else 'error', m.group(2), ('[deferred A2.1] ' if late else '') + m.group(3))
         elif l.startswith('checked ') and 'reading lines' in l and code == 0:
             ok_lines.append('fidelity: ' + l[8:])
+    # ---- editorial: the lesson's own CSS takes colour and type from the Lesson Frame tokens (ARCHITECTURE §4.19, PEDAGOGY G.1)
+    code, out = run([py, os.path.join(HERE, 'token_check.py'), lesson])
+    if not re.search(r'^problems:', out, re.M):
+        finding('editorial', 'error', 'frame tokens', 'token_check.py did not finish: ' + ' '.join(tail(out, 2)))
+    elif 'K' in deferred:
+        # built before the check: one warning with the counts, not hundreds of lines (they move in stage 5)
+        if code != 0:
+            counts = next((l[l.index(':') + 1:].strip() for l in out.splitlines() if l.startswith('checked ')), '')
+            n = re.search(r'^problems:\s*(\d+)', out, re.M).group(1)
+            finding('editorial', 'warn', 'K', f'[deferred K] {n} raw values in the lesson\'s own CSS ({counts}); '
+                    f'list them with: python scripts/token_check.py {os.path.relpath(lesson, ROOT)}')
+    else:
+        for l in out.splitlines():
+            m = re.match(r'^ERROR\s+(K\d)\s+(.*)$', l.strip())
+            if m:
+                finding('editorial', 'error', m.group(1), m.group(2))
+        if code == 0:
+            ok_lines.append('frame tokens: ' + next((l[8:] for l in out.splitlines() if l.startswith('checked ')), 'ok'))
     # ---- draft lessons: voice production is still open, so its findings are warnings (ARCHITECTURE §4.20)
     status = 'ready'
     try:
