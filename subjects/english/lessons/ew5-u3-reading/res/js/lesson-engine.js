@@ -1,5 +1,5 @@
 /**
- * @version 1.7.1
+ * @version 1.7.2
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
@@ -48,7 +48,7 @@
   const STATE_MAKERS = [];
   const CONFIG = {
     // Clips that wake the Guide Spark (Noro speaks them). Every screen's guideAudio is a guide clip too.
-    guideVoice: /_guide$|_intro$|^hook_|^gate_|^recheck_guide$|^finale_celebrate$/,
+    guideVoice: /_guide$|_intro$|^hook_|^gate_|^recheck_|^finale_/,
     progressLabel: null,         // null: WORDS.progressLabel in the lesson's language
     audioIds: null,              // null: every clip that has timings in js/audio-timings.js (AUDIO_ENV)
     againLabel: null,            // the last screen's footer button (starts the lesson again); null: WORDS.again
@@ -75,7 +75,7 @@
       hearQuestion: '🔊 Hear Question', listen: '🔊 Listen',
       gateIntro: 'You finished every mastery check! Tap below to check your mission and unlock your next step.',
       gateCheck: 'Check My Mission', passTitle: 'Fantastic Mastery!',
-      passBody: 'You showed every skill of today — click Continue for your celebration!',
+      passBody: 'You showed every skill of today — tap Continue for your celebration!',
       almostTitle: 'Almost there!', almostBody: "Let's review the key ideas together, then try one more check!",
       masteryVerified: 'Mastery Verified!',
       hearGuide: 'Hear the Guide', key: 'Key {n}',
@@ -412,8 +412,14 @@
     if (!force && STATE.guidedScreens[scr.id]) return;
     STATE.guidedScreens[scr.id] = true;
     const btn = document.getElementById('guideReplayBtn');
-    if (scr.guideAudio && AUDIO_IDS.has(scr.guideAudio)) {
-      playStudioAudio(scr.guideAudio, btn, { mode: force ? 'user' : 'auto' });
+    let clip = scr.guideAudio;
+    // The finale celebrates only mastery: a learner who has not mastered hears a warm, non-celebrating clip
+    if (scr.type === 'finale' && MASTERY_TOTAL) {
+      const fs = STATE.mastery && STATE.mastery.finalStatus;
+      if (fs && fs !== 'mastered_first_try' && fs !== 'mastered_after_remedial') clip = scr.notYetAudio || 'finale_keep_going';
+    }
+    if (clip && AUDIO_IDS.has(clip)) {
+      playStudioAudio(clip, btn, { mode: force ? 'user' : 'auto' });
     }
   }
 
@@ -988,7 +994,8 @@
     const wrap = document.createElement('div');
     wrap.className = 'le-check le-check-' + (item.kind === 'build' ? 'build' : 'type');
     host.appendChild(wrap);
-    if (item.prompt) wrap.insertAdjacentHTML('beforeend', `<p class="q-prompt-lg">${esc(item.prompt)}</p>`);
+    const stem = item.prompt || scr.prompt;   // the item's own stem, else the screen's
+    if (stem) wrap.insertAdjacentHTML('beforeend', `<p class="q-prompt-lg">${esc(stem)}</p>`);
 
     const attempt = (given, payload) => {
       const res = evaluateCheck(item, given);
@@ -1611,9 +1618,10 @@
         });
         if (ms.recheckPassed) {
           showPraise(w('masteredAfter'), false);
-          playStudioAudio('recheck_pass', null, { mode: 'user' });
+          playStudioAudio(scr.passAudio || 'recheck_pass', null, { mode: 'user' });
         } else {
-          playStudioAudio('finale_celebrate', null, { mode: 'user' });
+          // not mastered: a warm, non-celebrating clip, never the finale celebration
+          playStudioAudio(scr.notYetAudio || 'recheck_not_yet', null, { mode: 'user' });
         }
         renderCurrentScreen();
       };
@@ -2239,7 +2247,7 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.7.1',
+    version: '1.7.2',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
     playStudioAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,

@@ -97,7 +97,7 @@ more, and the supervisor merges.
 |---|---|---|---|
 | `norway_laerdal_tunnel.jpg` | 3 | photo | done when built (no people) |
 | `blocker_*.jpg` (4) | 3 | generated | done when built; `blocker_total.jpg` checked at full size in round 1: the signs read 3 km, 2 km and 4 km, the total 9 km |
-| Seikan Tunnel facts | 4 | Japan Atlas (web-japan.org) and Wikipedia, *Seikan Tunnel*: 53.85 km, 23.3 km under the seabed, track 240 m below sea level, two former stations kept as emergency exits | no picture |
+| Seikan Tunnel facts | 4 | Japan Atlas (web-japan.org) and Wikipedia, *Seikan Tunnel*: 53.85 km, 23.3 km under the seabed, track 240 m below sea level, two former stations kept as emergency exits | `assets/seikan_cutaway.png`: a schematic cutaway drawn for this lesson from these facts (side view; depth not to scale). G.8 screen: no people, no brands; the only words are the two island names, "the sea" and the three numbers. The two red crosses are the emergency stations (in the alt text). |
 | `video/channel_tunnel_hook.mp4` with its `.vtt` | 1 | the lesson's own film | no people |
 
 ## 7. What the build needs from the supervisor
@@ -138,3 +138,35 @@ before the merge request. What changed, by rubric item:
 - **R9:** option text at line height 1.4 or more; `voice_lines.json` matches every screen's guide line. The guide
   clips and the 42 reader word clips still need recording (§7).
 - **R10:** the unused `tunnel_construction.jpg` is removed.
+
+## 9. Review round 2 (2026-12-21): what changed
+
+The second review (`REVIEW.md`, round 2) scored R1–R9 at 2 and R10 at 3, with 31 fixes. The supervisor's choice
+still holds: fix everything, then a last review. What changed, by fix number in `REVIEW.md` §2a:
+
+- **R1 (1–4):** `scr_mast_4` scores five parts (capital, the number of tunnels, the place, an agreeing verb, full
+  stop) and accepts any agreeing verb (*are, were built, run, lie, has*); it rejects *are go*, a verb at the end and
+  the note copied with a slash. Tested on 15 sentences, the reviewer's six among them; the parts go to the teacher
+  report (`checks`) and the rule is in the data (`scoring`). `scr_mast_2` shows its stem (in `item.prompt`, and the
+  engine now reads the screen's prompt too). The Eurostar option is coded as a Paragraph 1 fact. The Seikan job is
+  *How deep the trains go*, so *travel* means one paragraph only.
+- **R2 (5):** the reteach no longer answers the second check: key 1 gives the rule without the check's words, key 4
+  works on another note (*2½ hours / London to Paris*).
+- **R3 (6–12):** one hint per workshop fact; a double-letter spelling clue; the *because* hint asks without naming
+  the rule; the red pen marks tried options and lights the right one after two misses; the audience screen states
+  the task first; the draft step shows the three checks; the not-mastered path has its own warm clips
+  (`recheck_not_yet`, `finale_keep_going`) and the second check its `recheck_pass` (to record, `VOICE_SCRIPT.md` §2).
+- **R4 (13–15):** near misses: *place and caves / length and safety*; `scr_mast_3` keeps the source's words and
+  changes only the errors; the passive option keeps *by*, so it tests one problem.
+- **R5 (16):** a cutaway of the Seikan Tunnel drawn from the sourced facts (§6) beside the sentence jobs. **Not
+  done (17):** the workshop model stays a plain card, not the reader; it is one tap away at body size, and the
+  reader's word tools are on screen 3. **Waiting (18):** Pupil's Book p. 46.
+- **R6 (19–23):** the value screen at A2; the passive prompt asks the plain question; *tap* in the gate; *mistake*
+  everywhere on the red pen; one name per paragraph in Revise. **Not done (19):** the film's captions are the
+  narration's words (the film has its own sound), so they cannot change without a new film.
+- **R7 (24–27):** Revise shows each paragraph once; the film checkpoint, the reader passage, every workshop step and
+  both paragraph-builder steps fit 1366 × 768 (measured 549 / 549); the task line follows the repair-lab round and
+  the workshop step.
+- **R8 (28):** step 4 compares in five ways, in words.
+- **R9 (30):** learner text in Revise and Compare at body size. **Waiting (29, 31):** the recorded clips and a
+  WebKit run, on the supervisor's machine.

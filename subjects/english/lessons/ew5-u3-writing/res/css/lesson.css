@@ -373,3 +373,7 @@
 .pa-grid-tags .pa-role-drop { padding-block: 4px; }
 .pa-grid-tags .pa-para-group { padding-block: 6px; }
 .pa-grid-tags .pa-role-list { gap: 4px; }
+
+/* Review round 2: the Seikan cutaway sits above the sentence jobs (step 2, where depth and length decide the job) */
+.pa-photo { display: block; width: 100%; max-height: 132px; object-fit: contain; border-radius: 10px; flex: none; }
+.pa-grid-tags .pa-photo { max-height: 130px; }

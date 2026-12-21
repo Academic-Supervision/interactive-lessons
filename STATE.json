@@ -3,7 +3,7 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.32.0",
+  "version": "2.33.0",
   "last_updated": "2026-12-21",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
@@ -377,7 +377,7 @@
     "doc_check": "python scripts/doc_check.py (tooling job)"
   },
   "lesson_engine": {
-    "version": "1.7.1",
+    "version": "1.7.2",
     "source": ".agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js",
     "core_types": [
       "mcq",

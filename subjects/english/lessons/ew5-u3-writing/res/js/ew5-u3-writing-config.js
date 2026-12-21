@@ -45,42 +45,42 @@ window.EW5_U3_WRITING_CONFIG = {
       "target": "p1",
       "text": "Joins England and France",
       "okMsg": "Yes! That is general information for Paragraph 1.",
-      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
+      "hint": "Does this tell us where the tunnel goes, or what is inside it?"
     },
     {
       "id": "f2",
       "target": "p1",
       "text": "Total length: 50.450 km (38 km under the sea)",
       "okMsg": "Spot on! Key length numbers belong in Paragraph 1.",
-      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
+      "hint": "Do these numbers tell us about the whole tunnel, or about one part inside it?"
     },
     {
       "id": "f3",
       "target": "p1",
       "text": "London to Paris by train takes 2½ hours",
       "okMsg": "Correct! Travel time is part of the general information in Paragraph 1.",
-      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
+      "hint": "Does this tell us about the trip, or about what is inside the tunnel?"
     },
     {
       "id": "f4",
       "target": "p2",
       "text": "Three tunnels under the English Channel",
       "okMsg": "Yes! Explaining the three tunnels starts Paragraph 2.",
-      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
+      "hint": "Do these tunnels sit inside the Channel Tunnel? What does that explain?"
     },
     {
       "id": "f5",
       "target": "p2",
       "text": "Trains carry lorries, cars, buses (35 mins) & passengers",
       "okMsg": "Spot on! How different trains carry vehicles and passengers goes in Paragraph 2.",
-      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
+      "hint": "What do the trains do inside the tunnel?"
     },
     {
       "id": "f6",
       "target": "p2",
       "text": "Middle service tunnel + passages every 375 m for engineers",
       "okMsg": "Great! The service tunnel and 375 m passages explain how engineers keep it working.",
-      "hint": "Is this fact about the tunnel itself (where it goes, how long it is, how fast the trip is), or about how it works inside?"
+      "hint": "Who uses the middle tunnel, and what does that show about how it works?"
     }
   ],
   "paragraphs": [
@@ -119,14 +119,17 @@ window.EW5_U3_WRITING_CONFIG = {
   "checklist": [
     {
       "id": "c_caps",
+      "short": "Capitals and full stops",
       "label": "I checked capital letters (Channel Tunnel, England, France, London, Paris) and full stops."
     },
     {
       "id": "c_split",
+      "short": "Paragraph 1: the tunnel. Paragraph 2: how it works.",
       "label": "Paragraph 1 is about the tunnel, and Paragraph 2 explains how the tunnel works."
     },
     {
       "id": "c_pass",
+      "short": "Linking words and \"are carried\"",
       "label": "I used linking words or the passive (are carried), and I fixed my highlighted words."
     }
   ],

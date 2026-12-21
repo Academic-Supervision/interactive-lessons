@@ -4,6 +4,13 @@
 
 ---
 
+## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1d — the writing lesson after review round 2
+- **Why:** review round 2 scored R1–R9 at 2 with 31 fixes (`subjects/english/lessons/ew5-u3-writing/REVIEW.md`). The supervisor's choice holds: fix everything, then the last review. The lesson's `PLAN.md` §9 lists the changes by fix number, and what is not done or waits on the supervisor.
+- **The lesson:** the final rewrite is scored in five parts and accepts any agreeing verb; the build check shows its stem; the reteach no longer answers the second check; one hint per workshop fact; near-miss distractors with one error each; a Seikan cutaway drawn from the sourced facts; the value screen at A2; the not-mastered path has its own warm clips.
+- **Writing Workshop 1.5.0:** each paragraph once in Revise (tap a mark to edit that paragraph); the checks shown before drafting; step 4 compares in five ways in words (G.6), with each feature one tap away; a double-letter clue; `onStep` for the host's task line; learner text at body size.
+- **LessonEngine 1.7.2:** a `check` item falls back to the screen's `prompt`; the not-mastered path plays `recheck_not_yet` / `finale_keep_going`, never the celebration; *tap* in the gate; the film checkpoint and the frame reader's passage fit without scrolling.
+- **Checked:** every changed screen walked in Chromium at 1366 × 768, 549 / 549 px, 0 console errors; the final-rewrite scorer on 15 sentences.
+
 ## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1c — the writing lesson after review round 1
 - **Why:** the independent review scored nine of ten rubric items under 3 while every check was green (`subjects/english/lessons/ew5-u3-writing/REVIEW.md`, round 1). The supervisor chose to fix all of it before the merge request. What changed is listed by rubric item in the lesson's `PLAN.md` §8.
 - **The lesson:** a build practice (`scr_passive_build`) before the final check's build item, whose tiles are now mixed with the verb split and a trap; the final rewrite starts from a plan note. The repair lab shows no marks and counts a needless change as a mistake. The paragraph builder names the paragraphs only, with sourced Seikan facts and one hint per job. Hints ask instead of telling; distractors are near misses with one error each; one name per paragraph on every screen; no developer words. `voice_lines.json` and `VOICE_SCRIPT.md` match the guide lines. The unused `tunnel_construction.jpg` is gone.

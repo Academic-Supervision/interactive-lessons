@@ -24,6 +24,14 @@ Shared zero-CDN, offline SCORM 1.2 writing workbench for all Ajyal Al-Mawaheb **
 2. **Clue on tap:** `clueFor()` gives a short clue that names what to check, never the fix. Rule clues come from `CLUE_RULES` (matched on the issue title); the checker's own hint is used only if none of its suggestions appears in it; Harper hints are never shown (they often name the fix). The card title is the code name, not the rule.
 3. **Answer after two tries:** a try = the same highlight is still there but its words changed. After `LADDER_TRIES` (2), *Show me the answer* reveals the rule and the suggestions as buttons. Each reveal is pushed to `state.support.answersRevealed`, sent to `opts.onSupport({ level: 'answer_revealed', para, code, title, word, source })`, and summarised in the publish payload as `revisionSupport` (`hintsOpened`, `answersRevealed`, `revealed[]`); the SCORM save point carries `rv` (count) and `rvc` (codes). The final LMS report is unchanged (score and objectives only).
 
+## v1.5.0 (2026-12-21): found by review round 2
+- **Each paragraph once in Revise.** The paragraphs show as text with marks to tap; tapping a mark turns that paragraph into the editor, with the marked words selected. No second copy under the text.
+- **The checks before writing.** The draft step shows the checklist as short chips (`checklist[i].short`, else the label), so the learner knows them before drafting (B6.2).
+- **Compare in five ways (G.6), in words.** Step 4 opens on a table: length, sentences per paragraph, joining words and passive, facts (naming any missing), real English words; each with the model beside it and a ✓ or ➕, never a score (A6.1). *My feature* and *Model feature* are one tap away, one at a time, so the text stays at body size.
+- **Clues.** A spelling fix that only doubles a letter (*shutle*, *pasages*) gets a double-letter clue; no *(V3)*.
+- **The host follows the step.** `opts.onStep(step)` is called after each render, so a lesson can show the task line of the active step (G.10).
+- **Sizes.** The learner's text in Revise and Compare at `--lf-fs-body`; clues, headings, chips and tabs at `--lf-fs-label`; code tags 14 px (A4.11).
+
 ## v1.4.0 (2026-12-21): what the learner decides and sees
 Found by the writing lesson's independent review (round 1).
 - **Frames, not ready sentences.** A starter with `___` is a frame; config `paragraphs[i].starters`. Inserting it does not finish a sentence: *Go to Step 3* stays disabled with a line saying why (`Fill every ___ gap…`, `Write at least two sentences…`, `Write the sentences in your own words…`).

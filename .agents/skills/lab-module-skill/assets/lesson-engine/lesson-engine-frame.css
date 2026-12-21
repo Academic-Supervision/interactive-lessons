@@ -154,3 +154,8 @@ body { background: var(--lf-backdrop); }
 .lf-stage .ar-opt { padding: var(--lf-s1) var(--lf-s3); min-height: 44px; }
 .lf-stage .ar-opts { gap: var(--lf-s1); }
 .lf-stage .ar-kw:focus-visible, .lf-stage .ar-kw-blocker:focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; border-radius: 4px; }
+/* 1.7.2: the reader's picture floats beside the passage, so a six-sentence passage fits without scrolling (G.10).
+   The paper is a block box (a flex box ignores float); its tools row stays a flex row of its own. */
+.lf-stage .ar-paper:has(> .ar-banner) { display: block; }
+.lf-stage .ar-paper:has(> .ar-banner) > .ar-tools { margin-bottom: var(--lf-s1); }
+.lf-stage .ar-paper > .ar-banner { width: 200px; height: 132px; min-height: 132px; }

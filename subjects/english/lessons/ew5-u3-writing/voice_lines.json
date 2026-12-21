@@ -82,5 +82,23 @@
     "screen": "scr_mastery_recheck",
     "voice": "Sulafat (en-GB)",
     "say": "Choose the best answer carefully using the four writing keys."
+  },
+  {
+    "id": "recheck_pass",
+    "screen": "scr_mastery_recheck",
+    "voice": "Sulafat (en-GB)",
+    "say": "Well done! You used the four writing keys. Tap Continue."
+  },
+  {
+    "id": "recheck_not_yet",
+    "screen": "scr_mastery_recheck",
+    "voice": "Sulafat (en-GB)",
+    "say": "Good try. You worked hard today. Your teacher will help you practise the writing keys. Tap Continue."
+  },
+  {
+    "id": "finale_keep_going",
+    "screen": "scr_finale",
+    "voice": "Sulafat (en-GB)",
+    "say": "Good work today! You worked hard on your Channel Tunnel feature. Your teacher will help you practise the parts that need more time."
   }
 ]

@@ -302,7 +302,8 @@
               </div>
             </div>
             <div class="pa-col">
-              <div class="pa-col-title">Sentence Jobs</div>
+              ${scr.image ? `<img class="pa-photo" src="${esc(scr.image)}" alt="${esc(scr.imageAlt || '')}" />` : ''}
+              <div class="pa-col-title">Sentence jobs</div>
               <div class="pa-pool" id="paRolePool">
                 ${remainingRoles.map((r) => `
                   <button type="button" class="pa-role-chip ${st.selectedRole === r ? 'is-selected' : ''}" data-role="${esc(r)}">${esc(r)}</button>
@@ -400,7 +401,7 @@
           ${slots}
         </div>
         <h2 class="screen-title">${esc(scr.title)}</h2>
-        <p class="task-line">${esc(scr.cue)}</p>
+        <p class="task-line">${esc(cur.cue || scr.cue)}</p>
         <div class="cc-panel" id="ccPanel"></div>
         <div id="ccFb"></div>
       `;
@@ -577,10 +578,10 @@
 
       const panel = body.querySelector('#rpClinicPanel');
       if (activeDone) {
-        panel.innerHTML = `<div class="feedback-box ok"><span>✓</span><div>Fixed <strong>${esc(activeBug.bad)}</strong> → <strong>${esc(st.fixed[activeBug.id])}</strong> (${esc(activeBug.code)}). Tap another highlighted error!</div></div>`;
+        panel.innerHTML = `<div class="feedback-box ok"><span>✓</span><div>Fixed <strong>${esc(activeBug.bad)}</strong> → <strong>${esc(st.fixed[activeBug.id])}</strong> (${esc(activeBug.code)}). Tap another highlighted mistake.</div></div>`;
       } else if (step === 'code') {
         panel.innerHTML = `
-          <div class="rp-step-head">Step 1: What type of error is "<strong>${esc(activeBug.bad)}</strong>"?</div>
+          <div class="rp-step-head">Step 1: What kind of mistake is "<strong>${esc(activeBug.bad)}</strong>"?</div>
           <div class="rp-code-row">
             ${[
               { code: 'P', label: 'P • Punctuation / Capital' },
@@ -597,7 +598,7 @@
             st.codePicked[activeBug.id] = picked;
             if (picked === activeBug.code) {
               st.stepByBug[activeBug.id] = 'fix';
-              st.fb = `Spot on! That is a ${picked} error. Now choose the clean repair.`;
+              st.fb = `Spot on! That is a ${picked} mistake. Now choose the clean repair.`;
               st.fbKind = 'ok';
               playStudioAudio('praise_spot_on');
             } else {
@@ -611,10 +612,15 @@
       } else {
         panel.innerHTML = `<div class="rp-step-head">Step 2 (${esc(activeBug.code)}): Choose the clean replacement for "<strong>${esc(activeBug.bad)}</strong>":</div><div class="options-col" id="rpFixOpts"></div>`;
         const fCol = panel.querySelector('#rpFixOpts');
+        st.fixMisses = st.fixMisses || {};
+        st.fixTried = st.fixTried || {};
+        const misses = st.fixMisses[activeBug.id] || 0;
+        const tried = st.fixTried[activeBug.id] || [];
         orderedOptions('rp_fix_' + activeBug.id, activeBug.options, activeBug).forEach((opt) => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'opt-btn';
+          b.className = 'opt-btn' + (tried.includes(opt.text) ? ' wrong' : '') + (opt.isCorrect && misses >= 2 ? ' opt-glow' : '');
+          b.disabled = tried.includes(opt.text);
           b.textContent = opt.text;
           b.onclick = () => {
             const ok = Boolean(opt.isCorrect);
@@ -623,10 +629,10 @@
               const nextOpen = bugs.find((x) => !st.fixed[x.id]);
               if (nextOpen) {
                 st.activeId = nextOpen.id;
-                st.fb = opt.feedback + ' Next mistake selected!';
+                st.fb = opt.feedback + ' The next mistake is ready.';
               } else {
                 st.done = true;
-                st.fb = 'Sharp detective editing! All three errors (P, SP, G) are repaired cleanly.';
+                st.fb = 'Sharp editing! All three mistakes (P, SP, G) are fixed.';
                 telemetry.track({
                   stage_id: scr.stage_id,
                   activity_id: scr.id,
@@ -640,8 +646,19 @@
               st.fbKind = 'ok';
               playStudioAudio('praise_spot_on');
             } else {
-              st.fb = opt.hint;
+              st.fixMisses[activeBug.id] = (st.fixMisses[activeBug.id] || 0) + 1;
+              st.fixTried[activeBug.id] = (st.fixTried[activeBug.id] || []).concat(opt.text);
+              st.fb = st.fixMisses[activeBug.id] >= 2 ? (opt.hint + ' The right fix is glowing.') : opt.hint;
               st.fbKind = 'hint';
+              telemetry.track({
+                stage_id: scr.stage_id,
+                activity_id: `${scr.id}_${activeBug.id}`,
+                objective_id: scr.objective_id,
+                action_type: 'attempt_submitted',
+                is_correct: false,
+                misconception_code: opt.misconception || null,
+                duration_ms: elapsedMs(scr.id)
+              });
               playStudioAudio('try_again_clue');
             }
             renderCurrentScreen();
@@ -687,8 +704,10 @@
       }
       const host = body.querySelector('#writingWorkshopHost');
       if (global.WritingWorkshop && wwCfg && host) {
+        const taskLine = body.querySelector('.task-line');
         global.WritingWorkshop.mount(host, wwCfg, {
           state: STATE.wwState,
+          onStep: (n) => { if (taskLine && scr.cueSteps && scr.cueSteps[n - 1]) taskLine.textContent = scr.cueSteps[n - 1]; },
           modelReaderCfg: modelScr ? modelScr.readerConfig : null,
           // Revise & Edit: an answer revealed after two tries is logged for the teacher (telemetry hint_requested).
           onSupport: (ev) => {
@@ -728,17 +747,29 @@
 
     // "3 tunnels / under the sea" → one sentence: a capital (or the number) first, a full stop last,
     // three tunnels (plural), under the sea, and a plural verb (There are …, … run / go / lie …).
-    function validateMastType(val) {
+    // O4 check: a sentence from the note "3 tunnels / under the sea". Each part is scored
+    // on its own so the teacher report shows why an answer passed or failed (data: scr.scoring).
+    const MT_BASE = 'go|run|lie|pass|travel|carry|build|dig|sit|cross|stretch|exist|connect|join';
+    const MT_FINITE = new RegExp('\\b(are|were|is|was|has|have|had|run|ran|go|went|lie|lay|pass|passed|travel|travelled|sit|sat|cross|crossed|stretch|stretched|exist|existed|connect|connected|join|joined|carry|carried|dig|dug|build|built)\\b');
+    function scoreMastType(val) {
       const raw = String(val || '').trim();
-      if (!raw) return false;
-      const startsCap = /^([A-Z]|3\b)/.test(raw);
-      const endsPunct = /[.!]$/.test(raw);
-      const low = raw.toLowerCase();
-      const hasTunnels = /\b(three|3)\s+(\w+\s+)?tunnels\b/.test(low);
-      const hasUnderSea = /\bunder\s+the\s+sea\b/.test(low);
-      const hasVerb = /\b(are|run|go|lie|pass|travel)\b/.test(low) && !/\bthere is\b|\btunnels (is|runs|goes|lies)\b/.test(low);
-      return startsCap && endsPunct && hasTunnels && hasUnderSea && hasVerb;
+      const low = raw.toLowerCase().replace(/\s+/g, ' ');
+      const words = low.replace(/[.!?,]/g, ' ').trim().split(' ').filter(Boolean);
+      const last = words[words.length - 1] || '';
+      const checks = {
+        capital: /^([A-Z]|3\b)/.test(raw),
+        fullStop: /[.!]$/.test(raw) && !/\//.test(raw),
+        number: /\b(three|3)\s+(\w+\s+)?tunnels\b/.test(low),
+        place: /\bunder (the )?(sea|english channel|channel)\b/.test(low),
+        verb: MT_FINITE.test(low)
+          && !new RegExp('\\b(are|is|were|was) (' + MT_BASE + ')\\b').test(low)      // "are go"
+          && !/\bthere (is|was) (three|3)\b/.test(low)                                // "there is three"
+          && !/\btunnels (is|was|runs|goes|lies|passes|has|sits|crosses)\b/.test(low)  // "tunnels is"
+          && !new RegExp('^(are|is|were|was|has|have|' + MT_BASE + ')$').test(last)  // "under the sea are."
+      };
+      return { ok: Object.values(checks).every(Boolean), checks };
     }
+    function validateMastType(val) { return scoreMastType(val).ok; }
 
     function renderMastType(body, scr) {
       startTimer(scr.id);
@@ -773,7 +804,8 @@
           const val = (inp ? inp.value : st.text).trim();
           if (!val) return;
           st.text = val;
-          const ok = validateMastType(val);
+          const scored = scoreMastType(val);
+          const ok = scored.ok;
           st.attempted = true;
           st.solved = ok;
           STATE.mcq[scr.id] = { attempts: 1, locked: true, solved: ok };   // the mastery gate counts it like an mcq
@@ -785,7 +817,7 @@
             attempt_number: 1,
             is_correct: ok,
             duration_ms: elapsedMs(scr.id),
-            response_payload: { typed: val }
+            response_payload: { typed: val, checks: scored.checks }
           });
           renderCurrentScreen();
         };

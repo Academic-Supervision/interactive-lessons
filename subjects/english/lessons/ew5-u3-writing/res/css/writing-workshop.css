@@ -280,3 +280,31 @@
 .lf-stage .ww-annotated + .ww-textarea { min-height: 60px; height: 66px; }
 .lf-stage .ww-annotated { min-height: 0; padding: 8px 12px; }
 .lf-stage .ww-check-list { gap: 4px; }
+
+/* ---- v1.5.0 (2026-12-21, review round 2): each paragraph once in Revise, the checks before drafting,
+   the five-way comparison in words (G.6, A6.1), text the learner reads at body size (A4.11). */
+.ww-remember { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ww-remember-chip { border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 10px; background: #f8fafc; color: #10254a; }
+.ww-clue { color: #78350f; font-weight: 600; }
+.ww-try-line { color: #475569; }
+.ww-draft-box.is-editing { border-color: #1d5bd6; }
+.ww-view-tabs { display: flex; gap: 6px; }
+.ww-view-tab { border: 2px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 6px 14px; font-weight: 700; cursor: pointer; min-height: 44px; }
+.ww-view-tab.is-active { border-color: #1d5bd6; background: #eef4ff; color: #10254a; }
+.ww-cmp { display: grid; gap: 2px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+.ww-cmp-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1.3fr); gap: 10px; padding: 6px 12px; background: #fff; }
+.ww-cmp-row:nth-child(even) { background: #f8fafc; }
+.ww-cmp-head { background: #10254a !important; color: #fff; font-weight: 800; }
+.ww-cmp-name { font-weight: 700; color: #10254a; }
+.lf-stage .ww-annotated, .lf-stage .ww-rev-edit, .lf-stage .ww-mag-p, .lf-stage .ww-cmp-row { font-size: var(--lf-fs-body); line-height: 1.45; }
+.lf-stage .ww-clue, .lf-stage .ww-try-line, .lf-stage .ww-draft-box h4, .lf-stage .ww-gate-nudge, .lf-stage .ww-check-item,
+.lf-stage .ww-remember-chip, .lf-stage .ww-view-tab, .lf-stage .ww-topic-chip, .lf-stage .ww-hint-top { font-size: var(--lf-fs-label); }
+.lf-stage .ww-mark-tag { font-size: 14px; }
+.lf-stage .ww-rev-edit { min-height: 150px; height: auto; }
+.lf-stage .ww-cmp-head { font-size: var(--lf-fs-label); }
+.ww-view-tabs { align-items: center; flex-wrap: wrap; }
+.ww-published { margin-inline-start: auto; color: #065f46; font-weight: 700; }
+.lf-stage .ww-published { font-size: var(--lf-fs-label); }
+.lf-stage .ww-cmp-row { padding-block: 4px; }
+.lf-stage .ww-mag-p:last-child { margin-bottom: 0; }
+.lf-stage .ww-check-item { padding-block: 4px; }

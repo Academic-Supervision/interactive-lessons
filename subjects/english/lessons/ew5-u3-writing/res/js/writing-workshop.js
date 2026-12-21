@@ -34,7 +34,7 @@
     [/-s for singular subject/i, (w) => `Look at the verb in "${w}". Is the subject one thing or more than one?`],
     [/plural passive uses|there are" for plural/i, (w) => `Look at "${w}". Is it one thing or more than one? Check is / are.`],
     [/missing "are" in passive/i, (w) => `A passive verb has two parts: be + past participle. Which part is missing in "${w}"?`],
-    [/past participle in passive/i, (w) => `After is / are, the passive needs the past participle (V3). Check the verb in "${w}".`],
+    [/past participle in passive/i, (w) => `After is / are, the passive needs the past participle. Check the verb in "${w}".`],
     [/plural noun after a number/i, (w) => `How many? Check the end of the noun in "${w}".`],
     [/"an?" before a (vowel|consonant)/i, () => 'Say the next word aloud. Does it start with a vowel sound or a consonant sound?'],
     [/repeated word|repetition/i, (w) => `Read "${w}" slowly. Is a word there two times?`],
@@ -51,10 +51,23 @@
     P: (w) => `Check the capital letters and punctuation in "${w}".`,
     G: (w) => `Read "${w}" aloud. What sounds wrong? Check the verb and the words around it.`
   };
+  // shutle -> shuttle, pasages -> passages: the fix only doubles one letter the learner wrote once
+  function missesDoubleLetter(word, suggestions) {
+    const w = String(word || '').toLowerCase();
+    return (suggestions || []).some((sg) => {
+      const t = String(sg || '').toLowerCase();
+      if (t.length !== w.length + 1) return false;
+      for (let i = 1; i < t.length; i++) {
+        if (t[i] === t[i - 1] && t.slice(0, i) + t.slice(i + 1) === w) return true;
+      }
+      return false;
+    });
+  }
   // A clue never contains a suggested fix: rule clues first, then the checker's own hint only if no fix appears in it.
   function clueFor(iss) {
     const w = String(iss.word || '').trim() || 'this part';
     const title = String(iss.title || '');
+    if (missesDoubleLetter(w, iss.suggestions)) return `Say "${w}" slowly: is one letter said twice as long? Some words have a double letter.`;
     for (let i = 0; i < CLUE_RULES.length; i++) {
       if (CLUE_RULES[i][0].test(title)) return CLUE_RULES[i][1](w);
     }
@@ -67,6 +80,26 @@
     });
     if (hint && !leaks && iss.source !== 'harper') return hint;
     return (CODE_CLUES[iss.code] || CODE_CLUES.G)(w);
+  }
+
+  // G.6: five ways to compare a draft with the model, said in words, never as a score (A6.1)
+  function sentenceCount(text) {
+    return (String(text || '').trim().match(/[^.!?]+?[.!?]+(?=\s|$)/g) || []).filter((t) => /[A-Za-z]/.test(t)).length;
+  }
+  function compareRows(me, mod, mine, model) {
+    const s1 = sentenceCount(mine[0]), s2 = sentenceCount(mine[1]);
+    const m1 = sentenceCount(model[0]), m2 = sentenceCount(model[1]);
+    const missing = me.topicHits.filter((t) => !t.hit).map((t) => t.label);
+    const lenWord = me.words < mod.words * 0.6 ? 'shorter: add a detail' : (me.words > mod.words * 1.3 ? 'longer' : 'about the same');
+    const used = (n) => n === 1 ? '1 time' : `${n} times`;
+    const topicsMine = me.topicHits.filter((t) => t.hit).length;
+    return [
+      { name: 'Length', mine: `${me.words} words (${lenWord})`, model: `${mod.words} words`, ok: me.words >= mod.words * 0.6 },
+      { name: 'Sentences', mine: `${s1} in Paragraph 1, ${s2} in Paragraph 2`, model: `${m1} and ${m2}`, ok: s1 >= 2 && s2 >= 2 },
+      { name: 'Joining and passive', mine: `${me.linkersFound.join(', ') || 'no linkers yet'} · passive ${used(me.passiveCount)}`, model: `${mod.linkersFound.join(', ')} · passive ${used(mod.passiveCount)}`, ok: me.linkersFound.length >= 1 && me.passiveCount >= 1 },
+      { name: 'Facts', mine: missing.length ? `${topicsMine} of ${me.topicHits.length}: add ${missing.join(', ')}` : `all ${me.topicHits.length} facts`, model: `all ${mod.topicHits.length} facts`, ok: topicsMine >= me.topicHits.length - 1 },
+      { name: 'Real English words', mine: me.realEnglishPct >= 95 ? 'all real words' : 'some words to check', model: 'all real words', ok: me.realEnglishPct >= 95 }
+    ];
   }
 
   function mount(container, cfg, opts) {
@@ -398,6 +431,7 @@
                 <textarea class="ww-textarea" id="wwP2" placeholder="${esc(p2Cfg.placeholder)}">${esc(state.p2)}</textarea>
               </div>
             </div>
+            <div class="ww-remember"><span class="ww-meta-label">Remember:</span>${checklist.map((c) => `<span class="ww-remember-chip">${esc(c.short || c.label)}</span>`).join('')}</div>
             <div class="ww-actions">
               <button type="button" class="ww-btn" id="wwBackPlan">← Back to Plan</button>
               <span class="ww-draft-note" id="wwDraftNote">${esc(DRAFT_NOTES[draftProblem()] || '')}</span>
@@ -424,7 +458,7 @@
 
         bodyHtml = `
           <div class="ww-panel">
-            ${activeObj ? '' : (nonsenseBlocked ? `<div class="ww-nonsense-gate"><span>🛑</span><div><strong>Not Real English Yet:</strong> ${esc(nonsenseReason)}</div></div>` : `<div class="ww-praise-bar"><span>🌟</span><div><strong>Content First:</strong> ${esc(combinedPraise)} ${totalIssues === 0 ? 'Your draft looks clean!' : 'Tap each highlighted word below to polish it.'}</div></div>`)}
+            ${activeObj || (unresolvedCount === 0 && !nonsenseBlocked) ? '' : (nonsenseBlocked ? `<div class="ww-nonsense-gate"><span>🛑</span><div><strong>Not Real English Yet:</strong> ${esc(nonsenseReason)}</div></div>` : `<div class="ww-praise-bar"><span>🌟</span><div><strong>Content First:</strong> ${esc(combinedPraise)} ${totalIssues === 0 ? 'Your draft looks clean!' : 'Tap each highlighted word below to polish it.'}</div></div>`)}
             ${activeObj || unresolvedCount === 0 ? '' : `<div class="ww-legend">
               <span>Codes:</span>
               <span class="ww-code-pill ww-code-P">P · Capitals &amp; Punctuation</span>
@@ -432,16 +466,16 @@
               <span class="ww-code-pill ww-code-G">G · Grammar</span>
             </div>`}
             <div class="ww-grid-2">
-              <div class="ww-draft-box">
-                <h4>${unresolvedCount > 0 ? 'Paragraph 1 — Tap highlights, then edit below' : esc(paraName(0))}</h4>
-                <div class="ww-annotated">${renderAnnotatedText(state.p1, r1.issues, 'p1', state.activeIssueKey)}</div>
-                ${unresolvedCount > 0 ? `<textarea class="ww-textarea" id="wwRevP1" style="min-height:64px;">${esc(state.p1)}</textarea>` : ''}
-              </div>
-              <div class="ww-draft-box">
-                <h4>${unresolvedCount > 0 ? 'Paragraph 2 — Tap highlights, then edit below' : esc(paraName(1))}</h4>
-                <div class="ww-annotated">${renderAnnotatedText(state.p2, r2.issues, 'p2', state.activeIssueKey)}</div>
-                ${unresolvedCount > 0 ? `<textarea class="ww-textarea" id="wwRevP2" style="min-height:64px;">${esc(state.p2)}</textarea>` : ''}
-              </div>
+              ${['p1', 'p2'].map((pk, pi) => {
+                const res = pi === 0 ? r1 : r2;
+                const editing = activeObj && activeObj.para === pk;
+                return `<div class="ww-draft-box${editing ? ' is-editing' : ''}">
+                  <h4>${esc(paraName(pi))}</h4>
+                  ${editing
+                    ? `<textarea class="ww-textarea ww-rev-edit" id="wwRev${pk.toUpperCase()}" aria-label="${esc(paraName(pi))}">${esc(state[pk])}</textarea>`
+                    : `<div class="ww-annotated">${renderAnnotatedText(state[pk], res.issues, pk, state.activeIssueKey)}</div>`}
+                </div>`;
+              }).join('')}
             </div>
             ${activeObj ? `
               <div class="ww-hint-card">
@@ -449,7 +483,7 @@
                   <span><span class="ww-code-pill ww-code-${esc(activeObj.iss.code)}">${esc(activeObj.iss.code)}</span> ${activeLad.revealed ? esc(activeObj.iss.title) : esc(CODE_NAMES[activeObj.iss.code] || 'Check this')}</span>
                   <button type="button" class="ww-btn" id="wwCloseHint" style="padding:3px 9px;font-size:12px;" aria-label="Close">✕</button>
                 </div>
-                <div style="font-size:14px;color:#78350f;">💡 ${esc(clueFor(activeObj.iss))}</div>
+                <div class="ww-clue">💡 ${esc(clueFor(activeObj.iss))}</div>
                 ${activeLad.revealed ? `
                   <div class="ww-sugg-row">
                     ${(activeObj.iss.suggestions || []).length ? `
@@ -460,7 +494,7 @@
                   </div>
                 ` : `
                   <div class="ww-sugg-row">
-                    <span style="font-size:12.5px;color:#475569;">${activeLad.tries >= LADDER_TRIES ? 'Still stuck? You can see the answer now.' : 'Fix it yourself in the box below. After two tries, you can see the answer.'}</span>
+                    <span class="ww-try-line">${activeLad.tries >= LADDER_TRIES ? 'Still stuck? You can see the answer now.' : 'Fix it in your paragraph. After two tries, you can see the answer.'}</span>
                     ${activeLad.tries >= LADDER_TRIES ? `<button type="button" class="ww-btn" id="wwRevealBtn" style="padding:4px 10px;font-size:12.5px;">👀 Show me the answer</button>` : ''}
                     ${activeObj.iss.code === 'SP' && activeObj.iss.allowKeep ? `<button type="button" class="ww-btn" id="wwKeepWordBtn" style="padding:4px 10px;font-size:12.5px;margin-left:auto;">✓ Keep my word</button>` : ''}
                   </div>
@@ -490,36 +524,38 @@
         const cmp = Engine && typeof Engine.analyzeVsModel === 'function'
           ? Engine.analyzeVsModel(state.p1, state.p2, cfg)
           : null;
-        // what the learner sees: the facts they used, as ticks; no counts, scores or percentages (A6.1)
-        const metricsHtml = cmp ? `
-          <div class="ww-topic-chips">
-            ${cmp.topicHits.map((t) => `<span class="ww-topic-chip ${t.hit ? 'is-hit' : 'is-miss'}">${t.hit ? '✓' : '+'} ${esc(t.label)}</span>`).join('')}
+        const mod = cmp ? Engine.analyzeVsModel(cfg.modelP1 || '', cfg.modelP2 || '', cfg) : null;
+        const view = state.compareView || 'compare';
+        const rows = cmp && mod ? compareRows(cmp, mod, [state.p1, state.p2], [cfg.modelP1 || '', cfg.modelP2 || '']) : [];
+        const compareHtml = rows.length ? `
+          <div class="ww-cmp" role="table" aria-label="My feature and the model">
+            <div class="ww-cmp-row ww-cmp-head" role="row"><span role="columnheader">Check</span><span role="columnheader">My feature</span><span role="columnheader">Model</span></div>
+            ${rows.map((r) => `<div class="ww-cmp-row" role="row"><span role="cell" class="ww-cmp-name">${r.ok ? '✓' : '➕'} ${esc(r.name)}</span><span role="cell">${esc(r.mine)}</span><span role="cell">${esc(r.model)}</span></div>`).join('')}
           </div>
         ` : '';
-
-        bodyHtml = `
-          <div class="ww-panel">
-            <div class="ww-praise-bar">
-              <span>📰</span>
-              <div><strong>Published!</strong> ${esc(state.submitStatus || 'Saved for your teacher ✓')} Compare your feature with the model.</div>
-            </div>
-            ${metricsHtml}
-            <div class="ww-grid-2">
+        const mineCardHtml = `
               <div class="ww-mag-card" id="wwPrintableCard">
                 <div class="ww-mag-kicker">Ajyal Grade 5 Science &amp; Travel Magazine</div>
                 <h3 class="ww-mag-title">${esc(state.headline)}</h3>
                 <div class="ww-mag-by">Written by ${esc(state.authorName || 'Grade 5 Author')}</div>
                 <p class="ww-mag-p">${esc(state.p1)}</p>
                 <p class="ww-mag-p">${esc(state.p2)}</p>
-              </div>
+              </div>`;
+        const modelCardHtml = `
               <div class="ww-model-card">
                 <div class="ww-mag-kicker ww-model-kicker">Model feature</div>
                 <h3 class="ww-mag-title" style="color:#064e3b;">${esc(cfg.modelTitle || 'The Channel Tunnel')}</h3>
-                <div class="ww-mag-by" style="color:#065f46;">Notice the capitals, passive verbs, and clear 2-paragraph split</div>
                 <p class="ww-mag-p">${esc(cfg.modelP1)}</p>
                 <p class="ww-mag-p">${esc(cfg.modelP2)}</p>
-              </div>
+              </div>`;
+
+        bodyHtml = `
+          <div class="ww-panel">
+            <div class="ww-view-tabs" role="tablist">
+              ${[['compare', 'Compare in five ways'], ['mine', 'My feature'], ['model', 'Model feature']].map(([k, t]) => `<button type="button" role="tab" class="ww-view-tab${view === k ? ' is-active' : ''}" data-view="${k}" aria-selected="${view === k}">${t}</button>`).join('')}
+              <span class="ww-published">📰 ${esc(state.submitStatus || 'Saved for your teacher ✓')}</span>
             </div>
+            ${view === 'compare' && compareHtml ? compareHtml : (view === 'model' ? modelCardHtml : mineCardHtml)}
             <div class="ww-actions">
               <button type="button" class="ww-btn" id="wwBackRevise">← Edit My Draft Again</button>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -544,6 +580,7 @@
           ${bodyHtml}
         </div>
       `;
+      if (typeof callbacks.onStep === 'function') { try { callbacks.onStep(state.step); } catch (e) {} }
 
       // Bind stepper
       container.querySelectorAll('.ww-step-btn').forEach((b) => {
@@ -679,6 +716,7 @@
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
               const selStart = el.selectionStart;
+              state._keepCaret = true;
               render();
               const again = container.querySelector(id);
               if (again) { again.focus(); try { again.setSelectionRange(selStart, selStart); } catch (e) {} }
@@ -687,6 +725,12 @@
         };
         bindRevInput('#wwRevP1', 'p1');
         bindRevInput('#wwRevP2', 'p2');
+        const act0 = allMap[state.activeIssueKey];
+        const ed = act0 ? container.querySelector('#wwRev' + act0.para.toUpperCase()) : null;
+        if (ed && document.activeElement !== ed && !state._keepCaret) {
+          try { ed.focus({ preventScroll: true }); ed.setSelectionRange(act0.iss.start, act0.iss.end); } catch (e) {}
+        }
+        state._keepCaret = false;
 
         container.querySelectorAll('input[data-chk]').forEach((ch) => {
           ch.onchange = () => { state.checks[ch.dataset.chk] = ch.checked; render(); };
@@ -701,6 +745,9 @@
           render();
         };
       } else {
+        container.querySelectorAll('.ww-view-tab').forEach((t) => {
+          t.onclick = () => { state.compareView = t.dataset.view; render(); };
+        });
         const backR = container.querySelector('#wwBackRevise');
         if (backR) backR.onclick = () => { state.step = 3; render(); };
         const copyB = container.querySelector('#wwCopyBtn');
@@ -727,5 +774,5 @@
     };
   }
 
-  global.WritingWorkshop = { version: '1.4.0', mount };
+  global.WritingWorkshop = { version: '1.5.0', mount };
 })(window);

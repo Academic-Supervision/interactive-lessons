@@ -208,7 +208,7 @@ window.LESSON_DATA = {
       "cue": "Choose who reads your writing and why.",
       "guideIntro": "Choose who will read your Channel Tunnel feature so you pick the right style and accurate facts.",
       "guideAudio": "audience_purpose",
-      "prompt": "What are you writing today, and who will read it?",
+      "prompt": "Your class is making a school science magazine. What will you write, and who will read it?",
       "options": [
         {
           "text": "A factual feature that explains the tunnel to Grade 5 classmates.",
@@ -338,10 +338,10 @@ window.LESSON_DATA = {
                     "hint": "Read sentence 1 again. What does it tell you about the tunnel?"
                   },
                   {
-                    "text": "Paragraph 1: snowy roads. Paragraph 2: snowy roads again.",
+                    "text": "Paragraph 1: place and caves. Paragraph 2: length and safety.",
                     "isCorrect": false,
-                    "misconception": "ERR_PARA_REPEAT",
-                    "hint": "Read the first sentence of each paragraph. Does each one start a new idea?"
+                    "misconception": "ERR_PARA_MIXED_FACTS",
+                    "hint": "Find the sentence about the caves. Which paragraph is it in?"
                   }
                 ]
               },
@@ -396,9 +396,9 @@ window.LESSON_DATA = {
           "id": "b3",
           "order": 3,
           "para": 2,
-          "role": "How the trains travel",
+          "role": "How deep the trains go",
           "text": "Trains travel through the tunnel 240 metres below the sea.",
-          "roleHint": "What moves in this sentence, and where?",
+          "roleHint": "Look for the number in this sentence. Is it a length, or how far down?",
           "orderHint": "Is this about the tunnel itself, or about how it works inside?"
         },
         {
@@ -414,7 +414,7 @@ window.LESSON_DATA = {
       "roleOptions": [
         "Where it is",
         "How long it is",
-        "How the trains travel",
+        "How deep the trains go",
         "How it keeps people safe"
       ],
       "paraHeads": [
@@ -422,7 +422,9 @@ window.LESSON_DATA = {
         "Paragraph 2: How the tunnel works"
       ],
       "roleMisconception": "ERR_PARA_JOB_SWAP",
-      "sourceNote": "Seikan Tunnel facts: length 53.85 km, 23.3 km under the seabed, track 240 m below sea level, two former stations kept as emergency exits (Japan Atlas, web-japan.org; Wikipedia, Seikan Tunnel)."
+      "sourceNote": "Seikan Tunnel facts: length 53.85 km, 23.3 km under the seabed, track 240 m below sea level, two former stations kept as emergency exits (Japan Atlas, web-japan.org; Wikipedia, Seikan Tunnel).",
+      "image": "assets/seikan_cutaway.png",
+      "imageAlt": "A drawing of the Seikan Tunnel under the Tsugaru Strait in Japan: 53.85 km long, 23.3 km under the sea, the trains 240 m below the sea, with two emergency stations."
     },
     {
       "id": "scr_passive_micro",
@@ -435,7 +437,7 @@ window.LESSON_DATA = {
       "cue": "Choose the sentence that builds the passive cleanly.",
       "guideIntro": "Choose the sentence with a correct passive verb.",
       "guideAudio": "passive_guide",
-      "prompt": "How should we explain shuttle transport inside your Channel Tunnel draft?",
+      "prompt": "Which sentence tells how cars and buses go through the tunnel?",
       "options": [
         {
           "text": "Cars and buses are carried through the tunnel by shuttle trains.",
@@ -451,7 +453,7 @@ window.LESSON_DATA = {
           "misconception": "ERR_MISSING_BE_VERB"
         },
         {
-          "text": "Cars and buses are carry through the tunnel with shuttle trains.",
+          "text": "Cars and buses are carry through the tunnel by shuttle trains.",
           "icon": "warn",
           "isCorrect": false,
           "hint": "Look at the verb after are. Is it the base form or the past participle?",
@@ -667,9 +669,10 @@ window.LESSON_DATA = {
               "isCorrect": false,
               "misconception": "ERR_LINKER_CAUSE_RESULT",
               "preview": "A service tunnel runs between the two train tunnels, because engineers can reach passengers quickly through cross-passages.",
-              "hint": "Which comes first: the service tunnel, or the quick help? Choose the linker that shows a result."
+              "hint": "Read it aloud: does the second idea explain why there is a service tunnel?"
             }
-          ]
+          ],
+          "cue": "Choose the linker that joins the two facts."
         }
       ]
     },
@@ -817,7 +820,13 @@ window.LESSON_DATA = {
       "title": "Write your two-paragraph feature",
       "cue": "Write and check your two paragraphs.",
       "guideIntro": "Write two clear paragraphs from your diagram facts for the school science magazine, then check punctuation, spelling, and grammar.",
-      "guideAudio": "ww_revise_guide"
+      "guideAudio": "ww_revise_guide",
+      "cueSteps": [
+        "Sort the six facts into the two paragraphs.",
+        "Write two sentences in each paragraph.",
+        "Tap each highlight and fix it.",
+        "Compare your feature with the model."
+      ]
     },
     {
       "id": "scr_value",
@@ -830,25 +839,25 @@ window.LESSON_DATA = {
       "cue": "Choose why accuracy matters in engineering writing.",
       "guideIntro": "Choose thoughtfully: engineers never take shortcuts, and writers check every detail so their work is clear, accurate, and proud to share.",
       "guideAudio": "value_craft",
-      "quote": "“Care in every calculation keeps a tunnel safe; care in every sentence keeps an explanation clear.”",
+      "quote": "“Careful engineers keep a tunnel safe. Careful writers keep facts clear.”",
       "choices": [
         {
           "id": "val_check_facts",
           "tag": "Accuracy First",
-          "title": "Checking numbers like 50.450 km and 35 minutes stops readers from learning wrong facts.",
-          "response": "True engineering habit! Checking figures shows honesty and respect for your readers."
+          "title": "I check every number, like 50.450 km and 35 minutes.",
+          "response": "Yes! Right numbers help your readers learn true facts."
         },
         {
           "id": "val_proofread",
           "tag": "Craft & Pride",
-          "title": "Repairing spelling, capitals, and grammar shows care before publishing for classmates.",
-          "response": "Excellent reflection! Proofreading turns a rough draft into work you are proud to share."
+          "title": "I fix spelling, capitals and grammar before I share.",
+          "response": "Yes! Checking your work makes you proud to share it."
         },
         {
           "id": "val_team_clarity",
           "tag": "Clear Structure",
-          "title": "Organising ideas into two clear paragraphs helps everyone understand how the tunnel works.",
-          "response": "Thoughtful choice! Clear structure helps every reader follow complex engineering safely."
+          "title": "I put my ideas in two clear paragraphs.",
+          "response": "Yes! Clear paragraphs help every reader follow your ideas."
         }
       ]
     },
@@ -882,7 +891,7 @@ window.LESSON_DATA = {
           "text": "Fast Eurostar passenger trains reach central Paris from London in 2½ hours.",
           "icon": "train",
           "isCorrect": false,
-          "misconception": "ERR_OFF_TOPIC_FACT"
+          "misconception": "ERR_PARA_OVERVIEW_FACT"
         }
       ]
     },
@@ -899,7 +908,6 @@ window.LESSON_DATA = {
       "cue": "Tap the tiles in order to build the sentence.",
       "guideIntro": "Tap the tiles in order to build one passive sentence. There are no hints in this check.",
       "guideAudio": "mast_2_guide",
-      "prompt": "Build one sentence: what happens to cars and buses?",
       "item": {
         "kind": "build",
         "full": "Cars and buses are carried through the tunnel.",
@@ -920,7 +928,8 @@ window.LESSON_DATA = {
         ],
         "traps": {
           "carry": "ERR_PASSIVE_BASE_VERB"
-        }
+        },
+        "prompt": "Build one sentence: what happens to cars and buses?"
       }
     },
     {
@@ -944,16 +953,16 @@ window.LESSON_DATA = {
           "isCorrect": true
         },
         {
-          "text": "the undersea tunnel goes under water, and 35 minutes are needed for every lorrie.",
+          "text": "The tunnel goes under the sea, and 35 minute are needed for lorries.",
+          "icon": "warn",
+          "isCorrect": false,
+          "misconception": "ERR_PLURAL_AFTER_NUMBER"
+        },
+        {
+          "text": "the tunnel goes under the sea, and 35 minutes are needed for lorrie.",
           "icon": "warn",
           "isCorrect": false,
           "misconception": "ERR_CAPITAL_AND_SPELLING"
-        },
-        {
-          "text": "The tunnel go smoothly under water, and 35 minute is needed for the lorries.",
-          "icon": "warn",
-          "isCorrect": false,
-          "misconception": "ERR_SV_AGREEMENT_PLURAL"
         }
       ]
     },
@@ -973,7 +982,17 @@ window.LESSON_DATA = {
       "prompt": "Turn this plan note into one sentence for your feature, with a capital letter, a verb and a full stop:",
       "roughNote": "3 tunnels / under the sea",
       "examplePlaceholder": "Type your sentence here...",
-      "noteLabel": "Plan note:"
+      "noteLabel": "Plan note:",
+      "scoring": {
+        "needs": [
+          "a capital letter at the start",
+          "the number of tunnels (3 or three)",
+          "a verb that agrees",
+          "a full stop at the end"
+        ],
+        "accepts": "Any agreeing verb: are, were built, run, lie, has, go… Example: \"There are three tunnels under the sea.\"",
+        "rejects": "Two verbs together (are go), a verb at the very end (under the sea are.), or the note copied with a slash."
+      }
     },
     {
       "id": "scr_mastery_gate",
@@ -1007,7 +1026,7 @@ window.LESSON_DATA = {
           "num": 1,
           "cls": "m-p",
           "title": "Two paragraphs",
-          "detail": "Paragraph 1: where, how long, how fast. Paragraph 2: how it works inside."
+          "detail": "Paragraph 1 tells about the tunnel itself. Paragraph 2 tells what happens inside it."
         },
         {
           "num": 2,
@@ -1025,7 +1044,7 @@ window.LESSON_DATA = {
           "num": 4,
           "cls": "m-v3",
           "title": "From a note to a sentence",
-          "detail": "38 km / under the sea → Thirty-eight kilometres of the tunnel go under the sea."
+          "detail": "2½ hours / London to Paris → The train from London to Paris takes 2½ hours."
         }
       ]
     },
@@ -1060,7 +1079,9 @@ window.LESSON_DATA = {
           "isCorrect": false,
           "misconception": "ERR_PARA_MIXED_FACTS"
         }
-      ]
+      ],
+      "passAudio": "recheck_pass",
+      "notYetAudio": "recheck_not_yet"
     },
     {
       "id": "scr_finale",
@@ -1077,7 +1098,8 @@ window.LESSON_DATA = {
         "Joined engineering facts cleanly with capitals, full stops, and passive verbs",
         "Edited spelling (SP), punctuation (P), and grammar (G) with detective eyes",
         "Planned, drafted, revised, and published a Channel Tunnel feature"
-      ]
+      ],
+      "notYetAudio": "finale_keep_going"
     }
   ],
   "recheckBank": {

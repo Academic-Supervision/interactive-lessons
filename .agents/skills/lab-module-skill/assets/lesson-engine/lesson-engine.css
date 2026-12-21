@@ -1171,3 +1171,7 @@ body:not(.teacher-mode) .telemetry-drawer { display: none !important; }
 /* v1.7.1: a reteach screen without a film or picture gives the keys the width; the listen button keeps 44 px (A4.15) */
 .remedial-split.is-solo { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
 .audio-btn { min-height: 44px; }
+/* 1.7.2: the film checkpoint fits with its feedback and both buttons after two misses (G.10) */
+.le-video-cp .le-video-cp-opts { gap: 8px; }
+.le-video-cp .opt-btn { padding-block: 8px; min-height: 48px; }
+.le-video-cp .feedback-box { padding-block: 8px; }

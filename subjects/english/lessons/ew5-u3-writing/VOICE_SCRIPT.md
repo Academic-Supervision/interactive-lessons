@@ -27,7 +27,7 @@
 ---
 
 ## 2. Missing Guide Clips to Generate (`Sulafat` / British RP — `voice_lines.json`)
-The table is `voice_lines.json` as it stands (2026-12-21, after review round 1). `scr_writing_workshop` and `scr_value` use the recorded `ww_revise_guide` and `value_craft`.
+The table is `voice_lines.json` as it stands (2026-12-21, after review round 2; rows 15–17 are new: the second check and the finale now have their own clips for mastered and not mastered). `scr_writing_workshop` and `scr_value` use the recorded `ww_revise_guide` and `value_craft`.
 
 | # | File ID (`res/audio/<id>.mp3`) | Screen | Exact Line (`guideIntro`) |
 |---|---|---|---|
@@ -45,23 +45,10 @@ The table is `voice_lines.json` as it stands (2026-12-21, after review round 1).
 | 12 | `gate_pass` | `scr_mastery_gate` | Mastery verified! Tap Continue for your celebration and Workbook step. |
 | 13 | `gate_remedial` | `scr_mastery_remedial` | Review these four writing keys closely, then tap below for one quick rematch check. |
 | 14 | `recheck_guide` | `scr_mastery_recheck` | Choose the best answer carefully using the four writing keys. |
+| 15 | `recheck_pass` | `scr_mastery_recheck` | Well done! You used the four writing keys. Tap Continue. |
+| 16 | `recheck_not_yet` | `scr_mastery_recheck` (not mastered) | Good try. You worked hard today. Your teacher will help you practise the writing keys. Tap Continue. |
+| 17 | `finale_keep_going` | `scr_finale` (not mastered) | Good work today! You worked hard on your Channel Tunnel feature. Your teacher will help you practise the parts that need more time. |
 
----|---|---|---|
-| 1 | `audience_purpose` | `scr_audience_check` | Choose who will read your Channel Tunnel feature so you pick the right style and accurate facts. |
-| 2 | `para_guide` | `scr_para_architect` | Order these four sentences from the Seikan Tunnel feature into two logical paragraphs, then label each job. |
-| 3 | `passive_guide` | `scr_passive_micro` | Choose the sentence that uses Present Simple Passive with are and the past participle. |
-| 4 | `punct_guide` | `scr_punct_lab` | Tap the underlined words and clause breaks to fix capitals, full stops, and linkers. |
-| 5 | `red_pen_guide` | `scr_red_pen` | Find each highlighted mistake for punctuation, spelling, or grammar, then choose the clean fix. |
-| 6 | `workshop_guide` | `scr_writing_workshop` | Write two clear paragraphs from your diagram facts for the school science magazine, then check punctuation, spelling, and grammar. |
-| 7 | `value_guide` | `scr_value` | Choose thoughtfully: engineers never take shortcuts, and writers check every detail so their work is clear, accurate, and proud to share. |
-| 8 | `mast_1_guide` | `scr_mast_1` | Choose carefully without hints: which fact fits paragraph two rather than paragraph one? |
-| 9 | `mast_2_guide` | `scr_mast_2` | Tap the word tiles in order to build one accurate passive sentence without hints. |
-| 10 | `mast_3_guide` | `scr_mast_3` | Choose the clean sentence that repairs every capital, plural, and passive mistake. |
-| 11 | `mast_4_guide` | `scr_mast_4` | Type one clean corrected sentence about the Channel Tunnel with capitals and a full stop. |
-| 12 | `mast_gate_guide` | `scr_mastery_gate` | Tap the button below to verify your four writing checks and unlock your next step. |
-| 13 | `gate_pass` | `scr_mastery_gate` (pass) | Mastery verified! Click Continue for your celebration and Workbook step. |
-| 14 | `gate_remedial` | `scr_mastery_remedial` | Review these four writing keys closely, then tap below for one quick rematch check. |
-| 15 | `recheck_guide` | `scr_mastery_recheck` | Choose the best answer carefully using the four writing keys. |
 
 ---
 
