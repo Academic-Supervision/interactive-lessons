@@ -1,6 +1,6 @@
 {
   "name": "AjyalReader",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "kind": "reader",
   "subject": null,
   "purpose": "The reading stage for every model text: movable split, book-page reference, focus tracking, tap-to-recall glosses, silent reading first, then synced listening and tap-any-word pronunciation.",

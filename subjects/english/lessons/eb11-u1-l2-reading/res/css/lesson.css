@@ -160,10 +160,13 @@
 .lf-stage #screenCard .passage-visual-box { border-radius: var(--lf-radius-sm); overflow: hidden; border: 1px solid var(--lf-line); }
 .lf-stage #screenCard .passage-visual-box img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; }
 .lf-stage #screenCard .le-value-quote { display: flex; align-items: center; justify-content: space-between; gap: var(--lf-s3); }
-.lad-ex-btn { margin-top: var(--lf-s3); width: auto; }
+.lad-rule-actions { display: flex; flex-wrap: wrap; gap: var(--lf-s2); }
+.lad-ex-btn { width: auto; }
 
 /* fact charts in the reader: tap to open large (A4.12) */
 .lf-stage .chart-zoomable { cursor: zoom-in; }
+.lf-stage .ar-banner.has-zoom { position: relative; }
+.lf-stage .ar-banner.has-zoom::after { content: "🔍 Tap to enlarge"; position: absolute; right: var(--lf-s2); bottom: var(--lf-s2); padding: 2px var(--lf-s2); border-radius: var(--lf-radius-sm); background: var(--lf-surface); color: var(--lf-primary-ink); font-size: var(--lf-fs-label); font-weight: 700; pointer-events: none; }
 .lf-stage .chart-zoomable:focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; }
 .chart-zoom { --chart-zoom-veil: rgba(15, 23, 42, 0.72); position: fixed; inset: 0; z-index: 9000; background: var(--chart-zoom-veil); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--lf-s3); padding: var(--lf-s4); }
 .chart-zoom img { width: min(92vw, 1100px); max-height: 80vh; object-fit: contain; background: var(--lf-surface); border-radius: var(--lf-radius-sm); }

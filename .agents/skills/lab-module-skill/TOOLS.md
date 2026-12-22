@@ -13,7 +13,7 @@
 | [Lesson Frame](#lesson-frame) | 1.0.0 | look | all | One calm look for every screen: the fixed 16:9 canvas, design tokens (--lf-*), header, progress and footer, and nine registered slide templates; the subject colour comes from subjects/<subject>/theme/lesson-theme.css. | every lesson; build a lesson's own screen from the tokens and a template | hard-coded colours or sizes the tokens already name |
 | [Portal](#portal) | 2.0.0 | media | all | The opening portal: one shared page that plays the Bayan (default) or Ajyal video and reveals the lesson's first picture in place; each lesson keeps only its words and timings in res/intro/intro-config.js. | every lesson; Bayan unless the supervisor asks for Ajyal | — |
 | [LessonEngine](#lessonengine) | 1.8.0 | player | all | The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types. | every new lesson (scripts/new_lesson.py wires it) | a lesson's own screen types: register them in lesson-player.js |
-| [AjyalReader](#ajyalreader) | 1.5.1 | reader | all | The reading stage for every model text: movable split, book-page reference, focus tracking, tap-to-recall glosses, silent reading first, then synced listening and tap-any-word pronunciation. | any continuous text the learner reads (G.4) | single sentences (use the frame's sentence templates) |
+| [AjyalReader](#ajyalreader) | 1.5.2 | reader | all | The reading stage for every model text: movable split, book-page reference, focus tracking, tap-to-recall glosses, silent reading first, then synced listening and tap-any-word pronunciation. | any continuous text the learner reads (G.4) | single sentences (use the frame's sentence templates) |
 | [Telemetry](#telemetry) | 3.0.0 | report | all | Learning events and the per-objective snapshot for the teacher drawer and the final SCORM report; each lesson names its storage key on the script tag. | every lesson | showing results to the learner during the lesson (A6.1) |
 | [SimBoard 3D](#simboard-3d) | 2.8.0 | simulation | all | An offline 3D diorama where the learner makes a decision and sees its physical consequence, with voice-synced cues and an instrument readout. | content where something moves or changes and the learner decides (G.3, A4.8) | decoration; a 3D scene without a decision |
 | [Speech Engine Router](#speech-engine-router) | 1.1.0 | speech | all | On-device pronunciation matching for speaking steps: local browser recognition or local Whisper, word chips, no audio leaves the device. | the learner says a marker sentence or a target (B1.3, B5) | grading pronunciation with a score (A6) |
@@ -23,7 +23,7 @@
 
 ## AjyalReader
 
-`.agents/skills/lab-module-skill/assets/reading-stage/` · v1.5.1 · reader
+`.agents/skills/lab-module-skill/assets/reading-stage/` · v1.5.2 · reader
 
 The reading stage for every model text: movable split, book-page reference, focus tracking, tap-to-recall glosses, silent reading first, then synced listening and tap-any-word pronunciation.
 

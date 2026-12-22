@@ -925,6 +925,7 @@
         // 9 of 10, and every objective at least half right (PLAN §5, review round 1 F3)
         passThreshold: 9, objectiveMin: 0.5,
         text: {
+          intro: 'You finished the final check. Tap Check My Mission to see your next step.',
           passTitle: 'Well done!', passBody: 'You showed every reading skill. Tap Continue.',
           almostTitle: 'Almost there!', almostBody: 'Let’s look at the six reading keys together, then try one more check.'
         },
@@ -1065,7 +1066,7 @@
         ]
       },
       'EB11.U1.READ.O6': {
-        objective_id: O(6), prompt: 'Which line is good evidence for the claim that sleep matters most?',
+        objective_id: O(6), prompt: 'Which sentence is good evidence for the claim that sleep matters most?',
         options: [
           { text: 'The text shows sleep helps the brain grow.', isCorrect: true },
           { text: 'Many of my friends go to bed very late.', isCorrect: false, misconception: 'ERR_EVIDENCE_NOT_IN_TEXT' },

@@ -131,7 +131,7 @@ Written in stage 4 (`lesson-authoring` workflow): one line per clip, its id and 
 
 ## Review round 1 re-recording (2026-12-22)
 
-Sixteen lines changed after the independent review (round 1) and one is new (`guide_scr_fc4e`). They were
+Fifteen lines changed after the independent review (round 1) and one is new (`guide_scr_fc4e`). They were
 recorded the same way: Sulafat (en-GB), the same style prompt, Google AI Studio in Chrome, two batches of eight
 (b15, b16) cut at their pauses, then the same loudness and encoding. Speech recognition matched every clip's words;
 on `guide_scr_jre_talk` it did not hear "today" in two takes, but the second take has a separate 0.4 s word after

@@ -193,5 +193,13 @@ The independent review (`REVIEW.md`, round 1) sent the lesson back to stage 3. W
 - **Charts:** the two fact charts open full size on tap or Enter.
 - **Type beside a passage:** the passage and the question are set at the lesson's reading size (`--fs-en`), and the panel takes the height of the question column, so the card does not scroll (LessonEngine 1.8.0 CSS).
 - **Sources:** Student Book p. 24 (the vocabulary table) is added to `source/book.md`; the card definitions are the book's own.
-- **Voice:** sixteen clips re-recorded, one new (`guide_scr_fc4e`); 100 clips in all (`VOICE_SCRIPT.md`).
+- **Voice:** fifteen clips re-recorded, one new (`guide_scr_fc4e`); 100 clips in all (`VOICE_SCRIPT.md`).
 - **Still as planned:** the WHO 80% bar (`fact_80.svg`) stays out; the fact is in the reading and the timeline chart.
+
+## 8. Review round 2 changes (2026-12-22)
+
+- **Reader feedback in view:** after an answer the task panel scrolls to its hint, or to the Next button after a right answer (AjyalReader 1.5.2, shared).
+- **Gate:** its first line now says what its clip says: "You finished the final check. Tap Check My Mission to see your next step."
+- **Second check:** the last item asks "Which sentence is good evidence…", not "line".
+- **Ladders:** once the rule shows, the breadcrumb goes (the rule sums it up) and "See the example" sits beside Listen, so the rule state fits.
+- **Charts:** a "Tap to enlarge" label on each fact chart.

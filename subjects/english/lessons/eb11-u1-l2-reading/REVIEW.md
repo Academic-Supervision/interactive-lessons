@@ -5,6 +5,143 @@
 > evidence counts as 1. Score with `.agents/skills/lesson-authoring/references/rubric.md` (levels, floor, caps),
 > following `references/review-method.md`; `references/examples.md` shows each item done well and badly.
 
+## Round 2 (current)
+
+| | |
+|---|---|
+| Reviewer (model and session) | Claude Opus 5.5, fresh subagent session with no memory of the build or of round 1's session |
+| Builder (model and session) | Claude Opus 5.5 (Claude Code session) |
+| Commit reviewed | 6962ef4 (working tree clean except the untracked `review-shots/`) |
+| Date | 2026-12-22 |
+
+Read, in this order: `SKILL.md`, `review-method.md`, `rubric.md`, round 1 below, `PLAN.md` (with §7, the builder's list of
+round-1 changes), `source/book.md` (now with SB p. 24), `source/workbook.md`, `voice_lines.json`, `VOICE_SCRIPT.md`,
+`res/js/lesson-data.js`, `res/js/lesson-player.js`, `res/css/lesson.css`, and the round-1 diff of the shared engine
+(`lesson-engine.js` 1.8.0: `objectiveMin`, mcq `passage`; `lesson-engine.css` 1.1.0). PEDAGOGY `A4.1`, `A4.11`, `A4.12`,
+`A5.1`, `A8.1`, `A9.1`–`A9.7`, `G.12`. **Audio was not heard.** Each changed clip was judged by comparing its script
+in `voice_lines.json` with the screen text (75 text–clip pairs compared by script) and with the words speech
+recognition heard in `res/js/audio-timings.js`.
+
+### 1. Check results (round 2)
+
+Both run from the repository root with `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1`.
+
+| Check | Command | Result |
+|---|---|---|
+| Shared files | `python scripts/sync_shared.py --check` | `checked 111 lesson copies: 9 out of date` (exit 1). Same nine lines as round 1, all in `ew5-u3-reading`, `ew5-u3-writing`, `qd-v-527-bridge` (`scorm.js`, `lesson-kit.js`, `lesson-kit.css`, "v… differs from source v…" with the same version). None is in this lesson. CRLF-only local artefact, as verified in round 1. No cap. |
+| Lesson check | `python scripts/lesson_check.py subjects/english/lessons/eb11-u1-l2-reading --browser --out <scratch file>` (re-run by this reviewer on 6962ef4) | `contract 0 / 0`, `functional 0 / 2`, `instructional 0 / 0`, `editorial 0 / 0`, `accessibility 0 / 3`. Result line: `0 errors, 5 warnings`. Warnings: `media` ffprobe not found · `media` reaches cdn.jsdelivr.net · `reading comfort` COMFORT scr_card_processed line-height 1.20 · `reading comfort` COMFORT scr_jre_build line-height 1.25 · `screen gate` webkit not available. Passed line includes `contract v1.5.0`, `fidelity: 74 reading lines`, `type and reading: 0 problems`, `Guide Spark 1366/1024/reduced-motion: 38 screens … problems 0, console errors 0`, `screen gate chromium desktop-1366, desktop-1024, ipad, android-tablet: 38 screens, 17 completed states`, `screen gate: 0 problems`, `access: 0 problems`. This agrees with the builder's run after the line-height change (7 − 4 = 3 accessibility warnings). **No errors, so no caps.** |
+| Screens looked at | portal, lead-in, vocabulary card, discovery ladder, core skill, final check, finale | Chromium (Playwright), `?test=1`, at 1366 × 768 and 1024 × 768. Every screen's first state was checked for card overflow at both sizes (all 36 fit). Then the states round 1 changed: both ladders rung by rung (wrong, then right; highlight read from the DOM before and after each answer), the rule and example states, the sedentary card's boundary hint, every reader mcq task with a wrong answer and then the right one (hint and *Next* button visibility measured inside the task panel), the chart zoom, all ten final-check items, and four gate paths: all right (pass); only `scr_fc1` wrong (9/10, fails on `objectiveMin`) → reteach → second check passed → mastered finale; only `scr_fc2` wrong (9/10, O2 at one half) → pass; `scr_fc4`, `scr_fc4e`, `scr_fc9` wrong → reteach → second check failed → not-yet finale. For comparison, the reader-panel measurement was also run on round 1's commit (9d7d25e, exported with `git archive` to a scratch folder outside the repository). Saved in `review-shots/round2/` (75 files), e.g. `lf1_before_1366.png`, `lf1_right_lit_1366.png`, `lt1_before_1366.png`, `lt_rule_1366.png`, `lt_rule_1024.png`, `lt_example_1366.png`, `card_sedentary_boundary_hint_1366.png`, `scr_read_p2_wrong_1366.png`, `scr_read_p2_right_1366.png`, `scr_tfng_tfng2_right_1366.png`, `scr_read_p2_chart_zoom_1366.png`, `scr_fc1_1366.png` … `scr_fc9_1366.png` (and `_1024`), `gate_missfc1_1366.png`, `gate_missfc2_1366.png`, `remedial_missfc1_1366.png`, `recheck_missO3O6_recheckfail_1024.png`, `finale_missfc1_1366.png`, `finale_missO3O6_recheckfail_1024.png`. |
+
+### 2. What each round-1 fix did
+
+| # | Verdict | What the lesson does now (screen id — "words on it", or what was measured) |
+|---|---|---|
+| F1 | **Done** | `scr_fc3` is a choice with part 2 beside it: "Teenagers who slept fewer than ___ hours per night were more likely to report anxiety and depression." · "seven / eight / ten" (fixed order, numbers). It recycles `scr_review` ("Teenagers who slept fewer than seven hours a night were more likely to report…") turned round (`A5.4`). The stem is almost word for word p2s6, so it is an easy scanning item, but it is the skill O2 practised. |
+| F2 | **Done**, one gap | `scr_fc4` and `scr_fc4e` show part 3, `scr_fc5` the whole article ("The article", scrolling panel, 24 px at 1366). New `scr_fc4e`: "“Ten minutes of mindfulness a day lowers stress hormones within one week.” Which sentence decides it?" · "Studies suggest that even ten minutes…" / "Mindfulness involves paying deliberate…" / "In recent years, mindfulness has moved…". O3's "show the sentence" is now checked. Two gaps: the builder's claim that every final-check item about a part of the text shows that part is not true for `scr_fc1` ("Which sentence best sums up part 3?") and `scr_fc6` ("Why does the writer list meditation, slow breathing exercises, yoga and sitting quietly?"), which have no passage. That is not a floor problem, because O1 and O4 were practised the same way without the text (`scr_summary_p1`, `scr_who_purpose`, `scr_infer`). And the second check for O3 ("Teenagers need less than six hours of sleep a night.") still has no text and no sentence step (R-e below). |
+| F3 | **Done** (the optional part not done) | `scr_mastery_gate` `passThreshold: 9, objectiveMin: 0.5` (engine `objectiveShares()`). Walked: only `scr_fc1` wrong → "Almost there! Let’s look at the six reading keys together, then try one more check.", queue `scr_mastery_remedial`, `scr_mastery_recheck`, recheck items `["O1: Which sentence sums up part 2 best?"]`. Only `scr_fc2` wrong → "Well done! You showed every reading skill. Tap Continue." (O2 at 1 of 2 = one half). Three wrong and the second check failed → finale "Good work today!" with no can-do ticks and "Your teacher will help you practise the parts that need more time." The reteach still shows all six keys whatever was missed, and ends in a button, not a micro-question (PLAN §5 #23). |
+| F4 | **Done** | `scr_ladder_function`: lf1 "What do experts say teenagers need every day?" (60 minutes of activity · a competitive sport) → lf2 "Does that activity have to be a competitive sport?" (No · Yes) → lf3 "The words such as tell us the activities are…" → lf4 "So the writer mentions them to show that…". Measured: no sentence lit before the answer or after the wrong one; `p1s1` lit only after the right one (`lf1_right_lit_1366.png`). |
+| F5 | **Done** | `scr_ladder_tfng`: nothing lit before lt1, lt2 or lt3 is answered (measured at both sizes, `lt1_before_1366.png`, `lt3_before_1366.png`). The learner now searches the 19-sentence text on every rung alike. |
+| F6 | **Done** | `scr_card_sedentary` boundary, *Yes* → "Think of Karim on the sofa all day. Is Sami’s day like Karim’s?" (`card_sedentary_boundary_hint_1366.png`). `scr_ladder_tfng` lt4, *False* → "What did you find when you searched the text for boys or girls?". Both clips were re-recorded and the recogniser heard the same words (it wrote "search" for "searched" in `hint_lt4`, most likely the joined "-ed the"; a person should listen once). |
+| F7 | **Done**, with a side effect | Over 38 choose items (practice, final, boosters, second check), the key is the longest only in 7 two-option items whose two answers differ by nature ("It says the opposite" / "It agrees"; "60 minutes of activity" / "a competitive sport"), and never in a 3- or 4-option item. Round 1: 15 of 27. Two side effects: (a) the key is now the **shortest** in 17 of 38, including four of the seven final-check choose items (`scr_fc1` 61 characters against 66 / 69 / 71; `scr_fc6` "To show the forms mindfulness can take" 38 against 43 / 48 / 48; `scr_fc2`; `scr_fc4e`) and three of the five second-check items with three options (R-d); (b) the longer distractors in `scr_read_p1` d1b and d1c, `scr_read_p2` d2a and `scr_tfng` tfng2 push the hint and the *Next* button out of the reader's task panel (N2). |
+| F8 | **Done** | `scr_gist` g2 "How many hours teenagers should sleep" (`ERR_DETAIL_AS_MAIN`), hint "Sleep hours are one detail. Does the part also talk about food?". |
+| F9 | **Done** | `scr_fc2`: "Look at the second sentence of part 3. What can take many forms?" with part 3 beside it; "deliberate attention" (`ERR_REF_OBJECT`), "wellness programs" (`ERR_REF_FAR`), "the present moment" (`ERR_REF_NEAREST_NOUN`): one code each, and every option is now on screen. |
+| F10 | **Mostly done** | Task lines, guide lines, hints, clips and the reader's card now say *sentence*: `scr_read_p1` guide "tap the sentence in the text when you are asked", `scr_tfng` "then tap the sentence that decides it", reader "👆 Tap the proving sentence directly on the page to the left.", `scr_ladder_tfng` lt3 "Find the sentence about boys and girls. Is there one?". **One left:** the second-check item for O6, "Which line is good evidence for the claim that sleep matters most?" (`recheckBank`, shown when O6 is missed; walked). |
+| F11 | **Mostly done** | `scr_mastery_gate` pass / almost texts now equal their clips (`gate_pass`, `gate_remedial`, compared word for word); `scr_mastery_remedial` cue "Read the keys, then tap Check again." and button "✓ Check again"; `scr_mastery_recheck` pass / not-yet texts equal `recheck_pass` / `recheck_not_yet`; cards: badge "Vocabulary", title "Key word 1"; the finale names "Performance Tasks and Assessments". **One left:** the gate card's first line is still the engine default, "You finished every mastery check! Tap below to check your mission and unlock your next step.", under the badge "Final check" and the cue "Tap Check My Mission to see your next step." (`gate_missfc1_1366.png`). |
+| F12 | **Partly done** | The example is now its own step ("See the example"), and the title stays in view. But the rule state still overflows the card: 558 / 538 px at 1366 and 557 / 537 at 1024, so the "See the example" button is cut in half by the card's bottom edge (`lt_rule_1366.png`, `lt_rule_1024.png`). The example state is 549 / 538: all its text shows, only the box's lower border is clipped (`lt_example_1366.png`). |
+| F13 | **Mostly done** | Both fact charts open on tap or Enter in an overlay 1100 × 614 px at 1366 with labels readable ("fewer than 7", "8–10", "what teenagers need", "more anxiety and depression"; `scr_read_p2_chart_zoom_1366.png`), and close with Escape or "Close". The thumbnail itself is unchanged, 186 × 122 px at 1366 (139 × 91 at 1024), and nothing on screen says it opens: there is only a zoom-in mouse cursor, so a tablet shows no cue at all (R-f). `scr_card_sedentary` imageAlt now reads "A teenage boy on a sofa with a games controller in front of the TV; the clock and the night sky show the hours have passed". |
+| R-a | **Partly done** | `source/book.md` now has SB p. 24's word list. The card meanings match it letter for letter: `scr_card_wellbeing` "a state of being comfortable, healthy and happy" = c.; `scr_card_sedentary` "involving little physical movement" = a.; `scr_card_mindfulness` "paying careful attention to the present moment" = b.; `scr_card_processed` is a shortened form of d. So round 1's note is settled: these are the Student Book's definitions, which the assessment book reuses, so this is not a Workbook leak. The page could not be checked independently (no other copy of it is in the repository). Pp. 23 (Comprehension Check, used in `scr_tfng` and the ladder example) and 25 (the speaking question) are still not in `source/book.md`. The WHO bar is dropped, recorded in PLAN §7. |
+| R-b | **Not done** | The core mcq and reader hints still play the shared `try_again_clue` (`lesson-player.js` `questionBlock`: `if (opt.hintAudio) say(opt.hintAudio); else say('try_again_clue')`; reader tasks carry no `hintAudio`). Keeps R3 below 4 (`G.12`). |
+| R-c | Open | `VOICE_SCRIPT.md` asks a person to listen to `guide_scr_jre_talk` once: the recogniser did not hear "today" ("which habit is most important for teenagers choose a habit…"). Same request here. |
+
+Clip bookkeeping: `git diff 9d7d25e 6962ef4` shows 15 clips changed and 1 added (`guide_scr_fc4e`). PLAN §7 and
+`VOICE_SCRIPT.md` say "sixteen … re-recorded, one new". The fifteen are the ones whose scripts changed in
+`voice_lines.json`; the count in the documents is one too high. Every changed clip's script equals its screen text. The
+only differences are typographic: "→" read as "then" (`rule_lf`), "·" read as a full stop (`rule_lt`), and "!" read as
+"." (`gate_pass`, `gate_remedial`, whose clips do not say "Almost there").
+
+### 3. Rubric (round 2)
+
+| Item | Score (1–4) | Floor | Cap from a check (if any) | Evidence (screen id — "words on it") | Fix needed |
+|---|---|---|---|---|---|
+| R1 Alignment: objectives, items and final check | **3** | 3 | none | Every graded item has one objective, and each objective is practised before its check in the same form (map in §3.1). `scr_fc4e` "Which sentence decides it?" now checks the second half of O3, "show the sentence that decides it", which `scr_tfng` practised ("Tap the sentence that decides it."). The final check has one try and no hints (`scr_fc4` after an answer: "Answer saved. Tap Continue when you are ready."), and it mixes choose, type (`scr_fc7`) and build (`scr_fc9`). The gate now refuses 9/10 when O1's only item is wrong (walked). Not 4: the reteach `scr_mastery_remedial` "Six reading keys" shows all six keys whatever was missed, so it does not target the exact objective missed. | No (recommended R-e) |
+| R2 Discovery logic (ladders) | **3** | 3 | — | `scr_ladder_function`: lf1 "What do experts say teenagers need every day?" → lf2 "Does that activity have to be a competitive sport?" → lf3 "The words such as tell us the activities are…" → lf4 "So the writer mentions them to show that…". lf2 cannot come first: "that activity" is the 60 minutes lf1 found. The lock needs both lf2 ("not only sport") and lf3 ("examples"). `scr_ladder_tfng`: lt3 "Find the sentence about boys and girls. Is there one?" must come before lt4 "When the text says nothing about it, the answer is…", whose hint asks what that search found. The learner now commits before every highlight (F4, F5 measured), and the rule shows after the lock. Not 4: lt1 and lt2 (same idea / opposite idea) could be swapped with little loss, and the rule is the lesson's wording, not the learner's. | No |
+| R3 Feedback and hints | **3** | 3 | none | `scr_card_sedentary` boundary, *Yes* (`ERR_VOCAB_ONE_REST`) → "Think of Karim on the sofa all day. Is Sami’s day like Karim’s?". `scr_read_p2` d2a, *Processed foods, too much sugar and caffeine drinks* (`ERR_REF_WRONG_LIST`) → "Those foods are in the sentence before. Which list comes just before all of which?". `scr_tfng` tfng, *True* (`ERR_WORLD_KNOWLEDGE`) → "Does the text name Egypt or the USA? Answer from the text, not from what you think.". Every practice wrong option has its own hint, none gives the answer (round 1's two are fixed), the final check has none, and right answers confirm ("Yes. All three problems affect schoolwork."). Not 4: most spoken hints are still the shared `try_again_clue` (R-b), and on d2a the written hint is mostly hidden below the task panel's edge (N2, fixed under R7). | No |
+| R4 Distractors (real misconceptions) | **3** | 3 | none | `scr_fc1` "Which sentence best sums up part 3?": ✔ "Caring for mind, friends and what we take in protects health." · "Yoga is the best way for teenagers to reduce stress and feel calm." (`ERR_EXAMPLE_AS_MAIN`: one item of the p3s2 list taken as the main idea) · "Every school should teach mindfulness lessons to all of its students." (`ERR_OVER_INFERENCE`: p3s1 stretched) · "Talking to friends online is just as good as meeting them face to face." (`ERR_SUMMARY_DISTORT`: p3s5 reversed). Real reading errors, one problem, four options, full stops on all; the key is no longer the longest in any 3- or 4-option item (F7), and `scr_gist` g2 and `scr_fc2` now offer only plausible errors (F8, F9). Not 4: the codes are the lesson's own (PLAN §4: "the error bank has no reading-skill codes"); the key is now often the shortest (R-d); and in `scr_fc4e` the key is the only option that shares "ten minutes" with the statement, a surface match. | No (recommended R-d) |
+| R5 Fidelity to the book; Workbook isolation | **3** | 3 | — | The reader text is the book's, letter by letter (`fidelity: 74 reading lines` passed; S.p1s1–p3s6 = `source/book.md` pp. 21–22). SB p. 24 matches the cards word for word: `scr_card_mindfulness` "paying careful attention to the present moment" = p. 24 "b. paying careful attention to the present moment"; `scr_context_words` v2 "Not valued enough" = "f. not valued enough". Workbook line, PLAN §6: "None of their sentences, names or situations is used". The new items (`scr_fc4e`, `scr_fc3`, g2, fc2's "deliberate attention") were checked against `source/workbook.md`: none comes from it. Not 4: pp. 23 and 25 are still not in `source/book.md`, so the Comprehension Check statements in `scr_tfng` and the ladder example are judged from the plan. | No |
+| R6 Language level | **2** | 3 | none | Judged against B1+ (PLAN §1). Task lines are short imperatives at the level: `scr_fc4e` "Choose the sentence that decides it."; `scr_mastery_remedial` "Read the keys, then tap Check again.". The tone is warm: `scr_mastery_recheck` "Good try. You worked hard today. Your teacher will help you practise the reading keys. Tap Continue.". *Sentence* is now used in every practice screen (F10). Weakest: two places still give one thing two names (`A8.1`). `scr_mastery_gate` has the badge "Final check" and the cue "Tap Check My Mission to see your next step.", then the card "You finished every mastery check! Tap below to check your mission and unlock your next step." The second check for O6 asks "Which line is good evidence for the claim that sleep matters most?", where the rest of the lesson says *sentence*. | Yes, §3.3 F14–F15 |
+| R7 Screen clarity and load | **2** | 3 | none | All 36 first states fit the card at 1366 and 1024 (measured), there are no counters, and the hook's hint after two misses now fits (`scr_hook_two_misses_1366.png`). Weakest: (1) `scr_ladder_tfng` after the lock, "The rule" plus the "See the example" button take 558 px in a 538 px body (557 / 537 at 1024), so the button is cut in half (`lt_rule_1366.png`). (2) In the reader's task panel the feedback and the *Next* button fall below the panel's edge, with no scroll to them. `scr_read_p2` d2a after a wrong answer shows 21 % of the hint "💡 Those foods are in the sentence before…" (18 % at 1024; `scr_read_p2_wrong_1366.png`). `scr_tfng` tfng2 shows 42 %. After the right answer "Next Question →" is 0 % visible on `scr_read_p1` d1b and d1c, `scr_read_p2` d2a and `scr_tfng` tfng2, and 27 % on tf3 and `scr_context_words` v2 (`scr_read_p2_right_1366.png`, `scr_tfng_tfng2_right_1366.png`). The learner must find and scroll the inner panel to read the hint or move on. This was already so in round 1 (d2a hint 53 %, *Next* 0 %, measured on 9d7d25e) and missed then; F7's longer options made d2a and tfng2 worse. | Yes, §3.3 F16–F17 |
+| R8 Variety and fit of tools | **3** | 3 | — | Unchanged from round 1, and still true. `scr_card_*` `vocab_flip` in the four B2.3 beats; `scr_jre_build` "Build the answer: claim, reason, evidence." (a tile builder where order is the skill); `scr_jre_talk` "Your classmate thinks exercise matters more. Give your view and answer them."; all text work in AjyalReader. New uses fit their content: the mcq `passage` puts the text beside a reading check (`scr_fc4e`), and the chart opens large on tap. Not 4: about half the learner screens are choose items. | No |
+| R9 Accessibility | **3** | 3 | none (`access: 0 problems`) | The browser check reports `access: 0 problems` and `type and reading: 0 problems`. Every key word has its own clip, each part has a passage clip with word timings, and the model sentences have clips (`model_sedentary`, `speak_jre_1–3`). Build tiles are tap-first. The fact charts, round 1's level-2 finding, now open large on tap or Enter (keyboard: `role="button"`, `tabindex="0"`; overlay closes with Escape), with labels readable (`scr_read_p2_chart_zoom_1366.png`). The sedentary card's alt text now matches its picture. Not 4: the chart thumbnail shows no visible cue that it opens (R-f), and most hints have no spoken clip of their own (R-b). | No (recommended R-f) |
+| R10 Cultural fit | **4** | 3 | — | No picture was added or changed in round 1 (`git diff` touches no file in `res/assets/`). `VOICE_SCRIPT.md` "Pictures" logs all 15 pictures and the 2 SVG charts with a G.8 line. `scr_card_wellbeing` "Look at Ali with his family by the Nile." `scr_value` "It is 1 a.m., and you have a test tomorrow. Your friend messages: “One more episode?”": the values task grows from the text's sleep and screen sentences. Closest to the line, as in round 1: `card_mindfulness.jpg` (a boy with eyes closed by a window). It passes: no yoga or meditation pose and no religious symbol. | No |
+
+#### 3.1 Objective map (round 2)
+
+| Objective | Practised in | Checked in | Same form? |
+|---|---|---|---|
+| O1 main idea | `scr_gist` g1–g3, `scr_summary_p1` (choose; the second without the text) | `scr_fc1` (choose, no text) | yes |
+| O2 detail and reference | `scr_read_p1` d1a–d1c, `scr_read_p2` d2a–d2c (choose or tap, text open), `scr_review` (choose) | `scr_fc2` (choose, part 3 beside), `scr_fc3` (choose, part 2 beside) | yes |
+| O3 T/F/NG and the sentence | `scr_ladder_tfng`, `scr_tfng` (choose, then tap the sentence, text open), boosters | `scr_fc4` (choose, part 3 beside), `scr_fc4e` (choose the sentence, part 3 beside), `scr_fc5` (choose, whole article beside) | yes: the sentence is chosen from its first words, not tapped, but the skill and the selection are the same |
+| O4 writer's purpose, inference | `scr_ladder_function`, `scr_who_purpose`, `scr_infer` (choose, the last two without the text) | `scr_fc6` (choose, no text) | yes |
+| O5 seven words | `scr_card_*`, `scr_context_words` v1–v3, `scr_type_sedentary` (type) | `scr_fc7` (type), `scr_fc8` (choose) | yes |
+| O6 JRE | `scr_jre_build` (build), `scr_speak_jre`, `scr_jre_talk` | `scr_fc9` (build) | yes |
+| A1 | `scr_value` | — (affective) | — |
+
+Pass rule: 9 of 10, and each objective at least half of its own items. O1, O4 and O6 have one item each, so missing
+any of them sends the learner to the reteach. Walked in four paths (§1).
+
+#### 3.2 New problems found in round 2
+
+- **N1** (R7) `scr_ladder_tfng` rule state overflows by 20 px (F12 above).
+- **N2** (R7, also affects R3) The reader task panel hides the hint after a wrong answer and the *Next* button after a
+  right one on six tasks (R7 row). It is not new (round 1's commit measures the same on d1b, d1c and d2a), but round 1
+  did not report it, and F7's longer options made d2a (53 % → 21 % of the hint visible) and tfng2 (66 % → 42 %) worse.
+- **N3** (R4, watch) The key is now often the shortest option (R-d).
+- **N4** (R4, level-4 note) `scr_fc4e`'s key is the only option sharing "ten minutes" with the statement, and its two
+  distractors share one code (`ERR_EVIDENCE_TOPIC_ONLY`). It still checks the skill, but a keyword match is enough.
+- **N5** (docs) "Sixteen clips re-recorded" in PLAN §7 and `VOICE_SCRIPT.md`: git shows fifteen changed and one new.
+
+#### 3.3 Fixes (items under 3)
+
+| # | Item | Screen | What is wrong | What to do | Rule |
+|---|---|---|---|---|---|
+| F14 | R6 | `scr_mastery_gate` | The card's first line is the engine default "You finished every mastery check! Tap below to check your mission and unlock your next step.": *mastery check* beside the badge "Final check", and the line does not match the `gate_intro` clip ("You finished the final check. Tap Check My Mission to see your next step."). | Set `text.intro` on the gate, e.g. "You finished the final check." (or the clip's two sentences word for word). No new clip is needed if the words are the clip's. | `A8.1` |
+| F15 | R6 | `scr_mastery_recheck` (`recheckBank` O6) | "Which line is good evidence for the claim that sleep matters most?" uses *line* for *sentence*. | "Which sentence is good evidence for the claim that sleep matters most?" (no clip plays this prompt). | `A8.1` |
+| F16 | R7 | `scr_ladder_tfng` (after the lock) | The rule state is 558 px in a 538 px body (557 / 537 at 1024); "See the example" is cut in half by the card's edge. The example state is 11 px over. | Make both states fit: e.g. drop the breadcrumb once the rule shows (the rule already sums it up, as the example state does), or put "See the example" beside "🔊 Listen" inside the rule box. Check with a measure of `.screen-body` scrollHeight ≤ clientHeight at 1366 and 1024. | `A4.1` |
+| F17 | R7 | `scr_read_p1` d1b, d1c; `scr_read_p2` d2a; `scr_tfng` tf3, tfng2; `scr_context_words` v2 | In the reader's task panel the hint after a wrong answer (d2a: 21 % visible at 1366, 18 % at 1024; tfng2: 42 %) and the *Next Question / Next Part* button after the right answer (0 % on d1b, d1c, d2a, tfng2; 27 % on tf3, v2) are below the panel's edge, and nothing scrolls to them. | Best: in the AjyalReader source, scroll the new feedback and then the *Next* button into view inside the task panel when they appear (`block: 'nearest'`), then `sync_shared.py`; this fixes every lesson that uses the reader. Or, in this lesson only, shorten those items so each task, its hint and *Next* fit the panel (e.g. d2a options on one line each, keeping the three lengths alike). Then re-measure the six tasks at both sizes. | `A4.1`, `A5.1` |
+
+#### 3.4 Recommendations (items at or above the floor)
+
+- **R-b** (R3, carried over) Record a clip for each written hint that now plays `try_again_clue` (`G.12`).
+- **R-d** (R4) Even out lengths in the other direction too: in `scr_fc1`, `scr_fc6` and second-check O4 and O5 the key is
+  5–10 characters shorter than every distractor (`A9.3`, "similar length"). In `scr_fc4e`, consider options that all share a
+  word with the statement (e.g. three sentences that each mention *mindfulness* or *stress*), with one code each.
+- **R-e** (R1) Make the O3 second-check item match the final check: show the text beside it, as `passage` now allows,
+  and ask for the deciding sentence. Optionally show only the missed objectives' keys in the reteach (PLAN §5 #23).
+- **R-f** (R9, R7) Give the chart thumbnails a visible cue, e.g. a small "🔍 Tap to enlarge" label on the picture, since
+  touch screens show no cursor.
+- **R-a** (R5, carried over) Add SB pp. 23 and 25 to `source/book.md`.
+- **R-c** A person should listen once to `guide_scr_jre_talk` ("today") and `hint_lt4` ("searched").
+- **N5** Correct "sixteen" to "fifteen" re-recorded clips in PLAN §7 and `VOICE_SCRIPT.md`.
+
+### 4. Verdict (round 2)
+
+- [ ] Every item at or above its floor: ready for delivery (stage 6).
+- [x] Back to stage 3, with fixes F14–F17 (**round 2** of at most three, `SKILL.md` §6).
+
+Scores: R1 3 · R2 3 · R3 3 · R4 3 · R5 3 · R6 2 · R7 2 · R8 3 · R9 3 · R10 4. Two items are under the floor (round 1:
+seven). Round 1's fixes are real: the gate rule, the text beside the final check, the evidence item `scr_fc4e`, both
+ladders and both hints are fixed. What is left is four small, specific fixes: two strings (F14, F15), one layout step
+(F16) and one panel scroll (F17, best done once in the shared reader). The next review is round 3, the last; after it,
+anything still failing is written here with what was tried and what is needed.
+
+What still fails after three rounds, what was tried, and what is needed: — (round 2; not applicable yet)
+
+---
+
+## Round 1 (history, commit 9d7d25e)
+
+Kept as written in round 1. Its screenshots are in `review-shots/` (top level); round 2's are in `review-shots/round2/`.
+
 | | |
 |---|---|
 | Reviewer (model and session) | Claude Opus 5.5, fresh subagent session with no memory of the build |
@@ -20,7 +157,7 @@ Read, in this order: `review-method.md`, `rubric.md`, `examples.md`, `PEDAGOGY.m
 or build notes were read. Every picture in `res/assets/` was looked at. **Audio was not heard:** it is judged from the
 transcripts in `voice_lines.json` and `VOICE_SCRIPT.md` only.
 
-## 1. Check results
+### 1. Check results
 
 Both run from the repository root with `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1`.
 
@@ -30,7 +167,7 @@ Both run from the repository root with `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=
 | Lesson check | `python scripts/lesson_check.py subjects/english/lessons/eb11-u1-l2-reading --browser --out <scratch file outside the repo>` | Layers: `contract 0 / 0`, `functional 0 / 2`, `instructional 0 / 0`, `editorial 0 / 0`, `accessibility 0 / 3` (errors / warnings). Result line: `0 errors, 5 warnings — full list in C:/Users/Mahmoud/AppData/Local/Temp/claude/s/940659866816/scratchpad/review-checks.md`. Warnings: `media` ffprobe not found, so timings were not compared with the recordings · `media` reaches the outside host cdn.jsdelivr.net (allowed; make sure the screen still works without it) · `reading comfort` COMFORT scr_card_processed [["line-height 1.20", "Start with a p sound, a puff of air, not"]] · `reading comfort` COMFORT scr_jre_build [["line-height 1.25", "The text shows that teenagers who sleep "]] · `screen gate` webkit - webkit engine not available here. Passed line includes `access: 0 problems`, `type and reading: 0 problems`, `screen gate: 0 problems`, `fidelity: 74 reading lines against source/book.md and source/workbook.md`. **No errors, so no caps.** |
 | Screens looked at | portal, lead-in, vocabulary card, discovery ladder, core skill, final check, finale | All 32 screens of the queue plus `boost_tfng_a`, the gate, reteach and second check, walked in Chromium (Playwright) at 1366 × 768 with `?test=1`; one wrong answer then the right one on every practice item; final check passed once with only `scr_fc1` wrong, and failed once (`scr_fc1`, `scr_fc4`, `scr_fc5`, `scr_fc9` wrong) to take the reteach → second check → finale path. Saved in `review-shots/`: `portal.png`, `scr_hook.png`, `scr_hook_two_misses.png`, `scr_card_wellbeing_beat2.png`, `scr_card_wellbeing_flipped.png`, `scr_gist_hint.png`, `scr_read_p1_evidence.png`, `scr_read_p2_fact_thumbnail.png`, `scr_ladder_function_breadcrumb.png`, `scr_ladder_function_rule.png`, `scr_ladder_tfng_anchor_lit.png`, `scr_ladder_tfng_bridge.png`, `scr_ladder_tfng_rule.png`, `scr_tfng_hint.png`, `boost_tfng_a.png`, `scr_jre_build_done.png`, `scr_jre_talk_record.png`, `scr_value.png`, `scr_value_coffee.png`, `scr_fc3_final_check_type.png`, `scr_fc4_final_check.png`, `scr_mastery_gate_pass_with_O1_missed.png`, `scr_mastery_remedial.png`, `scr_mastery_recheck.png`, `scr_finale_mastered.png`, `scr_finale_not_yet.png`. |
 
-## 2. Rubric
+### 2. Rubric
 
 | Item | Score (1–4) | Floor | Cap from a check (if any) | Evidence (screen id — "words on it") | Fix needed |
 |---|---|---|---|---|---|
@@ -45,7 +182,7 @@ Both run from the repository root with `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=
 | R9 Accessibility | **2** | 3 | none (`access: 0 problems`) | Level 3 lines hold. The browser check reports `access: 0 problems` and `type and reading: 0 problems`. Every key word has its own clip (`word_wellbeing` … `word_processed_food`), each part has a passage clip with word timings, and there are model clips (`model_sedentary`, `speak_jre_1–3`). Build tiles are tap-first ("Tap the tiles in order…"). Weakest: the fact picture on `scr_read_p2` and `scr_tfng` puts English the learner must read at about 4–8 px. The SVG's 30-unit labels are drawn at 0.145 scale, far below the 18–24 px floor (`A4.11`). The type audit cannot see text inside a picture. Also `scr_card_sedentary` imageAlt says "with a phone", but the picture shows a games controller and a TV. | Yes, §2.2 F13 (same fix as R7) |
 | R10 Cultural fit | **4** | 3 | — | The `VOICE_SCRIPT.md` "Pictures" table logs all 16 pictures with a G.8 line ("only men and boys, in modest clothes; no pigs, no alcohol, no brand names"); I checked each one. `scr_card_wellbeing` "Look at Ali with his family by the Nile": a father and two sons on the corniche. `scr_value` "It is 1 a.m., and you have a test tomorrow. Your friend messages: “One more episode?”": the values task comes from the text's sleep and screen lines, with responses tied to the text. The names Ali, Karim, Sami and Youssef and the Egyptian settings are familiar. Closest to the line: `card_mindfulness.jpg` (a boy with eyes closed and a hand on his chest). It passes: no yoga or meditation pose and no religious symbol, and the text's *yoga* is never pictured. | No |
 
-### 2.1 Evidence in detail
+#### 2.1 Evidence in detail
 
 **R1, the objective map** (`lesson-data.js` `objectives`, practice → final check):
 
@@ -105,7 +242,7 @@ reading skill. Tap Continue." These are the engine's default strings; the lesson
 it does scroll the lit line into view. After two misses on `scr_hook`, the hint box is clipped at the bottom edge
 (`scr_hook_two_misses.png`).
 
-### 2.2 Fixes (items under 3)
+#### 2.2 Fixes (items under 3)
 
 | # | Item | Screen | What is wrong | What to do | Rule |
 |---|---|---|---|---|---|
@@ -129,7 +266,7 @@ are the book's, not the assessment's. Build the WHO 80 % bar the plan promised f
 record a clip for each of the 48 written hints that now play `try_again_clue`. **R-c** (VOICE_SCRIPT) a person should
 listen to the word-bank words the recogniser misheard (*all, than, per, pressures, endorphins*).
 
-## 3. Verdict
+### 3. Verdict
 
 - [ ] Every item at or above its floor: ready for delivery (stage 6).
 - [x] Back to stage 3, with the fixes above (**round 1** of at most three, `SKILL.md` §6).

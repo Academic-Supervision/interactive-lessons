@@ -271,8 +271,9 @@
         // the evidence lights only once the rung is answered, on every rung alike, so the learner searches first (A4.2)
         const lit = cur && s.rung[cur.id] && s.rung[cur.id].done && cur.evidenceId;
         const text = (scr.textIds || []).map((id) => `<span class="lad-sent ${id === lit ? 'is-lit' : ''}" data-id="${esc(id)}">${esc(SENT[id] || '')}</span>`).join(' ');
-        // the book's example is a step of its own after the rule, in place of the breadcrumb, so each state fits (A4.1)
-        const crumbs = s.showEx ? '' : scr.rungs.slice(0, s.at).map((r) => `<li>${esc(r.crumb)}</li>`).join('');
+        // the breadcrumb leaves once the rule shows (the rule sums it up); the book's example is a step of its own
+        // after the rule, so each state fits the card (A4.1, G.10)
+        const crumbs = (s.showEx || !cur) ? '' : scr.rungs.slice(0, s.at).map((r) => `<li>${esc(r.crumb)}</li>`).join('');
         body.innerHTML = `${headHtml(scr)}
           <div class="lad-split">
             <div class="lad-text" tabindex="0" aria-label="The text">${text}</div>
@@ -302,8 +303,8 @@
         }
         // all four rungs done: the rule, and the book's worked example when there is one
         now.innerHTML = `<div class="lad-rule"><span class="lad-rule-label">The rule</span><p>${esc(scr.rule)}</p>
-            <button type="button" class="btn btn-secondary" id="ladRuleBtn">🔊 Listen</button></div>
-          ${scr.example && !s.showEx ? `<button type="button" class="btn btn-secondary lad-ex-btn" id="ladExBtn">See the example</button>` : ''}
+            <div class="lad-rule-actions"><button type="button" class="btn btn-secondary" id="ladRuleBtn">🔊 Listen</button>
+            ${scr.example && !s.showEx ? `<button type="button" class="btn btn-secondary lad-ex-btn" id="ladExBtn">See the example</button>` : ''}</div></div>
           ${scr.example && s.showEx ? `<div class="lad-example"><span class="lad-rule-label">${esc(scr.example.label)}</span>
             <p class="lad-statement">${esc(scr.example.statement)}</p>
             <p><strong>${esc(scr.example.answer)}.</strong> ${esc(scr.example.why)}</p></div>` : ''}`;
@@ -467,6 +468,7 @@
         img.setAttribute('tabindex', '0'); img.setAttribute('role', 'button');
         img.setAttribute('aria-label', 'Open the chart large');
         img.classList.add('chart-zoomable');
+        if (img.parentElement) img.parentElement.classList.add('has-zoom');   // a visible "tap to enlarge" label (CSS)
       });
     }
     function openChart(src) {

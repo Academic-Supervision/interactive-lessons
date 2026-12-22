@@ -614,6 +614,25 @@
           render();
         };
       }
+
+      // 1.5.2: each answer redraws the task panel, which starts again at the top. When the panel scrolls, bring the
+      // feedback into view (and, after a right answer, the Next button below it) so a hint or the way on is never
+      // hidden under the panel's edge (G.10). Only the panel moves; the page does not.
+      // It runs again on the next frames, after the lesson frame has fitted the card to the screen.
+      const revealFeedback = () => {
+        const panel = container.querySelector('.ar-task-panel');
+        const fbEl = container.querySelector('.ar-fb');
+        if (!panel || !fbEl || panel.scrollHeight <= panel.clientHeight + 1) return;
+        const target = state.fbKind === 'ok' ? (container.querySelector('.ar-task-foot') || fbEl) : fbEl;
+        const pr = panel.getBoundingClientRect(), fr = fbEl.getBoundingClientRect(), tr = target.getBoundingClientRect();
+        const need = tr.bottom - pr.bottom + 12;
+        if (need > 0) panel.scrollTop += Math.min(need, Math.max(0, fr.top - pr.top - 8));
+      };
+      if (state.fb) {
+        revealFeedback();
+        requestAnimationFrame(() => requestAnimationFrame(revealFeedback));
+        setTimeout(revealFeedback, 250);
+      }
     }
 
     render();
