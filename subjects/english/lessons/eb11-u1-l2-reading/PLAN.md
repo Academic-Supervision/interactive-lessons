@@ -178,3 +178,20 @@ Task lines follow `A8` (verb first, ≤ 10 words); every screen where the learne
 ---
 
 Approve with «نفّذ» / *Approve*, or reply with the changes you want.
+
+## 7. Review round 1 changes (2026-12-22, after approval)
+
+The independent review (`REVIEW.md`, round 1) sent the lesson back to stage 3. What changed against this plan:
+
+- **Final check: 10 items, not 9.** New `scr_fc4e` (O3, mastery): after the True/False/Not Given item on part 3, the learner chooses the sentence that decides it. Its options are the first words of three sentences of part 3, the same length each. O3 now has three items (fc4, fc4e, fc5).
+- **Pass rule:** 9 of 10, and every objective at least half of its own items (`objectiveMin: 0.5`, LessonEngine 1.8.0). Before, 8 of 9 could pass with an objective's only item wrong.
+- **The text beside the question:** every final-check item about a part of the article shows that part beside it (`passage`, LessonEngine 1.8.0); fc5 shows the whole article. The learner reads; the check no longer tests memory.
+- **`scr_fc3` is a choice, not typing:** "fewer than ___ hours" with seven / eight / ten, part 2 beside it. Typing tested spelling more than reading.
+- **`scr_fc2`:** the far distractor *common education* became *deliberate attention* (`ERR_REF_OBJECT`), so each wrong answer stands for a different mistake. Its prompt now points to the sentence ("Look at the second sentence of part 3. What can take many forms?"): the sentence is beside it and its clip reads it aloud, so the question column fits the card.
+- **Wording:** "sentence", not "line", in everything the learner reads or hears; option lengths evened out so the longest is not always right; the gate, remedial and recheck screens say what their clips say.
+- **Ladders:** after the rule, a "See the example" button shows the worked example, so the rule is read first.
+- **Charts:** the two fact charts open full size on tap or Enter.
+- **Type beside a passage:** the passage and the question are set at the lesson's reading size (`--fs-en`), and the panel takes the height of the question column, so the card does not scroll (LessonEngine 1.8.0 CSS).
+- **Sources:** Student Book p. 24 (the vocabulary table) is added to `source/book.md`; the card definitions are the book's own.
+- **Voice:** sixteen clips re-recorded, one new (`guide_scr_fc4e`); 100 clips in all (`VOICE_SCRIPT.md`).
+- **Still as planned:** the WHO 80% bar (`fact_80.svg`) stays out; the fact is in the reading and the timeline chart.

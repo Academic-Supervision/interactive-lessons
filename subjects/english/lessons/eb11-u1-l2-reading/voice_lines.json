@@ -116,7 +116,7 @@
     "screen": "scr_card_sedentary",
     "voice": "Sulafat (en-GB)",
     "kind": "hint",
-    "say": "Sedentary describes a habit of sitting, not one short rest. What does Sami do before he rests?"
+    "say": "Think of Karim on the sofa all day. Is Sami’s day like Karim’s?"
   },
   {
     "id": "guide_scr_card_mindfulness",
@@ -270,14 +270,14 @@
     "screen": "scr_read_p1",
     "voice": "Sulafat (en-GB)",
     "kind": "guide",
-    "say": "Read part 1 again, more slowly. Answer each question, and tap the line in the text when you are asked."
+    "say": "Read part 1 again, more slowly. Answer each question, and tap the sentence in the text when you are asked."
   },
   {
     "id": "guide_scr_read_p2",
     "screen": "scr_read_p2",
     "voice": "Sulafat (en-GB)",
     "kind": "guide",
-    "say": "Read part 2 again, more slowly. Answer each question, and tap the line in the text when you are asked."
+    "say": "Read part 2 again, more slowly. Answer each question, and tap the sentence in the text when you are asked."
   },
   {
     "id": "guide_scr_ladder_function",
@@ -291,28 +291,28 @@
     "screen": "scr_ladder_function",
     "voice": "Sulafat (en-GB)",
     "kind": "ccq",
-    "say": "Is cycling to school a competitive sport?"
+    "say": "What do experts say teenagers need every day?"
   },
   {
     "id": "hint_lf1",
     "screen": "scr_ladder_function",
     "voice": "Sulafat (en-GB)",
     "kind": "hint",
-    "say": "Do you race anyone when you cycle to school? Think of a normal school morning."
+    "say": "Read the first sentence. Does it say sport, or physical activity?"
   },
   {
     "id": "ccq_lf2",
     "screen": "scr_ladder_function",
     "voice": "Sulafat (en-GB)",
     "kind": "ccq",
-    "say": "The sentence before says exercise does not have to be…"
+    "say": "Does that activity have to be a competitive sport?"
   },
   {
     "id": "hint_lf2",
     "screen": "scr_ladder_function",
     "voice": "Sulafat (en-GB)",
     "kind": "hint",
-    "say": "Read the words after doesn’t necessarily mean. What does exercise not have to be?"
+    "say": "Read the sentence that starts with This. What does doesn’t necessarily mean tell you?"
   },
   {
     "id": "ccq_lf3",
@@ -347,7 +347,7 @@
     "screen": "scr_ladder_function",
     "voice": "Sulafat (en-GB)",
     "kind": "rule",
-    "say": "Not sport, then exercise does not have to be sport, then such as brings examples, then they show that everyday activity counts."
+    "say": "Sixty minutes a day, then not only sport, then such as brings examples, then everyday activity counts."
   },
   {
     "id": "guide_scr_who_purpose",
@@ -424,7 +424,7 @@
     "screen": "scr_ladder_tfng",
     "voice": "Sulafat (en-GB)",
     "kind": "ccq",
-    "say": "Find the line about boys and girls. Is there one?"
+    "say": "Find the sentence about boys and girls. Is there one?"
   },
   {
     "id": "hint_lt3",
@@ -445,7 +445,7 @@
     "screen": "scr_ladder_tfng",
     "voice": "Sulafat (en-GB)",
     "kind": "hint",
-    "say": "Did you find any line at all? An opposite line would make it false."
+    "say": "What did you find when you searched the text for boys or girls?"
   },
   {
     "id": "rule_lt",
@@ -459,7 +459,7 @@
     "screen": "scr_tfng",
     "voice": "Sulafat (en-GB)",
     "kind": "guide",
-    "say": "Read each statement from the book. Choose True, False or Not Given, then tap the line that decides it."
+    "say": "Read each statement from the book. Choose True, False or Not Given, then tap the sentence that decides it."
   },
   {
     "id": "guide_scr_context_words",
@@ -536,7 +536,7 @@
     "screen": "scr_jre_talk",
     "voice": "Sulafat (en-GB)",
     "kind": "guide",
-    "say": "Which habit is most important for teenagers today? Choose a habit, a reason and a line from the text. Then give your view aloud to a classmate who disagrees."
+    "say": "Which habit is most important for teenagers today? Choose a habit, a reason and a sentence from the text. Then give your view aloud to a classmate who disagrees."
   },
   {
     "id": "guide_scr_value",
@@ -564,7 +564,7 @@
     "screen": "scr_fc3",
     "voice": "Sulafat (en-GB)",
     "kind": "guide",
-    "say": "Here is a line from part 2 with one word missing. Type the missing word."
+    "say": "Here is a sentence from part 2 with one word missing. Read part 2 and choose the missing word."
   },
   {
     "id": "guide_scr_fc4",
@@ -572,6 +572,13 @@
     "voice": "Sulafat (en-GB)",
     "kind": "guide",
     "say": "Read the statement and think about part 3. Choose True, False or Not Given."
+  },
+  {
+    "id": "guide_scr_fc4e",
+    "screen": "scr_fc4e",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Now show the evidence. Choose the sentence from part 3 that decides it."
   },
   {
     "id": "guide_scr_fc5",
@@ -634,7 +641,7 @@
     "screen": "scr_mastery_remedial",
     "voice": "Sulafat (en-GB)",
     "kind": "guide",
-    "say": "Let’s look at the keys again. Read the key for each skill, then tap the ready button for one more check."
+    "say": "Let’s look at the keys again. Read the key for each skill, then tap Check again for one more check."
   },
   {
     "id": "recheck_guide",
@@ -690,6 +697,6 @@
     "screen": "challenge_despite",
     "voice": "Sulafat (en-GB)",
     "kind": "guide",
-    "say": "A challenge for you. Read the line from part 1 again. Choose the word that shows the result is surprising after the benefits."
+    "say": "A challenge for you. Read the sentence from part 1 again. Choose the word that shows the result is surprising after the benefits."
   }
 ]

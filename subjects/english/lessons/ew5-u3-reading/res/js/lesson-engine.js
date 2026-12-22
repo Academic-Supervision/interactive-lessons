@@ -1,5 +1,5 @@
 /**
- * @version 1.7.2
+ * @version 1.8.0
  * LessonEngine — the shared player shell for every interactive lesson (ARCHITECTURE §4.21).
  * Source of truth: .agents/skills/lab-module-skill/assets/lesson-engine/lesson-engine.js
  * Copied into each lesson's res/js/ by scripts/sync_shared.py — never edit a lesson copy.
@@ -537,13 +537,21 @@
     `;
 
     let host = body;
-    if (scr.image) {
+    // passage (v1.8.0): the text the question is about, beside it — { heading, sentences: [string] } — so a
+    // reading check is answered from the text, not from memory. It scrolls inside its own panel.
+    const pas = scr.passage && Array.isArray(scr.passage.sentences) && scr.passage.sentences.length ? scr.passage : null;
+    if (scr.image || pas) {
       const split = document.createElement('div');
-      split.className = 'mcq-split';
+      split.className = 'mcq-split' + (pas ? ' has-passage' : '');
       split.innerHTML = `
-        <div class="mcq-stage-frame">
-          <img src="${esc(scr.image)}" alt="${esc(scr.title)}" class="mcq-stage-img" />
-        </div>
+        ${pas
+          ? `<div class="mcq-passage" tabindex="0" role="region" aria-label="${esc(pas.heading || scr.title)}">
+               ${pas.heading ? `<p class="mcq-passage-head">${esc(pas.heading)}</p>` : ''}
+               <p class="mcq-passage-text">${pas.sentences.map((t) => esc(t)).join(' ')}</p>
+             </div>`
+          : `<div class="mcq-stage-frame">
+               <img src="${esc(scr.image)}" alt="${esc(scr.title)}" class="mcq-stage-img" />
+             </div>`}
         <div class="mcq-q-col" id="mcqQCol"></div>
       `;
       body.appendChild(split);
@@ -1444,6 +1452,19 @@
     return MASTERY_IDS.filter((id) => STATE.mcq[id] && STATE.mcq[id].solved).length;
   }
 
+  // The share of final-check items solved, per objective: [{ objective_id, solved, total, share }]
+  function objectiveShares() {
+    const by = {};
+    MASTERY_IDS.forEach((id) => {
+      const d = getScreenDef(id);
+      if (!d || !d.objective_id) return;
+      const o = by[d.objective_id] || (by[d.objective_id] = { objective_id: d.objective_id, solved: 0, total: 0 });
+      o.total += 1;
+      if (STATE.mcq[id] && STATE.mcq[id].solved) o.solved += 1;
+    });
+    return Object.values(by).map((o) => Object.assign(o, { share: o.total ? o.solved / o.total : 1 }));
+  }
+
   function renderMasteryGate(body, scr) {
     startTimer(scr.id);
     const ms = STATE.mastery;
@@ -1482,7 +1503,10 @@
         const s = computeInitialMasteryScore();
         ms.checked = true;
         ms.initialScore = s;
-        ms.passedInitial = s >= threshold;
+        // objectiveMin (0–1, optional): each objective must also reach this share of its own final-check items,
+        // so a total such as 8 of 9 cannot pass with an objective whose only item was missed (A5.3).
+        const objOk = !(scr.objectiveMin > 0) || objectiveShares().every((o) => o.share >= scr.objectiveMin);
+        ms.passedInitial = s >= threshold && objOk;
 
         if (ms.passedInitial) {
           ms.finalStatus = 'mastered_first_try';
@@ -2263,7 +2287,7 @@
 
   // --- What a lesson's own code may use (LessonEngine.extend) ---
   const E = {
-    version: '1.7.2',
+    version: '1.8.0',
     STATE, DATA, telemetry, machineTimers,
     esc, isReducedMotion, startTimer, elapsedMs, getScreenDef, getSvgIcon, modernPointerHtml, orderedOptions,
     playStudioAudio, addModelAudio, stopAllAudio, showPraise, triggerScreenGuide, refreshFooterNextCue, isScreenReadyForNext,

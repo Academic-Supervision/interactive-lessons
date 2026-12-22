@@ -268,9 +268,11 @@
         E.startTimer(scr.id);
         const s = own(scr, () => ({ at: 0, rung: {}, asked: {} }));
         const cur = scr.rungs[s.at];
-        const lit = cur && cur.evidenceId;
+        // the evidence lights only once the rung is answered, on every rung alike, so the learner searches first (A4.2)
+        const lit = cur && s.rung[cur.id] && s.rung[cur.id].done && cur.evidenceId;
         const text = (scr.textIds || []).map((id) => `<span class="lad-sent ${id === lit ? 'is-lit' : ''}" data-id="${esc(id)}">${esc(SENT[id] || '')}</span>`).join(' ');
-        const crumbs = scr.rungs.slice(0, s.at).map((r) => `<li>${esc(r.crumb)}</li>`).join('');
+        // the book's example is a step of its own after the rule, in place of the breadcrumb, so each state fits (A4.1)
+        const crumbs = s.showEx ? '' : scr.rungs.slice(0, s.at).map((r) => `<li>${esc(r.crumb)}</li>`).join('');
         body.innerHTML = `${headHtml(scr)}
           <div class="lad-split">
             <div class="lad-text" tabindex="0" aria-label="The text">${text}</div>
@@ -301,10 +303,13 @@
         // all four rungs done: the rule, and the book's worked example when there is one
         now.innerHTML = `<div class="lad-rule"><span class="lad-rule-label">The rule</span><p>${esc(scr.rule)}</p>
             <button type="button" class="btn btn-secondary" id="ladRuleBtn">🔊 Listen</button></div>
-          ${scr.example ? `<div class="lad-example"><span class="lad-rule-label">${esc(scr.example.label)}</span>
+          ${scr.example && !s.showEx ? `<button type="button" class="btn btn-secondary lad-ex-btn" id="ladExBtn">See the example</button>` : ''}
+          ${scr.example && s.showEx ? `<div class="lad-example"><span class="lad-rule-label">${esc(scr.example.label)}</span>
             <p class="lad-statement">${esc(scr.example.statement)}</p>
             <p><strong>${esc(scr.example.answer)}.</strong> ${esc(scr.example.why)}</p></div>` : ''}`;
         body.querySelector('#ladRuleBtn').onclick = (e) => say(scr.ruleAudio, e.currentTarget);
+        const exBtn = body.querySelector('#ladExBtn');
+        if (exBtn) exBtn.onclick = () => { s.showEx = true; E.renderCurrentScreen(); };
         if (!s.ruleSaid) { s.ruleSaid = true; say(scr.ruleAudio); }
       }
     });
@@ -454,16 +459,39 @@
         if (!tappable && el.getAttribute('role') === 'button') { el.removeAttribute('tabindex'); el.removeAttribute('role'); }
       });
     }
+    // A fact chart (SVG) in the reader's corner is small: a tap or Enter opens it large, with its labels readable (A4.12)
+    function zoomableCharts(host) {
+      host.querySelectorAll('.ar-banner img[src$=".svg"]').forEach((img) => {
+        if (img.dataset.zoom) return;
+        img.dataset.zoom = '1';
+        img.setAttribute('tabindex', '0'); img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', 'Open the chart large');
+        img.classList.add('chart-zoomable');
+      });
+    }
+    function openChart(src) {
+      const box = document.createElement('div');
+      box.className = 'chart-zoom'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'The chart');
+      box.innerHTML = `<img src="${esc(src)}" alt="" /><button type="button" class="btn btn-primary chart-zoom-close">Close</button>`;
+      const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('chart-zoom-close')) close(); });
+      document.addEventListener('keydown', onKey);
+      (document.querySelector('.lf-stage') || document.body).appendChild(box);
+      box.querySelector('.chart-zoom-close').focus();
+    }
     E.on('rendered', (scr, body) => {
       if (readerObs) { readerObs.disconnect(); readerObs = null; }
       if (scr && scr.type === 'ajyal_reader' && body && global.MutationObserver) {
         const host = body.querySelector('#ajyalReaderHost');
         if (host) {
-          keyboardSentences(host);
-          readerObs = new MutationObserver(() => keyboardSentences(host));
+          keyboardSentences(host); zoomableCharts(host);
+          readerObs = new MutationObserver(() => { keyboardSentences(host); zoomableCharts(host); });
+          host.addEventListener('click', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('chart-zoomable')) openChart(t.getAttribute('src')); });
           readerObs.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
           host.addEventListener('keydown', (e) => {
             const t = e.target;
+            if ((e.key === 'Enter' || e.key === ' ') && t && t.classList && t.classList.contains('chart-zoomable')) { e.preventDefault(); openChart(t.getAttribute('src')); return; }
             if ((e.key === 'Enter' || e.key === ' ') && t && t.classList && t.classList.contains('ar-sent') && t.getAttribute('role') === 'button') {
               e.preventDefault();
               t.click();

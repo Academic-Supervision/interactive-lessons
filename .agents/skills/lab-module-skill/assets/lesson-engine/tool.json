@@ -1,6 +1,6 @@
 {
   "name": "LessonEngine",
-  "version": "1.7.2",
+  "version": "1.8.0",
   "kind": "player",
   "subject": null,
   "purpose": "The shared player: screen queue, navigation, mission map, save point, portal hand-over, teacher drawer, SCORM report, the ?test=1 hook, and the core screen types.",

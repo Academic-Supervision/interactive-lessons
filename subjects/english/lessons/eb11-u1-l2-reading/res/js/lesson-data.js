@@ -39,6 +39,11 @@
     p3: { id: 'sec_p3', tabLabel: 'Part 3', heading: 'Mindfulness, Social Connection, and Mindful Consumption', image: 'assets/banner_p3.jpg', audioId: 'read_p3', audio: 'audio/read_p3.mp3', ids: ['p3s1', 'p3s2', 'p3s3', 'p3s4', 'p3s5', 'p3s6'] }
   };
   // One reader section of a part, with this screen's tasks (and, if given, another picture)
+  // A part of the article beside a final-check question (LessonEngine mcq `passage`, v1.8.0)
+  function passage(...keys) {
+    return { heading: keys.length === 1 ? PARTS[keys[0]].heading : 'The article', sentences: [].concat(...keys.map((k) => PARTS[k].ids.map((id) => S[id]))) };
+  }
+
   function part(key, tasks, image) {
     const p = PARTS[key];
     return {
@@ -84,7 +89,7 @@
     objectives: [
       { id: O(1), code: 'O1', type: 'cognitive', title_en: 'I can say what a part of an article is mainly about and choose the sentence that sums it up.' },
       { id: O(2), code: 'O2', type: 'cognitive', title_en: 'I can find details in the text and say what words like this and which refer to.' },
-      { id: O(3), code: 'O3', type: 'cognitive', title_en: 'I can decide whether a statement is true, false or not given, and show the line that decides it.' },
+      { id: O(3), code: 'O3', type: 'cognitive', title_en: 'I can decide whether a statement is true, false or not given, and show the sentence that decides it.' },
       { id: O(4), code: 'O4', type: 'cognitive', title_en: 'I can explain why the writer mentions an example or a fact, and infer what the text means but does not say.' },
       { id: O(5), code: 'O5', type: 'cognitive', title_en: 'I can understand and use well-being, sedentary, mindfulness, nutritionist, underestimated, measurable and processed food.' },
       { id: O(6), code: 'O6', type: 'skill', title_en: 'I can give my view on a healthy habit with a claim, a reason and evidence from the text.' },
@@ -134,7 +139,7 @@
       // ---- Pre-teach: four key words, one card each (B2.3, Ladder 3) ----
       {
         id: 'scr_card_wellbeing', type: 'vocab_flip', stage_id: 'stage_2_vocab', pathType: 'core', objective_id: O(5),
-        badge: 'Key Word 1', title: 'New word 1',
+        badge: 'Vocabulary', title: 'Key word 1',
         cue: 'Tap the answer that matches the picture.',
         guideIntro: 'Look at Ali with his family by the Nile. He walks, eats well and feels calm and happy. Tap the answer that matches the picture.',
         guideAudio: 'guide_scr_card_wellbeing',
@@ -165,11 +170,11 @@
       },
       {
         id: 'scr_card_sedentary', type: 'vocab_flip', stage_id: 'stage_2_vocab', pathType: 'core', objective_id: O(5),
-        badge: 'Key Word 2', title: 'New word 2',
+        badge: 'Vocabulary', title: 'Key word 2',
         cue: 'Tap the answer that matches the picture.',
         guideIntro: 'Look at Karim on the sofa and at the clock. He sits there for six hours a day. Tap the answer that matches the picture.',
         guideAudio: 'guide_scr_card_sedentary',
-        image: 'assets/card_sedentary.jpg', imageAlt: 'A teenage boy on a sofa with a phone; the wall clock shows many hours have passed',
+        image: 'assets/card_sedentary.jpg', imageAlt: 'A teenage boy on a sofa with a games controller in front of the TV; the clock and the night sky show the hours have passed',
         word: 'sedentary', meaning: 'involving little physical movement',
         wordAudio: 'word_sedentary', soundAudio: 'card_sedentary_sound',
         squares: [
@@ -190,13 +195,13 @@
           question: 'Sami rests for ten minutes after football. Is his lifestyle sedentary?', highlight: 'sedentary', questionAudio: 'card_sedentary_ccq',
           options: [
             { text: 'No', isCorrect: true, feedback: 'Right. One short rest after sport is not a habit of sitting.' },
-            { text: 'Yes', isCorrect: false, misconception: 'ERR_VOCAB_ONE_REST', hint: 'Sedentary describes a habit of sitting, not one short rest. What does Sami do before he rests?', hintAudio: 'hint_sedentary_boundary' }
+            { text: 'Yes', isCorrect: false, misconception: 'ERR_VOCAB_ONE_REST', hint: 'Think of Karim on the sofa all day. Is Sami’s day like Karim’s?', hintAudio: 'hint_sedentary_boundary' }
           ]
         }
       },
       {
         id: 'scr_card_mindfulness', type: 'vocab_flip', stage_id: 'stage_2_vocab', pathType: 'core', objective_id: O(5),
-        badge: 'Key Word 3', title: 'New word 3',
+        badge: 'Vocabulary', title: 'Key word 3',
         cue: 'Tap the answer that matches the picture.',
         guideIntro: 'Look at Youssef by the window. His phone is face down, and he notices only his breathing. Tap the answer that matches the picture.',
         guideAudio: 'guide_scr_card_mindfulness',
@@ -227,7 +232,7 @@
       },
       {
         id: 'scr_card_processed', type: 'vocab_flip', stage_id: 'stage_2_vocab', pathType: 'core', objective_id: O(5),
-        badge: 'Key Word 4', title: 'New word 4',
+        badge: 'Vocabulary', title: 'Key word 4',
         cue: 'Tap the answer that matches the picture.',
         guideIntro: 'Look at the packets on the shelf. A factory made these foods and added sugar and salt. Tap the answer that matches the picture.',
         guideAudio: 'guide_scr_card_processed',
@@ -270,8 +275,8 @@
               id: 'g1', kind: 'mcq', stageTag: 'Main idea', prompt: 'What is part 1 mainly about?', evidenceId: 'p1s4',
               options: [
                 { text: 'How exercise helps body and brain', isCorrect: true, feedback: 'Yes. Every sentence links activity to health.' },
-                { text: 'How many hours teens spend on screens', isCorrect: false, misconception: 'ERR_DETAIL_AS_MAIN', hint: 'Screens appear in the last line only. What do most sentences talk about?' },
-                { text: 'Why cycling is better than swimming', isCorrect: false, misconception: 'ERR_EXAMPLE_AS_MAIN', hint: 'Cycling and swimming are examples in one line. Does the part compare them?' }
+                { text: 'How many hours teens spend on screens', isCorrect: false, misconception: 'ERR_DETAIL_AS_MAIN', hint: 'Screens appear in the last sentence only. What do most sentences talk about?' },
+                { text: 'Why cycling is better than swimming', isCorrect: false, misconception: 'ERR_EXAMPLE_AS_MAIN', hint: 'Cycling and swimming are examples in one sentence. Does the part compare them?' }
               ]
             }]),
             part('p2', [{
@@ -279,7 +284,7 @@
               options: [
                 { text: 'How food and sleep affect health', isCorrect: true, feedback: 'Yes. Food first, then sleep, and both affect school.' },
                 { text: 'Which drinks have too much caffeine', isCorrect: false, misconception: 'ERR_DETAIL_AS_MAIN', hint: 'Drinks are in one list. What two big topics does this part cover?' },
-                { text: 'Why teens should read Sleep Medicine', isCorrect: false, misconception: 'ERR_ONE_SENTENCE', hint: 'The journal is named in one sentence. Is the whole part about it?' }
+                { text: 'How many hours teenagers should sleep', isCorrect: false, misconception: 'ERR_DETAIL_AS_MAIN', hint: 'Sleep hours are one detail. Does the part also talk about food?' }
               ]
             }]),
             part('p3', [{
@@ -287,7 +292,7 @@
               options: [
                 { text: 'How mind and friends affect health', isCorrect: true, feedback: 'Yes. Mindfulness, friends and family, and what we take in.' },
                 { text: 'How to do yoga and slow breathing', isCorrect: false, misconception: 'ERR_EXAMPLE_AS_MAIN', hint: 'Yoga is one form in a list. Does the part teach you how to do it?' },
-                { text: 'Why schools now run wellness programs', isCorrect: false, misconception: 'ERR_TOO_NARROW', hint: 'Schools appear in the first line only. What does the rest of the part talk about?' }
+                { text: 'Why schools now run wellness programs', isCorrect: false, misconception: 'ERR_TOO_NARROW', hint: 'Schools appear in the first sentence only. What does the rest of the part talk about?' }
               ]
             }])
           ]
@@ -301,7 +306,7 @@
         guideAudio: 'guide_scr_summary_p1',
         prompt: 'Which sentence sums up part 1 best?',
         options: [
-          { text: 'Daily exercise helps teenagers’ bodies and minds, but most do not get enough.', isCorrect: true, feedback: 'Yes. It covers the benefits and the study.' },
+          { text: 'Daily exercise helps teens’ bodies and minds, but most do not get enough.', isCorrect: true, feedback: 'Yes. It covers the benefits and the study.' },
           { text: 'Teenagers should cycle or swim to school instead of taking the school bus.', isCorrect: false, misconception: 'ERR_SUMMARY_DETAIL', hint: 'Cycling is one example. Does your choice cover the study at the end too?' },
           { text: 'Most teenagers around the world now exercise for sixty minutes every day.', isCorrect: false, misconception: 'ERR_SUMMARY_DISTORT', hint: 'Check the last sentence. Do most teenagers meet the target, or fail to?' }
         ]
@@ -312,7 +317,7 @@
         id: 'scr_read_p1', type: 'ajyal_reader', stage_id: 'stage_4_while', pathType: 'core', objective_id: O(2),
         badge: 'While reading • Part 1', title: 'Find details in part 1',
         cue: 'Read part 1 again and answer each question.',
-        guideIntro: 'Read part 1 again, more slowly. Answer each question, and tap the line in the text when you are asked.',
+        guideIntro: 'Read part 1 again, more slowly. Answer each question, and tap the sentence in the text when you are asked.',
         guideAudio: 'guide_scr_read_p1',
         readerConfig: Object.assign({}, READER, {
           sections: [part('p1', [
@@ -326,7 +331,7 @@
               id: 'd1b', kind: 'mcq', stageTag: 'What does it refer to?', evidenceId: 'p1s1',
               prompt: 'In “This doesn’t necessarily mean competitive sport”, what does This refer to?',
               options: [
-                { text: 'Doing at least 60 minutes of activity a day', isCorrect: true, feedback: 'Yes. This points back to the 60 minutes in the sentence before.' },
+                { text: 'At least 60 minutes of activity a day', isCorrect: true, feedback: 'Yes. This points back to the 60 minutes in the sentence before.' },
                 { text: 'The release of endorphins in the brain', isCorrect: false, misconception: 'ERR_REF_FORWARD', hint: 'This points back, not forward. Read the sentence just before it.' },
                 { text: 'The health experts who give the advice', isCorrect: false, misconception: 'ERR_REF_NEAREST_NOUN', hint: 'Can experts mean a sport? Look for an activity, not people.' }
               ]
@@ -336,8 +341,8 @@
               prompt: 'What does exercise do to the brain?',
               options: [
                 { text: 'It releases chemicals that lower stress and lift mood.', isCorrect: true, feedback: 'Yes. Endorphins lower stress and boost mood.' },
-                { text: 'It makes the brain need more sleep at night.', isCorrect: false, misconception: 'ERR_WRONG_LINK', hint: 'Sleep comes later, for the body. Which sentence names the brain?' },
-                { text: 'It makes teenagers more competitive at school.', isCorrect: false, misconception: 'ERR_WORLD_KNOWLEDGE', hint: 'Is that in the text? Find the sentence with the word brain.' }
+                { text: 'It makes the brain need many more hours of sleep at night.', isCorrect: false, misconception: 'ERR_WRONG_LINK', hint: 'Sleep comes later, for the body. Which sentence names the brain?' },
+                { text: 'It makes teenagers more competitive in sport and at school.', isCorrect: false, misconception: 'ERR_WORLD_KNOWLEDGE', hint: 'Is that in the text? Find the sentence with the word brain.' }
               ]
             }
           ])]
@@ -347,7 +352,7 @@
         id: 'scr_read_p2', type: 'ajyal_reader', stage_id: 'stage_4_while', pathType: 'core', objective_id: O(2),
         badge: 'While reading • Part 2', title: 'Find details in part 2',
         cue: 'Read part 2 again and answer each question.',
-        guideIntro: 'Read part 2 again, more slowly. Answer each question, and tap the line in the text when you are asked.',
+        guideIntro: 'Read part 2 again, more slowly. Answer each question, and tap the sentence in the text when you are asked.',
         guideAudio: 'guide_scr_read_p2',
         readerConfig: Object.assign({}, READER, {
           sections: [part('p2', [
@@ -356,8 +361,8 @@
               prompt: 'In “…mood changes, all of which affect academic performance”, what does which refer to?',
               options: [
                 { text: 'Fatigue, difficulty concentrating and mood changes', isCorrect: true, feedback: 'Yes. All three problems affect schoolwork.' },
-                { text: 'Fruits, vegetables and whole grains', isCorrect: false, misconception: 'ERR_REF_FAR', hint: 'Which points to the nearest list. What does poor nutrition cause?' },
-                { text: 'Processed foods, sugar and caffeine drinks', isCorrect: false, misconception: 'ERR_REF_WRONG_LIST', hint: 'Those foods are in the sentence before. Which list comes just before all of which?' }
+                { text: 'Fruits, vegetables, whole grains and lean proteins', isCorrect: false, misconception: 'ERR_REF_FAR', hint: 'Which points to the nearest list. What does poor nutrition cause?' },
+                { text: 'Processed foods, too much sugar and caffeine drinks', isCorrect: false, misconception: 'ERR_REF_WRONG_LIST', hint: 'Those foods are in the sentence before. Which list comes just before all of which?' }
               ]
             },
             {
@@ -389,19 +394,19 @@
         textIds: ['p1s1', 'p1s2', 'p1s3'],
         rungs: [
           {
-            id: 'lf1', rung: 'anchor', question: 'Is cycling to school a competitive sport?', questionAudio: 'ccq_lf1', evidenceId: 'p1s3',
-            crumb: 'Cycling to school is not a sport.',
+            id: 'lf1', rung: 'anchor', question: 'What do experts say teenagers need every day?', questionAudio: 'ccq_lf1', evidenceId: 'p1s1',
+            crumb: 'Teenagers need 60 minutes of activity a day.',
             options: [
-              { text: 'No', isCorrect: true, feedback: 'Right. Nobody races on a normal school morning.' },
-              { text: 'Yes', isCorrect: false, misconception: 'ERR_FUNCTION_SPORT', hint: 'Do you race anyone when you cycle to school? Think of a normal school morning.', hintAudio: 'hint_lf1' }
+              { text: '60 minutes of activity', isCorrect: true, feedback: 'Right. At least 60 minutes of physical activity.' },
+              { text: 'a competitive sport', isCorrect: false, misconception: 'ERR_FUNCTION_SPORT', hint: 'Read the first sentence. Does it say sport, or physical activity?', hintAudio: 'hint_lf1' }
             ]
           },
           {
-            id: 'lf2', rung: 'contrast', question: 'The sentence before says exercise does not have to be…', questionAudio: 'ccq_lf2', evidenceId: 'p1s2',
-            crumb: 'Exercise does not have to be sport.',
+            id: 'lf2', rung: 'contrast', question: 'Does that activity have to be a competitive sport?', questionAudio: 'ccq_lf2', evidenceId: 'p1s2',
+            crumb: 'It does not have to be sport.',
             options: [
-              { text: 'competitive sport', isCorrect: true, feedback: 'Right. It does not have to be a match or a race.' },
-              { text: 'every day', isCorrect: false, misconception: 'ERR_MISREAD_NEGATION', hint: 'Read the words after doesn’t necessarily mean. What does exercise not have to be?', hintAudio: 'hint_lf2' }
+              { text: 'No', isCorrect: true, feedback: 'Right. The next sentence says it doesn’t necessarily mean sport.' },
+              { text: 'Yes', isCorrect: false, misconception: 'ERR_MISREAD_NEGATION', hint: 'Read the sentence that starts with This. What does doesn’t necessarily mean tell you?', hintAudio: 'hint_lf2' }
             ]
           },
           {
@@ -421,7 +426,7 @@
             ]
           }
         ],
-        rule: 'Not sport → exercise does not have to be sport → such as brings examples → they show that everyday activity counts.',
+        rule: '60 minutes a day → not only sport → such as brings examples → everyday activity counts.',
         ruleAudio: 'rule_lf'
       },
       {
@@ -482,8 +487,8 @@
           },
           {
             id: 'lt3', rung: 'bridge', statement: 'Boys exercise more than girls.', statementAudio: 'stmt_lt3',
-            question: 'Find the line about boys and girls. Is there one?', questionAudio: 'ccq_lt3',
-            crumb: 'No line about it at all',
+            question: 'Find the sentence about boys and girls. Is there one?', questionAudio: 'ccq_lt3',
+            crumb: 'No sentence about it at all',
             options: [
               { text: 'There is none', isCorrect: true, feedback: 'Right. The text never compares boys and girls.' },
               { text: 'There is one', isCorrect: false, misconception: 'ERR_WORLD_KNOWLEDGE', hint: 'Is that in the article, or something you have heard? Search the text for boys or girls.', hintAudio: 'hint_lt3' }
@@ -491,10 +496,10 @@
           },
           {
             id: 'lt4', rung: 'lock', question: 'When the text says nothing about it, the answer is…', questionAudio: 'ccq_lt4',
-            crumb: 'No line → Not Given',
+            crumb: 'No sentence → Not Given',
             options: [
-              { text: 'Not Given', isCorrect: true, feedback: 'Yes. No line at all means Not Given.' },
-              { text: 'False', isCorrect: false, misconception: 'ERR_NG_AS_FALSE', hint: 'Did you find any line at all? An opposite line would make it false.', hintAudio: 'hint_lt4' }
+              { text: 'Not Given', isCorrect: true, feedback: 'Yes. No sentence at all means Not Given.' },
+              { text: 'False', isCorrect: false, misconception: 'ERR_NG_AS_FALSE', hint: 'What did you find when you searched the text for boys or girls?', hintAudio: 'hint_lt4' }
             ]
           }
         ],
@@ -511,7 +516,7 @@
         id: 'scr_tfng', type: 'ajyal_reader', stage_id: 'stage_5_practice', pathType: 'core', objective_id: O(3),
         badge: 'Practice • True, False or Not Given', title: 'True, false or not given?',
         cue: 'Read each statement and choose True, False or Not Given.',
-        guideIntro: 'Read each statement from the book. Choose True, False or Not Given, then tap the line that decides it.',
+        guideIntro: 'Read each statement from the book. Choose True, False or Not Given, then tap the sentence that decides it.',
         guideAudio: 'guide_scr_tfng',
         readerConfig: Object.assign({}, READER, {
           sections: [
@@ -524,16 +529,16 @@
                   'Not Given': { misconception: 'ERR_PARAPHRASE_MISS', hint: 'The words are different, but is the idea there? Read the sentence that starts with Furthermore.' }
                 }).map((o) => (o.isCorrect ? Object.assign(o, { feedback: 'Yes. Higher concentration during school hours says the same.' }) : o))
               },
-              { id: 'tf2e', kind: 'tap_evidence', stageTag: 'Tap the evidence', prompt: 'Tap the line that decides it.', evidenceId: 'p1s5', feedback: 'Yes. This line says the same thing in other words.', hint: 'Find the line about concentration during school hours.' },
+              { id: 'tf2e', kind: 'tap_evidence', stageTag: 'Tap the evidence', prompt: 'Tap the sentence that decides it.', evidenceId: 'p1s5', feedback: 'Yes. This sentence says the same thing in other words.', hint: 'Find the sentence about concentration during school hours.' },
               {
                 id: 'tf3', kind: 'mcq', stageTag: 'True, False or Not Given', fixedOrder: true,
                 prompt: 'According to the WHO, most teenagers worldwide meet the recommended activity levels.',
                 options: TFNG('False', {
                   True: { misconception: 'ERR_KEYWORD_MATCH', hint: 'WHO and worldwide match the text. Do teenagers meet the levels, or fail to?' },
-                  'Not Given': { misconception: 'ERR_FALSE_AS_NG', hint: 'There is a line about this study. What does it say about meeting the levels?' }
+                  'Not Given': { misconception: 'ERR_FALSE_AS_NG', hint: 'There is a sentence about this study. What does it say about meeting the levels?' }
                 }).map((o) => (o.isCorrect ? Object.assign(o, { feedback: 'Yes. More than 80% fail to meet them: the opposite.' }) : o))
               },
-              { id: 'tf3e', kind: 'tap_evidence', stageTag: 'Tap the evidence', prompt: 'Tap the line that decides it.', evidenceId: 'p1s6', feedback: 'Yes. This line says the opposite of the statement.', hint: 'Find the line with the study and the number of teenagers.' }
+              { id: 'tf3e', kind: 'tap_evidence', stageTag: 'Tap the evidence', prompt: 'Tap the sentence that decides it.', evidenceId: 'p1s6', feedback: 'Yes. This sentence says the opposite of the statement.', hint: 'Find the sentence with the study and the number of teenagers.' }
             ]),
             part('p2', [
               {
@@ -550,15 +555,15 @@
                 prompt: 'Teenagers in Egypt sleep fewer hours than teenagers in the USA.',
                 options: TFNG('Not Given', {
                   True: { misconception: 'ERR_WORLD_KNOWLEDGE', hint: 'Does the text name Egypt or the USA? Answer from the text, not from what you think.' },
-                  False: { misconception: 'ERR_NG_AS_FALSE', hint: 'Look for a line about these two countries. Is there any line at all?' }
-                }).map((o) => (o.isCorrect ? Object.assign(o, { feedback: 'Yes. No line compares the two countries.' }) : o))
+                  False: { misconception: 'ERR_NG_AS_FALSE', hint: 'Look for a sentence about these two countries. Is there any sentence at all?' }
+                }).map((o) => (o.isCorrect ? Object.assign(o, { feedback: 'Yes. No sentence compares the two countries.' }) : o))
               },
               {
                 id: 'tfng2', kind: 'mcq', stageTag: 'Not Given', prompt: 'What would the text need to say for us to decide?',
                 options: [
-                  { text: 'A comparison of sleep hours in the two countries', isCorrect: true, feedback: 'Yes. Without that line, the answer stays Not Given.' },
-                  { text: 'The hours of sleep that teenagers need', isCorrect: false, misconception: 'ERR_NG_REASON_GIVEN', hint: 'The text gives that already. What is missing to compare Egypt and the USA?' },
-                  { text: 'How little sleep affects mood and feelings', isCorrect: false, misconception: 'ERR_NG_REASON_GIVEN', hint: 'The text gives that too. What would let us compare two countries?' }
+                  { text: 'A comparison of sleep hours in the two countries', isCorrect: true, feedback: 'Yes. Without that sentence, the answer stays Not Given.' },
+                  { text: 'The number of hours of sleep that teenagers need', isCorrect: false, misconception: 'ERR_NG_REASON_GIVEN', hint: 'The text gives that already. What is missing to compare Egypt and the USA?' },
+                  { text: 'How little sleep affects teenagers’ mood and feelings', isCorrect: false, misconception: 'ERR_NG_REASON_GIVEN', hint: 'The text gives that too. What would let us compare two countries?' }
                 ]
               }
             ], 'assets/fact_sleep_clock.svg'),
@@ -571,7 +576,7 @@
                   'Not Given': { misconception: 'ERR_FALSE_AS_NG', hint: 'The last sentence talks about this. Does it say only food?' }
                 }).map((o) => (o.isCorrect ? Object.assign(o, { feedback: 'Yes. It also means media, products and information.' }) : o))
               },
-              { id: 'tf5e', kind: 'tap_evidence', stageTag: 'Tap the evidence', prompt: 'Tap the line that decides it.', evidenceId: 'p3s6', feedback: 'Yes. Not only what we eat, but also media and products.', hint: 'Find the line about what psychologists advise.' }
+              { id: 'tf5e', kind: 'tap_evidence', stageTag: 'Tap the evidence', prompt: 'Tap the sentence that decides it.', evidenceId: 'p3s6', feedback: 'Yes. Not only what we eat, but also media and products.', hint: 'Find the sentence about what psychologists advise.' }
             ], 'assets/fact_timeline.svg')
           ]
         })
@@ -591,9 +596,9 @@
                 id: 'v1', kind: 'mcq', stageTag: 'Word from context', evidenceId: 'p2s2',
                 prompt: 'Nutritionists advise that teenagers consume… What is a nutritionist?',
                 options: [
-                  { text: 'A health expert who advises on what to eat', isCorrect: true, feedback: 'Yes. Nutritionists advise on food.' },
-                  { text: 'A cook who works in a restaurant', isCorrect: false, misconception: 'ERR_VOCAB_WRONG_FIELD', hint: 'In the sentence, do nutritionists cook, or advise?' },
-                  { text: 'A shop that sells healthy food', isCorrect: false, misconception: 'ERR_VOCAB_PERSON_THING', hint: 'The ending -ist names a person. Who advises in the sentence?' }
+                  { text: 'An expert who advises on what to eat', isCorrect: true, feedback: 'Yes. Nutritionists advise on food.' },
+                  { text: 'A cook who works in a busy restaurant', isCorrect: false, misconception: 'ERR_VOCAB_WRONG_FIELD', hint: 'In the sentence, do nutritionists cook, or advise?' },
+                  { text: 'A shop that sells fresh and healthy food', isCorrect: false, misconception: 'ERR_VOCAB_PERSON_THING', hint: 'The ending -ist names a person. Who advises in the sentence?' }
                 ]
               },
               {
@@ -611,7 +616,7 @@
                 id: 'v3', kind: 'mcq', stageTag: 'Word from context', evidenceId: 'p3s3',
                 prompt: '…leads to measurable reductions in stress hormones. What does measurable mean?',
                 options: [
-                  { text: 'Able to be noticed and counted', isCorrect: true, feedback: 'Yes. Studies could count the change.' },
+                  { text: 'Able to be counted', isCorrect: true, feedback: 'Yes. Studies could count the change.' },
                   { text: 'Very large in size', isCorrect: false, misconception: 'ERR_VOCAB_SIZE', hint: 'Studies counted the hormones. Is the point size, or that it can be counted?' },
                   { text: 'Too small to notice', isCorrect: false, misconception: 'ERR_VOCAB_OPPOSITE', hint: 'The ending -able means it can be done. Can these changes be measured?' }
                 ]
@@ -682,7 +687,7 @@
           ],
           traps: { 'Many teenagers enjoy staying up late.': 'ERR_EVIDENCE_NOT_IN_TEXT' },
           hints: {
-            ERR_EVIDENCE_NOT_IN_TEXT: 'Is that line in the article? Evidence must come from the text.',
+            ERR_EVIDENCE_NOT_IN_TEXT: 'Is that sentence in the article? Evidence must come from the text.',
             ERR_WORD_ORDER: 'Start with your opinion. What does the reason explain?',
             ERR_INCOMPLETE: 'A full answer has three parts: claim, reason and evidence.'
           },
@@ -719,13 +724,13 @@
         id: 'scr_jre_talk', type: 'jre_talk', stage_id: 'stage_6_speaking', pathType: 'core', objective_id: O(6),
         badge: 'Speaking • Your view', title: 'Which habit matters most?',
         cue: 'Choose a habit, then give your view aloud.',
-        guideIntro: 'Which habit is most important for teenagers today? Choose a habit, a reason and a line from the text. Then give your view aloud to a classmate who disagrees.',
+        guideIntro: 'Which habit is most important for teenagers today? Choose a habit, a reason and a sentence from the text. Then give your view aloud to a classmate who disagrees.',
         guideAudio: 'guide_scr_jre_talk',
         question: 'Which of the habits do you think is most important for teenagers today?',
         taskLines: {
           habit: 'Choose the habit you think matters most.',
           reason: 'Choose a reason for your choice.',
-          evidence: 'Tap a line in the text that proves it.',
+          evidence: 'Tap a sentence in the text that proves it.',
           record: 'Record your answer for your classmate.',
           check: 'Tick what your answer did.'
         },
@@ -739,9 +744,9 @@
         textIds: ['p1s4', 'p1s5', 'p2s1', 'p2s3', 'p2s5', 'p2s6', 'p3s2', 'p3s3', 'p3s5'],
         frames: ['I believe … is the most important habit.', 'This is because …', 'The text shows that …'],
         rivalLine: 'Your classmate thinks {rival} matters more. Give your view and answer them.',
-        lineHint: 'That line is about another habit. Find a line about {habit}.',
+        lineHint: 'That sentence is about another habit. Find a sentence about {habit}.',
         recordSeconds: 45,
-        checklist: ['I gave my opinion: my claim.', 'I gave a reason for it.', 'I used a line from the text as evidence.']
+        checklist: ['I gave my opinion: my claim.', 'I gave a reason for it.', 'I used a sentence from the text as evidence.']
       },
 
       // ---- Values (A1) ----
@@ -770,7 +775,7 @@
         guideAudio: 'guide_scr_fc1',
         prompt: 'Which sentence best sums up part 3?',
         options: [
-          { text: 'Caring for the mind, friends and what we take in protects emotional health.', isCorrect: true },
+          { text: 'Caring for mind, friends and what we take in protects health.', isCorrect: true },
           { text: 'Yoga is the best way for teenagers to reduce stress and feel calm.', isCorrect: false, misconception: 'ERR_EXAMPLE_AS_MAIN' },
           { text: 'Every school should teach mindfulness lessons to all of its students.', isCorrect: false, misconception: 'ERR_OVER_INFERENCE' },
           { text: 'Talking to friends online is just as good as meeting them face to face.', isCorrect: false, misconception: 'ERR_SUMMARY_DISTORT' }
@@ -782,33 +787,28 @@
         cue: 'Choose what can take many forms.',
         guideIntro: 'Part 3 says: mindfulness involves paying deliberate attention to the present moment, and can take many forms. Choose what can take many forms.',
         guideAudio: 'guide_scr_fc2',
-        prompt: 'Mindfulness involves paying deliberate attention to the present moment, and can take many forms. What can take many forms?',
+        passage: passage('p3'),
+        prompt: 'Look at the second sentence of part 3. What can take many forms?',
         options: [
           { text: 'mindfulness', isCorrect: true },
           { text: 'the present moment', isCorrect: false, misconception: 'ERR_REF_NEAREST_NOUN' },
-          { text: 'specialist wellness programs', isCorrect: false, misconception: 'ERR_REF_FAR' },
-          { text: 'common education', isCorrect: false, misconception: 'ERR_REF_FAR' }
+          { text: 'deliberate attention', isCorrect: false, misconception: 'ERR_REF_OBJECT' },
+          { text: 'wellness programs', isCorrect: false, misconception: 'ERR_REF_FAR' }
         ]
       },
       {
-        id: 'scr_fc3', type: 'check', stage_id: 'stage_7_mastery', pathType: 'mastery', objective_id: O(2), isMastery: true, maxAttempts: 1,
+        id: 'scr_fc3', type: 'mcq', stage_id: 'stage_7_mastery', pathType: 'mastery', objective_id: O(2), isMastery: true, maxAttempts: 1, fixedOrder: true,
         badge: 'Final check', title: 'A detail from part 2',
-        cue: 'Type the missing word.',
-        guideIntro: 'Here is a line from part 2 with one word missing. Type the missing word.',
+        cue: 'Choose the missing word.',
+        guideIntro: 'Here is a sentence from part 2 with one word missing. Read part 2 and choose the missing word.',
         guideAudio: 'guide_scr_fc3',
-        item: {
-          kind: 'type',
-          full: 'Teenagers who slept fewer than seven hours per night were more likely to report anxiety.',
-          before: 'Teenagers who slept fewer than',
-          after: 'hours per night were more likely to report anxiety.',
-          answer: 'seven',
-          accept: ['7'],
-          misconception: 'ERR_DETAIL_RECALL',
-          wrong: [
-            { text: 'eight', misconception: 'ERR_DETAIL_SWAP' },
-            { text: 'ten', misconception: 'ERR_DETAIL_SWAP' }
-          ]
-        }
+        passage: passage('p2'),
+        prompt: 'Teenagers who slept fewer than ___ hours per night were more likely to report anxiety and depression.',
+        options: [
+          { text: 'seven', isCorrect: true },
+          { text: 'eight', isCorrect: false, misconception: 'ERR_DETAIL_SWAP' },
+          { text: 'ten', isCorrect: false, misconception: 'ERR_DETAIL_SWAP' }
+        ]
       },
       {
         id: 'scr_fc4', type: 'mcq', stage_id: 'stage_7_mastery', pathType: 'mastery', objective_id: O(3), isMastery: true, maxAttempts: 1, fixedOrder: true,
@@ -816,8 +816,23 @@
         cue: 'Choose True, False or Not Given.',
         guideIntro: 'Read the statement and think about part 3. Choose True, False or Not Given.',
         guideAudio: 'guide_scr_fc4',
+        passage: passage('p3'),
         prompt: 'Ten minutes of mindfulness a day lowers stress hormones within one week.',
         options: TFNG('False', { True: { misconception: 'ERR_KEYWORD_MATCH' }, 'Not Given': { misconception: 'ERR_FALSE_AS_NG' } })
+      },
+      {
+        id: 'scr_fc4e', type: 'mcq', stage_id: 'stage_7_mastery', pathType: 'mastery', objective_id: O(3), isMastery: true, maxAttempts: 1,
+        badge: 'Final check', title: 'Show the sentence',
+        cue: 'Choose the sentence that decides it.',
+        guideIntro: 'Now show the evidence. Choose the sentence from part 3 that decides it.',
+        guideAudio: 'guide_scr_fc4e',
+        passage: passage('p3'),
+        prompt: '“Ten minutes of mindfulness a day lowers stress hormones within one week.” Which sentence decides it?',
+        options: [
+          { text: 'Studies suggest that even ten minutes…', isCorrect: true },
+          { text: 'Mindfulness involves paying deliberate…', isCorrect: false, misconception: 'ERR_EVIDENCE_TOPIC_ONLY' },
+          { text: 'In recent years, mindfulness has moved…', isCorrect: false, misconception: 'ERR_EVIDENCE_TOPIC_ONLY' }
+        ]
       },
       {
         id: 'scr_fc5', type: 'mcq', stage_id: 'stage_7_mastery', pathType: 'mastery', objective_id: O(3), isMastery: true, maxAttempts: 1, fixedOrder: true,
@@ -825,6 +840,7 @@
         cue: 'Choose True, False or Not Given.',
         guideIntro: 'Read the next statement and think about the whole article. Choose True, False or Not Given.',
         guideAudio: 'guide_scr_fc5',
+        passage: passage('p1', 'p2', 'p3'),
         prompt: 'Teenagers who eat processed foods sleep fewer hours.',
         options: TFNG('Not Given', { True: { misconception: 'ERR_KEYWORD_MATCH' }, False: { misconception: 'ERR_NG_AS_FALSE' } })
       },
@@ -836,7 +852,7 @@
         guideAudio: 'guide_scr_fc6',
         prompt: 'Why does the writer list meditation, slow breathing exercises, yoga and sitting quietly?',
         options: [
-          { text: 'To show the different forms mindfulness can take', isCorrect: true },
+          { text: 'To show the forms mindfulness can take', isCorrect: true },
           { text: 'To rank the best ways to relax after school', isCorrect: false, misconception: 'ERR_FUNCTION_RANK' },
           { text: 'To prove that mindfulness lowers stress hormones', isCorrect: false, misconception: 'ERR_FUNCTION_EVIDENCE' },
           { text: 'To show that mindfulness is only for specialists', isCorrect: false, misconception: 'ERR_SUMMARY_DISTORT' }
@@ -870,8 +886,8 @@
         prompt: 'The value of a regular bedtime is often underestimated. This means people…',
         options: [
           { text: 'do not see how much it helps', isCorrect: true },
-          { text: 'think it is too hard to keep', isCorrect: false, misconception: 'ERR_VOCAB_GUESS' },
-          { text: 'measure it very carefully', isCorrect: false, misconception: 'ERR_FALSE_FRIEND_ESTIMATE' },
+          { text: 'think it is much too hard to keep', isCorrect: false, misconception: 'ERR_VOCAB_GUESS' },
+          { text: 'measure it very carefully each night', isCorrect: false, misconception: 'ERR_FALSE_FRIEND_ESTIMATE' },
           { text: 'talk about it too often', isCorrect: false, misconception: 'ERR_PREFIX_UNDER' }
         ]
       },
@@ -906,20 +922,26 @@
         cue: 'Tap Check My Mission to see your next step.',
         guideIntro: 'You finished the final check. Tap Check My Mission to see your next step.',
         guideAudio: 'gate_intro',
-        passThreshold: 8,
+        // 9 of 10, and every objective at least half right (PLAN §5, review round 1 F3)
+        passThreshold: 9, objectiveMin: 0.5,
+        text: {
+          passTitle: 'Well done!', passBody: 'You showed every reading skill. Tap Continue.',
+          almostTitle: 'Almost there!', almostBody: 'Let’s look at the six reading keys together, then try one more check.'
+        },
         passAudio: 'gate_pass',
         remedialAudio: 'gate_remedial'
       },
       {
         id: 'scr_mastery_remedial', type: 'mastery_remedial', stage_id: 'stage_7_mastery', pathType: 'remedial', dynamicOnly: true,
         badge: 'Step-by-step review', title: 'Six reading keys',
-        cue: 'Read the keys, then tap the ready button.',
-        guideIntro: 'Let’s look at the keys again. Read the key for each skill, then tap the ready button for one more check.',
+        cue: 'Read the keys, then tap Check again.',
+        guideIntro: 'Let’s look at the keys again. Read the key for each skill, then tap Check again for one more check.',
+        text: { ready: 'Check again', readyDone: 'Ready. Tap Continue for one more check.' },
         guideAudio: 'guide_scr_mastery_remedial',
         steps: [
-          { num: 1, cls: 'm-obj', title: 'Main idea, not one example', detail: 'The main idea covers the whole part, not one line.' },
+          { num: 1, cls: 'm-obj', title: 'Main idea, not one example', detail: 'The main idea covers the whole part, not one sentence.' },
           { num: 2, cls: 'm-obj', title: 'This and which point back', detail: 'Read the sentence just before, and find what fits.' },
-          { num: 3, cls: 'm-obj', title: 'Opposite line or no line', detail: 'Opposite line: False. No line at all: Not Given.' },
+          { num: 3, cls: 'm-obj', title: 'Opposite or not there', detail: 'Opposite sentence: False. No sentence at all: Not Given.' },
           { num: 4, cls: 'm-obj', title: 'Signal words show purpose', detail: 'Such as brings examples. Despite turns the idea.' },
           { num: 5, cls: 'm-obj', title: 'Clues around a new word', detail: 'Use but, -ist, -able and under- as clues.' },
           { num: 6, cls: 'm-obj', title: 'Claim, reason, evidence', detail: 'I believe… This is because… The text shows that…' }
@@ -932,9 +954,13 @@
         guideIntro: 'One more check for each skill you missed. Choose the right answer.',
         guideAudio: 'recheck_guide',
         passAudio: 'recheck_pass', notYetAudio: 'recheck_not_yet',
+        text: {
+          pass: 'Well done. You used the reading keys. Tap Continue.',
+          notYet: 'Good try. You worked hard today. Your teacher will help you practise the reading keys. Tap Continue.'
+        },
         prompt: 'Which sentence sums up part 2 best?',
         options: [
-          { text: 'Good food and enough sleep support health, mood and schoolwork.', isCorrect: true },
+          { text: 'Good food and sleep support health, mood and school.', isCorrect: true },
           { text: 'Teenagers should drink fewer high-caffeine drinks at night.', isCorrect: false, misconception: 'ERR_SUMMARY_DETAIL' },
           { text: 'Sleep matters much less than a balanced diet for teenagers.', isCorrect: false, misconception: 'ERR_SUMMARY_DISTORT' }
         ]
@@ -950,7 +976,7 @@
         canDoSummary: [
           'I can say what a part of an article is mainly about.',
           'I can find details and say what this and which refer to.',
-          'I can decide True, False or Not Given and show the line.',
+          'I can decide True, False or Not Given and show the sentence.',
           'I can explain why the writer mentions an example or a fact.',
           'I can use seven new words about healthy living.',
           'I can give my view with a claim, a reason and evidence.'
@@ -969,8 +995,8 @@
         guideAudio: 'guide_boost_tfng_a',
         prompt: 'Most teenagers get enough sleep every night.',
         options: TFNG('Not Given', {
-          True: { misconception: 'ERR_WORLD_KNOWLEDGE', hint: 'Is that in the text, or something you have heard? Look for a line about most teenagers and sleep.' },
-          False: { misconception: 'ERR_NG_AS_FALSE', hint: 'Look for a line that says the opposite. Does any line say how much most teenagers sleep?' }
+          True: { misconception: 'ERR_WORLD_KNOWLEDGE', hint: 'Is that in the text, or something you have heard? Look for a sentence about most teenagers and sleep.' },
+          False: { misconception: 'ERR_NG_AS_FALSE', hint: 'Look for a sentence that says the opposite. Does any sentence say how much most teenagers sleep?' }
         }).map((o) => (o.isCorrect ? Object.assign(o, { feedback: 'Yes. The text says what teenagers need, not what most get.' }) : o))
       },
       boost_tfng_b: {
@@ -982,14 +1008,14 @@
         prompt: 'Poor nutrition has no effect on schoolwork.',
         options: TFNG('False', {
           True: { misconception: 'ERR_KEYWORD_MATCH', hint: 'Poor nutrition is in the text. Does it say no effect, or that it affects performance?' },
-          'Not Given': { misconception: 'ERR_FALSE_AS_NG', hint: 'Part 2 has a line about poor nutrition. What does it say about school?' }
+          'Not Given': { misconception: 'ERR_FALSE_AS_NG', hint: 'Part 2 has a sentence about poor nutrition. What does it say about school?' }
         }).map((o) => (o.isCorrect ? Object.assign(o, { feedback: 'Yes. Poor nutrition affects academic performance.' }) : o))
       },
       challenge_despite: {
         id: 'challenge_despite', type: 'mcq', stage_id: 'stage_6_after', pathType: 'challenge', objective_id: O(4), isHots: true,
         badge: 'Challenge', title: 'A word that turns the idea',
         cue: 'Choose the word that shows a surprising result.',
-        guideIntro: 'A challenge for you. Read the line from part 1 again. Choose the word that shows the result is surprising after the benefits.',
+        guideIntro: 'A challenge for you. Read the sentence from part 1 again. Choose the word that shows the result is surprising after the benefits.',
         guideAudio: 'guide_challenge_despite',
         prompt: 'Despite these well-documented benefits, a landmark study found that more than 80% of teenagers fail to meet the levels, largely due to screen-based habits. Which word shows a surprising result?',
         options: [
@@ -1005,17 +1031,17 @@
       'EB11.U1.READ.O1': {
         objective_id: O(1), prompt: 'Which sentence sums up part 2 best?',
         options: [
-          { text: 'Good food and enough sleep support health, mood and schoolwork.', isCorrect: true },
+          { text: 'Good food and sleep support health, mood and school.', isCorrect: true },
           { text: 'Teenagers should drink fewer high-caffeine drinks at night.', isCorrect: false, misconception: 'ERR_SUMMARY_DETAIL' },
           { text: 'Sleep matters much less than a balanced diet for teenagers.', isCorrect: false, misconception: 'ERR_SUMMARY_DISTORT' }
         ]
       },
       'EB11.U1.READ.O2': {
-        objective_id: O(2), prompt: 'Spending quality time with friends and family has been shown to reduce loneliness. What reduces loneliness?',
+        objective_id: O(2), prompt: 'Spending time with family face to face reduces loneliness. This also builds resilience. What does This refer to?',
         options: [
-          { text: 'quality time with friends and family', isCorrect: true },
-          { text: 'screens and devices', isCorrect: false, misconception: 'ERR_REF_NEAREST_NOUN' },
-          { text: 'the pressures of life', isCorrect: false, misconception: 'ERR_REF_FAR' }
+          { text: 'spending time with family', isCorrect: true },
+          { text: 'the feeling of loneliness', isCorrect: false, misconception: 'ERR_REF_NEAREST_NOUN' },
+          { text: 'screens and phones at home', isCorrect: false, misconception: 'ERR_REF_OUTSIDE' }
         ]
       },
       'EB11.U1.READ.O3': {
@@ -1025,7 +1051,7 @@
       'EB11.U1.READ.O4': {
         objective_id: O(4), prompt: 'Why does the writer add such as avoiding screens for one hour before sleeping?',
         options: [
-          { text: 'To give an example of a bedtime routine', isCorrect: true },
+          { text: 'To give an example of a routine', isCorrect: true },
           { text: 'To give a reason why teenagers sleep badly', isCorrect: false, misconception: 'ERR_FUNCTION_EVIDENCE' },
           { text: 'To show that every screen is dangerous', isCorrect: false, misconception: 'ERR_OVER_INFERENCE' }
         ]
@@ -1033,7 +1059,7 @@
       'EB11.U1.READ.O5': {
         objective_id: O(5), prompt: 'After a month, the change in his sleep was measurable. This means the change…',
         options: [
-          { text: 'could be noticed and counted', isCorrect: true },
+          { text: 'could be counted', isCorrect: true },
           { text: 'was very large in size', isCorrect: false, misconception: 'ERR_VOCAB_SIZE' },
           { text: 'was too small to notice', isCorrect: false, misconception: 'ERR_VOCAB_OPPOSITE' }
         ]
@@ -1041,7 +1067,7 @@
       'EB11.U1.READ.O6': {
         objective_id: O(6), prompt: 'Which line is good evidence for the claim that sleep matters most?',
         options: [
-          { text: 'The text shows that sleep supports brain development.', isCorrect: true },
+          { text: 'The text shows sleep helps the brain grow.', isCorrect: true },
           { text: 'Many of my friends go to bed very late.', isCorrect: false, misconception: 'ERR_EVIDENCE_NOT_IN_TEXT' },
           { text: 'I believe sleep is the most important habit.', isCorrect: false, misconception: 'ERR_CLAIM_AS_EVIDENCE' }
         ]

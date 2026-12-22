@@ -4,6 +4,11 @@
 
 ---
 
+## [2026-12-22] | Model: Claude Code | Scope: LessonEngine 1.8.0 (`objectiveMin`, mcq `passage`); eb11 after review round 1
+- **Why:** the independent review of `eb11-u1-l2-reading` (round 1, `REVIEW.md`) found that 8 of 9 could pass the final check with an objective's only item wrong, and that final-check questions about a part of the text showed no text, so they tested memory, not reading.
+- **LessonEngine 1.8.0:** `mastery_gate` takes `objectiveMin` (each objective must reach that share of its own items, besides `passThreshold`); `mcq` takes `passage` (a heading and sentences shown beside the question in a scrolling panel). Both are optional: lessons without them work as before. `lesson-engine.css` 1.1.0 has the panel's styles. ARCHITECTURE §4.21, TOOLS.md and `tool.json` record both; `sync_shared.py` copied the engine into the four lessons that use it.
+- **Lesson:** `eb11` round-1 fixes F1–F13: ten final-check items (pass 9 of 10, every objective at least half), the detail item is a choice with part 2 beside it, a new "show the sentence" item for O3, the text beside every text item, "sentence" for "line" across learner text, balanced option lengths, a "See the example" step in the ladders, tap-to-enlarge charts, the gate/remedial/recheck wording matching their clips, and the Student Book p. 24 word list in `source/book.md` (the card definitions are the book's own). Sixteen clips re-recorded and one added (AI Studio, Sulafat). STATE.json 2.35.0.
+
 ## [2026-12-22] | Model: Claude Code | Scope: check scripts on Windows (`instruction_lint`, `lesson_check`) and `spark_audit` clipping; eb11 voice and media
 - **Why:** `scripts/media_check.py` (and every check that loads lesson data through `instruction_lint.load_data`) stopped on Windows with `UnicodeDecodeError`: node's UTF-8 output was read in the ANSI code page (cp1252), which breaks on curly quotes and dashes in `lesson-data.js`.
 - **Fix:** `load_data()` reads node's output as UTF-8 (`encoding='utf-8', errors='replace'`). Same cause as the `new_lesson.py` fix below.

@@ -160,3 +160,11 @@
 .lf-stage #screenCard .passage-visual-box { border-radius: var(--lf-radius-sm); overflow: hidden; border: 1px solid var(--lf-line); }
 .lf-stage #screenCard .passage-visual-box img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; }
 .lf-stage #screenCard .le-value-quote { display: flex; align-items: center; justify-content: space-between; gap: var(--lf-s3); }
+.lad-ex-btn { margin-top: var(--lf-s3); width: auto; }
+
+/* fact charts in the reader: tap to open large (A4.12) */
+.lf-stage .chart-zoomable { cursor: zoom-in; }
+.lf-stage .chart-zoomable:focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; }
+.chart-zoom { --chart-zoom-veil: rgba(15, 23, 42, 0.72); position: fixed; inset: 0; z-index: 9000; background: var(--chart-zoom-veil); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--lf-s3); padding: var(--lf-s4); }
+.chart-zoom img { width: min(92vw, 1100px); max-height: 80vh; object-fit: contain; background: var(--lf-surface); border-radius: var(--lf-radius-sm); }
+.chart-zoom-close { width: auto; min-height: 48px; }

@@ -28,3 +28,20 @@ A balanced diet is widely seen as the foundation of physical and mental **well-b
 ## 3. Mindfulness, Social Connection, and Mindful Consumption
 
 In recent years, **mindfulness** has moved from specialist wellness programs into common education. Mindfulness involves paying deliberate attention to the present moment, and can take many forms: meditation, slow breathing exercises, yoga, or simply sitting quietly without a device. Studies suggest that even ten minutes of daily mindfulness practice leads to **measurable** reductions in stress hormones over a period of four to six weeks. Alongside mindfulness, social connection plays a very important role in emotional health. Spending quality time with friends and family — face to face rather than through screens — has been shown to reduce loneliness and build the emotional resilience needed to cope with life’s pressures. Finally, many psychologists advise us to be conscious not only of what we eat, but also of the media, products, and information we absorb daily.
+
+## Student Book p. 24 — Vocabulary
+
+Copied from the printed page (added in review round 1, so the card definitions can be checked against the book: they
+are the Student Book's own, not the assessment book's).
+
+1. Match the following words with their meanings.
+
+| Words | Meanings |
+|---|---|
+| 1. well-being | a. involving little physical movement |
+| 2. sedentary | b. paying careful attention to the present moment |
+| 3. mindfulness | c. a state of being comfortable, healthy, and happy |
+| 4. nutritionist | d. any food that has been changed from its natural state often by adding sugar, salt or chemicals to make it last longer |
+| 5. underestimated | e. a health expert who gives advice on what to eat to stay healthy |
+| 6. measurable | f. not valued enough |
+| 7. processed food | g. noticeable or able to be tracked, counted, or seen |
