@@ -449,8 +449,8 @@
             "id": "forest",
             "word": "forest",
             "show": "a forest",
-            "x": 90,
-            "y": 66,
+            "x": 92,
+            "y": 72,
             "audio": "w_forest",
             "syllables": [
               {
@@ -517,14 +517,14 @@
         "guideIntro": "Now look from very far away. Tap a ring, and tell me what you see.",
         "wait": "This is a real photo. Where was the camera?",
         "image": "assets/earth.jpg",
-        "imageAlt": "A round blue, green, and brown ball with white clouds in a black sky.",
+        "imageAlt": "A round ball in a black sky, blue and brown with white clouds.",
         "spots": [
           {
             "id": "earth",
             "word": "Earth",
             "show": "Earth",
-            "x": 34,
-            "y": 78,
+            "x": 72,
+            "y": 40,
             "audio": "w_earth",
             "syllables": [
               {
@@ -579,8 +579,8 @@
             "id": "land",
             "word": "land",
             "show": "land",
-            "x": 50,
-            "y": 36,
+            "x": 38,
+            "y": 20,
             "audio": "w_land",
             "syllables": [
               {
@@ -613,15 +613,15 @@
                 "role": "boundary",
                 "question": "Which part can you walk on?",
                 "audio": "q_land_2",
-                "fact": "We walk on the green and brown part",
+                "fact": "We walk on the brown part",
                 "options": [
                   {
-                    "text": "The green and brown part",
+                    "text": "The brown part",
                     "isCorrect": true,
                     "feedback": "Right. Your feet stay dry there."
                   },
                   {
-                    "text": "The big dark blue part",
+                    "text": "The blue part",
                     "isCorrect": false,
                     "misconception": "ERR_LAND_AS_WATER",
                     "hint": "Think about your feet. Where do they stay dry?",
@@ -841,7 +841,7 @@
           "word": "desert",
           "audio": "w_desert",
           "image": "assets/desert.jpg",
-          "imageAlt": "Yellow and orange ground in soft waves under a clear sky.",
+          "imageAlt": "Brown and orange ground in soft waves under a clear sky.",
           "cues": [
             {
               "t": 900,
@@ -1140,8 +1140,8 @@
         "objective_id": "TG1.U5.VOCAB.O1",
         "badge": "Mission 2",
         "title": "Do you remember?",
-        "cue": "Look at the photo and choose its name.",
-        "guideIntro": "Welcome back! Look at the photo, and choose the name of this place.",
+        "cue": "Look at the picture and choose its name.",
+        "guideIntro": "Welcome back! Look at the picture, and choose the name of this place.",
         "image": "assets/mountain.jpg",
         "prompt": "What is this place?",
         "maxAttempts": 2,
@@ -1779,7 +1779,7 @@
         "badge": "Write",
         "title": "Write it: the south",
         "cue": "Type the missing word.",
-        "guideIntro": "Look at the photo, then type the missing word. One letter in it is quiet.",
+        "guideIntro": "Look at the picture, then type the missing word. One letter in it is quiet.",
         "image": "assets/island.jpg",
         "imageAlt": "A small green place in the middle of blue sea water.",
         "item": {
@@ -1871,9 +1871,9 @@
         "badge": "Write",
         "title": "Write it: the east",
         "cue": "Type the missing word.",
-        "guideIntro": "Look at the photo and type the missing word. Think about how many times you write s.",
+        "guideIntro": "Look at the picture and type the missing word. Think about how many times you write s.",
         "image": "assets/desert.jpg",
-        "imageAlt": "Yellow and orange ground in soft waves under a clear sky.",
+        "imageAlt": "Brown and orange ground in soft waves under a clear sky.",
         "item": {
           "kind": "type",
           "full": "Look at the desert in the east.",
@@ -2074,8 +2074,8 @@
         "objective_id": "TG1.U5.VOCAB.O1",
         "badge": "Final Check",
         "title": "Name the place",
-        "cue": "Look at the photo and choose its name.",
-        "guideIntro": "Now show what you know. Look at the photo and choose its name. You have one try.",
+        "cue": "Look at the picture and choose its name.",
+        "guideIntro": "Now show what you know. Look at the picture and choose its name. You have one try.",
         "image": "assets/hill.jpg",
         "prompt": "What is this place?",
         "maxAttempts": 1,

@@ -59,7 +59,7 @@
 .pm-zone.is-west { margin-right: 44px; } .pm-zone.is-east { margin-left: 44px; }
 .pm-drop { position: absolute; inset: 0; border: 2px dashed var(--pn-map-line); border-radius: inherit; background: none; color: var(--lf-ink); cursor: pointer; display: flex; align-items: flex-start; justify-content: center; padding: 2px; }
 .pm-drop:disabled { cursor: default; }
-.pm-name { font-size: var(--lf-fs-label); font-weight: 700; line-height: 1.4; text-transform: capitalize; }
+.pm-name { font-size: var(--lf-fs-body); font-weight: 700; line-height: 1.2; text-transform: capitalize; }
 .pm-zone.is-ready .pm-drop, .pm-drop.is-over { border-color: var(--lf-primary); background: color-mix(in srgb, var(--lf-primary) 14%, transparent); }
 .pm-zone.is-glow .pm-drop { border-style: solid; border-color: var(--pn-glow); box-shadow: 0 0 0 4px var(--pn-glow); }
 .pm-here { position: relative; pointer-events: none; display: flex; gap: var(--lf-s2); padding-bottom: 4px; }
@@ -94,7 +94,7 @@ button.pm-piece { pointer-events: auto; cursor: pointer; }
 .dg-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lf-s2); min-height: 76px; padding: 10px var(--lf-s3); border: 2px dashed var(--lf-ink-3); border-radius: var(--lf-radius-sm); background: var(--lf-primary-tint); }
 .dg-line.is-ok { border-style: solid; border-color: var(--lf-ok); background: var(--lf-ok-soft); }
 .dg-line.is-ok .pn-tile { opacity: 1; color: var(--lf-ink); border-color: var(--lf-ok); }
-.dg-hold { font-size: var(--lf-fs-label); color: var(--lf-ink-2); }
+.dg-hold { font-size: var(--lf-fs-body); color: var(--lf-ink-2); }
 .dg-q { font-size: var(--lf-fs-title); font-weight: 700; }
 .dg-bank { display: flex; flex-wrap: wrap; gap: var(--lf-s2); }
 .pn-tile.is-place { border-style: double; border-width: 5px; }
@@ -111,6 +111,10 @@ button.pm-piece { pointer-events: auto; cursor: pointer; }
 
 /* the chant keeps its printed lines inside the reader */
 .lf-stage .ar-passage .ar-sent { display: block; width: fit-content; }
+
+/* the stops on the progress line: enough contrast (A4.15); the reader's options: a full-size target */
+.lf-stage .mmap-label { color: var(--lf-ink-2); }
+.lf-stage .ar-task-panel .ar-opt { min-height: 50px; }
 
 /* the value picture stays beside its words */
 .lf-stage [data-screen-type="value"] .predict-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--lf-s5); align-items: start; }

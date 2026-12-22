@@ -676,7 +676,7 @@
     "screen": "scr_review",
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
-    "say": "Welcome back! Look at the photo, and choose the name of this place."
+    "say": "Welcome back! Look at the picture, and choose the name of this place."
   },
   {
     "id": "chant_v1",
@@ -1005,7 +1005,7 @@
     "screen": "scr_write_island",
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
-    "say": "Look at the photo, then type the missing word. One letter in it is quiet."
+    "say": "Look at the picture, then type the missing word. One letter in it is quiet."
   },
   {
     "id": "m_field",
@@ -1082,7 +1082,7 @@
     "screen": "scr_write_desert",
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
-    "say": "Look at the photo and type the missing word. Think about how many times you write s."
+    "say": "Look at the picture and type the missing word. Think about how many times you write s."
   },
   {
     "id": "dg_guess",
@@ -1222,7 +1222,7 @@
     "screen": "scr_mast_1",
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
-    "say": "Now show what you know. Look at the photo and choose its name. You have one try."
+    "say": "Now show what you know. Look at the picture and choose its name. You have one try."
   },
   {
     "id": "mast_2_guide",

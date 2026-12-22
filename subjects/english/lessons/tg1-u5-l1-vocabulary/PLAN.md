@@ -202,6 +202,19 @@ after the second. On the five cards, the first rung is Beat 1 and the second is 
 3. **The shared word card** (§5).
 4. **The voice step runs on the supervisor's computer.** Claude in Chrome is not connected to this cloud session, so the clips cannot be made here. The lesson is built as a draft with its voice script ready; a Claude session on that computer then records the clips from the same branch.
 
+
+## 8. What changed while building (2026-12-22)
+
+- **Pictures:** §6 planned open-license photographs for the five word cards. Wikimedia limits requests from the build machine, and its few
+  results did not fit. *desert* is a real photograph of the Rub' al Khali and *Earth* is NASA's; *island, cave, field, countryside, mountain*
+  and *hill* are realistic pictures generated in Canva. None is a named place, so `A4.7` holds, and the screens say *picture*, not *photo*,
+  for them. Each was looked at in full: no people, buildings only as two far farmhouses, no symbols (`G.8`). Sources: `res/assets/CREDITS.md`.
+- **Word card:** built as the shared component `subjects/english/components/word-card/`. `ew5-u3-reading` keeps its own older card until it moves.
+- **Voice:** 189 clips and one word bank, not about 150: every hint has its own clip (`G.12`). `VOICE_SCRIPT.md` holds every line.
+- **Final check, map:** three places on a map with four parts, so the last place cannot be found by elimination.
+- **Earth scene:** the photograph shows land as brown, so the answer reads *The brown part*.
+- **Verses:** two lines are shown shorter on the map screen (only the lines that name a place); the reader and the chant keep every printed line.
+
 ---
 
-Approve with «نفّذ» / *Approve*, or reply with the changes you want.
+Approved with «نفّذ» on 2026-12-22.
