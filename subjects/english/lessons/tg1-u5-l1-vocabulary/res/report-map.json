@@ -46,7 +46,31 @@
    "id": "O1",
    "full_id": "TG1.U5.VOCAB.O1",
    "type": "cognitive",
-   "title": "«Can-do statement for O1, from PLAN.md»"
+   "title": "Name twelve places in nature"
+  },
+  {
+   "id": "O2",
+   "full_id": "TG1.U5.VOCAB.O2",
+   "type": "skill",
+   "title": "Write the names of places in nature"
+  },
+  {
+   "id": "O3",
+   "full_id": "TG1.U5.VOCAB.O3",
+   "type": "skill",
+   "title": "Follow a short text and show where each place is on a map"
+  },
+  {
+   "id": "O4",
+   "full_id": "TG1.U5.VOCAB.O4",
+   "type": "skill",
+   "title": "Ask Is it a …? to guess a place"
+  },
+  {
+   "id": "A1",
+   "full_id": "TG1.U5.VOCAB.A1",
+   "type": "affective",
+   "title": "Take care of the places we share"
   }
  ]
 }

@@ -60,6 +60,8 @@ SHARED = [
     ('subjects/english/components/writing-workshop/writing-workshop.js', 'js/writing-workshop.js'),   # WritingWorkshop (§4.17)
     ('subjects/english/components/writing-workshop/writing-workshop.css', 'css/writing-workshop.css'),
     ('subjects/english/components/writing-workshop/writing-workshop-engine.js', 'js/writing-workshop-engine.js'),
+    ('subjects/english/components/word-card/word-card.js', 'js/word-card.js'),   # WordCard, the four-beat vocabulary card (PEDAGOGY B2.3)
+    ('subjects/english/components/word-card/word-card.css', 'css/word-card.css'),
     # Arabic only (copied only into subjects/arabic lessons): the Arabic writing checker (§4.18).
     # The two vendor bundles are loaded on demand, so index.html never names
     # them: they are copied whenever the lesson loads js/arabic-spell.js (third field = the file that triggers the copy).

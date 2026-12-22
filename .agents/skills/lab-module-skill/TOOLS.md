@@ -19,6 +19,7 @@
 | [Speech Engine Router](#speech-engine-router) | 1.1.0 | speech | all | On-device pronunciation matching for speaking steps: local browser recognition or local Whisper, word chips, no audio leaves the device. | the learner says a marker sentence or a target (B1.3, B5) | grading pronunciation with a score (A6) |
 | [Vendor libraries](#vendor-libraries) | gsap 3.15.1 | vendor | all | Third-party code shared by every lesson: GSAP for motion. | any motion; one motion system (ARCHITECTURE §4.3) | decorative motion (A4.6) |
 | [Arabic writing checker](#arabic-writing-checker) | 1.0.0 | writing | arabic | Offline, hint-first Arabic writing feedback: Hunspell with Ayaspell, and the Ajyal rules (punctuation, hamza, taa marbuta, and more), with an online layer that can plug in. | Arabic writing lessons | English writing |
+| [Word Card](#word-card) | 1.0.0 | vocabulary | english | The four-beat vocabulary card: meaning from a picture, the sound before the spelling, listen and record, then the written word with its stressed syllable and one closing question. | teaching a target word in an English lesson, one word per screen, five words at most (B2.2, B2.3) | quiet glosses in a reading text (use AjyalReader's blocker tier); word lists or several cards on one screen |
 | [Writing Workshop](#writing-workshop) | 1.5.1 | writing | english | The English writing bench: plan, draft, revise with hint-first offline checks (nspell en-GB and the Arabic-L1 rule pack), compare with a reformulated model. | English writing lessons (B6) | Arabic writing (use arabic-writing) |
 
 ## AjyalReader
@@ -202,6 +203,20 @@ Third-party code shared by every lesson: GSAP for motion.
 - **Rules:** `A4.6`
 - **Checks:** `sync_shared`
 - **Read more:** ARCHITECTURE.md §4.3
+
+## Word Card
+
+`subjects/english/components/word-card/` · v1.0.0 · vocabulary · english only
+
+The four-beat vocabulary card: meaning from a picture, the sound before the spelling, listen and record, then the written word with its stressed syllable and one closing question.
+
+- **Provides:** WordCard.screen(E) for a lesson's word_card type; WordCard.kit(E): ask (a question with hints), voiceBox (record and compare)
+- **Reads from the lesson:** card: word, image, cues, meaning, sound, syllables, form, ccq
+- **Loaded by:** css/word-card.css after css/lesson-engine.css; js/word-card.js after js/lesson-engine.js and before js/lesson-player.js
+- **Shared files** (copied by `scripts/sync_shared.py`): `subjects/english/components/word-card/word-card.css`, `subjects/english/components/word-card/word-card.js`
+- **Rules:** `B2.2`, `B2.3`, `B2.4`, `B5.4`, `A7.3`
+- **Checks:** `contract_check`, `type_audit`, `gate_audit`
+- **Read more:** README.md
 
 ## Writing Workshop
 

@@ -4,7 +4,7 @@
 |---|---|
 | Lesson code | `TG1.U5.VOCAB.P58` |
 | Brief | `subjects/english/knowledge/curriculum/briefs/tg1-u5-l1-vocabulary.md` |
-| Status | sent 2026-12-22 · waiting for approval |
+| Status | approved on 2026-12-22 («نفّذ خطة الدرس الأول») |
 
 **The lesson in one line:** the learner travels with two friends, meets twelve places in nature, then uses the book's chant to
 build a map of them.

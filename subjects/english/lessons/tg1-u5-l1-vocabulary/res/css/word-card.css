@@ -1,0 +1,71 @@
+/**
+ * @version 1.0.0
+ * WordCard — styles for the four-beat vocabulary card, from the Lesson Frame tokens only (ARCHITECTURE §4.19).
+ * Source of truth: subjects/english/components/word-card/word-card.css; copied by scripts/sync_shared.py.
+ * The three sound squares have a shape as well as a colour, so colour is never the only signal.
+ */
+:root {
+  --wc-teal: #0b7a75;
+  --wc-coral: #b8432f;
+  --wc-amber: #ffe3a3;
+  --wc-glow: #ffc53d;
+}
+.wc-card { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--lf-s5); align-items: center; margin-top: var(--lf-s2); }
+.wc-card.is-turning { animation: wc-turn 420ms var(--lf-ease) both; }
+@keyframes wc-turn { from { transform: perspective(1600px) rotateY(82deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
+
+.wc-pic { position: relative; margin: 0; height: 372px; border-radius: var(--lf-radius); overflow: hidden; background: var(--lf-line-2); }
+.wc-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wc-ring { position: absolute; translate: -50% -50%; border: 4px solid var(--wc-glow); border-radius: 50%; box-shadow: 0 0 0 4px var(--lf-ink); opacity: 0; pointer-events: none; transition: left var(--lf-dur-3) var(--lf-ease), top var(--lf-dur-3) var(--lf-ease), opacity var(--lf-dur-2); }
+.wc-ring.is-on { opacity: 1; }
+.wc-noro { position: absolute; left: 12%; top: 12%; translate: -50% -50%; opacity: 0; pointer-events: none; transition: left 520ms var(--lf-ease), top 520ms var(--lf-ease), opacity var(--lf-dur-2); }
+.wc-noro.is-out { opacity: 1; }
+#guideReplayBtn.is-noro-out > * { opacity: 0; }
+
+.wc-side { display: flex; flex-direction: column; gap: var(--lf-s3); min-width: 0; }
+.wc-ask { display: flex; flex-direction: column; gap: var(--lf-s3); }
+.wc-ask-q { margin: 0; font-size: var(--lf-fs-body); font-weight: 600; line-height: 1.4; color: var(--lf-ink); }
+.wc-ask-opts { display: flex; flex-direction: column; gap: var(--lf-s2); }
+.wc-opt { font-size: var(--lf-fs-body); line-height: 1.4; min-height: 56px; text-align: start; }
+.wc-phrase, .wc-hl { background: var(--wc-amber); color: var(--lf-ink); border-radius: 6px; padding: 0 6px; }
+
+.wc-squares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--lf-s3); }
+.wc-square { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--lf-s2); height: 116px; border: 0; border-radius: var(--lf-radius); color: var(--lf-on-primary); background: var(--lf-primary); cursor: pointer; transition: transform var(--lf-dur-1) var(--lf-ease), opacity var(--lf-dur-2); }
+.wc-square.is-teal { background: var(--wc-teal); }
+.wc-square.is-coral { background: var(--wc-coral); }
+.wc-square.is-speaking { transform: scale(1.06); box-shadow: 0 0 0 5px var(--wc-glow); }
+.wc-square.is-win { box-shadow: 0 0 0 5px var(--wc-glow); }
+.wc-square.is-dim { opacity: 0.28; cursor: default; }
+.wc-shape { font-size: var(--lf-fs-focus); line-height: 1; }
+.wc-wave { font-size: var(--lf-fs-label); line-height: 1; }
+.wc-dots { display: inline-flex; align-items: center; gap: 6px; }
+.wc-dots i { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.wc-dots i.is-strong { width: 18px; height: 18px; }
+.wc-all { align-self: flex-start; }
+.wc-row, .wc-voice-row { display: flex; align-items: center; gap: var(--lf-s3); flex-wrap: wrap; }
+.wc-pips { display: inline-flex; gap: 8px; }
+.wc-pips i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--lf-ink-3); }
+.wc-pips i.is-done { background: var(--lf-ok); border-color: var(--lf-ok); }
+
+.wc-voice-ok { font-size: var(--lf-fs-label); font-weight: 600; color: var(--lf-ok); }
+.wc-again { min-width: 48px; }
+.wc-rec { position: relative; overflow: hidden; width: 100%; min-height: 56px; background: var(--wc-coral); color: var(--lf-on-primary); }
+.wc-rec-bar { position: absolute; inset: 0; background: var(--lf-ink); opacity: 0.28; transform-origin: left; animation: wc-rec var(--wc-rec, 5s) linear both; }
+@keyframes wc-rec { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.wc-rec-txt { position: relative; }
+.wc-turn { align-self: flex-start; }
+
+.wc-word { display: flex; align-items: center; justify-content: center; gap: var(--lf-s4); min-height: 88px; border: 1.5px solid var(--lf-line); border-radius: var(--lf-radius); background: var(--lf-primary-tint); color: var(--lf-ink); cursor: pointer; }
+.wc-syls { font-size: var(--lf-fs-display); font-weight: 600; line-height: 1.2; }
+.wc-syl { border-radius: 8px; padding: 0 1px; transition: background-color var(--lf-dur-1); }
+.wc-syl.is-strong { color: var(--lf-primary); font-weight: 800; }
+.wc-syl.is-now { background: var(--wc-amber); }
+.wc-spk { font-size: var(--lf-fs-body); }
+.wc-form { display: flex; align-items: baseline; gap: var(--lf-s3); flex-wrap: wrap; margin: 0; }
+.wc-chunk { font-size: var(--lf-fs-body); font-weight: 600; color: var(--lf-primary-ink); }
+.wc-note { font-size: var(--lf-fs-label); color: var(--lf-ink-2); }
+.wc-back-link { position: absolute; left: 10px; bottom: 10px; min-height: 48px; padding: 0 var(--lf-s4); border: 0; border-radius: 999px; background: var(--lf-surface); box-shadow: var(--lf-shadow-2); color: var(--lf-primary-ink); font-size: var(--lf-fs-label); font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .wc-card.is-turning, .wc-rec-bar { animation: none; }
+  .wc-ring, .wc-noro, .wc-square { transition: none; }
+}

@@ -1,1 +1,1325 @@
-[]
+[
+  {
+    "id": "praise_spot_on",
+    "screen": "all",
+    "kind": "praise",
+    "voice": "Sulafat (en-GB)",
+    "say": "Spot on."
+  },
+  {
+    "id": "praise_great_job",
+    "screen": "all",
+    "kind": "praise",
+    "voice": "Sulafat (en-GB)",
+    "say": "Thank you. Your answer is saved."
+  },
+  {
+    "id": "try_again_clue",
+    "screen": "all",
+    "kind": "praise",
+    "voice": "Sulafat (en-GB)",
+    "say": "Not quite yet. Look again and try once more."
+  },
+  {
+    "id": "w_earth",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "Earth"
+  },
+  {
+    "id": "w_land",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "land"
+  },
+  {
+    "id": "w_mountain",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "mountain"
+  },
+  {
+    "id": "w_hill",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "hill"
+  },
+  {
+    "id": "w_forest",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "forest"
+  },
+  {
+    "id": "w_waterfall",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "waterfall"
+  },
+  {
+    "id": "w_lake",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "lake"
+  },
+  {
+    "id": "w_island",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "island"
+  },
+  {
+    "id": "w_cave",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "cave"
+  },
+  {
+    "id": "w_desert",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "desert"
+  },
+  {
+    "id": "w_field",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "field"
+  },
+  {
+    "id": "w_countryside",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "countryside"
+  },
+  {
+    "id": "w_fields",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "fields"
+  },
+  {
+    "id": "hook_1",
+    "screen": "scr_hook_trip",
+    "kind": "story",
+    "voice": "Sulafat (en-GB)",
+    "say": "Two friends are going on a trip today. They have water and a map."
+  },
+  {
+    "id": "hook_2",
+    "screen": "scr_hook_trip",
+    "kind": "story",
+    "voice": "Sulafat (en-GB)",
+    "say": "They walk and walk. There is no city here."
+  },
+  {
+    "id": "hook_3",
+    "screen": "scr_hook_trip",
+    "kind": "story",
+    "voice": "Sulafat (en-GB)",
+    "say": "Then they stop and look. Wow! What a view!"
+  },
+  {
+    "id": "h_hook_trip_1",
+    "screen": "scr_hook_trip",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look around the two friends. Can you find one street?"
+  },
+  {
+    "id": "h_hook_trip_2",
+    "screen": "scr_hook_trip",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at their boots and backpacks. Are they ready for a lesson?"
+  },
+  {
+    "id": "hook_trip_guide",
+    "screen": "scr_hook_trip",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Watch two friends start a trip. At the end, answer one question about what they will see."
+  },
+  {
+    "id": "h_scene_water_1",
+    "screen": "scr_scene_water",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the water on the rocks. Which way does it go?"
+  },
+  {
+    "id": "q_waterfall_1",
+    "screen": "scr_scene_water",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Is the white water moving?"
+  },
+  {
+    "id": "h_scene_water_2",
+    "screen": "scr_scene_water",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the rocks. Where does the water take a boat?"
+  },
+  {
+    "id": "q_waterfall_2",
+    "screen": "scr_scene_water",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Can a boat stay on the white water?"
+  },
+  {
+    "id": "h_scene_water_3",
+    "screen": "scr_scene_water",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Find the yellow boat. Is it going down the rocks?"
+  },
+  {
+    "id": "q_lake_1",
+    "screen": "scr_scene_water",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Is the boat on quiet water?"
+  },
+  {
+    "id": "h_scene_water_4",
+    "screen": "scr_scene_water",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look past the boat. Can you see the other side?"
+  },
+  {
+    "id": "q_lake_2",
+    "screen": "scr_scene_water",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "What is behind the quiet water?"
+  },
+  {
+    "id": "scene_water_guide",
+    "screen": "scr_scene_water",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Here is their first stop. Tap a glowing ring, and look closely at that place."
+  },
+  {
+    "id": "h_scene_high_1",
+    "screen": "scr_scene_high",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Put your finger on a cloud. Which top is close to it?"
+  },
+  {
+    "id": "q_mountain_1",
+    "screen": "scr_scene_high",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Which place is near the clouds?"
+  },
+  {
+    "id": "h_scene_high_2",
+    "screen": "scr_scene_high",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look how small the friends are. How far is the top?"
+  },
+  {
+    "id": "q_mountain_2",
+    "screen": "scr_scene_high",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Can you run to the top in two minutes?"
+  },
+  {
+    "id": "h_scene_high_3",
+    "screen": "scr_scene_high",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at its two sides. Where do they go?"
+  },
+  {
+    "id": "q_hill_1",
+    "screen": "scr_scene_high",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Is the green place flat?"
+  },
+  {
+    "id": "h_scene_high_4",
+    "screen": "scr_scene_high",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the sky above each top. Which has more sky?"
+  },
+  {
+    "id": "q_hill_2",
+    "screen": "scr_scene_high",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Is it as high as the rocky place?"
+  },
+  {
+    "id": "h_scene_high_5",
+    "screen": "scr_scene_high",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look up, not down. What do you see again and again?"
+  },
+  {
+    "id": "q_forest_1",
+    "screen": "scr_scene_high",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "What do you see the most here?"
+  },
+  {
+    "id": "h_scene_high_6",
+    "screen": "scr_scene_high",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Start counting from the left. Can you finish?"
+  },
+  {
+    "id": "q_forest_2",
+    "screen": "scr_scene_high",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Can you count them all?"
+  },
+  {
+    "id": "scene_high_guide",
+    "screen": "scr_scene_high",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "The two friends walk on. Tap a ring, and see how high each place is."
+  },
+  {
+    "id": "h_scene_earth_1",
+    "screen": "scr_scene_earth",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the black sky. Can a plane go that far?"
+  },
+  {
+    "id": "q_earth_1",
+    "screen": "scr_scene_earth",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Where are we looking from?"
+  },
+  {
+    "id": "h_scene_earth_2",
+    "screen": "scr_scene_earth",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Find Saudi Arabia. What else can you see?"
+  },
+  {
+    "id": "q_earth_2",
+    "screen": "scr_scene_earth",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Is this one country?"
+  },
+  {
+    "id": "h_scene_earth_3",
+    "screen": "scr_scene_earth",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Boats go on the blue part. What do boats go on?"
+  },
+  {
+    "id": "q_land_1",
+    "screen": "scr_scene_earth",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "What is the blue part?"
+  },
+  {
+    "id": "h_scene_earth_4",
+    "screen": "scr_scene_earth",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Think about your feet. Where do they stay dry?"
+  },
+  {
+    "id": "q_land_2",
+    "screen": "scr_scene_earth",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "Which part can you walk on?"
+  },
+  {
+    "id": "scene_earth_guide",
+    "screen": "scr_scene_earth",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Now look from very far away. Tap a ring, and tell me what you see."
+  },
+  {
+    "id": "wc_island_look",
+    "screen": "scr_word_island",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at this place. Now look at the water on each side. How do people get here?"
+  },
+  {
+    "id": "h_word_island_1",
+    "screen": "scr_word_island",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look for a road on the water. Can you find one?"
+  },
+  {
+    "id": "wc_island_ask",
+    "screen": "scr_word_island",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Which word means a green place in the sea? Listen."
+  },
+  {
+    "id": "wc_island_reveal",
+    "screen": "scr_word_island",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Island. An island is a green place in the sea. You go there by boat. Island."
+  },
+  {
+    "id": "w_orange",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "orange"
+  },
+  {
+    "id": "w_pencil",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "pencil"
+  },
+  {
+    "id": "wc_island_ccq",
+    "screen": "scr_word_island",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Can you walk from an island to a city and stay dry?"
+  },
+  {
+    "id": "h_word_island_2",
+    "screen": "scr_word_island",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at each side of the picture. What do you see there?"
+  },
+  {
+    "id": "wc_cave_look",
+    "screen": "scr_word_cave",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look into the black part. Now look at the rock around it. Is it dark inside?"
+  },
+  {
+    "id": "h_word_cave_1",
+    "screen": "scr_word_cave",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the black part. Can you see the back?"
+  },
+  {
+    "id": "wc_cave_ask",
+    "screen": "scr_word_cave",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Which word means a dark, open place in the rock? Listen."
+  },
+  {
+    "id": "wc_cave_reveal",
+    "screen": "scr_word_cave",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Cave. A cave is a dark, open place in the rock. You can walk into it. Cave."
+  },
+  {
+    "id": "w_apple",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "apple"
+  },
+  {
+    "id": "w_table",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "table"
+  },
+  {
+    "id": "wc_cave_ccq",
+    "screen": "scr_word_cave",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Do people build a cave?"
+  },
+  {
+    "id": "h_word_cave_2",
+    "screen": "scr_word_cave",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the walls. What are they made of?"
+  },
+  {
+    "id": "wc_desert_look",
+    "screen": "scr_word_desert",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the ground. Look at the sky. There are no clouds. What is on the ground?"
+  },
+  {
+    "id": "h_word_desert_1",
+    "screen": "scr_word_desert",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the color of the ground. What has that color?"
+  },
+  {
+    "id": "wc_desert_ask",
+    "screen": "scr_word_desert",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Which word means a hot place with a lot of sand? Listen."
+  },
+  {
+    "id": "wc_desert_reveal",
+    "screen": "scr_word_desert",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Desert. A desert is a hot place with a lot of sand. It has very little water. Desert."
+  },
+  {
+    "id": "w_teacher",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "teacher"
+  },
+  {
+    "id": "w_window",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "window"
+  },
+  {
+    "id": "wc_desert_ccq",
+    "screen": "scr_word_desert",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Can you eat a desert?"
+  },
+  {
+    "id": "h_word_desert_2",
+    "screen": "scr_word_desert",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the picture again. Is it on a plate?"
+  },
+  {
+    "id": "wc_field_look",
+    "screen": "scr_word_field",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the cows. Now look at the ground under them. What are the cows eating?"
+  },
+  {
+    "id": "h_word_field_1",
+    "screen": "scr_word_field",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at their heads. Are they up or down?"
+  },
+  {
+    "id": "wc_field_ask",
+    "screen": "scr_word_field",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Which word means open, flat ground with grass? Listen."
+  },
+  {
+    "id": "wc_field_reveal",
+    "screen": "scr_word_field",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Field. A field is open, flat ground with grass. Farm animals eat there. Field."
+  },
+  {
+    "id": "w_house",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "house"
+  },
+  {
+    "id": "w_chair",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "chair"
+  },
+  {
+    "id": "wc_field_ccq",
+    "screen": "scr_word_field",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Is a field full of tall trees?"
+  },
+  {
+    "id": "h_word_field_2",
+    "screen": "scr_word_field",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look around the cows. How far can you see?"
+  },
+  {
+    "id": "wc_countryside_look",
+    "screen": "scr_word_countryside",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look from left to right. It is green and very wide. Can you see tall buildings?"
+  },
+  {
+    "id": "h_word_countryside_1",
+    "screen": "scr_word_countryside",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look from left to right. What is there between the trees?"
+  },
+  {
+    "id": "wc_countryside_ask",
+    "screen": "scr_word_countryside",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Which word means wide green land far from the city? Listen."
+  },
+  {
+    "id": "wc_countryside_reveal",
+    "screen": "scr_word_countryside",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Countryside. The countryside is wide green land far from the city. It has farms, trees, and hills. Countryside."
+  },
+  {
+    "id": "w_basketball",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "basketball"
+  },
+  {
+    "id": "w_computer",
+    "screen": "word",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "computer"
+  },
+  {
+    "id": "wc_countryside_ccq",
+    "screen": "scr_word_countryside",
+    "kind": "card",
+    "voice": "Sulafat (en-GB)",
+    "say": "Is the countryside only one field?"
+  },
+  {
+    "id": "h_word_countryside_2",
+    "screen": "scr_word_countryside",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look near, then look far. How many places can you name?"
+  },
+  {
+    "id": "memory_guide",
+    "screen": "scr_memory",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Turn two cards. Match each word to its picture, and take all the time you need."
+  },
+  {
+    "id": "h_review_1",
+    "screen": "scr_review",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the top. Is it a short walk or a long climb?"
+  },
+  {
+    "id": "h_review_2",
+    "screen": "scr_review",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the ground. Is it flat?"
+  },
+  {
+    "id": "review_guide",
+    "screen": "scr_review",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Welcome back! Look at the photo, and choose the name of this place."
+  },
+  {
+    "id": "chant_v1",
+    "screen": "chant",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "All around the Earth. In the east, north, west, and south. Let’s take a tour, and find out what it’s about."
+  },
+  {
+    "id": "chant_v2",
+    "screen": "chant",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "In the north we see a high mountain where a waterfall runs from above, into the lake below where flowers and trees grow."
+  },
+  {
+    "id": "chant_v3",
+    "screen": "chant",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "In the south there is an island. There is a big forest, too."
+  },
+  {
+    "id": "chant_v4",
+    "screen": "chant",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "Behind the forest, there is a hill with a cave you can walk through."
+  },
+  {
+    "id": "chant_v5",
+    "screen": "chant",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the desert in the east. There is just sand. No forest or lake, no hill or cave. Nothing grows on that land."
+  },
+  {
+    "id": "chant_v6",
+    "screen": "chant",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "Over in the west, I can see lots of fields there. It’s the green countryside, a place we can enjoy and share."
+  },
+  {
+    "id": "g_tour",
+    "screen": "scr_chant_read",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "tour"
+  },
+  {
+    "id": "g_above",
+    "screen": "scr_chant_read",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "above"
+  },
+  {
+    "id": "g_below",
+    "screen": "scr_chant_read",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "below"
+  },
+  {
+    "id": "g_behind",
+    "screen": "scr_chant_read",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "behind"
+  },
+  {
+    "id": "g_through",
+    "screen": "scr_chant_read",
+    "kind": "word",
+    "voice": "Sulafat (en-GB)",
+    "say": "through"
+  },
+  {
+    "id": "h_chant_read_1",
+    "screen": "scr_chant_read",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read line 2. How many directions does it name?"
+  },
+  {
+    "id": "h_chant_read_2",
+    "screen": "scr_chant_read",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read the last four lines. Which places can you find?"
+  },
+  {
+    "id": "chant_s1",
+    "screen": "scr_chant_read",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "All around the Earth. In the east, north, west, and south. Let’s take a tour, and find out what it’s about. In the north we see a high mountain where a waterfall runs from above, into the lake below where flowers and trees grow."
+  },
+  {
+    "id": "chant_s2",
+    "screen": "scr_chant_read",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "In the south there is an island. There is a big forest, too. Behind the forest, there is a hill with a cave you can walk through."
+  },
+  {
+    "id": "chant_s3",
+    "screen": "scr_chant_read",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the desert in the east. There is just sand. No forest or lake, no hill or cave. Nothing grows on that land. Over in the west, I can see lots of fields there. It’s the green countryside, a place we can enjoy and share."
+  },
+  {
+    "id": "chant_read_guide",
+    "screen": "scr_chant_read",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read the chant quietly and answer the questions. After that, you can listen to every line."
+  },
+  {
+    "id": "h_map_mountain",
+    "screen": "scr_chant_map",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Find the word high. Which direction is in the same line?"
+  },
+  {
+    "id": "h_map_waterfall",
+    "screen": "scr_chant_map",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "This water runs from the mountain. Where is the mountain?"
+  },
+  {
+    "id": "h_map_lake",
+    "screen": "scr_chant_map",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "The waterfall runs into it. Where is the waterfall?"
+  },
+  {
+    "id": "h_map_island",
+    "screen": "scr_chant_map",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Find the word an. Which direction is in that line?"
+  },
+  {
+    "id": "h_map_forest",
+    "screen": "scr_chant_map",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "The line ends with too. Which place is in the line before it?"
+  },
+  {
+    "id": "h_map_hill",
+    "screen": "scr_chant_map",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It is behind the forest. Where is the forest on your map?"
+  },
+  {
+    "id": "h_map_cave",
+    "screen": "scr_chant_map",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It is in the hill. Where is the hill?"
+  },
+  {
+    "id": "h_map_desert",
+    "screen": "scr_chant_map",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read its line to the end. Which direction do you find?"
+  },
+  {
+    "id": "h_map_fields",
+    "screen": "scr_chant_map",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Find the words lots of. Which direction is in the line before?"
+  },
+  {
+    "id": "map_v2",
+    "screen": "scr_chant_map",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "In the north we see a high mountain where a waterfall runs from above, into the lake below"
+  },
+  {
+    "id": "map_v5",
+    "screen": "scr_chant_map",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the desert in the east."
+  },
+  {
+    "id": "map_v6",
+    "screen": "scr_chant_map",
+    "kind": "chant",
+    "voice": "Sulafat (en-GB)",
+    "say": "Over in the west, I can see lots of fields there."
+  },
+  {
+    "id": "chant_map_guide",
+    "screen": "scr_chant_map",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read or listen to the lines. Then drag each place to its part of the map: north, south, east, or west."
+  },
+  {
+    "id": "h_chant_earth",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "We go all around it. What is round and very, very big?"
+  },
+  {
+    "id": "h_chant_mountain",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "The line says high. Which place goes up to the clouds?"
+  },
+  {
+    "id": "h_chant_waterfall",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It runs from above. What can run down the rocks?"
+  },
+  {
+    "id": "h_chant_lake",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It is below, and it is quiet. Where does the water stop?"
+  },
+  {
+    "id": "h_chant_island",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the small word an. Which sound comes after an?"
+  },
+  {
+    "id": "h_chant_forest",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It is big and green. Which place has trees you can’t count?"
+  },
+  {
+    "id": "h_chant_hill",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It goes up, but not to the clouds. Which place is it?"
+  },
+  {
+    "id": "h_chant_cave",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You can walk through it. Which place is dark inside?"
+  },
+  {
+    "id": "h_chant_desert",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read the next line. Which place has just sand?"
+  },
+  {
+    "id": "h_chant_fields",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "The line says lots of. Is it one place or many?"
+  },
+  {
+    "id": "h_chant_countryside",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It is wide and far from the city. Which word is left for it?"
+  },
+  {
+    "id": "chant_along_guide",
+    "screen": "scr_chant_along",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Some words are missing. Tap the word that fits each space, and then we’ll chant it together."
+  },
+  {
+    "id": "m_island",
+    "screen": "scr_write_island",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "In the south there is an island."
+  },
+  {
+    "id": "h_write_island_1",
+    "screen": "scr_write_island",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "One letter is quiet. Which letter don’t you hear?"
+  },
+  {
+    "id": "h_write_island_2",
+    "screen": "scr_write_island",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You wrote the sound. Which letter says its own name at the start?"
+  },
+  {
+    "id": "h_write_island_3",
+    "screen": "scr_write_island",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the second part. Can you see another place word in it?"
+  },
+  {
+    "id": "write_island_guide",
+    "screen": "scr_write_island",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the photo, then type the missing word. One letter in it is quiet."
+  },
+  {
+    "id": "m_field",
+    "screen": "scr_write_fields",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "I can see lots of fields there."
+  },
+  {
+    "id": "h_write_fields_1",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read lots of again. Is it one place or many?"
+  },
+  {
+    "id": "h_write_fields_2",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the two letters after f. Which one comes first?"
+  },
+  {
+    "id": "h_write_fields_3",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "The sound is long. Which letter is missing after i?"
+  },
+  {
+    "id": "h_write_fields_4",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the two letters after f. Which one comes first?"
+  },
+  {
+    "id": "write_fields_guide",
+    "screen": "scr_write_fields",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read the line and type the missing word. Look at the words just before it."
+  },
+  {
+    "id": "m_desert",
+    "screen": "scr_write_desert",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the desert in the east."
+  },
+  {
+    "id": "h_write_desert_1",
+    "screen": "scr_write_desert",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You can eat this word! How many times did you write s?"
+  },
+  {
+    "id": "h_write_desert_2",
+    "screen": "scr_write_desert",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Say it slowly. Which vowel is missing before r?"
+  },
+  {
+    "id": "h_write_desert_3",
+    "screen": "scr_write_desert",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You hear z, but we write another letter. Which one?"
+  },
+  {
+    "id": "write_desert_guide",
+    "screen": "scr_write_desert",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the photo and type the missing word. Think about how many times you write s."
+  },
+  {
+    "id": "dg_guess",
+    "screen": "scr_draw_guess",
+    "kind": "friend",
+    "voice": "Sulafat (en-GB)",
+    "say": "Guess what I’m drawing."
+  },
+  {
+    "id": "dg_no",
+    "screen": "scr_draw_guess",
+    "kind": "friend",
+    "voice": "Sulafat (en-GB)",
+    "say": "No, it isn’t. Guess again."
+  },
+  {
+    "id": "dg_yes",
+    "screen": "scr_draw_guess",
+    "kind": "friend",
+    "voice": "Sulafat (en-GB)",
+    "say": "Yes, it is!"
+  },
+  {
+    "id": "h_dg_1",
+    "screen": "scr_draw_guess",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Think of the answer: Yes, it is. Which word do you hear in it?"
+  },
+  {
+    "id": "h_dg_2",
+    "screen": "scr_draw_guess",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You are asking, not telling. Which word starts your question?"
+  },
+  {
+    "id": "h_dg_3",
+    "screen": "scr_draw_guess",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It is one place. Which small word comes before it?"
+  },
+  {
+    "id": "h_dg_4",
+    "screen": "scr_draw_guess",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Listen to the first sound of the place. Is it a vowel sound?"
+  },
+  {
+    "id": "h_dg_5",
+    "screen": "scr_draw_guess",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Say the two words together. Do they sound easy to say?"
+  },
+  {
+    "id": "h_dg_6",
+    "screen": "scr_draw_guess",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Your question needs one more word. What is missing?"
+  },
+  {
+    "id": "h_dg_7",
+    "screen": "scr_draw_guess",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You have the right words. Which one comes first, second, and third?"
+  },
+  {
+    "id": "draw_guess_guide",
+    "screen": "scr_draw_guess",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Your friend is drawing a place. Build a question, tap Ask, and guess what it is."
+  },
+  {
+    "id": "like_mountain",
+    "screen": "scr_my_place",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "I like visiting the mountain."
+  },
+  {
+    "id": "like_desert",
+    "screen": "scr_my_place",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "I like visiting the desert."
+  },
+  {
+    "id": "like_forest",
+    "screen": "scr_my_place",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "I like visiting the forest."
+  },
+  {
+    "id": "like_lake",
+    "screen": "scr_my_place",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "I like visiting the lake."
+  },
+  {
+    "id": "like_island",
+    "screen": "scr_my_place",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "I like visiting the island."
+  },
+  {
+    "id": "like_countryside",
+    "screen": "scr_my_place",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "I like visiting the countryside."
+  },
+  {
+    "id": "my_place_guide",
+    "screen": "scr_my_place",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Which places in nature do you like visiting? Choose one, listen to your sentence, and say it."
+  },
+  {
+    "id": "value_guide",
+    "screen": "scr_value",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Nature is a place we can enjoy and share. Choose one thing you do to take care of it."
+  },
+  {
+    "id": "mast_1_guide",
+    "screen": "scr_mast_1",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Now show what you know. Look at the photo and choose its name. You have one try."
+  },
+  {
+    "id": "mast_2_guide",
+    "screen": "scr_mast_2",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read both sentences and choose the word that fits."
+  },
+  {
+    "id": "mast_3_guide",
+    "screen": "scr_mast_3",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read the sentence and type the missing word. Check your spelling before you finish."
+  },
+  {
+    "id": "mast_map",
+    "screen": "scr_mast_4",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "In the west there is a big lake. There is a green hill in the south. Go to the east and you can see a cave."
+  },
+  {
+    "id": "mast_4_guide",
+    "screen": "scr_mast_4",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Here is a new text and a new map. Drag each place to its part of the map, and then save your map."
+  },
+  {
+    "id": "mast_5_guide",
+    "screen": "scr_mast_5",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at your guess, and build your question. Two of the words do not belong."
+  },
+  {
+    "id": "gate_pass",
+    "screen": "scr_mastery_gate",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Fantastic! You know your places in nature. Tap Continue."
+  },
+  {
+    "id": "gate_review",
+    "screen": "scr_mastery_gate",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "You’re almost there. Let’s look at the key ideas together."
+  },
+  {
+    "id": "mastery_gate_guide",
+    "screen": "scr_mastery_gate",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "You finished the final check. Tap Check My Mission to see your next step."
+  },
+  {
+    "id": "mastery_remedial_guide",
+    "screen": "scr_mastery_remedial",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Read the four keys slowly. Each key helps you with one thing. Then tap the button."
+  },
+  {
+    "id": "recheck_pass",
+    "screen": "scr_mastery_recheck",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Well done! The keys helped you. Tap Continue."
+  },
+  {
+    "id": "recheck_not_yet",
+    "screen": "scr_mastery_recheck",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Good try. You worked hard today. Tap Continue."
+  },
+  {
+    "id": "mastery_recheck_guide",
+    "screen": "scr_mastery_recheck",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Here is one more check. Think of the keys, and choose the right answer."
+  },
+  {
+    "id": "finale_keep_going",
+    "screen": "scr_finale",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "Good work today! Your teacher will help you with the parts that need more time."
+  },
+  {
+    "id": "finale_guide",
+    "screen": "scr_finale",
+    "kind": "guide",
+    "voice": "Sulafat (en-GB)",
+    "say": "You finished the tour! You can name places in nature, write them, find them on a map, and ask about them. Now open your Workbook."
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "name": "Word Card",
+  "version": "1.0.0",
+  "kind": "vocabulary",
+  "subject": "english",
+  "purpose": "The four-beat vocabulary card: meaning from a picture, the sound before the spelling, listen and record, then the written word with its stressed syllable and one closing question.",
+  "use_when": [
+    "teaching a target word in an English lesson, one word per screen, five words at most (B2.2, B2.3)"
+  ],
+  "not_for": [
+    "quiet glosses in a reading text (use AjyalReader's blocker tier)",
+    "word lists or several cards on one screen"
+  ],
+  "provides": [
+    "WordCard.screen(E) for a lesson's word_card type",
+    "WordCard.kit(E): ask (a question with hints), voiceBox (record and compare)"
+  ],
+  "data": [
+    "card: word, image, cues, meaning, sound, syllables, form, ccq"
+  ],
+  "load": "css/word-card.css after css/lesson-engine.css; js/word-card.js after js/lesson-engine.js and before js/lesson-player.js",
+  "rules": [
+    "B2.2",
+    "B2.3",
+    "B2.4",
+    "B5.4",
+    "A7.3"
+  ],
+  "checks": [
+    "contract_check",
+    "type_audit",
+    "gate_audit"
+  ],
+  "docs": [
+    "README.md"
+  ]
+}
