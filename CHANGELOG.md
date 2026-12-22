@@ -4,6 +4,11 @@
 
 ---
 
+## [2026-12-22] | Model: Claude Code | Scope: Top Goal 1, Unit 5 — course sheet, production queue and the first plan
+- **Why:** the supervisor asked for the lessons of Top Goal 1 Unit 5 (*Outdoor Fun*, Saudi Grade 4), one at a time, stopping for approval at each plan.
+- **Added:** course `tg1` with its sheet and ten-lesson queue (`subjects/english/knowledge/curriculum/tg1-unit5.md`), the first brief, and `subjects/english/lessons/tg1-u5-l1-vocabulary` from `new_lesson.py` with `PLAN.md` filled. No screens, audio or pictures: the plan waits for «نفّذ».
+- **Proposed in the plan, not done:** moving the four-beat word card out of `ew5-u3-reading` into a shared English component.
+
 ## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1f — the writing lesson checked against Pupil's Book p. 46
 - **Why:** the supervisor sent the page. The six facts, the model paragraphs and the plan split match it; four sentences said more than the page.
 - **Fix:** `scr_mast_3` and punct round 2 give 35 minutes for cars and buses (not lorries); punct round 3 says engineers get into the train tunnels; the `scr_mast_1` near miss drops *Eurostar* and *central Paris*. The page's text is in `PLAN.md` §11; three model-sentence lines changed in `voice_lines.json`.

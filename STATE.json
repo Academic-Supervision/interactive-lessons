@@ -4,7 +4,7 @@
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
   "version": "2.34.1",
-  "last_updated": "2026-12-21",
+  "last_updated": "2026-12-22",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {
@@ -38,6 +38,19 @@
           ],
           "lessons": [
             "eg10-u1-l1-reading"
+          ]
+        },
+        "tg1": {
+          "title": "Top Goal 1 (Saudi Arabia), Grade 4",
+          "level": "A1 to A2 (assumed)",
+          "course_sheet": "subjects/english/knowledge/curriculum/tg1-unit5.md",
+          "lesson_id_pattern": "tg1-u<unit>-l<number>-<strand>",
+          "briefs": [
+            "subjects/english/knowledge/curriculum/briefs/tg1-u5-l1-vocabulary.md"
+          ],
+          "lessons": [],
+          "planned": [
+            "tg1-u5-l1-vocabulary (plan sent 2026-12-22, waiting for approval)"
           ]
         }
       }

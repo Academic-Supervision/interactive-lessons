@@ -1,0 +1,52 @@
+{
+ "schema": 1,
+ "lesson_id": "TG1.U5.VOCAB.P58",
+ "title": "Places in Nature",
+ "lang": "en",
+ "score": "first-try final check, 0-100; 100 + passed = mastered first try; under 100 + passed = mastered after extra practice",
+ "bands": [
+  {
+   "band": "achieved",
+   "colour": "green",
+   "min": 85,
+   "status": "passed",
+   "label": "Achieved"
+  },
+  {
+   "band": "developing",
+   "colour": "amber",
+   "min": 45,
+   "status": "incomplete",
+   "label": "Developing"
+  },
+  {
+   "band": "needs-support",
+   "colour": "red",
+   "min": 0,
+   "status": "failed",
+   "label": "Needs support"
+  },
+  {
+   "band": "skipped",
+   "colour": "grey",
+   "status": "not attempted",
+   "label": "Skipped"
+  },
+  {
+   "band": "done",
+   "colour": "green",
+   "status": "completed",
+   "label": "Done",
+   "for": "affective objectives (no score)"
+  }
+ ],
+ "order": "show objectives that are not green first",
+ "objectives": [
+  {
+   "id": "O1",
+   "full_id": "TG1.U5.VOCAB.O1",
+   "type": "cognitive",
+   "title": "«Can-do statement for O1, from PLAN.md»"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+/* Places in Nature — this lesson's own styles: only the screens of its own (registered in js/lesson-player.js).
+   The shell and the core screens are styled by the shared css/lesson-engine.css; colours, type and spacing come from
+   the Lesson Frame tokens (--lf-*) in css/lesson-frame.css and the subject colour in css/lesson-theme.css.
+   Use the tokens; never hard-code a colour or a size the frame already names (ARCHITECTURE §4.19). */

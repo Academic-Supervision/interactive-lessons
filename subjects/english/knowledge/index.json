@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0.0",
   "wave": "Wave 1 + Wave 2 (Full Mechanics & Prompt Banks)",
-  "card_count": 93,
+  "card_count": 94,
   "categories": {
     "l1-arabic": 1,
     "grammar": 30,
     "mechanics": 42,
     "prompts": 4,
     "standards": 15,
-    "curriculum": 1
+    "curriculum": 2
   },
   "cards": [
     {
@@ -3551,6 +3551,50 @@
         "4. The novel — The Old Man and the Sea",
         "5. Exam specification 2026–27",
         "6. Where the sources are"
+      ]
+    },
+    {
+      "id": "curriculum-tg1-unit5",
+      "title": "TG1 — Top Goal 1 (Saudi Grade 4), Unit 5 Outdoor Fun (course sheet and production queue)",
+      "category": "curriculum",
+      "path": "curriculum/tg1-unit5.md",
+      "topics": [
+        "saudi",
+        "grade-4",
+        "top-goal",
+        "tg1",
+        "unit-5",
+        "outdoor-fun",
+        "nature",
+        "course-map",
+        "production-queue"
+      ],
+      "cefr": [
+        "A1",
+        "A2"
+      ],
+      "age_bands": [
+        "Young (6-11)"
+      ],
+      "skills": [
+        "vocabulary",
+        "grammar",
+        "reading",
+        "listening",
+        "speaking",
+        "writing"
+      ],
+      "mechanic_type": "",
+      "l1_arabic_relevance": "high",
+      "sources": [
+        "Top Goal 1 Combo, Ministry of Education, Saudi Arabia, 1448 / 2026: Student Book pp. 58-69 and Workbook pp. 172-183 (supervisor's PDF, 24 pages, read in full 2026-12-22)"
+      ],
+      "summary": "Unit 5 of Top Goal 1 page by page: what each page teaches, the order lessons are built in, one lesson at a time, and what each lesson still needs before its plan.",
+      "sections": [
+        "1. How the unit is produced",
+        "2. Production queue",
+        "3. What the book's audio covers",
+        "4. Answers worked out from the page"
       ]
     }
   ]
