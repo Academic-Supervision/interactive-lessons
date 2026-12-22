@@ -155,14 +155,14 @@
                   "text": "To their school",
                   "isCorrect": false,
                   "misconception": "ERR_TRIP_AS_SCHOOL",
-                  "hint": "Think about the rope and the map. Do you need them in class?",
+                  "hint": "The story says they have a rope. Do you need a rope in class?",
                   "hintAudio": "h_hook_trip_1"
                 },
                 {
                   "text": "To the shops",
                   "isCorrect": false,
                   "misconception": "ERR_TRIP_AS_CITY",
-                  "hint": "Think about the rope. Do people need it in a shop?",
+                  "hint": "The story says they have a rope. Do you need a rope in a shop?",
                   "hintAudio": "h_hook_trip_2"
                 }
               ]
@@ -1144,6 +1144,7 @@
         "guideIntro": "Welcome back! Look at the picture, and choose the name of this place.",
         "image": "assets/mountain.jpg",
         "prompt": "What is this place?",
+        "promptAudio": "ask_what_place",
         "maxAttempts": 2,
         "options": [
           {
@@ -1276,15 +1277,13 @@
                       "text": "A trip to one city",
                       "isCorrect": false,
                       "misconception": "ERR_GIST_ONE_PLACE",
-                      "hint": "Read line 2. How many directions does it name?",
-                      "hintAudio": "h_chant_read_1"
+                      "hint": "Read line 2. How many directions does it name?"
                     },
                     {
                       "text": "A day at the beach",
                       "isCorrect": false,
                       "misconception": "ERR_GIST_WRONG_TOPIC",
-                      "hint": "Read the last four lines. Which places can you find?",
-                      "hintAudio": "h_chant_read_2"
+                      "hint": "Read the last four lines. Which places can you find?"
                     }
                   ]
                 }
@@ -1317,12 +1316,29 @@
               "tasks": [
                 {
                   "id": "t_behind",
-                  "kind": "tap_evidence",
+                  "kind": "mcq",
                   "stageTag": "Read 2",
-                  "prompt": "What is behind the forest? Tap the line.",
+                  "prompt": "What is behind the forest?",
                   "evidenceId": "v4_1",
-                  "feedback": "Yes. The hill is behind the forest.",
-                  "hint": "Find the word behind. What comes after it?"
+                  "options": [
+                    {
+                      "text": "A hill with a cave",
+                      "isCorrect": true,
+                      "feedback": "Yes. The hill is behind the forest."
+                    },
+                    {
+                      "text": "An island in the sea",
+                      "isCorrect": false,
+                      "misconception": "ERR_READ_WRONG_LINE",
+                      "hint": "Find the word behind. What comes after it?"
+                    },
+                    {
+                      "text": "A high mountain",
+                      "isCorrect": false,
+                      "misconception": "ERR_READ_OTHER_PART",
+                      "hint": "Look for that place in this part. Is it here?"
+                    }
+                  ]
                 }
               ]
             },
@@ -1369,12 +1385,29 @@
               "tasks": [
                 {
                   "id": "t_dry",
-                  "kind": "tap_evidence",
+                  "kind": "mcq",
                   "stageTag": "Read 3",
-                  "prompt": "Are there plants in the desert? Tap the line.",
+                  "prompt": "Which place has no plants?",
                   "evidenceId": "v5_4",
-                  "feedback": "Yes. Nothing grows there.",
-                  "hint": "Flowers and trees grow. Which line has a word like grow?"
+                  "options": [
+                    {
+                      "text": "The desert",
+                      "isCorrect": true,
+                      "feedback": "Yes. Nothing grows there."
+                    },
+                    {
+                      "text": "The fields",
+                      "isCorrect": false,
+                      "misconception": "ERR_READ_WRONG_VERSE",
+                      "hint": "Read the last two lines. What color is that place?"
+                    },
+                    {
+                      "text": "The countryside",
+                      "isCorrect": false,
+                      "misconception": "ERR_READ_OPPOSITE",
+                      "hint": "It is green there. Can plants grow in a green place?"
+                    }
+                  ]
                 }
               ]
             }
@@ -1398,7 +1431,6 @@
             "label": "mountain",
             "art": "mountain",
             "zone": "north",
-            "misconception": "ERR_DIRECTION_MOUNTAIN",
             "right": "Yes. The mountain is in the north.",
             "hint": "Find the word high. Which direction is in the same line?",
             "audio": "w_mountain",
@@ -1409,7 +1441,6 @@
             "label": "waterfall",
             "art": "waterfall",
             "zone": "north",
-            "misconception": "ERR_DIRECTION_WATERFALL",
             "right": "Yes. It runs down the mountain.",
             "hint": "This water runs from the mountain. Where is the mountain?",
             "audio": "w_waterfall",
@@ -1420,7 +1451,6 @@
             "label": "lake",
             "art": "lake",
             "zone": "north",
-            "misconception": "ERR_DIRECTION_LAKE",
             "right": "Yes. It is below the waterfall.",
             "hint": "The waterfall runs into it. Where is the waterfall?",
             "audio": "w_lake",
@@ -1431,7 +1461,6 @@
             "label": "island",
             "art": "island",
             "zone": "south",
-            "misconception": "ERR_DIRECTION_ISLAND",
             "right": "Yes. The island is in the south.",
             "hint": "Find the word an. Which direction is in that line?",
             "audio": "w_island",
@@ -1442,7 +1471,6 @@
             "label": "forest",
             "art": "forest",
             "zone": "south",
-            "misconception": "ERR_DIRECTION_FOREST",
             "right": "Yes. The forest is in the south, too.",
             "hint": "The line ends with too. Which place is in the line before it?",
             "audio": "w_forest",
@@ -1453,7 +1481,6 @@
             "label": "hill",
             "art": "hill",
             "zone": "south",
-            "misconception": "ERR_DIRECTION_HILL",
             "right": "Yes. It is behind the forest.",
             "hint": "It is behind the forest. Where is the forest on your map?",
             "audio": "w_hill",
@@ -1464,7 +1491,6 @@
             "label": "cave",
             "art": "cave",
             "zone": "south",
-            "misconception": "ERR_DIRECTION_CAVE",
             "right": "Yes. The cave is in the hill.",
             "hint": "It is in the hill. Where is the hill?",
             "audio": "w_cave",
@@ -1475,7 +1501,6 @@
             "label": "desert",
             "art": "desert",
             "zone": "east",
-            "misconception": "ERR_DIRECTION_DESERT",
             "right": "Yes. The desert is in the east.",
             "hint": "Read its line to the end. Which direction do you find?",
             "audio": "w_desert",
@@ -1486,7 +1511,6 @@
             "label": "fields",
             "art": "field",
             "zone": "west",
-            "misconception": "ERR_DIRECTION_FIELDS",
             "right": "Yes. The fields are in the west.",
             "hint": "Find the words lots of. Which direction is in the line before?",
             "audio": "w_fields",
@@ -1915,6 +1939,7 @@
           "answer": "island",
           "feedback": "Yes. You remembered the quiet s.",
           "hint": "Say the word in two parts. The second part is land. What is before it?",
+          "hintAudio": "h_write_island_any",
           "modelAudio": "m_island",
           "wrong": [
             {
@@ -1977,6 +2002,7 @@
           "answer": "fields",
           "feedback": "Yes. Lots of them, so it ends in s.",
           "hint": "Say the word slowly. It starts with f and it has a long vowel.",
+          "hintAudio": "h_write_fields_any",
           "modelAudio": "m_field",
           "wrong": [
             {
@@ -2022,10 +2048,22 @@
               "hintAudio": "h_write_fields_7"
             },
             {
+              "text": "feelds",
+              "misconception": "ERR_SPELL_AS_HEARD",
+              "hint": "You wrote what you hear. This word has two different vowels. Which ones?",
+              "hintAudio": "h_write_fields_8"
+            },
+            {
+              "text": "feeld",
+              "misconception": "ERR_SPELL_AS_HEARD",
+              "hint": "You wrote what you hear. This word has two different vowels. Which ones?",
+              "hintAudio": "h_write_fields_9"
+            },
+            {
               "text": "felds",
               "misconception": "ERR_VOWEL_OMITTED",
               "hint": "The sound is long. Which letter is missing before e?",
-              "hintAudio": "h_write_fields_8"
+              "hintAudio": "h_write_fields_10"
             }
           ]
         },
@@ -2051,6 +2089,7 @@
           "answer": "desert",
           "feedback": "Yes. One s for the hot place.",
           "hint": "Say the word in two parts. Write one part, then the other.",
+          "hintAudio": "h_write_desert_any",
           "modelAudio": "m_desert",
           "wrong": [
             {
@@ -2135,6 +2174,10 @@
           "ERR_TWO_ARTICLES": {
             "text": "You used a and an. Which one does this place need?",
             "audio": "h_dg_8"
+          },
+          "ERR_EXTRA_WORD": {
+            "text": "Your question has one word too many. Which word can go?",
+            "audio": "h_dg_9"
           },
           "ERR_INCOMPLETE": {
             "text": "Your question needs one more word. What is missing?",
@@ -2234,6 +2277,7 @@
         "image": "assets/value_picnic.jpg",
         "imageAlt": "A clean wooden table and a green bin beside a lake.",
         "quote": "A place we can enjoy and share.",
+        "quoteAudio": "value_quote",
         "praise": "Thank you!",
         "choices": [
           {
@@ -2270,6 +2314,7 @@
         "guideIntro": "Now show what you know. Look at the picture and choose its name. You have one try.",
         "image": "assets/hill.jpg",
         "prompt": "What is this place?",
+        "promptAudio": "ask_what_place",
         "maxAttempts": 1,
         "options": [
           {
@@ -2301,6 +2346,7 @@
         "cue": "Read the sentence and choose the missing word.",
         "guideIntro": "Read both sentences and choose the word that fits.",
         "prompt": "The boat stopped. We got off on a small ___ in the sea.",
+        "promptAudio": "ask_mast_2",
         "maxAttempts": 1,
         "options": [
           {
@@ -2370,22 +2416,19 @@
             "id": "lake",
             "label": "lake",
             "art": "lake",
-            "zone": "west",
-            "misconception": "ERR_DIRECTION_LAKE"
+            "zone": "west"
           },
           {
             "id": "hill",
             "label": "hill",
             "art": "hill",
-            "zone": "south",
-            "misconception": "ERR_DIRECTION_HILL"
+            "zone": "south"
           },
           {
             "id": "cave",
             "label": "cave",
             "art": "cave",
-            "zone": "east",
-            "misconception": "ERR_DIRECTION_CAVE"
+            "zone": "east"
           }
         ],
         "rounds": [
@@ -2491,7 +2534,7 @@
             "num": 2,
             "cls": "",
             "title": "Say it, then write it",
-            "detail": "Say each part of the word slowly. Every part has a vowel: a, e, i, o, or u."
+            "detail": "Say each part of the word slowly. Write one part, and then write the next one."
           },
           {
             "num": 3,

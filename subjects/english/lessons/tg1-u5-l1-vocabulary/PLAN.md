@@ -210,7 +210,7 @@ after the second. On the five cards, the first rung is Beat 1 and the second is 
   and *hill* are realistic pictures generated in Canva. None is a named place, so `A4.7` holds, and the screens say *picture*, not *photo*,
   for them. Each was looked at in full: no people, buildings only as two far farmhouses, no symbols (`G.8`). Sources: `res/assets/CREDITS.md`.
 - **Word card:** built as the shared component `subjects/english/components/word-card/`. `ew5-u3-reading` keeps its own older card until it moves.
-- **Voice:** 217 clips and one word bank, not about 150: every hint has its own clip (`G.12`). `VOICE_SCRIPT.md` holds every line.
+- **Voice:** 224 clips and one word bank, not about 150: every hint has its own clip (`G.12`). `VOICE_SCRIPT.md` holds every line.
 - **Final check, map:** three places on a map with four parts, so the last place cannot be found by elimination.
 - **Earth scene:** the photograph shows land as brown, so the answer reads *The brown part*.
 - **Verses:** two lines are shown shorter on the map screen (only the lines that name a place); the reader and the chant keep every printed line.
@@ -231,6 +231,17 @@ The first review scored six items under 3 (`REVIEW.md`). Every fix it asked for 
 - **10, 11:** the second check for O2 has a new sentence; one word for one thing (*lines*, *Teacher*); two lines made easier.
 - **12, 13, 14, 15:** *land* and *countryside* are practised in the memory game, *land* is a space in the chant, and each chant bank has one extra
   word; the third value is about the shared place; no edge is cut off; keyboard focus stays on the task after a redraw.
+
+## 10. After review round 2 (2026-12-22)
+
+Every one of its fourteen fixes was made, by its number:
+
+- **1, 7:** the three reader tasks are now choose questions (the shared reader's *tap a line* task cannot be done with the keyboard). The reader
+  has no hint clips, so its hints are written only.
+- **2:** *land* is drawn as dry brown land beside the sea. **3:** one word too many in a question has its own hint. **4:** key 2 of the reteach is true for every word.
+- **5, 6:** the hook's hints use the story's own words; used words stay on in the chant, so every hint can appear.
+- **8, 9:** two more misspellings, and the general spelling hints have clips. **10:** map codes name the mistake (north and south, east and west, or another line).
+- **11, 14:** the button beside a question or a quotation reads those words; *words*, not *tiles*. **12, 13:** larger pictures in the chant; nothing is cut at 1024.
 
 ---
 

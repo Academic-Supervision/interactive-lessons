@@ -1,6 +1,6 @@
 # Voice script — Places in Nature (`tg1-u5-l1-vocabulary`)
 
-217 clips and one word bank. Every line below is the same text as `voice_lines.json` and the screen (F12). Status: **not recorded yet**.
+224 clips and one word bank. Every line below is the same text as `voice_lines.json` and the screen (F12). Status: **not recorded yet**.
 
 ## How to record (on the supervisor's computer, with Claude in Chrome)
 
@@ -86,6 +86,8 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `q_earth_2` | `scr_scene_earth` | Does everyone live here? |
 | `q_land_1` | `scr_scene_earth` | What is the blue part? |
 | `q_land_2` | `scr_scene_earth` | Which part can you walk on? |
+| `ask_what_place` | all | What is this place? |
+| `ask_mast_2` | `scr_mast_2` | The boat stopped. We got off on a small … in the sea. |
 
 ## Word cards
 
@@ -149,8 +151,8 @@ load it in `index.html` before `js/ajyal-reader.js`.
 
 | Clip | Screen | Say |
 |---|---|---|
-| `h_hook_trip_1` | `scr_hook_trip` | Think about the rope and the map. Do you need them in class? |
-| `h_hook_trip_2` | `scr_hook_trip` | Think about the rope. Do people need it in a shop? |
+| `h_hook_trip_1` | `scr_hook_trip` | The story says they have a rope. Do you need a rope in class? |
+| `h_hook_trip_2` | `scr_hook_trip` | The story says they have a rope. Do you need a rope in a shop? |
 | `h_scene_water_1` | `scr_scene_water` | Look at the water on the rocks. Which way does it go? |
 | `h_scene_water_2` | `scr_scene_water` | Look at the bottom of the rocks. Is the water calm there? |
 | `h_scene_water_3` | `scr_scene_water` | Find the yellow boat. Is it going down the rocks? |
@@ -177,8 +179,6 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `h_word_countryside_2` | `scr_word_countryside` | Look near, then look far. How many places can you name? |
 | `h_review_1` | `scr_review` | Look at the top. Is it a short walk or a long climb? |
 | `h_review_2` | `scr_review` | Look at the ground. Is it flat? |
-| `h_chant_read_1` | `scr_chant_read` | Read line 2. How many directions does it name? |
-| `h_chant_read_2` | `scr_chant_read` | Read the last four lines. Which places can you find? |
 | `h_map_mountain` | `scr_chant_map` | Find the word high. Which direction is in the same line? |
 | `h_map_waterfall` | `scr_chant_map` | This water runs from the mountain. Where is the mountain? |
 | `h_map_lake` | `scr_chant_map` | The waterfall runs into it. Where is the waterfall? |
@@ -216,12 +216,14 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `h_chant_countryside` | `scr_chant_along` | It is wide and far from the city. Which word is it? |
 | `h_chant_countryside_fields` | `scr_chant_along` | The line says it’s. Is that one place or many? |
 | `h_chant_countryside_land` | `scr_chant_along` | It is green and far from the city. Which longer word says that? |
+| `h_write_island_any` | `scr_write_island` | Say the word in two parts. The second part is land. What is before it? |
 | `h_write_island_1` | `scr_write_island` | One letter is quiet. Which letter don’t you hear? |
 | `h_write_island_2` | `scr_write_island` | You wrote what you hear. The word starts with only one vowel. Which one? |
 | `h_write_island_3` | `scr_write_island` | Look at the start. It has only one vowel. Which one? |
 | `h_write_island_4` | `scr_write_island` | Say the second part slowly. Which vowel is missing? |
 | `h_write_island_5` | `scr_write_island` | Say the end of the word. Which letter is missing? |
 | `h_write_island_6` | `scr_write_island` | Look at the second part. Can you see another place word in it? |
+| `h_write_fields_any` | `scr_write_fields` | Say the word slowly. It starts with f and it has a long vowel. |
 | `h_write_fields_1` | `scr_write_fields` | Read lots of again. Is it one place or many? |
 | `h_write_fields_2` | `scr_write_fields` | Look at the two letters after f. Which one comes first? |
 | `h_write_fields_3` | `scr_write_fields` | The sound is long. Which letter is missing after i? |
@@ -229,7 +231,10 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `h_write_fields_5` | `scr_write_fields` | The sound is long, and there are lots of them. Which two letters are missing? |
 | `h_write_fields_6` | `scr_write_fields` | You have the right letters. Which letter comes just after i? |
 | `h_write_fields_7` | `scr_write_fields` | You have the right letters. Which letter comes just after i? |
-| `h_write_fields_8` | `scr_write_fields` | The sound is long. Which letter is missing before e? |
+| `h_write_fields_8` | `scr_write_fields` | You wrote what you hear. This word has two different vowels. Which ones? |
+| `h_write_fields_9` | `scr_write_fields` | You wrote what you hear. This word has two different vowels. Which ones? |
+| `h_write_fields_10` | `scr_write_fields` | The sound is long. Which letter is missing before e? |
+| `h_write_desert_any` | `scr_write_desert` | Say the word in two parts. Write one part, then the other. |
 | `h_write_desert_1` | `scr_write_desert` | You can eat this word! How many times did you write s? |
 | `h_write_desert_2` | `scr_write_desert` | Say it slowly. Which vowel is missing before r? |
 | `h_write_desert_3` | `scr_write_desert` | You hear z, but we write another letter. Which one? |
@@ -242,6 +247,7 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `h_dg_4` | `scr_draw_guess` | Listen to the first sound of the place. Is it a vowel sound? |
 | `h_dg_5` | `scr_draw_guess` | Say the two words together. Do they sound easy to say? |
 | `h_dg_8` | `scr_draw_guess` | You used a and an. Which one does this place need? |
+| `h_dg_9` | `scr_draw_guess` | Your question has one word too many. Which word can go? |
 | `h_dg_6` | `scr_draw_guess` | Your question needs one more word. What is missing? |
 | `h_dg_7` | `scr_draw_guess` | You have the right words. Which one comes first, second, and third? |
 
@@ -275,6 +281,7 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `like_lake` | `scr_my_place` | I like visiting the lake. |
 | `like_island` | `scr_my_place` | I like visiting the island. |
 | `like_countryside` | `scr_my_place` | I like visiting the countryside. |
+| `value_quote` | `scr_value` | A place we can enjoy and share. |
 | `mast_map` | `scr_mast_4` | In the west there is a big lake. There is a green hill in the south. Go to the east and you can see a cave. |
 
 ## The classmate in Draw and guess

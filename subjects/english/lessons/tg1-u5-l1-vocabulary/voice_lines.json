@@ -123,14 +123,14 @@
     "screen": "scr_hook_trip",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "Think about the rope and the map. Do you need them in class?"
+    "say": "The story says they have a rope. Do you need a rope in class?"
   },
   {
     "id": "h_hook_trip_2",
     "screen": "scr_hook_trip",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "Think about the rope. Do people need it in a shop?"
+    "say": "The story says they have a rope. Do you need a rope in a shop?"
   },
   {
     "id": "hook_2",
@@ -658,6 +658,13 @@
     "say": "Turn two cards. Match each word to its picture, and take all the time you need."
   },
   {
+    "id": "ask_what_place",
+    "screen": "all",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "What is this place?"
+  },
+  {
     "id": "h_review_1",
     "screen": "scr_review",
     "kind": "hint",
@@ -754,20 +761,6 @@
     "kind": "word",
     "voice": "Sulafat (en-GB)",
     "say": "through"
-  },
-  {
-    "id": "h_chant_read_1",
-    "screen": "scr_chant_read",
-    "kind": "hint",
-    "voice": "Sulafat (en-GB)",
-    "say": "Read line 2. How many directions does it name?"
-  },
-  {
-    "id": "h_chant_read_2",
-    "screen": "scr_chant_read",
-    "kind": "hint",
-    "voice": "Sulafat (en-GB)",
-    "say": "Read the last four lines. Which places can you find?"
   },
   {
     "id": "chant_s1",
@@ -1092,6 +1085,13 @@
     "say": "Some words are missing. Tap the word that fits each space, and then we’ll chant it together."
   },
   {
+    "id": "h_write_island_any",
+    "screen": "scr_write_island",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Say the word in two parts. The second part is land. What is before it?"
+  },
+  {
     "id": "m_island",
     "screen": "scr_write_island",
     "kind": "model",
@@ -1146,6 +1146,13 @@
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
     "say": "Look at the picture, then type the missing word. One letter in it is quiet."
+  },
+  {
+    "id": "h_write_fields_any",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Say the word slowly. It starts with f and it has a long vowel."
   },
   {
     "id": "m_field",
@@ -1208,6 +1215,20 @@
     "screen": "scr_write_fields",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
+    "say": "You wrote what you hear. This word has two different vowels. Which ones?"
+  },
+  {
+    "id": "h_write_fields_9",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You wrote what you hear. This word has two different vowels. Which ones?"
+  },
+  {
+    "id": "h_write_fields_10",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
     "say": "The sound is long. Which letter is missing before e?"
   },
   {
@@ -1216,6 +1237,13 @@
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
     "say": "Read the line and type the missing word. Look at the words just before it."
+  },
+  {
+    "id": "h_write_desert_any",
+    "screen": "scr_write_desert",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Say the word in two parts. Write one part, then the other."
   },
   {
     "id": "m_desert",
@@ -1337,6 +1365,13 @@
     "say": "You used a and an. Which one does this place need?"
   },
   {
+    "id": "h_dg_9",
+    "screen": "scr_draw_guess",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Your question has one word too many. Which word can go?"
+  },
+  {
     "id": "h_dg_6",
     "screen": "scr_draw_guess",
     "kind": "hint",
@@ -1407,6 +1442,13 @@
     "say": "Which places in nature do you like visiting? Choose one, listen to your sentence, and say it."
   },
   {
+    "id": "value_quote",
+    "screen": "scr_value",
+    "kind": "model",
+    "voice": "Sulafat (en-GB)",
+    "say": "A place we can enjoy and share."
+  },
+  {
     "id": "value_guide",
     "screen": "scr_value",
     "kind": "guide",
@@ -1419,6 +1461,13 @@
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
     "say": "Now show what you know. Look at the picture and choose its name. You have one try."
+  },
+  {
+    "id": "ask_mast_2",
+    "screen": "scr_mast_2",
+    "kind": "question",
+    "voice": "Sulafat (en-GB)",
+    "say": "The boat stopped. We got off on a small … in the sea."
   },
   {
     "id": "mast_2_guide",

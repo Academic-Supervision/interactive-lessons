@@ -29,7 +29,7 @@
 
 /* ---------------------------------------------------------------- explore_scene */
 .ex-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--lf-s5); align-items: start; margin-top: var(--lf-s2); }
-.ex-pic { position: relative; height: 380px; border-radius: var(--lf-radius); overflow: hidden; background: var(--lf-line-2); }
+.ex-pic { position: relative; height: 372px; border-radius: var(--lf-radius); overflow: hidden; background: var(--lf-line-2); }
 .ex-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ex-spot { position: absolute; translate: -50% -50%; min-width: 72px; min-height: 72px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; border-radius: 40px; }
 .ex-ring { width: 56px; height: 56px; border-radius: 50%; border: 6px solid var(--pn-glow); box-shadow: 0 0 0 3px var(--lf-ink), inset 0 0 0 3px var(--lf-ink); animation: ex-pulse 1.8s ease-in-out infinite; }
@@ -72,11 +72,11 @@ button.pm-piece { pointer-events: auto; cursor: pointer; }
 .ch-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--lf-s5); align-items: start; }
 .ch-text { padding: 2px var(--lf-s4); border-radius: var(--lf-radius); border: 1px solid var(--lf-line); background: var(--pn-paper); }
 .ch-verse + .ch-verse { margin-top: 4px; }
-.ch-line { margin: 0; font-size: var(--lf-fs-body); line-height: 35px; min-height: 35px; color: var(--lf-ink); }
+.ch-line { margin: 0; font-size: var(--lf-fs-body); line-height: 34px; min-height: 34px; color: var(--lf-ink); }
 .ch-gap { display: inline-block; min-width: 104px; min-height: 30px; line-height: 30px; padding: 0 8px; text-align: center; border-bottom: 3px solid var(--lf-ink-3); font-weight: 700; vertical-align: baseline; }
 .ch-gap.is-now { border-radius: 8px; border: 3px solid var(--lf-primary); background: var(--pn-amber); line-height: 26px; }
 .ch-gap.is-ok { color: var(--lf-ok); border-color: var(--lf-ok); min-width: 0; }
-.ch-pic { display: inline-block; width: 50px; height: 36px; vertical-align: middle; }
+.ch-pic { display: inline-block; width: 62px; height: 38px; margin-block: -3px; vertical-align: middle; }
 .ch-pic.is-active { box-shadow: 0 0 0 4px var(--pn-glow); }
 .ch-side { display: flex; flex-direction: column; gap: var(--lf-s3); }
 .ch-bank { display: flex; flex-wrap: wrap; gap: var(--lf-s2); }

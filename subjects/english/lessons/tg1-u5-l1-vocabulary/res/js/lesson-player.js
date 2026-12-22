@@ -15,7 +15,7 @@
     const K = global.WordCard.kit(E);
     const Art = global.PlaceArt;
 
-    E.configure({ progressLabel: 'Mission', slideNumbers: true });
+    E.configure({ progressLabel: 'Mission', slideNumbers: true, words: { checkPlaceholder: 'Tap the words in order…' } });
     E.addState(() => ({ explore: {}, placeMap: {}, chant: {}, drawGuess: {}, myPlace: {} }));
 
     const own = (bag, scr, make) => { if (!STATE[bag][scr.id]) STATE[bag][scr.id] = make(); return STATE[bag][scr.id]; };
@@ -141,6 +141,11 @@
 
     // ------------------------------------------------------------ place_map
     const ZONES = ['north', 'west', 'east', 'south'];
+    // The mistake behind a wrong part of the map: two opposite directions mixed up, or a direction read from another line
+    const mixUp = (right, put) => {
+      const pair = [right, put].sort().join('_');
+      return pair === 'north_south' ? 'ERR_DIRECTION_NORTH_SOUTH' : pair === 'east_west' ? 'ERR_DIRECTION_EAST_WEST' : 'ERR_DIRECTION_FROM_ANOTHER_LINE';
+    };
     function renderMap(body, scr) {
       E.startTimer(scr.id);
       const mast = Boolean(scr.isMastery);
@@ -188,7 +193,7 @@
           const wrong = round.tiles.filter((id) => st.at[id] !== byId(id).zone);
           gate.attempts = 1; gate.locked = true; gate.solved = !wrong.length;
           st.kind = 'ok'; st.fb = 'Answer saved. Tap Continue when you are ready.';
-          K.track(scr, { attempt_number: 1, is_correct: gate.solved, misconception_code: wrong.length ? byId(wrong[0]).misconception : null, response_payload: { map: Object.assign({}, st.at), is_mastery: true } });
+          K.track(scr, { attempt_number: 1, is_correct: gate.solved, misconception_code: wrong.length ? mixUp(byId(wrong[0]).zone, st.at[wrong[0]]) : null, response_payload: { map: Object.assign({}, st.at), is_mastery: true } });
           K.say('praise_great_job');
           again();
         };
@@ -206,7 +211,7 @@
           if (mast) { st.at[tile] = zone; again(); return; }
           const ok = p.zone === zone;
           const n = (st.misses[tile] || 0) + 1;
-          K.track(scr, { activity_id: `${scr.id}_${tile}`, attempt_number: n, used_hint: n > 1, is_correct: ok, misconception_code: ok ? null : p.misconception, response_payload: { place: tile, zone } });
+          K.track(scr, { activity_id: `${scr.id}_${tile}`, attempt_number: n, used_hint: n > 1, is_correct: ok, misconception_code: ok ? null : mixUp(p.zone, zone), response_payload: { place: tile, zone } });
           if (ok) {
             st.at[tile] = zone; st.kind = 'ok'; st.fb = p.right;
             E.showPraise('Well done!', false);
@@ -249,7 +254,7 @@
             return `<span class="ch-gap${next.id === x.id ? ' is-now' : ''}">${next.id === x.id ? '?' : ''}</span>${x.after || ''}`;
           }).join(' ')}</p>`).join('')}</div>`).join('')}</div>
           <div class="ch-side">
-            ${full ? '' : `<div class="ch-bank" role="group" aria-label="Words for the chant">${bank.map((o) => `<button type="button" class="pn-tile" data-word="${esc(o.id)}" ${st.filled[o.id] && gaps.some((g) => g.id === o.id) ? 'disabled' : ''}>${esc(o.text)}</button>`).join('')}</div>`}
+            ${full ? '' : `<div class="ch-bank" role="group" aria-label="Words for the chant">${bank.map((o) => `<button type="button" class="pn-tile" data-word="${esc(o.id)}">${esc(o.text)}</button>`).join('')}</div>`}
             <div class="ch-fb">${full ? '' : fbBox(st.kind, st.fb)}</div>
             <div class="ch-act"></div>
           </div>
@@ -293,6 +298,7 @@
       if (built[0] === 'Does') return { rule: 'ERR_DO_FOR_BE' };
       if (built[0] !== 'Is') return { rule: 'ERR_STATEMENT_AS_QUESTION' };
       if (!place || !built.includes('it')) return { rule: 'ERR_INCOMPLETE' };
+      if (built.includes('Does') || built.filter((t) => round.guesses.includes(t)).length > 1) return { rule: 'ERR_EXTRA_WORD' };
       if (built.includes('a') && built.includes('an')) return { rule: 'ERR_TWO_ARTICLES' };
       const art = built.includes('an') ? 'an' : built.includes('a') ? 'a' : '';
       if (!art) return { rule: 'ERR_MISSING_ARTICLE' };
@@ -384,18 +390,22 @@
     // ------------------------------------------------------------ small additions to the shared screens
     // The exact hint is spoken when it is recorded (G.12): the engine's mcq, check and film play a general clue by themselves.
     const spokenHints = {};
-    E.on('rendered', (scr) => {
+    E.on('rendered', (scr, body) => {
       let wrong = null, key = scr.id;
       const st = STATE.mcq[scr.id];
       if (scr.type === 'mcq' && !scr.isMastery && st && st.kind === 'hint') {
         wrong = scr.options.find((o) => o.text === st.wrongTexts[st.wrongTexts.length - 1]); key += st.attempts;
       } else if (scr.type === 'check' && !scr.isMastery && st && st.kind === 'hint' && scr.item.wrong) {
-        wrong = scr.item.wrong.find((o) => o.hint && st.fb && st.fb.startsWith(o.hint)); key += st.attempts;
+        wrong = scr.item.wrong.concat([scr.item]).find((o) => o.hint && st.fb && st.fb.startsWith(o.hint)); key += st.attempts;
       } else if (scr.type === 'interactive_video' && STATE.video && STATE.video[scr.id]) {
         const vs = STATE.video[scr.id], cp = (scr.scenes[vs.idx] || {}).checkpoint, cs = cp && vs.cps[cp.id];
         if (cs && cs.kind === 'hint') { wrong = cp.options.find((o) => o.text === cs.wrong[cs.wrong.length - 1]); key += cs.attempts; }
       }
       if (wrong && !spokenHints[key] && K.has(wrong.hintAudio)) { spokenHints[key] = true; K.say(wrong.hintAudio); }
+      // The button beside a question or a quotation reads those words, not Noro's guide line
+      const reads = scr.promptAudio || scr.quoteAudio;
+      const btn = reads && body.querySelector('.le-q-row .audio-btn, #valQuoteBtn');
+      if (btn) btn.onclick = () => { K.cancel(); K.say(reads, btn); };
       // Mission 2 opens at its own screen next time (the save point, A3.2)
       if (scr.id === DATA.mission2Start) E.saveProgress({ mission: 2, at: scr.id });
       if (scr.type === 'finale') E.saveProgress({ mission: 2, at: scr.id, completed: true });
