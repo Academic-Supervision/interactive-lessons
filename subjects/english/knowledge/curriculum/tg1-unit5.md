@@ -36,7 +36,7 @@ An approval covers one lesson only. No lesson is planned while the one before it
 
 | # | Lesson id | Student Book | Workbook (isolation only) | Teaches | Status | Needed before its plan |
 |---|---|---|---|---|---|---|
-| 1 | `tg1-u5-l1-vocabulary` | 58–59 | 172–173 | Twelve places in nature; the chant; *Is it a …?* | **plan sent, waiting for approval** | — |
+| 1 | `tg1-u5-l1-vocabulary` | 58–59 | 172–173 | Twelve places in nature; the chant; *Is it a …?* | **built as a draft; voice clips to record** | — |
 | 2 | `tg1-u5-l2-grammar` | 60–61 | 174–175 | Verb + *to* infinitive; verb + *-ing* | queued | — |
 | 3 | `tg1-u5-l3-story` | 62 | 176 | Story: *The Flag Hunt*; feeling stressed and what helps | queued | — |
 | 4 | `tg1-u5-l4-listening-speaking` | 63 | 177 | Two boys' vacations; talking about outdoor activities | queued | **Audio 5.6 and 5.7, or their script** (not in the PDF) |

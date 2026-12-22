@@ -116,7 +116,21 @@
     "screen": "scr_hook_trip",
     "kind": "story",
     "voice": "Sulafat (en-GB)",
-    "say": "Two friends are going on a trip today. They have water and a map."
+    "say": "Two friends are going on a trip today. They have water, a rope, and a map."
+  },
+  {
+    "id": "h_hook_trip_1",
+    "screen": "scr_hook_trip",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Think about the rope and the map. Do you need them in class?"
+  },
+  {
+    "id": "h_hook_trip_2",
+    "screen": "scr_hook_trip",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Think about the rope. Do people need it in a shop?"
   },
   {
     "id": "hook_2",
@@ -133,25 +147,11 @@
     "say": "Then they stop and look. Wow! What a view!"
   },
   {
-    "id": "h_hook_trip_1",
-    "screen": "scr_hook_trip",
-    "kind": "hint",
-    "voice": "Sulafat (en-GB)",
-    "say": "Look around the two friends. Can you find one street?"
-  },
-  {
-    "id": "h_hook_trip_2",
-    "screen": "scr_hook_trip",
-    "kind": "hint",
-    "voice": "Sulafat (en-GB)",
-    "say": "Look at their boots and backpacks. Are they ready for a lesson?"
-  },
-  {
     "id": "hook_trip_guide",
     "screen": "scr_hook_trip",
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
-    "say": "Watch two friends start a trip. At the end, answer one question about what they will see."
+    "say": "Watch two friends get ready for a trip. Then answer one question: where are they going?"
   },
   {
     "id": "h_scene_water_1",
@@ -172,14 +172,14 @@
     "screen": "scr_scene_water",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "Look at the rocks. Where does the water take a boat?"
+    "say": "Look at the bottom of the rocks. Is the water calm there?"
   },
   {
     "id": "q_waterfall_2",
     "screen": "scr_scene_water",
     "kind": "question",
     "voice": "Sulafat (en-GB)",
-    "say": "Can a boat stay on the white water?"
+    "say": "Is the white water fast?"
   },
   {
     "id": "h_scene_water_3",
@@ -242,7 +242,7 @@
     "screen": "scr_scene_high",
     "kind": "question",
     "voice": "Sulafat (en-GB)",
-    "say": "Can you run to the top in two minutes?"
+    "say": "Does it take hours to get to the top?"
   },
   {
     "id": "h_scene_high_3",
@@ -298,7 +298,7 @@
     "screen": "scr_scene_high",
     "kind": "question",
     "voice": "Sulafat (en-GB)",
-    "say": "Can you count them all?"
+    "say": "Are there too many to count?"
   },
   {
     "id": "scene_high_guide",
@@ -333,7 +333,7 @@
     "screen": "scr_scene_earth",
     "kind": "question",
     "voice": "Sulafat (en-GB)",
-    "say": "Is this one country?"
+    "say": "Does everyone live here?"
   },
   {
     "id": "h_scene_earth_3",
@@ -389,14 +389,14 @@
     "screen": "scr_word_island",
     "kind": "card",
     "voice": "Sulafat (en-GB)",
-    "say": "Which word means a green place in the sea? Listen."
+    "say": "Which word means a piece of land in the sea? Listen."
   },
   {
     "id": "wc_island_reveal",
     "screen": "scr_word_island",
     "kind": "card",
     "voice": "Sulafat (en-GB)",
-    "say": "Island. An island is a green place in the sea. You go there by boat. Island."
+    "say": "Island. An island is a piece of land in the sea. You go there by boat. Island."
   },
   {
     "id": "w_orange",
@@ -529,14 +529,14 @@
     "screen": "scr_word_desert",
     "kind": "card",
     "voice": "Sulafat (en-GB)",
-    "say": "Can you eat a desert?"
+    "say": "Is it hard to find water in a desert?"
   },
   {
     "id": "h_word_desert_2",
     "screen": "scr_word_desert",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "Look at the picture again. Is it on a plate?"
+    "say": "Look for trees, grass, or a lake. What do you find?"
   },
   {
     "id": "wc_field_look",
@@ -896,11 +896,25 @@
     "say": "We go all around it. What is round and very, very big?"
   },
   {
+    "id": "h_chant_earth_land",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Land is only one part. What has all the land and all the sea?"
+  },
+  {
     "id": "h_chant_mountain",
     "screen": "scr_chant_along",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
     "say": "The line says high. Which place goes up to the clouds?"
+  },
+  {
+    "id": "h_chant_mountain_waterfall",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "That one is water, and it goes down. Which place is high and rocky?"
   },
   {
     "id": "h_chant_waterfall",
@@ -910,11 +924,39 @@
     "say": "It runs from above. What can run down the rocks?"
   },
   {
+    "id": "h_chant_waterfall_lake",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "A lake is quiet. What comes down fast from above?"
+  },
+  {
+    "id": "h_chant_waterfall_mountain",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "A mountain can’t run. What can run down the rocks?"
+  },
+  {
     "id": "h_chant_lake",
     "screen": "scr_chant_along",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
     "say": "It is below, and it is quiet. Where does the water stop?"
+  },
+  {
+    "id": "h_chant_lake_waterfall",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "This water is below, and it is quiet. Which place is it?"
+  },
+  {
+    "id": "h_chant_lake_land",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Water runs into this place. Is it wet or dry?"
   },
   {
     "id": "h_chant_island",
@@ -924,11 +966,25 @@
     "say": "Look at the small word an. Which sound comes after an?"
   },
   {
+    "id": "h_chant_island_land",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Say an land. Does it sound right? Look for a longer word."
+  },
+  {
     "id": "h_chant_forest",
     "screen": "scr_chant_along",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
     "say": "It is big and green. Which place has trees you can’t count?"
+  },
+  {
+    "id": "h_chant_forest_land",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Land is a big idea. Which word tells you about the trees?"
   },
   {
     "id": "h_chant_hill",
@@ -938,11 +994,25 @@
     "say": "It goes up, but not to the clouds. Which place is it?"
   },
   {
+    "id": "h_chant_hill_mountain",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "A mountain is very high. Which place goes up only a little?"
+  },
+  {
     "id": "h_chant_cave",
     "screen": "scr_chant_along",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
     "say": "You can walk through it. Which place is dark inside?"
+  },
+  {
+    "id": "h_chant_cave_desert",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "This place is in the hill. Can a hill have a desert in it?"
   },
   {
     "id": "h_chant_desert",
@@ -952,6 +1022,34 @@
     "say": "Read the next line. Which place has just sand?"
   },
   {
+    "id": "h_chant_desert_fields",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Grass grows in fields. Which place has just sand?"
+  },
+  {
+    "id": "h_chant_desert_land",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Land can be green. Which word tells you about sand?"
+  },
+  {
+    "id": "h_chant_land",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It is the ground, not the sea. Which short word is it?"
+  },
+  {
+    "id": "h_chant_land_desert",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You used that word in line one. Which short word means any dry ground?"
+  },
+  {
     "id": "h_chant_fields",
     "screen": "scr_chant_along",
     "kind": "hint",
@@ -959,11 +1057,32 @@
     "say": "The line says lots of. Is it one place or many?"
   },
   {
+    "id": "h_chant_fields_countryside",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "The line says lots of. Which word ends in s?"
+  },
+  {
     "id": "h_chant_countryside",
     "screen": "scr_chant_along",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "It is wide and far from the city. Which word is left for it?"
+    "say": "It is wide and far from the city. Which word is it?"
+  },
+  {
+    "id": "h_chant_countryside_fields",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "The line says it’s. Is that one place or many?"
+  },
+  {
+    "id": "h_chant_countryside_land",
+    "screen": "scr_chant_along",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "It is green and far from the city. Which longer word says that?"
   },
   {
     "id": "chant_along_guide",
@@ -991,10 +1110,31 @@
     "screen": "scr_write_island",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "You wrote the sound. Which letter says its own name at the start?"
+    "say": "You wrote what you hear. The word starts with only one vowel. Which one?"
   },
   {
     "id": "h_write_island_3",
+    "screen": "scr_write_island",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the start. It has only one vowel. Which one?"
+  },
+  {
+    "id": "h_write_island_4",
+    "screen": "scr_write_island",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Say the second part slowly. Which vowel is missing?"
+  },
+  {
+    "id": "h_write_island_5",
+    "screen": "scr_write_island",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Say the end of the word. Which letter is missing?"
+  },
+  {
+    "id": "h_write_island_6",
     "screen": "scr_write_island",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
@@ -1043,6 +1183,34 @@
     "say": "Look at the two letters after f. Which one comes first?"
   },
   {
+    "id": "h_write_fields_5",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "The sound is long, and there are lots of them. Which two letters are missing?"
+  },
+  {
+    "id": "h_write_fields_6",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You have the right letters. Which letter comes just after i?"
+  },
+  {
+    "id": "h_write_fields_7",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You have the right letters. Which letter comes just after i?"
+  },
+  {
+    "id": "h_write_fields_8",
+    "screen": "scr_write_fields",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "The sound is long. Which letter is missing before e?"
+  },
+  {
     "id": "write_fields_guide",
     "screen": "scr_write_fields",
     "kind": "guide",
@@ -1076,6 +1244,27 @@
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
     "say": "You hear z, but we write another letter. Which one?"
+  },
+  {
+    "id": "h_write_desert_4",
+    "screen": "scr_write_desert",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Listen to the first part. Is the vowel like bed or like big?"
+  },
+  {
+    "id": "h_write_desert_5",
+    "screen": "scr_write_desert",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the second part. The vowel is the same as in the first part."
+  },
+  {
+    "id": "h_write_desert_6",
+    "screen": "scr_write_desert",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "Look at the second part. The vowel is the same as in the first part."
   },
   {
     "id": "write_desert_guide",
@@ -1139,6 +1328,13 @@
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
     "say": "Say the two words together. Do they sound easy to say?"
+  },
+  {
+    "id": "h_dg_8",
+    "screen": "scr_draw_guess",
+    "kind": "hint",
+    "voice": "Sulafat (en-GB)",
+    "say": "You used a and an. Which one does this place need?"
   },
   {
     "id": "h_dg_6",

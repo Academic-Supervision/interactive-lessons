@@ -16,7 +16,7 @@
 | [`ew5-u3-reading`](./lessons/ew5-u3-reading/) | Unit 3 Reading — Building for Travel (AjyalReader passage and comprehension). |
 | [`ew5-u3-writing`](./lessons/ew5-u3-writing/) | Unit 3 Writing — The Channel Tunnel feature, with the Writing Workshop. |
 | [`eg10-u1-l1-reading`](./lessons/eg10-u1-l1-reading/) | EG10 Unit 1 Lesson 1 Reading — Taking Pride in Our Beloved Egypt (19 screens, built from the Gemini brief). **Not ready for delivery:** see *Open items* in the EG10 section. |
-| [`tg1-u5-l1-vocabulary`](./lessons/tg1-u5-l1-vocabulary/) | TG1 Unit 5 Vocabulary — Places in Nature. **Plan only**, waiting for approval. |
+| [`tg1-u5-l1-vocabulary`](./lessons/tg1-u5-l1-vocabulary/) | TG1 Unit 5 Vocabulary — Places in Nature (29 screens, two missions). **Draft:** the voice clips are not recorded yet (`VOICE_SCRIPT.md`). |
 
 Check a lesson: `python scripts/lesson_check.py subjects/english/lessons/<lesson> --browser` (0 errors before delivery).
 
@@ -25,6 +25,7 @@ Check a lesson: `python scripts/lesson_check.py subjects/english/lessons/<lesson
 | Component | Source | Copied into a lesson as |
 |---|---|---|
 | Writing Workshop v1.3 (Harper WASM `en-GB` + `nspell` fallback, P / SP / G badges, Real-English gate) | [`components/writing-workshop/`](./components/writing-workshop/README.md) | `res/js/writing-workshop.js`, `res/css/writing-workshop.css`, `res/js/writing-workshop-engine.js` |
+| Word Card v1.0 (the four-beat vocabulary card, `PEDAGOGY.md` B2.3) | [`components/word-card/`](./components/word-card/README.md) | `res/js/word-card.js`, `res/css/word-card.css` |
 
 The Harper files themselves ship in the lesson (`res/js/vendor/harper/`). Technical notes: `ARCHITECTURE.md` §4.17.
 

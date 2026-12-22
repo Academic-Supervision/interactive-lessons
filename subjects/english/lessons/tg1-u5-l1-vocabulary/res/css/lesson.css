@@ -71,8 +71,8 @@ button.pm-piece { pointer-events: auto; cursor: pointer; }
 /* ---------------------------------------------------------------- chant_along */
 .ch-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--lf-s5); align-items: start; }
 .ch-text { padding: var(--lf-s2) var(--lf-s4); border-radius: var(--lf-radius); border: 1px solid var(--lf-line); background: var(--pn-paper); }
-.ch-verse + .ch-verse { margin-top: 10px; }
-.ch-line { margin: 0; font-size: var(--lf-fs-body); line-height: 38px; min-height: 38px; color: var(--lf-ink); }
+.ch-verse + .ch-verse { margin-top: 6px; }
+.ch-line { margin: 0; font-size: var(--lf-fs-body); line-height: 36px; min-height: 36px; color: var(--lf-ink); }
 .ch-gap { display: inline-block; min-width: 104px; min-height: 30px; line-height: 30px; padding: 0 8px; text-align: center; border-bottom: 3px solid var(--lf-ink-3); font-weight: 700; vertical-align: baseline; }
 .ch-gap.is-now { border-radius: 8px; border: 3px solid var(--lf-primary); background: var(--pn-amber); line-height: 26px; }
 .ch-gap.is-ok { color: var(--lf-ok); border-color: var(--lf-ok); min-width: 0; }
@@ -115,6 +115,11 @@ button.pm-piece { pointer-events: auto; cursor: pointer; }
 /* the stops on the progress line: enough contrast (A4.15); the reader's options: a full-size target */
 .lf-stage .mmap-label { color: var(--lf-ink-2); }
 .lf-stage .ar-task-panel .ar-opt { min-height: 50px; }
+
+/* room for the ring around a chosen, hovered or glowing control */
+.ex-side, .pm-side, .ch-side, .dg-side { padding: 6px; margin: -6px 0; }
+.lf-stage .options-col { padding-inline: 6px; }
+.btn.opt-glow { box-shadow: 0 0 0 5px var(--pn-glow); }
 
 /* the value picture stays beside its words */
 .lf-stage [data-screen-type="value"] .predict-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--lf-s5); align-items: start; }

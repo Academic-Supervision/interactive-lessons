@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-22] | Model: Claude Code | Scope: Top Goal 1, Unit 5, lesson 1 built (draft); Word Card 1.0.0
+- **Why:** the supervisor approved the plan with «نفّذ».
+- **Word Card 1.0.0** (`subjects/english/components/word-card/`): the four-beat vocabulary card of `B2.3` as one shared English component on the frame tokens, with its question and record-and-compare parts open to a lesson's other screens. Added to `sync_shared.py` and `TOOLS.md`. **Open:** `ew5-u3-reading` keeps its own older card until it moves.
+- **`tg1-u5-l1-vocabulary`:** 29 screens in two missions; five screen types of its own (`explore_scene`, `place_map`, `chant_along`, `draw_guess`, `my_place`) besides the word card. The chant is the book's, line by line. 189 voice lines written, none recorded: they wait for the supervisor's computer.
+- **Found on the way:** the engine's `mmap-label` (progress stops) has a contrast of 3.48 : 1, under the 4.5 : 1 of `A4.15`; fixed inside this lesson only. The shared stylesheet needs the same fix.
+
 ## [2026-12-22] | Model: Claude Code | Scope: Top Goal 1, Unit 5 — course sheet, production queue and the first plan
 - **Why:** the supervisor asked for the lessons of Top Goal 1 Unit 5 (*Outdoor Fun*, Saudi Grade 4), one at a time, stopping for approval at each plan.
 - **Added:** course `tg1` with its sheet and ten-lesson queue (`subjects/english/knowledge/curriculum/tg1-unit5.md`), the first brief, and `subjects/english/lessons/tg1-u5-l1-vocabulary` from `new_lesson.py` with `PLAN.md` filled. No screens, audio or pictures: the plan waits for «نفّذ».

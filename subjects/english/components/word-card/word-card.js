@@ -53,6 +53,25 @@
     E.on('stopAudio', function () { if (!run.own) cancel(); });
     E.on('navigate', cancel);
 
+    // Keyboard focus survives a redraw (A4.15): back to the control that was used, else to the first one of the next step
+    var used = null;
+    function sign(b) { return (b.getAttribute('aria-label') || b.textContent).trim() + '|' + b.className.split(' ')[0]; }
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('#screenCard .screen-body button') : null;
+      used = b ? { key: sign(b), at: Date.now(), screen: E.STATE.queue[E.STATE.cursor] } : null;
+    }, true);
+    E.on('rendered', function (scr, body) {
+      var u = used;
+      if (!u || Date.now() - u.at > 1500 || scr.id !== u.screen) return;
+      var now = document.activeElement;
+      if (now && now !== document.body && body.contains(now)) return;
+      var all = Array.prototype.filter.call(body.querySelectorAll('button'), function (b) { return !b.disabled && b.id !== 'guideReplayBtn'; });
+      var same = all.filter(function (b) { return sign(b) === u.key; })[0];
+      var side = body.querySelector('.wc-side, .ex-side, .pm-side, .ch-side, .dg-side, .mp-say, .mcq-q-col, .le-q-options, .le-video-cp');
+      var next = same || all.filter(function (b) { return side && side.contains(b); })[0] || document.querySelector('#screenCard .next-wrap .btn-primary');
+      if (next) next.focus({ preventScroll: true });
+    });
+
     function has(clip) { return Boolean(clip && global.AUDIO_ENV && global.AUDIO_ENV[clip]); }
     // Play a studio clip without ending the sequence it belongs to; resolves at once when it is not recorded yet
     function say(clip, btn) {
@@ -122,18 +141,20 @@
       return box;
     }
 
-    // Record and compare, in place. spec: { clip, onDone, name }; st keeps { rec, url, noMic, done }
+    // Record and compare, in place. spec: { clip, onDone, onHeard, ownTeacher }; st keeps { rec, url, noMic, done, heardMine }.
+    // ownTeacher: the screen has its own button for the teacher's clip, so this box does not show a second one.
     function voiceBox(host, st, spec) {
       host.classList.add('wc-voice');
+      var teacher = spec.ownTeacher ? '' : '<button type="button" class="btn btn-secondary" data-v="teacher">🔊 Teacher</button>';
       function draw() {
         if (st.rec) {
           host.innerHTML = '<button type="button" class="btn wc-rec is-on" data-v="stop"><span class="wc-rec-bar" style="--wc-rec:' + REC_SECONDS + 's" aria-hidden="true"></span><span class="wc-rec-txt">⏹ Recording. Tap to finish</span></button>';
         } else if (st.done && st.url) {
-          host.innerHTML = '<div class="wc-voice-row"><button type="button" class="btn btn-secondary" data-v="teacher">🔊 Teacher</button><button type="button" class="btn btn-secondary" data-v="mine">🎙️ You</button><button type="button" class="btn btn-secondary wc-again" data-v="rec" aria-label="Record again">↻</button></div>';
+          host.innerHTML = '<div class="wc-voice-row">' + teacher + '<button type="button" class="btn btn-secondary" data-v="mine">🎙️ You</button><button type="button" class="btn btn-secondary wc-again" data-v="rec" aria-label="Record again">↻</button></div>';
         } else if (st.done) {
-          host.innerHTML = '<div class="wc-voice-row"><button type="button" class="btn btn-secondary" data-v="teacher">🔊 Teacher</button><span class="wc-voice-ok">✓ You said it</span></div>';
+          host.innerHTML = '<div class="wc-voice-row">' + teacher + '<span class="wc-voice-ok">✓ You said it</span></div>';
         } else if (st.noMic) {
-          host.innerHTML = '<div class="wc-voice-row"><button type="button" class="btn btn-secondary" data-v="teacher">🔊 Teacher</button><button type="button" class="btn btn-accent" data-v="aloud">🗣️ I said it aloud</button></div>';
+          host.innerHTML = '<div class="wc-voice-row">' + teacher + '<button type="button" class="btn btn-accent" data-v="aloud">🗣️ I said it aloud</button></div>';
         } else {
           host.innerHTML = '<div class="wc-voice-row"><button type="button" class="btn btn-accent" data-v="rec">🎙️ Record</button><button type="button" class="btn btn-secondary" data-v="aloud">🗣️ I said it aloud</button></div>';
         }
@@ -141,9 +162,10 @@
       }
       function finish() {
         st.rec = false;
+        if (!host.isConnected) return;               // the learner left the screen while recording
         var first = !st.done;
         st.done = true;
-        if (host.isConnected) draw();
+        draw();
         if (first && spec.onDone) spec.onDone();
       }
       function act(what, btn) {
@@ -153,6 +175,7 @@
           E.stopAllAudio(); cancel();
           run.mine = new Audio(st.url);
           run.mine.play().catch(function () { /* the learner can tap again */ });
+          if (!st.heardMine) { st.heardMine = true; if (spec.onHeard) spec.onHeard(); }
           return;
         }
         if (what === 'stop') { stopRecorder(); return; }
@@ -169,6 +192,7 @@
             stream.getTracks().forEach(function (t) { t.stop(); });
             run.stream = null;
             if (st.url) URL.revokeObjectURL(st.url);
+            st.heardMine = false;
             st.url = parts.length ? URL.createObjectURL(new Blob(parts, { type: mr.mimeType || 'audio/webm' })) : null;
             finish();
           };
@@ -219,7 +243,8 @@
       if (st.picked === null) return 'Listen and tap the word that fits.';
       if (st.listens < K.LISTENS) return 'Tap the glowing square to listen again.';
       if (!st.voice.done) return 'Record your voice saying the word.';
-      return 'Compare the two voices and turn the card.';
+      if (st.voice.url && !st.voice.heardMine) return 'Compare your voice with the teacher.';
+      return 'Turn the card to see the word.';
     }
 
     function render(body, scr) {
@@ -299,7 +324,7 @@
       if (st.listens < K.LISTENS) return;
       var box = document.createElement('div');
       side.appendChild(box);
-      K.voiceBox(box, st.voice, { clip: c.audio, onDone: function () { E.renderCurrentScreen(); } });
+      K.voiceBox(box, st.voice, { clip: c.audio, onDone: function () { E.renderCurrentScreen(); }, onHeard: function () { E.renderCurrentScreen(); } });
       if (st.voice.done) {
         side.insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-accent wc-turn">↻ Turn the card</button>');
         side.querySelector('.wc-turn').onclick = function () { K.cancel(); st.flipped = true; st.sweepNow = true; E.renderCurrentScreen(); };

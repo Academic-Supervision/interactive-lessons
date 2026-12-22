@@ -17,7 +17,7 @@
   .card.is-up { background: var(--lf-surface); color: var(--lf-ink); }
   .card.is-pair { border-color: var(--lf-ok); background: var(--lf-ok-soft); cursor: default; }
   .card.is-no { border-color: var(--lf-retry); }
-  .card .word { font-size: 26px; font-weight: 700; line-height: 1.3; }
+  .card .word { font-size: var(--lf-fs-body); font-weight: 700; line-height: 1.3; }
   .card .spk { display: block; font-size: var(--lf-fs-label); }
   .card svg { width: 100%; height: 100%; display: block; }
   .card .tick { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: var(--lf-ok); color: var(--lf-on-primary); font-size: var(--lf-fs-label); line-height: 28px; font-weight: 700; }
@@ -32,7 +32,7 @@
 <script>
 (function () {
   'use strict';
-  var WORDS = ['lake', 'island', 'hill', 'mountain', 'field', 'forest'];
+  var WORDS = ['lake', 'island', 'land', 'hill', 'field', 'countryside'];
   var board = document.getElementById('board'), line = document.getElementById('say');
   var cards = [], up = [], found = 0, audio = null, timer = null;
   function play(word) {
@@ -57,7 +57,7 @@
     if (up.length < 2) { line.textContent = c.kind === 'word' ? 'Now find its picture.' : 'Now find its word.'; return; }
     if (up[0].word === up[1].word) {
       up.forEach(function (x) { x.done = true; x.el.classList.add('is-pair'); x.el.insertAdjacentHTML('beforeend', '<span class="tick" aria-hidden="true">✓</span>'); });
-      line.textContent = 'Yes, this is ' + (/^[aeiou]/.test(c.word) ? 'an ' : 'a ') + c.word + '.';
+      line.textContent = 'Yes, this is ' + ({ land: 'land', countryside: 'the countryside', island: 'an island' }[c.word] || 'a ' + c.word) + '.';
       up = []; found += 1;
       if (found === WORDS.length) { line.textContent = 'You found every pair. Tap a card to hear it again.'; window.parent.postMessage({ bayanGame: 'complete', gameId: 'places_memory' }, '*'); }
     } else {

@@ -151,7 +151,7 @@
       const done = mast ? gate.locked : st.finished;
       const byId = (id) => scr.places.find((p) => p.id === id);
       const roundDone = round.tiles.every((id) => st.at[id]);
-      const cue = done ? (mast ? scr.cue : 'Tap a verse to hear it again.') : scr.cue;
+      const cue = done ? (mast ? scr.cue : 'Tap the lines to hear them again.') : scr.cue;
 
       body.innerHTML = `${head(scr, cue)}
         <div class="pm-grid">
@@ -193,7 +193,7 @@
           again();
         };
       } else if (!mast && roundDone && !done && st.round < scr.rounds.length - 1) {
-        act.innerHTML = '<button type="button" class="btn btn-accent">Next verses</button>';
+        act.innerHTML = '<button type="button" class="btn btn-accent">Next lines</button>';
         act.firstChild.onclick = () => { st.round += 1; st.fb = null; st.say = true; again(); };
       }
 
@@ -238,7 +238,7 @@
       const full = !next;
       const chanting = full;
       const cue = st.finished ? 'Tap Continue when you are ready.' : full ? 'Listen and chant. Say the word for each picture.' : scr.cue;
-      const bank = E.orderedOptions(`${scr.id}:${st.part}`, gaps.map((g) => ({ text: g.word, id: g.id })), {});
+      const bank = E.orderedOptions(`${scr.id}:${st.part}`, gaps.map((g) => ({ text: g.word, id: g.id })).concat((part.extra || []).map((x) => ({ text: x.word, id: x.id }))), {});
 
       body.innerHTML = `${head(scr, cue)}
         <div class="ch-grid">
@@ -263,10 +263,11 @@
         body.querySelectorAll('[data-word]').forEach((b) => {
           b.onclick = () => {
             const ok = b.dataset.word === next.id;
+            const miss = ok ? null : (next.near && next.near[b.dataset.word]) || next;   // this exact confusion, else the space's own hint
             const n = (st.misses[next.id] || 0) + 1;
-            K.track(scr, { activity_id: `${scr.id}_${next.id}`, attempt_number: n, used_hint: n > 1, is_correct: ok, misconception_code: ok ? null : next.misconception, response_payload: { gap: next.id, picked: b.dataset.word } });
+            K.track(scr, { activity_id: `${scr.id}_${next.id}`, attempt_number: n, used_hint: n > 1, is_correct: ok, misconception_code: ok ? null : miss.misconception, response_payload: { gap: next.id, picked: b.dataset.word } });
             if (ok) { st.filled[next.id] = true; st.fb = null; K.cancel(); K.say('w_' + next.id); }
-            else { st.misses[next.id] = n; st.kind = 'hint'; st.fb = next.hint; if (n >= 2) st.glow = next.id; hearHint(next.hintAudio); }
+            else { st.misses[next.id] = n; st.kind = 'hint'; st.fb = miss.hint; if (n >= 2) st.glow = next.id; hearHint(miss.hintAudio); }
             again();
           };
         });
@@ -292,6 +293,7 @@
       if (built[0] === 'Does') return { rule: 'ERR_DO_FOR_BE' };
       if (built[0] !== 'Is') return { rule: 'ERR_STATEMENT_AS_QUESTION' };
       if (!place || !built.includes('it')) return { rule: 'ERR_INCOMPLETE' };
+      if (built.includes('a') && built.includes('an')) return { rule: 'ERR_TWO_ARTICLES' };
       const art = built.includes('an') ? 'an' : built.includes('a') ? 'a' : '';
       if (!art) return { rule: 'ERR_MISSING_ARTICLE' };
       if (art !== (/^[aeiou]/.test(place) ? 'an' : 'a')) return { rule: art === 'a' ? 'ERR_A_BEFORE_VOWEL' : 'ERR_AN_BEFORE_CONSONANT' };
@@ -320,14 +322,23 @@
           </div>
         </div>`;
       st.fresh = false;
+      // After two form errors in a round, the next right word glows (A5.1): the learner's own guess, well made
+      if (st.misses >= 2 && !st.right) {
+        const guess = st.built.find((t) => round.guesses.includes(t)) || st.guess || round.guesses.find((g) => !st.tried.includes(g));
+        const good = ['Is', 'it', /^[aeiou]/.test(guess) ? 'an' : 'a', guess];
+        const upTo = st.built.every((t, i) => t === good[i]) ? st.built.length : -1;
+        const g = upTo < 0 ? body.querySelector('[data-g="clear"]') : body.querySelector(`[data-in="${good[upTo]}"]`);
+        if (g) g.classList.add('opt-glow');
+      }
       body.querySelectorAll('[data-in]').forEach((b) => { b.onclick = () => { st.built.push(b.dataset.in); st.fb = null; again(); }; });
       body.querySelectorAll('[data-out]').forEach((b) => { b.onclick = () => { st.built.splice(Number(b.dataset.out), 1); again(); }; });
       const on = (k, fn) => { const b = body.querySelector(`[data-g="${k}"]`); if (b) b.onclick = fn; };
       on('clear', () => { st.built = []; st.fb = null; again(); });
-      on('next', () => { Object.assign(st, { round: st.round + 1, step: 1, built: [], tried: [], fb: null, reply: null, misses: 0, right: false, fresh: true }); K.cancel(); K.say('dg_guess'); again(); });
+      on('next', () => { Object.assign(st, { round: st.round + 1, step: 1, built: [], tried: [], guess: null, fb: null, reply: null, misses: 0, right: false, fresh: true }); K.cancel(); K.say('dg_guess'); again(); });
       on('ask', () => {
         const r = judge(scr, st.built, round);
         st.misses += r.rule ? 1 : 0;
+        st.guess = st.built.find((t) => round.guesses.includes(t)) || st.guess;
         K.track(scr, { activity_id: `${scr.id}_${st.round + 1}`, attempt_number: st.misses + 1, used_hint: st.misses > 0, is_correct: !r.rule, misconception_code: r.rule || null, response_payload: { built: st.built.join(' ') } });
         K.cancel();
         if (r.rule) {
@@ -351,10 +362,10 @@
       E.startTimer(scr.id);
       const st = own('myPlace', scr, () => ({ pick: null, voice: {} }));
       const p = scr.places.find((x) => x.id === st.pick);
-      const cue = !p ? scr.cue : st.voice.done ? 'Tap Continue when you are ready.' : 'Listen to your sentence and say it.';
+      const cue = !p ? scr.cue : st.voice.done ? 'Tap Continue when you are ready.' : 'Record your sentence.';
       body.innerHTML = `${head(scr, cue)}
         <div class="mp-row" role="group" aria-label="Places">${scr.places.map((x) => `<button type="button" class="mp-place${st.pick === x.id ? ' is-on' : ''}" data-p="${x.id}" aria-pressed="${st.pick === x.id}">${Art.svg(x.id)}<span>${esc(x.id)}</span></button>`).join('')}</div>
-        <div class="mp-say"><p class="mp-line" data-clip-words="${p ? esc(p.audio) : ''}">${p ? spoken(p.line) : `${esc(scr.frame)} <span class="ch-gap is-now"></span>.`}</p>${p ? `<div class="mp-tools">${listenBtn('Listen')}<div class="mp-voice"></div></div>` : ''}</div>`;
+        <div class="mp-say"><p class="mp-line" data-clip-words="${p ? esc(p.audio) : ''}">${p ? spoken(p.line) : `${esc(scr.frame)} <span class="ch-gap is-now"></span>.`}</p>${p ? `<div class="mp-tools">${listenBtn('Teacher')}<div class="mp-voice"></div></div>` : ''}</div>`;
       body.querySelectorAll('[data-p]').forEach((b) => {
         b.onclick = () => {
           K.cancel(); st.pick = b.dataset.p; st.voice = {};
@@ -366,7 +377,7 @@
       if (!p) return;
       const l = body.querySelector('.pn-listen');
       l.onclick = () => { K.cancel(); K.say(p.audio, l); };
-      K.voiceBox(body.querySelector('.mp-voice'), st.voice, { clip: p.audio, onDone: () => { E.showPraise('Thank you!', false); again(); } });
+      K.voiceBox(body.querySelector('.mp-voice'), st.voice, { clip: p.audio, ownTeacher: true, onDone: () => { E.showPraise('Thank you!', false); again(); } });
     }
     E.registerScreen('my_place', { render: renderMine, isReady: (scr) => Boolean(STATE.myPlace[scr.id] && STATE.myPlace[scr.id].voice.done) });
 

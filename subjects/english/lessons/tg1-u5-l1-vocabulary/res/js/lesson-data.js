@@ -130,17 +130,43 @@
         "pathType": "core",
         "objective_id": "TG1.U5.VOCAB.O1",
         "badge": "The trip",
-        "title": "Two friends out in nature",
+        "title": "Two friends and a trip",
         "cue": "Watch the story and answer one question.",
-        "guideIntro": "Watch two friends start a trip. At the end, answer one question about what they will see.",
+        "guideIntro": "Watch two friends get ready for a trip. Then answer one question: where are they going?",
         "scenes": [
           {
             "id": "sc_pack",
             "image": "assets/hook_pack.jpg",
             "alt": "Two boys put a bottle and a map into their backpacks outside a house.",
             "durationSec": 5,
-            "caption": "Two friends are going on a trip today. They have water and a map.",
-            "audio": "hook_1"
+            "caption": "Two friends are going on a trip today. They have water, a rope, and a map.",
+            "audio": "hook_1",
+            "checkpoint": {
+              "id": "cp_predict",
+              "question": "Where are the two friends going?",
+              "maxAttempts": 2,
+              "options": [
+                {
+                  "text": "Out in nature",
+                  "isCorrect": true,
+                  "feedback": "Yes. They need a rope and a map there."
+                },
+                {
+                  "text": "To their school",
+                  "isCorrect": false,
+                  "misconception": "ERR_TRIP_AS_SCHOOL",
+                  "hint": "Think about the rope and the map. Do you need them in class?",
+                  "hintAudio": "h_hook_trip_1"
+                },
+                {
+                  "text": "To the shops",
+                  "isCorrect": false,
+                  "misconception": "ERR_TRIP_AS_CITY",
+                  "hint": "Think about the rope. Do people need it in a shop?",
+                  "hintAudio": "h_hook_trip_2"
+                }
+              ]
+            }
           },
           {
             "id": "sc_walk",
@@ -156,33 +182,7 @@
             "alt": "The two boys stand on a high rock and look far away.",
             "durationSec": 5,
             "caption": "Then they stop and look. Wow! What a view!",
-            "audio": "hook_3",
-            "checkpoint": {
-              "id": "cp_predict",
-              "question": "What will they see on this trip?",
-              "maxAttempts": 2,
-              "options": [
-                {
-                  "text": "Water, trees, and rocks",
-                  "isCorrect": true,
-                  "feedback": "Yes. They are out in nature."
-                },
-                {
-                  "text": "Shops, cars, and streets",
-                  "isCorrect": false,
-                  "misconception": "ERR_NATURE_AS_CITY",
-                  "hint": "Look around the two friends. Can you find one street?",
-                  "hintAudio": "h_hook_trip_1"
-                },
-                {
-                  "text": "Desks, books, and boards",
-                  "isCorrect": false,
-                  "misconception": "ERR_NATURE_AS_SCHOOL",
-                  "hint": "Look at their boots and backpacks. Are they ready for a lesson?",
-                  "hintAudio": "h_hook_trip_2"
-                }
-              ]
-            }
+            "audio": "hook_3"
           }
         ],
         "guideAudio": "hook_trip_guide"
@@ -229,7 +229,7 @@
                     "feedback": "Yes. Now listen to its name."
                   },
                   {
-                    "text": "No, it is still.",
+                    "text": "No, it stays there.",
                     "isCorrect": false,
                     "misconception": "ERR_WATERFALL_AS_LAKE",
                     "hint": "Look at the water on the rocks. Which way does it go?",
@@ -239,20 +239,20 @@
               },
               {
                 "role": "boundary",
-                "question": "Can a boat stay on the white water?",
+                "question": "Is the white water fast?",
                 "audio": "q_waterfall_2",
-                "fact": "A boat can’t stay there",
+                "fact": "The water is very fast",
                 "options": [
                   {
-                    "text": "No, it can’t.",
+                    "text": "Yes, it is very fast.",
                     "isCorrect": true,
-                    "feedback": "Right. The water is too fast."
+                    "feedback": "Right. A boat can’t stay on it."
                   },
                   {
-                    "text": "Yes, it can.",
+                    "text": "No, it is slow.",
                     "isCorrect": false,
                     "misconception": "ERR_WATERFALL_AS_RIVER",
-                    "hint": "Look at the rocks. Where does the water take a boat?",
+                    "hint": "Look at the bottom of the rocks. Is the water calm there?",
                     "hintAudio": "h_scene_water_2"
                   }
                 ]
@@ -369,17 +369,17 @@
               },
               {
                 "role": "boundary",
-                "question": "Can you run to the top in two minutes?",
+                "question": "Does it take hours to get to the top?",
                 "audio": "q_mountain_2",
                 "fact": "It takes hours to go up",
                 "options": [
                   {
-                    "text": "No, it takes hours.",
+                    "text": "Yes, it takes hours.",
                     "isCorrect": true,
                     "feedback": "Right. It is a long way up."
                   },
                   {
-                    "text": "Yes, it is quick.",
+                    "text": "No, it is quick.",
                     "isCorrect": false,
                     "misconception": "ERR_MOUNTAIN_AS_HILL",
                     "hint": "Look how small the friends are. How far is the top?",
@@ -482,17 +482,17 @@
               },
               {
                 "role": "boundary",
-                "question": "Can you count them all?",
+                "question": "Are there too many to count?",
                 "audio": "q_forest_2",
                 "fact": "There are too many to count",
                 "options": [
                   {
-                    "text": "No, there are too many.",
+                    "text": "Yes, there are too many.",
                     "isCorrect": true,
                     "feedback": "Right. They go on and on."
                   },
                   {
-                    "text": "Yes, there are only three.",
+                    "text": "No, there are only three.",
                     "isCorrect": false,
                     "misconception": "ERR_FOREST_AS_GARDEN",
                     "hint": "Start counting from the left. Can you finish?",
@@ -511,8 +511,8 @@
         "stage_id": "stage_2_vocab",
         "pathType": "core",
         "objective_id": "TG1.U5.VOCAB.O1",
-        "badge": "From far away",
-        "title": "Look from space",
+        "badge": "Third stop",
+        "title": "A very big place",
         "cue": "Tap a glowing ring in the picture.",
         "guideIntro": "Now look from very far away. Tap a ring, and tell me what you see.",
         "wait": "This is a real photo. Where was the camera?",
@@ -555,17 +555,17 @@
               },
               {
                 "role": "boundary",
-                "question": "Is this one country?",
+                "question": "Does everyone live here?",
                 "audio": "q_earth_2",
-                "fact": "All the countries are here",
+                "fact": "Everyone lives here",
                 "options": [
                   {
-                    "text": "No, it has all the countries.",
+                    "text": "Yes, all of us do.",
                     "isCorrect": true,
-                    "feedback": "Right. Everyone lives here."
+                    "feedback": "Right. All the countries are here."
                   },
                   {
-                    "text": "Yes, it is one big country.",
+                    "text": "No, just one country.",
                     "isCorrect": false,
                     "misconception": "ERR_EARTH_AS_COUNTRY",
                     "hint": "Find Saudi Arabia. What else can you see?",
@@ -672,7 +672,7 @@
           "meaning": {
             "question": "How do people get here?",
             "audio": "wc_island_look",
-            "phrase": "a green place in the sea",
+            "phrase": "a piece of land in the sea",
             "options": [
               {
                 "text": "By boat",
@@ -903,19 +903,19 @@
             "note": "One s in the middle."
           },
           "ccq": {
-            "question": "Can you eat a desert?",
+            "question": "Is it hard to find water in a desert?",
             "audio": "wc_desert_ccq",
             "options": [
               {
-                "text": "No, you can’t.",
+                "text": "Yes, it is hard.",
                 "isCorrect": true,
-                "feedback": "Right. It is a place, not food."
+                "feedback": "Right. It is hot, and it almost never rains."
               },
               {
-                "text": "Yes, you can.",
+                "text": "No, it is easy.",
                 "isCorrect": false,
-                "misconception": "ERR_DESERT_DESSERT",
-                "hint": "Look at the picture again. Is it on a plate?",
+                "misconception": "ERR_DESERT_WITH_WATER",
+                "hint": "Look for trees, grass, or a lake. What do you find?",
                 "hintAudio": "h_word_desert_2"
               }
             ]
@@ -1566,6 +1566,12 @@
         "chantNote": "The pictures are your words now. Chant every line aloud.",
         "parts": [
           {
+            "extra": [
+              {
+                "id": "land",
+                "word": "land"
+              }
+            ],
             "verses": [
               {
                 "audio": "chant_v1",
@@ -1577,9 +1583,16 @@
                       "art": "earth",
                       "word": "Earth",
                       "after": ".",
-                      "misconception": "ERR_CHANT_EARTH",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "We go all around it. What is round and very, very big?",
-                      "hintAudio": "h_chant_earth"
+                      "hintAudio": "h_chant_earth",
+                      "near": {
+                        "land": {
+                          "misconception": "ERR_EARTH_AS_LAND",
+                          "hint": "Land is only one part. What has all the land and all the sea?",
+                          "hintAudio": "h_chant_earth_land"
+                        }
+                      }
                     }
                   ],
                   [
@@ -1603,9 +1616,16 @@
                       "art": "mountain",
                       "word": "mountain",
                       "after": "",
-                      "misconception": "ERR_CHANT_MOUNTAIN",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "The line says high. Which place goes up to the clouds?",
-                      "hintAudio": "h_chant_mountain"
+                      "hintAudio": "h_chant_mountain",
+                      "near": {
+                        "waterfall": {
+                          "misconception": "ERR_MOUNTAIN_WATERFALL_SWAP",
+                          "hint": "That one is water, and it goes down. Which place is high and rocky?",
+                          "hintAudio": "h_chant_mountain_waterfall"
+                        }
+                      }
                     }
                   ],
                   [
@@ -1615,9 +1635,21 @@
                       "art": "waterfall",
                       "word": "waterfall",
                       "after": "",
-                      "misconception": "ERR_CHANT_WATERFALL",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "It runs from above. What can run down the rocks?",
-                      "hintAudio": "h_chant_waterfall"
+                      "hintAudio": "h_chant_waterfall",
+                      "near": {
+                        "lake": {
+                          "misconception": "ERR_WATERFALL_AS_LAKE",
+                          "hint": "A lake is quiet. What comes down fast from above?",
+                          "hintAudio": "h_chant_waterfall_lake"
+                        },
+                        "mountain": {
+                          "misconception": "ERR_MOUNTAIN_WATERFALL_SWAP",
+                          "hint": "A mountain can’t run. What can run down the rocks?",
+                          "hintAudio": "h_chant_waterfall_mountain"
+                        }
+                      }
                     },
                     "runs from above,"
                   ],
@@ -1628,9 +1660,21 @@
                       "art": "lake",
                       "word": "lake",
                       "after": "",
-                      "misconception": "ERR_CHANT_LAKE",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "It is below, and it is quiet. Where does the water stop?",
-                      "hintAudio": "h_chant_lake"
+                      "hintAudio": "h_chant_lake",
+                      "near": {
+                        "waterfall": {
+                          "misconception": "ERR_LAKE_AS_WATERFALL",
+                          "hint": "This water is below, and it is quiet. Which place is it?",
+                          "hintAudio": "h_chant_lake_waterfall"
+                        },
+                        "land": {
+                          "misconception": "ERR_LAKE_AS_LAND",
+                          "hint": "Water runs into this place. Is it wet or dry?",
+                          "hintAudio": "h_chant_lake_land"
+                        }
+                      }
                     },
                     "below"
                   ],
@@ -1649,9 +1693,16 @@
                       "art": "island",
                       "word": "island",
                       "after": ".",
-                      "misconception": "ERR_CHANT_ISLAND",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "Look at the small word an. Which sound comes after an?",
-                      "hintAudio": "h_chant_island"
+                      "hintAudio": "h_chant_island",
+                      "near": {
+                        "land": {
+                          "misconception": "ERR_ISLAND_AS_LAND",
+                          "hint": "Say an land. Does it sound right? Look for a longer word.",
+                          "hintAudio": "h_chant_island_land"
+                        }
+                      }
                     }
                   ],
                   [
@@ -1661,9 +1712,16 @@
                       "art": "forest",
                       "word": "forest",
                       "after": ", too.",
-                      "misconception": "ERR_CHANT_FOREST",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "It is big and green. Which place has trees you can’t count?",
-                      "hintAudio": "h_chant_forest"
+                      "hintAudio": "h_chant_forest",
+                      "near": {
+                        "land": {
+                          "misconception": "ERR_FOREST_AS_LAND",
+                          "hint": "Land is a big idea. Which word tells you about the trees?",
+                          "hintAudio": "h_chant_forest_land"
+                        }
+                      }
                     }
                   ]
                 ]
@@ -1671,6 +1729,12 @@
             ]
           },
           {
+            "extra": [
+              {
+                "id": "mountain",
+                "word": "mountain"
+              }
+            ],
             "verses": [
               {
                 "audio": "chant_v4",
@@ -1682,9 +1746,16 @@
                       "art": "hill",
                       "word": "hill",
                       "after": "",
-                      "misconception": "ERR_CHANT_HILL",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "It goes up, but not to the clouds. Which place is it?",
-                      "hintAudio": "h_chant_hill"
+                      "hintAudio": "h_chant_hill",
+                      "near": {
+                        "mountain": {
+                          "misconception": "ERR_HILL_AS_MOUNTAIN",
+                          "hint": "A mountain is very high. Which place goes up only a little?",
+                          "hintAudio": "h_chant_hill_mountain"
+                        }
+                      }
                     }
                   ],
                   [
@@ -1694,9 +1765,16 @@
                       "art": "cave",
                       "word": "cave",
                       "after": "",
-                      "misconception": "ERR_CHANT_CAVE",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "You can walk through it. Which place is dark inside?",
-                      "hintAudio": "h_chant_cave"
+                      "hintAudio": "h_chant_cave",
+                      "near": {
+                        "desert": {
+                          "misconception": "ERR_CAVE_AS_DESERT",
+                          "hint": "This place is in the hill. Can a hill have a desert in it?",
+                          "hintAudio": "h_chant_cave_desert"
+                        }
+                      }
                     },
                     "you can walk through."
                   ]
@@ -1712,9 +1790,21 @@
                       "art": "desert",
                       "word": "desert",
                       "after": "",
-                      "misconception": "ERR_CHANT_DESERT",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "Read the next line. Which place has just sand?",
-                      "hintAudio": "h_chant_desert"
+                      "hintAudio": "h_chant_desert",
+                      "near": {
+                        "fields": {
+                          "misconception": "ERR_DESERT_AS_FIELD",
+                          "hint": "Grass grows in fields. Which place has just sand?",
+                          "hintAudio": "h_chant_desert_fields"
+                        },
+                        "land": {
+                          "misconception": "ERR_DESERT_AS_LAND",
+                          "hint": "Land can be green. Which word tells you about sand?",
+                          "hintAudio": "h_chant_desert_land"
+                        }
+                      }
                     },
                     "in the east."
                   ],
@@ -1725,7 +1815,23 @@
                     "No forest or lake, no hill or cave."
                   ],
                   [
-                    "Nothing grows on that land."
+                    "Nothing grows on that",
+                    {
+                      "id": "land",
+                      "art": "land",
+                      "word": "land",
+                      "after": ".",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
+                      "hint": "It is the ground, not the sea. Which short word is it?",
+                      "hintAudio": "h_chant_land",
+                      "near": {
+                        "desert": {
+                          "misconception": "ERR_LAND_AS_DESERT",
+                          "hint": "You used that word in line one. Which short word means any dry ground?",
+                          "hintAudio": "h_chant_land_desert"
+                        }
+                      }
+                    }
                   ]
                 ]
               },
@@ -1742,9 +1848,16 @@
                       "art": "field",
                       "word": "fields",
                       "after": "",
-                      "misconception": "ERR_CHANT_FIELDS",
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
                       "hint": "The line says lots of. Is it one place or many?",
-                      "hintAudio": "h_chant_fields"
+                      "hintAudio": "h_chant_fields",
+                      "near": {
+                        "countryside": {
+                          "misconception": "ERR_FIELD_COUNTRYSIDE_SWAP",
+                          "hint": "The line says lots of. Which word ends in s?",
+                          "hintAudio": "h_chant_fields_countryside"
+                        }
+                      }
                     },
                     "there."
                   ],
@@ -1755,9 +1868,21 @@
                       "art": "countryside",
                       "word": "countryside",
                       "after": ",",
-                      "misconception": "ERR_CHANT_COUNTRYSIDE",
-                      "hint": "It is wide and far from the city. Which word is left for it?",
-                      "hintAudio": "h_chant_countryside"
+                      "misconception": "ERR_CHANT_OTHER_PLACE",
+                      "hint": "It is wide and far from the city. Which word is it?",
+                      "hintAudio": "h_chant_countryside",
+                      "near": {
+                        "fields": {
+                          "misconception": "ERR_FIELD_COUNTRYSIDE_SWAP",
+                          "hint": "The line says it’s. Is that one place or many?",
+                          "hintAudio": "h_chant_countryside_fields"
+                        },
+                        "land": {
+                          "misconception": "ERR_COUNTRYSIDE_AS_LAND",
+                          "hint": "It is green and far from the city. Which longer word says that?",
+                          "hintAudio": "h_chant_countryside_land"
+                        }
+                      }
                     }
                   ],
                   [
@@ -1789,6 +1914,7 @@
           "after": ".",
           "answer": "island",
           "feedback": "Yes. You remembered the quiet s.",
+          "hint": "Say the word in two parts. The second part is land. What is before it?",
           "modelAudio": "m_island",
           "wrong": [
             {
@@ -1800,14 +1926,32 @@
             {
               "text": "ailand",
               "misconception": "ERR_SPELL_AS_HEARD",
-              "hint": "You wrote the sound. Which letter says its own name at the start?",
+              "hint": "You wrote what you hear. The word starts with only one vowel. Which one?",
               "hintAudio": "h_write_island_2"
+            },
+            {
+              "text": "aisland",
+              "misconception": "ERR_SPELL_AS_HEARD",
+              "hint": "Look at the start. It has only one vowel. Which one?",
+              "hintAudio": "h_write_island_3"
+            },
+            {
+              "text": "islnd",
+              "misconception": "ERR_VOWEL_OMITTED",
+              "hint": "Say the second part slowly. Which vowel is missing?",
+              "hintAudio": "h_write_island_4"
+            },
+            {
+              "text": "islan",
+              "misconception": "ERR_FINAL_LETTER",
+              "hint": "Say the end of the word. Which letter is missing?",
+              "hintAudio": "h_write_island_5"
             },
             {
               "text": "islend",
               "misconception": "ERR_VOWEL_CHOICE",
               "hint": "Look at the second part. Can you see another place word in it?",
-              "hintAudio": "h_write_island_3"
+              "hintAudio": "h_write_island_6"
             }
           ]
         },
@@ -1832,6 +1976,7 @@
           "after": "there.",
           "answer": "fields",
           "feedback": "Yes. Lots of them, so it ends in s.",
+          "hint": "Say the word slowly. It starts with f and it has a long vowel.",
           "modelAudio": "m_field",
           "wrong": [
             {
@@ -1857,6 +2002,30 @@
               "misconception": "ERR_IE_ORDER",
               "hint": "Look at the two letters after f. Which one comes first?",
               "hintAudio": "h_write_fields_4"
+            },
+            {
+              "text": "fild",
+              "misconception": "ERR_VOWEL_OMITTED",
+              "hint": "The sound is long, and there are lots of them. Which two letters are missing?",
+              "hintAudio": "h_write_fields_5"
+            },
+            {
+              "text": "filed",
+              "misconception": "ERR_LETTER_ORDER",
+              "hint": "You have the right letters. Which letter comes just after i?",
+              "hintAudio": "h_write_fields_6"
+            },
+            {
+              "text": "fileds",
+              "misconception": "ERR_LETTER_ORDER",
+              "hint": "You have the right letters. Which letter comes just after i?",
+              "hintAudio": "h_write_fields_7"
+            },
+            {
+              "text": "felds",
+              "misconception": "ERR_VOWEL_OMITTED",
+              "hint": "The sound is long. Which letter is missing before e?",
+              "hintAudio": "h_write_fields_8"
             }
           ]
         },
@@ -1881,6 +2050,7 @@
           "after": "in the east.",
           "answer": "desert",
           "feedback": "Yes. One s for the hot place.",
+          "hint": "Say the word in two parts. Write one part, then the other.",
           "modelAudio": "m_desert",
           "wrong": [
             {
@@ -1900,6 +2070,24 @@
               "misconception": "ERR_SPELL_AS_HEARD",
               "hint": "You hear z, but we write another letter. Which one?",
               "hintAudio": "h_write_desert_3"
+            },
+            {
+              "text": "disert",
+              "misconception": "ERR_VOWEL_CHOICE",
+              "hint": "Listen to the first part. Is the vowel like bed or like big?",
+              "hintAudio": "h_write_desert_4"
+            },
+            {
+              "text": "desart",
+              "misconception": "ERR_VOWEL_CHOICE",
+              "hint": "Look at the second part. The vowel is the same as in the first part.",
+              "hintAudio": "h_write_desert_5"
+            },
+            {
+              "text": "desirt",
+              "misconception": "ERR_VOWEL_CHOICE",
+              "hint": "Look at the second part. The vowel is the same as in the first part.",
+              "hintAudio": "h_write_desert_6"
             }
           ]
         },
@@ -1943,6 +2131,10 @@
           "ERR_AN_BEFORE_CONSONANT": {
             "text": "Say the two words together. Do they sound easy to say?",
             "audio": "h_dg_5"
+          },
+          "ERR_TWO_ARTICLES": {
+            "text": "You used a and an. Which one does this place need?",
+            "audio": "h_dg_8"
           },
           "ERR_INCOMPLETE": {
             "text": "Your question needs one more word. What is missing?",
@@ -2057,10 +2249,10 @@
             "response": "Everyone can enjoy them after you."
           },
           {
-            "id": "safe",
-            "title": "I stay near my family.",
-            "tag": "You are safe",
-            "response": "Your family can help you near water and rocks."
+            "id": "path",
+            "title": "I walk on the path.",
+            "tag": "You are careful",
+            "response": "The small plants beside it can grow."
           }
         ],
         "guideAudio": "value_guide"
@@ -2121,9 +2313,9 @@
             "misconception": "ERR_ISLAND_LAKE_SWAP"
           },
           {
-            "text": "forest",
+            "text": "cave",
             "isCorrect": false,
-            "misconception": "ERR_ISLAND_AS_FOREST"
+            "misconception": "ERR_ISLAND_AS_CAVE"
           }
         ],
         "guideAudio": "mast_2_guide"
@@ -2398,7 +2590,7 @@
       },
       "TG1.U5.VOCAB.O2": {
         "objective_id": "TG1.U5.VOCAB.O2",
-        "prompt": "Which word is right? The cows are in the ___.",
+        "prompt": "Which spelling is right? We walked across a green ___.",
         "options": [
           {
             "text": "field",
