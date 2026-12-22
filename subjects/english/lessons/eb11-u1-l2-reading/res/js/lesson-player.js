@@ -302,9 +302,10 @@
           return;
         }
         // all four rungs done: the rule, and the book's worked example when there is one
-        now.innerHTML = `<div class="lad-rule"><span class="lad-rule-label">The rule</span><p>${esc(scr.rule)}</p>
-            <div class="lad-rule-actions"><button type="button" class="btn btn-secondary" id="ladRuleBtn">🔊 Listen</button>
-            ${scr.example && !s.showEx ? `<button type="button" class="btn btn-secondary lad-ex-btn" id="ladExBtn">See the example</button>` : ''}</div></div>
+        now.innerHTML = `<div class="lad-rule"><div class="lad-rule-head"><span class="lad-rule-label">The rule</span>
+            <span class="lad-rule-actions"><button type="button" class="btn btn-secondary" id="ladRuleBtn">🔊 Listen</button>
+            ${scr.example && !s.showEx ? `<button type="button" class="btn btn-secondary lad-ex-btn" id="ladExBtn">See the example</button>` : ''}</span></div>
+            <p>${esc(scr.rule)}</p></div>
           ${scr.example && s.showEx ? `<div class="lad-example"><span class="lad-rule-label">${esc(scr.example.label)}</span>
             <p class="lad-statement">${esc(scr.example.statement)}</p>
             <p><strong>${esc(scr.example.answer)}.</strong> ${esc(scr.example.why)}</p></div>` : ''}`;

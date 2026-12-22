@@ -97,10 +97,11 @@
 .lad-sent.is-lit { background: var(--own-amber); color: var(--lf-ink); }
 .lad-steps { display: flex; flex-direction: column; gap: var(--lf-s4); }
 .lad-crumbs { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--lf-s2); counter-reset: crumb; }
+.lad-crumbs:empty { display: none; }   /* review round 3, F18: no gap for an empty breadcrumb */
 .lad-crumbs li {
   counter-increment: crumb;
   font-size: var(--lf-fs-body); color: var(--lf-ok);
-  background: var(--lf-ok-soft); border-radius: var(--lf-radius-sm); padding: var(--lf-s2) var(--lf-s3);
+  background: var(--lf-ok-soft); border-radius: var(--lf-radius-sm); padding: var(--lf-s1) var(--lf-s3);
 }
 .lad-crumbs li::before { content: counter(crumb) ". "; font-weight: 700; }
 .lad-statement {
@@ -112,8 +113,8 @@
   font-size: var(--lf-fs-body); line-height: var(--lf-lh-body);
 }
 .lad-rule { background: var(--lf-primary-soft); color: var(--lf-primary-ink); }
-.lad-example { background: var(--lf-surface); border: 1px dashed var(--lf-line); color: var(--lf-ink-2); }
-.lad-rule p, .lad-example p { margin: var(--lf-s2) 0; }
+.lad-example { background: var(--lf-surface); border: 1px dashed var(--lf-line); color: var(--lf-ink-2); padding-block: var(--lf-s3); }
+.lad-rule p, .lad-example p { margin: var(--lf-s1) 0; }
 .lad-rule-label { font-size: var(--lf-fs-body); font-weight: 700; }
 
 /* ---------- jre_talk (B5.3) ---------- */
@@ -160,7 +161,9 @@
 .lf-stage #screenCard .passage-visual-box { border-radius: var(--lf-radius-sm); overflow: hidden; border: 1px solid var(--lf-line); }
 .lf-stage #screenCard .passage-visual-box img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; }
 .lf-stage #screenCard .le-value-quote { display: flex; align-items: center; justify-content: space-between; gap: var(--lf-s3); }
+.lad-rule-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--lf-s2); }
 .lad-rule-actions { display: flex; flex-wrap: wrap; gap: var(--lf-s2); }
+.lad-rule { padding-block: var(--lf-s3); }
 .lad-ex-btn { width: auto; }
 
 /* fact charts in the reader: tap to open large (A4.12) */

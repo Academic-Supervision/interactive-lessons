@@ -5,7 +5,136 @@
 > evidence counts as 1. Score with `.agents/skills/lesson-authoring/references/rubric.md` (levels, floor, caps),
 > following `references/review-method.md`; `references/examples.md` shows each item done well and badly.
 
-## Round 2 (current)
+## Round 3 (current, the last round)
+
+| | |
+|---|---|
+| Reviewer (model and session) | Claude Opus 5.5, fresh subagent session with no memory of the build or of the round 1 and 2 sessions |
+| Builder (model and session) | Claude Opus 5.5 (Claude Code session) |
+| Commit reviewed | 739e845 (working tree clean except the untracked `review-shots/`) |
+| Date | 2026-12-22 |
+
+Read, in this order: `SKILL.md` (§6), `review-method.md`, `rubric.md`, rounds 1 and 2 below, `PLAN.md` §8 (the builder's
+list of round-2 changes), `git diff 6962ef4 739e845` (lesson: 2 lines in `lesson-data.js`, 10 in `lesson-player.js`, 5 in
+`lesson.css`; shared `ajyal-reader.js` 1.5.2, +19 lines), `res/js/lesson-data.js`, `res/js/lesson-player.js`,
+`res/css/lesson.css`, the shared reader, and `scripts/gate_audit.py` (for its overflow tolerance). **Audio was not
+heard.** No clip changed in round 2 (the diff touches no file in `res/audio/`); the one text that had to equal a clip
+(F14) was compared with `voice_lines.json`.
+
+### 1. Check results (round 3)
+
+Both run by this reviewer from the repository root on 739e845, with `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1`.
+
+| Check | Command | Result |
+|---|---|---|
+| Shared files | `python scripts/sync_shared.py --check` | `checked 111 lesson copies: 9 out of date` (exit 1). The same nine lines as rounds 1 and 2, all in `ew5-u3-reading`, `ew5-u3-writing`, `qd-v-527-bridge` (`scorm.js`, `lesson-kit.js`, `lesson-kit.css`, "v… differs from source v…" with the same version). None is in this lesson. The CRLF-only local artefact verified in round 1. No cap. |
+| Lesson check | `python scripts/lesson_check.py subjects/english/lessons/eb11-u1-l2-reading --browser --out <scratch file>` | `contract 0 / 0`, `functional 0 / 2`, `instructional 0 / 0`, `editorial 0 / 0`, `accessibility 0 / 3`. Result line: `0 errors, 5 warnings`. Warnings: `media` ffprobe not found · `media` reaches cdn.jsdelivr.net · `reading comfort` COMFORT scr_card_processed line-height 1.20 · `reading comfort` COMFORT scr_jre_build line-height 1.25 · `screen gate` webkit not available. Passed line includes `contract v1.5.0`, `shared files in sync`, `scorm bridge v2.0.1: 34 passed, 0 failed`, `package check: 151 files, 0 problems`, `media: 104 clips, 12.6 MB`, `fidelity: 74 reading lines`, `type and reading: 0 problems`, `Guide Spark 1366 / 1024 / 1366 reduced-motion: 38 screens, spark on 38, problems 0, console errors 0`, `screen gate chromium desktop-1366, desktop-1024, ipad, android-tablet: 38 screens, 17 completed states`, `screen gate: 0 problems`, `access: 0 problems`. This matches the builder's run word for word. **No errors, so no caps.** |
+| Screens looked at | portal, lead-in, vocabulary card, discovery ladder, core skill, final check, finale (the parts round 2 changed) | Chromium (Playwright), `res/` served over http, `index.html?test=1`, 1366 × 768 and 1024 × 768 (and the example state also at 1180 × 820 and 1280 × 800). (1) First state of all 33 queue screens: card overflow measured (all fit). (2) Every task of all five reader screens (`scr_gist`, `scr_read_p1`, `scr_read_p2`, `scr_tfng` with tfng2, `scr_context_words`; 23 tasks): one wrong answer, then the right one; after each, the share of the feedback, the *Next* button, the prompt and every option visible inside the task panel. (3) Both ladders rung by rung (wrong, then right), the rule state and the example state, `.screen-body` scrollHeight against clientHeight. (4) Every hint state of the choose screens outside the final check (`scr_hook`, `scr_summary_p1`, `scr_who_purpose`, `scr_review`, `scr_infer`, `boost_tfng_a`, `boost_tfng_b`, `challenge_despite`). (5) The gate with all ten final-check items right, and with only `scr_fc9` wrong (O6) → reteach → second check. For (5) the ten `STATE.mcq` results were set directly; the gate logic did not change in round 2 and was walked through the screens in round 2. (6) The chart label on `scr_read_p2`. Saved in `review-shots/round3/` (53 files), e.g. `scr_read_p2_d2a_wrong_1024.png`, `scr_tfng_tfng2_wrong_1024.png`, `scr_tfng_tfng2_right_1366.png`, `scr_read_p1_d1b_right_1366.png`, `scr_ladder_tfng_rule_1366.png`, `scr_ladder_tfng_example_1024.png`, `scr_ladder_function_lf4_wrong_1366.png`, `scr_hook_wrong_1366.png`, `gate_before_all_1366.png`, `gate_after_missfc9_1366.png`, `recheck_O6_1366.png`, `scr_read_p2_chartlabel_1024.png`. |
+
+### 2. What each round-2 fix did
+
+| # | Verdict | What the lesson does now (screen id — "words on it", or what was measured) |
+|---|---|---|
+| F14 | **Done** | `scr_mastery_gate` card: "You finished the final check. Tap Check My Mission to see your next step." (`text.intro`), which is the `gate_intro` clip's script word for word (`voice_lines.json`: "You finished the final check. Tap Check My Mission to see your next step."). *Final check* is now the one name on the badge and in the card. Side effect (N7): the card line repeats the cue pill word for word, and after the check both still say "Tap Check My Mission…" although that button has gone (`gate_after_missfc9_1366.png`). |
+| F15 | **Done** | `scr_mastery_recheck` with only `scr_fc9` missed: "Which sentence is good evidence for the claim that sleep matters most?" · "Many of my friends go to bed very late." / "I believe sleep is the most important habit." / "The text shows sleep helps the brain grow." (`recheck_O6_1366.png`; card 538 / 538, fits). |
+| F16 | **Partly done** | Rule state: fixed. With the breadcrumb gone and "See the example" beside "🔊 Listen", `scr_ladder_tfng` is 538 / 538 px at 1366 and 537 / 537 at 1024, and the button is 100 % visible (`scr_ladder_tfng_rule_1366.png`); `scr_ladder_function`'s rule state also fits. Example state: **not fixed**. After "See the example" the card body is still 549 px of content in 538 (1366) and 537 (1024); also 549 / 537 at 1180 × 820 and 549 / 538 at 1280 × 800. The body scrolls 11–12 px. Every word shows; the cut part is the example box's bottom padding and dashed border (`scr_ladder_tfng_example_1024.png`). These are the same 549 px round 2 measured, so this state did not change. Cause, measured: the empty `<ol class="lad-crumbs">` still takes a 16 px flex gap above the rule box. PLAN §8 says "so the rule state fits", which is true; the brief for this round says "the rule state and the example state fit … without scrolling", which is not true for the example state. |
+| F17 | **Done** | AjyalReader 1.5.2 scrolls the task panel. Measured on all 23 reader tasks at both sizes (round 2 measured six): after a wrong answer the hint is 100 % visible on every task, and every option is 100 % visible; after a right answer the feedback is 100 % visible and the *Next Question / Next Part* button is 100 % visible on every task where it is enabled. Round 2 → round 3, hint after a wrong answer: d2a 21 % → 100 % (1366), 18 % → 100 % (1024); tfng2 42 % → 100 %. *Next* after a right answer: d1b, d1c, d2a, tfng2 0 % → 100 %; tf3, v2 27 % → 100 % (`scr_tfng_tfng2_right_1366.png`, `scr_read_p2_d2a_right_1366.png`). No page error. Side effect (N6): to bring the hint up, the panel scrolls the stage pill, the pips and the top of the prompt out of view. On tfng2 78 % of the prompt shows at 1366 and 70 % at 1024; on d2a 87 % and 73 % (`scr_tfng_tfng2_wrong_1024.png`: "What would the text need to say for us…" is cut along its first line). The options and the hint are fully in view, so the learner can try again without scrolling. |
+| R-f | **Done** (recommendation) | Both fact charts carry "🔍 Tap to enlarge", 18 px, dark blue on white, drawn on the picture's lower right; `pointer-events: none`, so a tap on the label opens the chart (banner 188 × 124, picture 186 × 122 at 1366; 141 × 93 / 139 × 91 at 1024; `scr_read_p2_chartlabel_1024.png`). It covers the lower third of the thumbnail, which is only a tap target now that the chart opens large. |
+| N5 | **Done** | PLAN §7 and `VOICE_SCRIPT.md` now say "fifteen" re-recorded clips. |
+| R-a, R-b, R-c, R-d, R-e | Not done (recommendations) | No change. Core mcq and reader hints still play `try_again_clue` (`lesson-player.js` 86, 362). |
+
+### 3. Rubric (round 3)
+
+| Item | Score (1–4) | Floor | Cap from a check (if any) | Evidence (screen id — "words on it") | Fix needed |
+|---|---|---|---|---|---|
+| R1 Alignment: objectives, items and final check | **3** | 3 | none | No graded item changed in round 2 except the wording of the O6 second-check item. The map in §3.1 of round 2 still holds: each objective is practised before its final-check item in the same form, e.g. O3 `scr_tfng` "Tap the sentence that decides it." → `scr_fc4e` "Which sentence decides it?"; O2 `scr_read_p2` d2a → `scr_fc2` "Look at the second sentence of part 3. What can take many forms?". The gate still needs 9 of 10 and each objective at least half (`passThreshold: 9, objectiveMin: 0.5`). Walked here: only `scr_fc9` (O6) wrong → "Almost there! Let’s look at the six reading keys together, then try one more check." → second check with the O6 item only. Not 4: `scr_mastery_remedial` "Six reading keys" still shows all six keys whatever was missed. | No |
+| R2 Discovery logic (ladders) | **3** | 3 | — | Unchanged rungs. `scr_ladder_tfng`: lt1 "Does the text say the same thing, in other words?" → lt2 "Does the text agree, or say the opposite?" → lt3 "Find the sentence about boys and girls. Is there one?" → lt4 "When the text says nothing about it, the answer is…". lt4 cannot come before lt3: its hint "What did you find when you searched the text for boys or girls?" needs lt3's search. The evidence still lights only after a right answer (`lesson-player.js`: `lit = cur && s.rung[cur.id] && s.rung[cur.id].done && cur.evidenceId`), and the rule shows only after the lock. Round 2's change removes the breadcrumb only once the rule shows; while the learner answers, it still grows rung by rung (0, 1, 2, 3 items, measured). Not 4: lt1 and lt2 could swap with little loss; the rule is the lesson's wording, not the learner's. | No |
+| R3 Feedback and hints | **3** | 3 | none | `scr_read_p2` d2a, *Processed foods, too much sugar and caffeine drinks* (`ERR_REF_WRONG_LIST`) → "💡 Those foods are in the sentence before. Which list comes just before all of which?"; `scr_tfng` tfng2, *The number of hours of sleep that teenagers need* (`ERR_NG_REASON_GIVEN`) → "💡 The text gives that already. What is missing to compare Egypt and the USA?". Each wrong option has its own hint that points at the evidence and does not give the answer; right answers say why ("✓ Yes. Without that sentence, the answer stays Not Given."). The final check has none. Round 2's caveat is gone: every reader hint is now fully in view (F17). Not 4: the spoken hint is still the shared `try_again_clue` on core mcq and reader items (R-b). | No |
+| R4 Distractors (real misconceptions) | **3** | 3 | none | No option changed in round 2 (the `lesson-data.js` diff is the gate intro and the O6 prompt). `scr_fc1` "Which sentence best sums up part 3?": ✔ "Caring for mind, friends and what we take in protects health." · "Yoga is the best way for teenagers to reduce stress and feel calm." (`ERR_EXAMPLE_AS_MAIN`) · "Every school should teach mindfulness lessons to all of its students." (`ERR_OVER_INFERENCE`) · "Talking to friends online is just as good as meeting them face to face." (`ERR_SUMMARY_DISTORT`). Real reading errors, one problem, four options, never *all of the above*, the key not the longest. Not 4: the codes are the lesson's own; the key is now often the shortest (R-d); `scr_fc4e`'s key is the only option that shares "ten minutes" with the statement. | No |
+| R5 Fidelity to the book; Workbook isolation | **3** | 3 | — | `fidelity: 74 reading lines against source/book.md and source/workbook.md` passed. `scr_card_mindfulness` "paying careful attention to the present moment" = SB p. 24 "b. paying careful attention to the present moment". PLAN §6 Workbook line: "None of their sentences, names or situations is used". The two new strings (gate intro, O6 prompt) are the lesson's own and are not in `source/workbook.md`. Not 4: SB pp. 23 and 25 are still not in `source/book.md` (R-a). | No |
+| R6 Language level | **3** | 3 | none | Judged against B1+. Round 2's two double names are gone: `scr_mastery_gate` badge "Final check" and card "You finished the final check. Tap Check My Mission to see your next step." (F14); second check "Which sentence is good evidence for the claim that sleep matters most?" (F15). No learner-facing *line* or *Workbook* is left in `lesson-data.js` (the two hits are a code comment and the `workbook:` field name, whose label is "Performance Tasks and Assessments"). Task lines stay short imperatives at the level: `scr_tfng` "Read each statement and choose True, False or Not Given."; the chart label "🔍 Tap to enlarge". The tone is warm: `scr_mastery_recheck` "Good try. You worked hard today. …". Not 4: on `scr_mastery_gate` the same sentence is said twice (cue pill and card), and it still says "Tap Check My Mission" after that button has gone (N7). | No |
+| R7 Screen clarity and load | **2** | 3 | none | Much better: the reader feedback and *Next* are in view on all 23 tasks (F17), the ladder rule state fits (F16, 538 / 538), all 33 first states fit at both sizes, and there are no counters. Weakest, measured with the screen gate's own measure (`.screen-body` scrollHeight − clientHeight; `gate_audit.py` reports more than 2 px as an error): (1) `scr_ladder_tfng`, the example state "The book’s first statement, done for you — Teenagers are advised to exercise daily, even if only for a short time. False. …": 549 / 538 at 1366, 549 / 537 at 1024 (and at both tablet sizes). The card body scrolls 11–12 px and the example box's bottom edge is cut (`scr_ladder_tfng_example_1024.png`). This is the state F16 asked to make fit ("Make both states fit … scrollHeight ≤ clientHeight at 1366 and 1024"), and it is unchanged since round 2. (2) `scr_ladder_function` lf4 after the wrong answer *teenagers like swimming*: 545 / 538 at 1366 (7 px), 542 / 537 at 1024 (5 px); 90 % of the hint box shows (`scr_ladder_function_lf4_wrong_1366.png`). (3) `scr_hook` after *How social media changes the way we see ourselves*: 5 px at 1366; 92 % of the hint box (`scr_hook_wrong_1366.png`). (2) and (3) were already so in round 2 (the code did not change) and were not measured then. In all three, every word and every control is visible; what is cut is a box's bottom padding and border. They still break the level-3 line "No screen scrolls or overflows" (`A4.1` "no scrolling"), at more than the project's 2 px tolerance, so R7 stays at 2. | Yes, §3.3 F18–F19 |
+| R8 Variety and fit of tools | **3** | 3 | — | Unchanged and still true. `scr_jre_build` "Build the answer: claim, reason, evidence." (a tile builder where order is the skill); `scr_jre_talk` "Your classmate thinks exercise matters more. Give your view and answer them."; all text work in AjyalReader; the fact chart now says it opens ("🔍 Tap to enlarge"), and the reader keeps the hint beside the text. Not 4: about half the learner screens are choose items. | No |
+| R9 Accessibility | **3** | 3 | none (`access: 0 problems`) | `access: 0 problems`, `type and reading: 0 problems`. Every key word has its own clip, each part a passage clip with word timings, model clips `model_sedentary`, `speak_jre_1–3`; build tiles are tap-first. The chart thumbnail now has a visible cue for touch screens (R-f done): "🔍 Tap to enlarge" at 18 px, and the tap reaches the picture through the label. A right answer stays right: after it the reader disables the options and keeps *Next* in view. Not 4: most hints have no spoken clip of their own (R-b). | No |
+| R10 Cultural fit | **4** | 3 | — | No picture changed in round 2 (`git diff 6962ef4 739e845` touches no file in `res/assets/`). `VOICE_SCRIPT.md` "Pictures" logs all 15 pictures and the 2 SVG charts with a G.8 line. `scr_card_wellbeing` "Look at Ali with his family by the Nile."; `scr_value` "It is 1 a.m., and you have a test tomorrow. Your friend messages: “One more episode?”". Closest to the line, as before: `card_mindfulness.jpg` (a boy with eyes closed by a window), with no yoga or meditation pose and no religious symbol. | No |
+
+#### 3.1 Reader panel after F17 (all tasks, task panel only)
+
+| Screen | Tasks | Hint visible after a wrong answer (1366 / 1024) | *Next* visible after the right answer | Prompt visible after a wrong answer |
+|---|---|---|---|---|
+| `scr_gist` | g1, g2, g3 | 100 / 100 on each | 100 (g3: last task, *All Parts Done ✓*, footer Continue shown) | 100 |
+| `scr_read_p1` | d1a, d1b, d1c | 100 / 100 | 100 | 100 |
+| `scr_read_p2` | d2a, d2b, d2c | 100 / 100 | 100 | d2a 87 / 73, others 100 |
+| `scr_tfng` | tf2, tf2e, tf3, tf3e, tf4, tf4e, tfng, tfng2, tf5, tf5e | 100 / 100 | 100 | tfng2 78 / 70, others 100 |
+| `scr_context_words` | v1, v2, v3 | 100 / 100 | 100 | 100 |
+
+#### 3.2 New problems found in round 3
+
+- **N6** (R7, watch) The F17 scroll lifts the stage pill, the pips and part of the prompt's first line out of the panel
+  on tfng2 (78 % / 70 %) and d2a (87 % / 73 %). The options and the hint stay fully in view. Not under the floor.
+- **N7** (R6, R7, `G.10`) `scr_mastery_gate`: the new card line repeats the cue pill word for word, and after
+  *Check My Mission* both still tell the learner to tap a button that is gone. Suggest: card line "You finished the final
+  check." only (its clip may stay), and after the check show the cue "Tap Continue." (the result line already says it).
+- **N8** (R7) `scr_ladder_function` lf4 wrong hint (7 / 5 px) and `scr_hook` one wrong hint (5 px at 1366) overflow the
+  card by a box's bottom border. Not new in round 2's code, but not measured before. Listed in F19.
+
+#### 3.3 Fixes (items under 3)
+
+| # | Item | Screen | What is wrong | What to do | Rule |
+|---|---|---|---|---|---|
+| F18 | R7 | `scr_ladder_tfng` (example state) | 549 px of content in a 538 / 537 px body at every size; the body scrolls 11–12 px and the example box's bottom edge is cut. | Hide the empty breadcrumb list so it stops taking a 16 px gap, and trim the example box a little. Tested in the browser by injecting `.lad-crumbs:empty{display:none} .lad-example{padding-top:10px;padding-bottom:10px}`: 538 / 538 at 1366, 537 / 537 at 1024. Hiding the empty list alone gives 542, still 4–5 px over. | `A4.1` |
+| F19 | R7 | `scr_ladder_function` lf4 (wrong), `scr_hook` (wrong: *How social media…*) | The hint box's bottom 5–7 px is below the card's edge. | Win 8 px in these hint states (e.g. a smaller gap above the hint box, or the crumb list's 8 px gap made 4 px), then re-measure every hint state of both ladders and the hook at 1366 and 1024 with `scrollHeight − clientHeight ≤ 2`. | `A4.1` |
+
+#### 3.4 Recommendations (items at or above the floor)
+
+- **N7** (R6) as in §3.2.
+- **R-b** (R3, carried over) A clip for each written hint that now plays `try_again_clue` (`G.12`).
+- **R-d**, **R-e**, **R-a**, **R-c** (carried over, as in round 2 §3.4).
+
+### 4. Verdict (round 3)
+
+- [ ] Every item at or above its floor: ready for delivery (stage 6).
+- [x] One item under the floor after the third and last round (`SKILL.md` §6): **goes to the supervisor**. There is no
+  round 4.
+
+Scores: R1 3 · R2 3 · R3 3 · R4 3 · R5 3 · R6 3 · R7 2 · R8 3 · R9 3 · R10 4. Nine items are at or above the floor
+(round 1: three; round 2: eight). F14, F15 and F17 are done, and F17 was checked on all 23 reader tasks, not only the
+six named. F16 is half done.
+
+**What still fails after three rounds, what was tried, and what is needed**
+
+- **What still fails:** R7 only (2, floor 3), for overflow alone. `scr_ladder_tfng`'s example state scrolls 11–12 px at
+  1366, 1024 and both tablet sizes. Two hint states, `scr_ladder_function` lf4 and `scr_hook`, scroll 5–7 px. In all
+  three every word and every control is visible: what is cut is a box's bottom padding and border. But the level-3 line
+  is "No screen scrolls or overflows", `A4.1` says "no scrolling", the project's own screen gate counts more than 2 px as
+  an error, and F16 named this state with this measure. So the item cannot be scored 3 on the evidence. The screen gate
+  does not catch these states because it measures only first and completed states, not hint or example states.
+- **What was tried:** round 1 (F12) made the book's example its own step after the rule, so it no longer sits under
+  the breadcrumb (rule + example went from 649 px to 558 + 549). Round 2 (F16) dropped the breadcrumb items once the
+  rule shows and put "See the example" beside "🔊 Listen": the rule state now fits (538 / 538), but the example state
+  was not re-measured and is still 549. The empty `<ol class="lad-crumbs">` keeps its 16 px gap. The two hint states
+  were never in a fix list.
+- **What is needed:** F18 (two CSS rules, tested in the browser above) and F19 (about 8 px in two hint states), then a
+  measure of every ladder and hook state at 1366 and 1024. That is about half an hour of builder work and no change to
+  content, clips or logic. The supervisor can (a) allow that fix and a re-measure, by a reviewer or by the supervisor,
+  without a full fourth review, since every other item is at the floor or above and the fix touches only spacing; or (b)
+  decide that a clip of a box border, with all text and controls in view, is within `A4.1`, and accept R7 at 3. This
+  reviewer did not take (b), because the rubric and the gate's 2 px rule do not allow it.
+
+**Builder's note after round 3 (not a review; the scores above stand).** F18 and F19 were applied as spacing only, with
+no change to content, clips or logic: the empty breadcrumb takes no space (`.lad-crumbs:empty`), the breadcrumb items
+and the rule and example boxes are tighter, "🔊 Listen" and "See the example" sit in the rule box's heading row, and the
+`scr_hook` hint for *How social media changes…* is shorter ("That was the last section. What topic does the title
+name?"; it has no clip). Every state of both ladders (each rung asked, each wrong answer, each right answer, the rule,
+the example) and both `scr_hook` hints were measured after the frame had fitted the card, at 1366 × 768 and 1024 × 768:
+the most any of them scrolls is 1 px (`scr_ladder_tfng` example, both sizes), under the gate's 2 px. A measure taken
+before the fit can read a few px more. Re-measuring for R7 is the supervisor's choice: option (a) above.
+
+---
+
+## Round 2 (history, commit 6962ef4)
+
+Kept as written in round 2. Its screenshots are in `review-shots/round2/`; round 3's are in `review-shots/round3/`.
 
 | | |
 |---|---|

@@ -203,3 +203,7 @@ The independent review (`REVIEW.md`, round 1) sent the lesson back to stage 3. W
 - **Second check:** the last item asks "Which sentence is good evidence…", not "line".
 - **Ladders:** once the rule shows, the breadcrumb goes (the rule sums it up) and "See the example" sits beside Listen, so the rule state fits.
 - **Charts:** a "Tap to enlarge" label on each fact chart.
+
+## 9. After review round 3 (2026-12-22)
+
+Round 3 left R7 at 2 for three states that scrolled 5–12 px. Spacing fixes only (F18, F19): no space for an empty breadcrumb, tighter breadcrumb items and rule and example boxes, "🔊 Listen" and "See the example" in the rule box's heading row, and a shorter hint on `scr_hook` (*That was the last section. What topic does the title name?*; it has no clip). Every ladder and hook state now measures 1 px or less at 1366 and 1024 (`REVIEW.md`, builder's note). The verdict is the supervisor's.

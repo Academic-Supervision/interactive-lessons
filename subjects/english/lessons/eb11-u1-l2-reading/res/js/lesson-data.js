@@ -131,7 +131,7 @@
         prompt: 'Look at the pictures and the title, Habits for a Healthy Lifestyle. What will the article mainly be about?',
         options: [
           { text: 'Everyday habits that keep teenagers healthy', isCorrect: true, feedback: 'Yes. Exercise, food and sleep are everyday habits.' },
-          { text: 'How social media changes the way we see ourselves', isCorrect: false, misconception: 'ERR_PREVIOUS_TOPIC', hint: 'That was the last section. Which word in the title names this topic?' },
+          { text: 'How social media changes the way we see ourselves', isCorrect: false, misconception: 'ERR_PREVIOUS_TOPIC', hint: 'That was the last section. What topic does the title name?' },
           { text: 'How to train hard for a sports competition', isCorrect: false, misconception: 'ERR_PICTURE_ONLY', hint: 'Look at all three pictures. Do they all show sport?' }
         ]
       },
