@@ -15,7 +15,7 @@
     const K = global.WordCard.kit(E);
     const Art = global.PlaceArt;
 
-    E.configure({ progressLabel: 'Mission', slideNumbers: true, words: { checkPlaceholder: 'Tap the words in order…' } });
+    E.configure({ progressLabel: 'Mission', slideNumbers: true, words: { checkPlaceholder: 'Tap the words in order…', masteryVerified: 'Great work!' } });
     E.addState(() => ({ explore: {}, placeMap: {}, chant: {}, drawGuess: {}, myPlace: {} }));
 
     const own = (bag, scr, make) => { if (!STATE[bag][scr.id]) STATE[bag][scr.id] = make(); return STATE[bag][scr.id]; };
@@ -82,7 +82,7 @@
             onSolved: () => { st.then = at === 0 ? [open.audio, open.steps[1].audio] : [open.audio]; again(); }
           });
         } else {
-          qHost.innerHTML = fbBox('ok', open.done);
+          qHost.innerHTML = fbBox('ok', `${open.steps[1].options.find((o) => o.isCorrect).feedback} ${open.done}`);
         }
       }
       if (st.say) { const c = st.say; st.say = null; K.say(c); }
@@ -318,7 +318,7 @@
         <div class="dg-grid">
           <div class="dg-paper">
             <p class="dg-say">${esc(st.reply || scr.friendSays)}</p>
-            ${st.right ? `<div class="dg-full">${Art.svg(round.place, { label: round.place })}</div>` : `<svg class="dg-svg" viewBox="0 0 300 200" role="img" aria-label="A drawing that is not finished">${steps.slice(0, st.step).map((d, i) => `<path d="${d}" pathLength="1" class="${i === st.step - 1 && st.fresh !== false ? 'is-new' : ''}"/>`).join('')}</svg>`}
+            ${st.right ? `<div class="dg-full">${Art.svg(round.place, { label: round.place, whole: true })}</div>` : `<svg class="dg-svg" viewBox="0 0 300 200" role="img" aria-label="A drawing that is not finished">${steps.slice(0, st.step).map((d, i) => `<path d="${d}" pathLength="1" class="${i === st.step - 1 && st.fresh !== false ? 'is-new' : ''}"/>`).join('')}</svg>`}
           </div>
           <div class="dg-side">
             <div class="dg-line${st.right ? ' is-ok' : ''}" aria-live="polite">${st.built.length ? st.built.map((t, i) => `<button type="button" class="pn-tile is-in" data-out="${i}" ${st.right ? 'disabled' : ''}>${esc(t)}</button>`).join('') : '<span class="dg-hold">Tap the words</span>'}<span class="dg-q">?</span></div>
@@ -406,6 +406,8 @@
       const reads = scr.promptAudio || scr.quoteAudio;
       const btn = reads && body.querySelector('.le-q-row .audio-btn, #valQuoteBtn');
       if (btn) btn.onclick = () => { K.cancel(); K.say(reads, btn); };
+      // Once the gate has answered, its button is gone: the task line names what is there
+      if (scr.type === 'mastery_gate' && STATE.mastery.checked) { const t = body.querySelector('.cue-pill, .task-line'); if (t) t.textContent = 'Tap Continue.'; }
       // Mission 2 opens at its own screen next time (the save point, A3.2)
       if (scr.id === DATA.mission2Start) E.saveProgress({ mission: 2, at: scr.id });
       if (scr.type === 'finale') E.saveProgress({ mission: 2, at: scr.id, completed: true });

@@ -243,6 +243,18 @@ Every one of its fourteen fixes was made, by its number:
 - **8, 9:** two more misspellings, and the general spelling hints have clips. **10:** map codes name the mistake (north and south, east and west, or another line).
 - **11, 14:** the button beside a question or a quotation reads those words; *words*, not *tiles*. **12, 13:** larger pictures in the chant; nothing is cut at 1024.
 
+## 11. After review round 3 (2026-12-22), the last round
+
+Nine items reached the floor; R3 (feedback) did not, for two faults. Both are fixed after the review:
+
+- **1:** one press of Enter in a typing box now does one thing: a wrong word counts as one try and the box keeps the focus; a right word shows its
+  feedback, and a second Enter goes on. Tested on the four typing screens with a wrong and a right word.
+- **2:** the hint for *desert* in place of *land* now says where the word was used.
+- **Also done:** 3, 4, 6, 7, 8, 9 and 11. **Left open:** 5 (the shared reader does not keep the keyboard focus, a fix for its own source) and 10 (larger
+  pictures in the chanting step).
+
+No fourth round is allowed (`SKILL.md` §6), so no reviewer has confirmed fixes 1 and 2: the supervisor decides.
+
 ---
 
 Approved with «نفّذ» on 2026-12-22.

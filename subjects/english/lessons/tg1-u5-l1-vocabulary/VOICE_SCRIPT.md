@@ -36,9 +36,9 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `scene_earth_guide` | `scr_scene_earth` | Now look from very far away. Tap a ring, and tell me what you see. |
 | `memory_guide` | `scr_memory` | Turn two cards. Match each word to its picture, and take all the time you need. |
 | `review_guide` | `scr_review` | Welcome back! Look at the picture, and choose the name of this place. |
-| `chant_read_guide` | `scr_chant_read` | Read the chant quietly and answer the questions. After that, you can listen to every line. |
+| `chant_read_guide` | `scr_chant_read` | Read the chant quietly and answer the questions. After each part, you can listen to it. |
 | `chant_map_guide` | `scr_chant_map` | Read or listen to the lines. Then drag each place to its part of the map: north, south, east, or west. |
-| `chant_along_guide` | `scr_chant_along` | Some words are missing. Tap the word that fits each space, and then we’ll chant it together. |
+| `chant_along_guide` | `scr_chant_along` | Some words from the chant are missing. Tap the right word for each space, and then we’ll chant it together. |
 | `write_island_guide` | `scr_write_island` | Look at the picture, then type the missing word. One letter in it is quiet. |
 | `write_fields_guide` | `scr_write_fields` | Read the line and type the missing word. Look at the words just before it. |
 | `write_desert_guide` | `scr_write_desert` | Look at the picture and type the missing word. Think about how many times you write s. |
@@ -210,7 +210,7 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `h_chant_desert_fields` | `scr_chant_along` | Grass grows in fields. Which place has just sand? |
 | `h_chant_desert_land` | `scr_chant_along` | Land can be green. Which word tells you about sand? |
 | `h_chant_land` | `scr_chant_along` | It is the ground, not the sea. Which short word is it? |
-| `h_chant_land_desert` | `scr_chant_along` | You used that word in line one. Which short word means any dry ground? |
+| `h_chant_land_desert` | `scr_chant_along` | You used that word three lines up. Which short word means any dry ground? |
 | `h_chant_fields` | `scr_chant_along` | The line says lots of. Is it one place or many? |
 | `h_chant_fields_countryside` | `scr_chant_along` | The line says lots of. Which word ends in s? |
 | `h_chant_countryside` | `scr_chant_along` | It is wide and far from the city. Which word is it? |
@@ -229,8 +229,8 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `h_write_fields_3` | `scr_write_fields` | The sound is long. Which letter is missing after i? |
 | `h_write_fields_4` | `scr_write_fields` | Look at the two letters after f. Which one comes first? |
 | `h_write_fields_5` | `scr_write_fields` | The sound is long, and there are lots of them. Which two letters are missing? |
-| `h_write_fields_6` | `scr_write_fields` | You have the right letters. Which letter comes just after i? |
-| `h_write_fields_7` | `scr_write_fields` | You have the right letters. Which letter comes just after i? |
+| `h_write_fields_6` | `scr_write_fields` | Two letters changed places. Which letter comes just after i? |
+| `h_write_fields_7` | `scr_write_fields` | Two letters changed places. Which letter comes just after i? |
 | `h_write_fields_8` | `scr_write_fields` | You wrote what you hear. This word has two different vowels. Which ones? |
 | `h_write_fields_9` | `scr_write_fields` | You wrote what you hear. This word has two different vowels. Which ones? |
 | `h_write_fields_10` | `scr_write_fields` | The sound is long. Which letter is missing before e? |
@@ -247,7 +247,7 @@ load it in `index.html` before `js/ajyal-reader.js`.
 | `h_dg_4` | `scr_draw_guess` | Listen to the first sound of the place. Is it a vowel sound? |
 | `h_dg_5` | `scr_draw_guess` | Say the two words together. Do they sound easy to say? |
 | `h_dg_8` | `scr_draw_guess` | You used a and an. Which one does this place need? |
-| `h_dg_9` | `scr_draw_guess` | Your question has one word too many. Which word can go? |
+| `h_dg_9` | `scr_draw_guess` | Your question has too many words. Which one can go? |
 | `h_dg_6` | `scr_draw_guess` | Your question needs one more word. What is missing? |
 | `h_dg_7` | `scr_draw_guess` | You have the right words. Which one comes first, second, and third? |
 

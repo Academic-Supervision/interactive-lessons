@@ -215,7 +215,7 @@
               {},
               {}
             ],
-            "done": "Yes. This place is a waterfall.",
+            "done": "This place is a waterfall.",
             "steps": [
               {
                 "role": "meaning_anchor",
@@ -225,8 +225,7 @@
                 "options": [
                   {
                     "text": "Yes, it goes down.",
-                    "isCorrect": true,
-                    "feedback": "Yes. Now listen to its name."
+                    "isCorrect": true
                   },
                   {
                     "text": "No, it stays there.",
@@ -271,7 +270,7 @@
                 "strong": true
               }
             ],
-            "done": "Yes. This place is a lake.",
+            "done": "This place is a lake.",
             "steps": [
               {
                 "role": "meaning_anchor",
@@ -281,8 +280,7 @@
                 "options": [
                   {
                     "text": "Yes, it is.",
-                    "isCorrect": true,
-                    "feedback": "Yes. Now listen to its name."
+                    "isCorrect": true
                   },
                   {
                     "text": "No, it isn’t.",
@@ -345,7 +343,7 @@
               },
               {}
             ],
-            "done": "Yes. This place is a mountain.",
+            "done": "This place is a mountain.",
             "steps": [
               {
                 "role": "meaning_anchor",
@@ -355,8 +353,7 @@
                 "options": [
                   {
                     "text": "The rocky one",
-                    "isCorrect": true,
-                    "feedback": "Yes. Now listen to its name."
+                    "isCorrect": true
                   },
                   {
                     "text": "The green one",
@@ -401,7 +398,7 @@
                 "strong": true
               }
             ],
-            "done": "Yes. This place is a hill.",
+            "done": "This place is a hill.",
             "steps": [
               {
                 "role": "meaning_anchor",
@@ -411,8 +408,7 @@
                 "options": [
                   {
                     "text": "No, it goes up a little.",
-                    "isCorrect": true,
-                    "feedback": "Yes. Now listen to its name."
+                    "isCorrect": true
                   },
                   {
                     "text": "Yes, it is all flat.",
@@ -458,7 +454,7 @@
               },
               {}
             ],
-            "done": "Yes. This place is a forest.",
+            "done": "This place is a forest.",
             "steps": [
               {
                 "role": "meaning_anchor",
@@ -468,8 +464,7 @@
                 "options": [
                   {
                     "text": "Tall trees",
-                    "isCorrect": true,
-                    "feedback": "Yes. Now listen to its name."
+                    "isCorrect": true
                   },
                   {
                     "text": "Small flowers",
@@ -531,7 +526,7 @@
                 "strong": true
               }
             ],
-            "done": "Yes. This is Earth, our home.",
+            "done": "This is Earth, our home.",
             "steps": [
               {
                 "role": "meaning_anchor",
@@ -541,8 +536,7 @@
                 "options": [
                   {
                     "text": "From space",
-                    "isCorrect": true,
-                    "feedback": "Yes. Now listen to its name."
+                    "isCorrect": true
                   },
                   {
                     "text": "From a plane",
@@ -587,7 +581,7 @@
                 "strong": true
               }
             ],
-            "done": "Yes. This part is land.",
+            "done": "This part is land.",
             "steps": [
               {
                 "role": "meaning_anchor",
@@ -597,8 +591,7 @@
                 "options": [
                   {
                     "text": "The sea",
-                    "isCorrect": true,
-                    "feedback": "Yes. Now listen to the name of the other part."
+                    "isCorrect": true
                   },
                   {
                     "text": "The sky",
@@ -1178,7 +1171,7 @@
         "badge": "The chant",
         "title": "A tour of the Earth",
         "cue": "Read the chant and answer the questions.",
-        "guideIntro": "Read the chant quietly and answer the questions. After that, you can listen to every line.",
+        "guideIntro": "Read the chant quietly and answer the questions. After each part, you can listen to it.",
         "readerConfig": {
           "pbRef": "Student Book p. 59",
           "showFocus": true,
@@ -1585,8 +1578,8 @@
         "objective_id": "TG1.U5.VOCAB.O1",
         "badge": "Chant",
         "title": "Chant it with me",
-        "cue": "Tap the word that fits the glowing space.",
-        "guideIntro": "Some words are missing. Tap the word that fits each space, and then we’ll chant it together.",
+        "cue": "Tap the word from the chant for the glowing space.",
+        "guideIntro": "Some words from the chant are missing. Tap the right word for each space, and then we’ll chant it together.",
         "chantNote": "The pictures are your words now. Chant every line aloud.",
         "parts": [
           {
@@ -1851,7 +1844,7 @@
                       "near": {
                         "desert": {
                           "misconception": "ERR_LAND_AS_DESERT",
-                          "hint": "You used that word in line one. Which short word means any dry ground?",
+                          "hint": "You used that word three lines up. Which short word means any dry ground?",
                           "hintAudio": "h_chant_land_desert"
                         }
                       }
@@ -2038,13 +2031,13 @@
             {
               "text": "filed",
               "misconception": "ERR_LETTER_ORDER",
-              "hint": "You have the right letters. Which letter comes just after i?",
+              "hint": "Two letters changed places. Which letter comes just after i?",
               "hintAudio": "h_write_fields_6"
             },
             {
               "text": "fileds",
               "misconception": "ERR_LETTER_ORDER",
-              "hint": "You have the right letters. Which letter comes just after i?",
+              "hint": "Two letters changed places. Which letter comes just after i?",
               "hintAudio": "h_write_fields_7"
             },
             {
@@ -2176,7 +2169,7 @@
             "audio": "h_dg_8"
           },
           "ERR_EXTRA_WORD": {
-            "text": "Your question has one word too many. Which word can go?",
+            "text": "Your question has too many words. Which one can go?",
             "audio": "h_dg_9"
           },
           "ERR_INCOMPLETE": {

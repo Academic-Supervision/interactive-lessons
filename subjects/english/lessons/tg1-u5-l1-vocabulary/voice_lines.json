@@ -788,7 +788,7 @@
     "screen": "scr_chant_read",
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
-    "say": "Read the chant quietly and answer the questions. After that, you can listen to every line."
+    "say": "Read the chant quietly and answer the questions. After each part, you can listen to it."
   },
   {
     "id": "h_map_mountain",
@@ -1040,7 +1040,7 @@
     "screen": "scr_chant_along",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "You used that word in line one. Which short word means any dry ground?"
+    "say": "You used that word three lines up. Which short word means any dry ground?"
   },
   {
     "id": "h_chant_fields",
@@ -1082,7 +1082,7 @@
     "screen": "scr_chant_along",
     "kind": "guide",
     "voice": "Sulafat (en-GB)",
-    "say": "Some words are missing. Tap the word that fits each space, and then we’ll chant it together."
+    "say": "Some words from the chant are missing. Tap the right word for each space, and then we’ll chant it together."
   },
   {
     "id": "h_write_island_any",
@@ -1201,14 +1201,14 @@
     "screen": "scr_write_fields",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "You have the right letters. Which letter comes just after i?"
+    "say": "Two letters changed places. Which letter comes just after i?"
   },
   {
     "id": "h_write_fields_7",
     "screen": "scr_write_fields",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "You have the right letters. Which letter comes just after i?"
+    "say": "Two letters changed places. Which letter comes just after i?"
   },
   {
     "id": "h_write_fields_8",
@@ -1369,7 +1369,7 @@
     "screen": "scr_draw_guess",
     "kind": "hint",
     "voice": "Sulafat (en-GB)",
-    "say": "Your question has one word too many. Which word can go?"
+    "say": "Your question has too many words. Which one can go?"
   },
   {
     "id": "h_dg_6",

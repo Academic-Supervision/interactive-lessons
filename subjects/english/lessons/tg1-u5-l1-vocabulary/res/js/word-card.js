@@ -56,6 +56,11 @@
     // Keyboard focus survives a redraw (A4.15): back to the control that was used, else to the first one of the next step
     var used = null;
     function sign(b) { return (b.getAttribute('aria-label') || b.textContent).trim() + '|' + b.className.split(' ')[0]; }
+    // One press of Enter does one thing: the engine answers a typed item on keydown, and the redraw then moves the focus to a
+    // button; without this the same key press (or a held key) would go on to press that button too
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.repeat || (e.target && e.target.id === 'checkInput'))) e.preventDefault();
+    }, true);
     document.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('#screenCard .screen-body button') : null;
       used = b ? { key: sign(b), at: Date.now(), screen: E.STATE.queue[E.STATE.cursor] } : null;
@@ -65,6 +70,8 @@
       if (!u || Date.now() - u.at > 1500 || scr.id !== u.screen) return;
       var now = document.activeElement;
       if (now && now !== document.body && body.contains(now)) return;
+      var box = body.querySelector('#checkInput');
+      if (box && !box.disabled) { box.focus({ preventScroll: true }); box.select(); return; }   // not right yet: back to the word
       var all = Array.prototype.filter.call(body.querySelectorAll('button'), function (b) { return !b.disabled && b.id !== 'guideReplayBtn'; });
       var same = all.filter(function (b) { return sign(b) === u.key; })[0];
       var side = body.querySelector('.wc-side, .ex-side, .pm-side, .ch-side, .dg-side, .mp-say, .mcq-q-col, .le-q-options, .le-video-cp');
@@ -317,6 +324,7 @@
       if (st.picked === null) {
         side.insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-secondary wc-all">🔊 Hear all three again</button>');
         side.querySelector('.wc-all').onclick = function () { three(side.closest('.screen-body'), c, sounds, false); };
+        if (st.meaning.fb) side.insertAdjacentHTML('beforeend', '<div class="feedback-box ok"><span aria-hidden="true">🌟</span><div>' + esc(st.meaning.fb) + '</div></div>');
         return;
       }
       side.insertAdjacentHTML('beforeend', '<div class="wc-row"><button type="button" class="btn btn-secondary wc-meaning">🔊 Meaning</button>' + K.pips(st.listens) + '</div>');

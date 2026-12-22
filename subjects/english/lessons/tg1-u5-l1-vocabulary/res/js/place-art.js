@@ -24,7 +24,7 @@
   };
   function svg(id, opts) {
     var body = (art[id] || '').replace('SKY', sky);
-    return '<svg class="pa-svg" viewBox="0 0 160 120" role="img" aria-label="' + ((opts && opts.label) || '') + '"' + (opts && opts.label ? '' : ' aria-hidden="true"') + ' preserveAspectRatio="xMidYMid slice">' + body + '</svg>';
+    return '<svg class="pa-svg" viewBox="0 0 160 120" role="img" aria-label="' + ((opts && opts.label) || '') + '"' + (opts && opts.label ? '' : ' aria-hidden="true"') + ' preserveAspectRatio="xMidYMid ' + (opts && opts.whole ? 'meet' : 'slice') + '">' + body + '</svg>';
   }
   // Each step adds strokes. The first step fits more than one place; the last one fits only its own.
   var lines = {
