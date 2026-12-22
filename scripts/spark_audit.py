@@ -37,7 +37,15 @@ PROBE = r"""() => {
     const cs = getComputedStyle(el); if (cs.visibility !== 'hidden' && cs.display !== 'none') hit(el.getBoundingClientRect(), el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0]);
   });
   const w = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim() ? 1 : 2 });
-  let n; while ((n = w.nextNode())) { if (home && home.contains(n.parentNode)) continue; const g = document.createRange(); g.selectNodeContents(n); Array.from(g.getClientRects()).forEach(r => hit(r, 'text: ' + n.nodeValue.trim().slice(0, 30))); }
+  // text scrolled out of a scrolling box (a passage panel) is hidden: count only the part its boxes leave visible
+  const clipOf = (el) => { let c = { left: -1e9, right: 1e9, top: -1e9, bottom: 1e9 };
+    for (let a = el; a && a !== card.parentElement; a = a.parentElement) { const cs = getComputedStyle(a);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') { const q = a.getBoundingClientRect();
+        c = { left: Math.max(c.left, q.left), right: Math.min(c.right, q.right), top: Math.max(c.top, q.top), bottom: Math.min(c.bottom, q.bottom) }; } }
+    return c; };
+  const cut = (r, c) => { const left = Math.max(r.left, c.left), right = Math.min(r.right, c.right), top = Math.max(r.top, c.top), bottom = Math.min(r.bottom, c.bottom);
+    return { left, right, top, bottom, width: right - left, height: bottom - top }; };
+  let n; while ((n = w.nextNode())) { if (home && home.contains(n.parentNode)) continue; const g = document.createRange(); g.selectNodeContents(n); const c = clipOf(n.parentNode); Array.from(g.getClientRects()).forEach(r => hit(cut(r, c), 'text: ' + n.nodeValue.trim().slice(0, 30))); }
   document.querySelectorAll('.progress-inner > *, .top-bar .hud-group').forEach(el => hit(el.getBoundingClientRect(), 'strip'));
   return o;
 }"""

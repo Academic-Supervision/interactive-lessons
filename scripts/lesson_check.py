@@ -34,7 +34,10 @@ HOOK = "if (/[?&]test=1\\b/.test(location.search)) global.__T = { STATE, DATA, r
 
 def run(cmd, cwd=ROOT, timeout=900):
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        # children print UTF-8 (emoji, arrows); on Windows the console code page (cp1252) would make them crash
+        env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONUTF8='1')
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding='utf-8', errors='replace',
+                           timeout=timeout, env=env)
         return p.returncode, (p.stdout or '') + (p.stderr or '')
     except FileNotFoundError as e:
         return 127, str(e)

@@ -4,6 +4,14 @@
 
 ---
 
+## [2026-12-22] | Model: Claude Code | Scope: check scripts on Windows (`instruction_lint`, `lesson_check`) and `spark_audit` clipping; eb11 voice and media
+- **Why:** `scripts/media_check.py` (and every check that loads lesson data through `instruction_lint.load_data`) stopped on Windows with `UnicodeDecodeError`: node's UTF-8 output was read in the ANSI code page (cp1252), which breaks on curly quotes and dashes in `lesson-data.js`.
+- **Fix:** `load_data()` reads node's output as UTF-8 (`encoding='utf-8', errors='replace'`). Same cause as the `new_lesson.py` fix below.
+- **Fix:** `lesson_check.py` starts its child checks with `PYTHONIOENCODING=utf-8` and reads them as UTF-8; on Windows the access audit died printing an emoji and was reported as "did not finish".
+- **Fix:** `spark_audit.py` no longer counts text that a scrolling box has scrolled out of sight. On `scr_ladder_tfng` the passage panel scrolls to the highlighted sentence; its first line, hidden above the panel, sat behind the Spark and was reported as "spark covers text". Only the visible part of each text line is now compared.
+- **Lesson:** `eb11-u1-l2-reading` has its voice (99 clips + word bank, Sulafat, made in AI Studio through Claude in Chrome), real word timings, 15 pictures and two fact SVGs; `VOICE_SCRIPT.md` records how each was made. `media_check.py`: 0 problems. STATE.json 2.34.3.
+- **Note for Windows checkouts:** `sync_shared.py --check` reports 9 copies out of date when the shared sources are checked out with CRLF (`core.autocrlf`); git stores LF on both sides, so CI does not see it.
+
 ## [2026-12-22] | Model: Claude Code | Scope: new course EB11 (Egyptian Baccalaureate, 2nd year) and `new_lesson.py` on Windows
 - **Why:** `scripts/new_lesson.py` stopped on Windows when it ran `sync_shared.py`: the child printed `→` into a pipe in the ANSI code page (cp1252) and raised `UnicodeEncodeError`, so a new lesson came out without its shared files.
 - **Fix:** `run()` starts each child with `PYTHONIOENCODING=utf-8`, `PYTHONUTF8=1` and reads its output as UTF-8. `python scripts/new_lesson.py --self-test` passes with no UTF-8 settings in the shell.

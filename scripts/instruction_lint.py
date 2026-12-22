@@ -92,7 +92,8 @@ def load_data(lesson_dir):
     path = os.path.join(lesson_dir, 'res', 'js', 'lesson-data.js')
     if not os.path.isfile(path):
         sys.exit(f'missing {path}')
-    out = subprocess.run(['node', '-e', DUMP_JS, path], capture_output=True, text=True)
+    # node writes UTF-8; read it as UTF-8 so a Windows code page (cp1252) cannot break on curly quotes or dashes
+    out = subprocess.run(['node', '-e', DUMP_JS, path], capture_output=True, text=True, encoding='utf-8', errors='replace')
     if out.returncode:
         sys.exit(out.stderr.strip() or 'node failed')
     return json.loads(out.stdout)

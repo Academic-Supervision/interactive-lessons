@@ -140,7 +140,7 @@
         guideAudio: 'guide_scr_card_wellbeing',
         image: 'assets/card_wellbeing.jpg', imageAlt: 'A teenage boy walking with his family by the Nile at sunset, relaxed and smiling',
         word: 'well-being', meaning: 'a state of being comfortable, healthy and happy',
-        wordAudio: 'word_wellbeing', soundAudio: 'card_wellbeing_sound', revealAudio: 'card_wellbeing_reveal',
+        wordAudio: 'word_wellbeing', soundAudio: 'card_wellbeing_sound',
         squares: [
           { text: 'well-being', audio: 'word_wellbeing', isTarget: true },
           { text: 'welcome', audio: 'word_welcome' },
@@ -171,7 +171,7 @@
         guideAudio: 'guide_scr_card_sedentary',
         image: 'assets/card_sedentary.jpg', imageAlt: 'A teenage boy on a sofa with a phone; the wall clock shows many hours have passed',
         word: 'sedentary', meaning: 'involving little physical movement',
-        wordAudio: 'word_sedentary', soundAudio: 'card_sedentary_sound', revealAudio: 'card_sedentary_reveal',
+        wordAudio: 'word_sedentary', soundAudio: 'card_sedentary_sound',
         squares: [
           { text: 'sedentary', audio: 'word_sedentary', isTarget: true },
           { text: 'secondary', audio: 'word_secondary' },
@@ -202,7 +202,7 @@
         guideAudio: 'guide_scr_card_mindfulness',
         image: 'assets/card_mindfulness.jpg', imageAlt: 'A teenage boy sitting quietly by a window with his eyes closed and his phone face down',
         word: 'mindfulness', meaning: 'paying careful attention to the present moment',
-        wordAudio: 'word_mindfulness', soundAudio: 'card_mindfulness_sound', revealAudio: 'card_mindfulness_reveal',
+        wordAudio: 'word_mindfulness', soundAudio: 'card_mindfulness_sound',
         squares: [
           { text: 'mindfulness', audio: 'word_mindfulness', isTarget: true },
           { text: 'kindness', audio: 'word_kindness' },
@@ -233,7 +233,7 @@
         guideAudio: 'guide_scr_card_processed',
         image: 'assets/card_processed.jpg', imageAlt: 'Packets of crisps, sweets and fizzy drinks on a shop shelf',
         word: 'processed food', meaning: 'food changed from its natural state, often with sugar, salt or chemicals added',
-        wordAudio: 'word_processed_food', soundAudio: 'card_processed_sound', revealAudio: 'card_processed_reveal',
+        wordAudio: 'word_processed_food', soundAudio: 'card_processed_sound',
         squares: [
           { text: 'processed food', audio: 'word_processed_food', isTarget: true },
           { text: 'fast food', audio: 'word_fast_food' },

@@ -153,3 +153,10 @@
 @media (prefers-reduced-motion: reduce) {
   .flip-face, .flip-sq, .flip-syl, .lad-sent { transition: none; }
 }
+
+/* ---------- values screen (engine type `value`): picture and quote on the left, the three choices on the right ---------- */
+.lf-stage #screenCard .predict-split { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: var(--lf-s4); align-items: start; }
+.lf-stage #screenCard .le-col { display: flex; flex-direction: column; gap: var(--lf-s3); min-width: 0; }
+.lf-stage #screenCard .passage-visual-box { border-radius: var(--lf-radius-sm); overflow: hidden; border: 1px solid var(--lf-line); }
+.lf-stage #screenCard .passage-visual-box img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; }
+.lf-stage #screenCard .le-value-quote { display: flex; align-items: center; justify-content: space-between; gap: var(--lf-s3); }

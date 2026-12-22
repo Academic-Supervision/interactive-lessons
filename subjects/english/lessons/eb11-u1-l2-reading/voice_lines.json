@@ -1,1 +1,695 @@
-[]
+[
+  {
+    "id": "guide_scr_hook",
+    "screen": "scr_hook",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Modern life moves faster than ever. Look at the three pictures and the title. Choose what the article will mainly be about."
+  },
+  {
+    "id": "guide_scr_card_wellbeing",
+    "screen": "scr_card_wellbeing",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Look at Ali with his family by the Nile. He walks, eats well and feels calm and happy. Tap the answer that matches the picture."
+  },
+  {
+    "id": "word_wellbeing",
+    "screen": "scr_card_wellbeing",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Well-being."
+  },
+  {
+    "id": "word_welcome",
+    "screen": "scr_card_wellbeing",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Welcome."
+  },
+  {
+    "id": "word_wedding",
+    "screen": "scr_card_wellbeing",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Wedding."
+  },
+  {
+    "id": "card_wellbeing_sound",
+    "screen": "scr_card_wellbeing",
+    "voice": "Sulafat (en-GB)",
+    "kind": "card",
+    "say": "Well-being. Well-being means being healthy, comfortable and happy."
+  },
+  {
+    "id": "hint_wellbeing_anchor",
+    "screen": "scr_card_wellbeing",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Look at the picture again. Is it about money, or about how he feels?"
+  },
+  {
+    "id": "card_wellbeing_ccq",
+    "screen": "scr_card_wellbeing",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "Is well-being only about the body?"
+  },
+  {
+    "id": "hint_wellbeing_boundary",
+    "screen": "scr_card_wellbeing",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Remember the meaning: healthy, comfortable and happy. Is happy about the body?"
+  },
+  {
+    "id": "guide_scr_card_sedentary",
+    "screen": "scr_card_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Look at Karim on the sofa and at the clock. He sits there for six hours a day. Tap the answer that matches the picture."
+  },
+  {
+    "id": "word_sedentary",
+    "screen": "scr_card_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Sedentary."
+  },
+  {
+    "id": "word_secondary",
+    "screen": "scr_card_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Secondary."
+  },
+  {
+    "id": "word_century",
+    "screen": "scr_card_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Century."
+  },
+  {
+    "id": "card_sedentary_sound",
+    "screen": "scr_card_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "card",
+    "say": "Sedentary. A sedentary life has very little physical movement."
+  },
+  {
+    "id": "hint_sedentary_anchor",
+    "screen": "scr_card_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Look at the clock and the sofa. Is Karim moving much?"
+  },
+  {
+    "id": "card_sedentary_ccq",
+    "screen": "scr_card_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "Sami rests for ten minutes after football. Is his lifestyle sedentary?"
+  },
+  {
+    "id": "hint_sedentary_boundary",
+    "screen": "scr_card_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Sedentary describes a habit of sitting, not one short rest. What does Sami do before he rests?"
+  },
+  {
+    "id": "guide_scr_card_mindfulness",
+    "screen": "scr_card_mindfulness",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Look at Youssef by the window. His phone is face down, and he notices only his breathing. Tap the answer that matches the picture."
+  },
+  {
+    "id": "word_mindfulness",
+    "screen": "scr_card_mindfulness",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Mindfulness."
+  },
+  {
+    "id": "word_kindness",
+    "screen": "scr_card_mindfulness",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Kindness."
+  },
+  {
+    "id": "word_carefulness",
+    "screen": "scr_card_mindfulness",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Carefulness."
+  },
+  {
+    "id": "card_mindfulness_sound",
+    "screen": "scr_card_mindfulness",
+    "voice": "Sulafat (en-GB)",
+    "kind": "card",
+    "say": "Mindfulness. Mindfulness means paying careful attention to the present moment."
+  },
+  {
+    "id": "hint_mindfulness_anchor",
+    "screen": "scr_card_mindfulness",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Look at the picture. Is his mind on now, or on later?"
+  },
+  {
+    "id": "card_mindfulness_ccq",
+    "screen": "scr_card_mindfulness",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "Is scrolling on your phone while you eat mindful?"
+  },
+  {
+    "id": "hint_mindfulness_boundary",
+    "screen": "scr_card_mindfulness",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Where is your attention when you scroll? On your food, or on the screen?"
+  },
+  {
+    "id": "guide_scr_card_processed",
+    "screen": "scr_card_processed",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Look at the packets on the shelf. A factory made these foods and added sugar and salt. Tap the answer that matches the picture."
+  },
+  {
+    "id": "word_processed_food",
+    "screen": "scr_card_processed",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Processed food."
+  },
+  {
+    "id": "word_fast_food",
+    "screen": "scr_card_processed",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Fast food."
+  },
+  {
+    "id": "word_seafood",
+    "screen": "scr_card_processed",
+    "voice": "Sulafat (en-GB)",
+    "kind": "word",
+    "say": "Seafood."
+  },
+  {
+    "id": "card_processed_sound",
+    "screen": "scr_card_processed",
+    "voice": "Sulafat (en-GB)",
+    "kind": "card",
+    "say": "Processed food. Processed food has been changed, often with sugar, salt or chemicals."
+  },
+  {
+    "id": "hint_processed_anchor",
+    "screen": "scr_card_processed",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Was the apple changed, or does it come from the tree as it is?"
+  },
+  {
+    "id": "card_processed_ccq",
+    "screen": "scr_card_processed",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "Is a fresh tomato processed food?"
+  },
+  {
+    "id": "hint_processed_boundary",
+    "screen": "scr_card_processed",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Processed food has been changed. Has anyone changed the tomato?"
+  },
+  {
+    "id": "guide_scr_gist",
+    "screen": "scr_gist",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Read each part quickly and silently. Then choose its main idea. You can listen to the part after you answer."
+  },
+  {
+    "id": "read_p1",
+    "screen": "scr_gist",
+    "voice": "Sulafat (en-GB)",
+    "kind": "passage",
+    "say": "Health experts regularly recommend that teenagers do at least 60 minutes of moderate-to-hard physical activity every day. This doesn’t necessarily mean competitive sport. Activities such as cycling to school, swimming, or even a brisk walk, all count towards the daily target. What makes exercise particularly powerful is its effect on the brain: physical activity causes the release of endorphins, chemicals that reduce feelings of stress and anxiety at the same time as boosting mood and self-confidence. Furthermore, teenagers who exercise regularly tend to sleep more deeply and report higher levels of concentration during school hours. Despite these well-documented benefits, a landmark WHO-led study found that more than 80% of teenagers worldwide fail to meet the recommended daily activity levels, largely due to sedentary screen-based habits."
+  },
+  {
+    "id": "read_p2",
+    "screen": "scr_gist",
+    "voice": "Sulafat (en-GB)",
+    "kind": "passage",
+    "say": "A balanced diet is widely seen as the foundation of physical and mental well-being. Nutritionists advise that teenagers consume a varied range of fruits, vegetables, whole grains, lean proteins, and healthy fats, while limiting their intake of processed foods, too much sugar, and high-caffeine drinks. Poor nutrition has been directly linked to fatigue, difficulty concentrating, and mood changes, all of which affect academic performance. Sleep is equally important, but it is often underestimated. Teenagers require from eight to ten hours of sleep per night to support brain development, emotional control, and physical recovery. Research published in the journal Sleep Medicine found that teenagers who slept fewer than seven hours per night were more likely to report symptoms of anxiety and depression. Setting up a regular bedtime routine, such as avoiding screens for one hour before sleeping, has been shown to improve sleep quality."
+  },
+  {
+    "id": "read_p3",
+    "screen": "scr_gist",
+    "voice": "Sulafat (en-GB)",
+    "kind": "passage",
+    "say": "In recent years, mindfulness has moved from specialist wellness programs into common education. Mindfulness involves paying deliberate attention to the present moment, and can take many forms: meditation, slow breathing exercises, yoga, or simply sitting quietly without a device. Studies suggest that even ten minutes of daily mindfulness practice leads to measurable reductions in stress hormones over a period of four to six weeks. Alongside mindfulness, social connection plays a very important role in emotional health. Spending quality time with friends and family — face to face rather than through screens — has been shown to reduce loneliness and build the emotional resilience needed to cope with life’s pressures. Finally, many psychologists advise us to be conscious not only of what we eat, but also of the media, products, and information we absorb daily."
+  },
+  {
+    "id": "guide_scr_summary_p1",
+    "screen": "scr_summary_p1",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "The book asks for one sentence that sums up part 1. Choose the sentence that covers the whole part, not one example."
+  },
+  {
+    "id": "guide_scr_read_p1",
+    "screen": "scr_read_p1",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Read part 1 again, more slowly. Answer each question, and tap the line in the text when you are asked."
+  },
+  {
+    "id": "guide_scr_read_p2",
+    "screen": "scr_read_p2",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Read part 2 again, more slowly. Answer each question, and tap the line in the text when you are asked."
+  },
+  {
+    "id": "guide_scr_ladder_function",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Why does the writer mention cycling, swimming and walking? Answer each short question. Your answers build the idea, step by step."
+  },
+  {
+    "id": "ccq_lf1",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "Is cycling to school a competitive sport?"
+  },
+  {
+    "id": "hint_lf1",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Do you race anyone when you cycle to school? Think of a normal school morning."
+  },
+  {
+    "id": "ccq_lf2",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "The sentence before says exercise does not have to be…"
+  },
+  {
+    "id": "hint_lf2",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Read the words after doesn’t necessarily mean. What does exercise not have to be?"
+  },
+  {
+    "id": "ccq_lf3",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "The words such as tell us the activities are…"
+  },
+  {
+    "id": "hint_lf3",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Reasons answer why. Do these three activities explain why, or show what counts?"
+  },
+  {
+    "id": "ccq_lf4",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "So the writer mentions them to show that…"
+  },
+  {
+    "id": "hint_lf4",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Does the text tell us what teenagers like? Why would the writer choose ordinary activities?"
+  },
+  {
+    "id": "rule_lf",
+    "screen": "scr_ladder_function",
+    "voice": "Sulafat (en-GB)",
+    "kind": "rule",
+    "say": "Not sport, then exercise does not have to be sport, then such as brings examples, then they show that everyday activity counts."
+  },
+  {
+    "id": "guide_scr_who_purpose",
+    "screen": "scr_who_purpose",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Part 1 gives the benefits of exercise, then a big study. Choose why the writer mentions the study straight after the benefits."
+  },
+  {
+    "id": "guide_scr_review",
+    "screen": "scr_review",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Welcome back. Here is a quick look back at part 2 before we go on. Choose what the sleep study found."
+  },
+  {
+    "id": "guide_scr_ladder_tfng",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "True, false or not given? Answer each short question about the text. Your answers build the rule, step by step."
+  },
+  {
+    "id": "stmt_lt1",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "statement",
+    "say": "Teenagers need eight to ten hours of sleep a night."
+  },
+  {
+    "id": "ccq_lt1",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "Does the text say the same thing, in other words?"
+  },
+  {
+    "id": "hint_lt1",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Need and require are different words. Do they mean the same here?"
+  },
+  {
+    "id": "stmt_lt2",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "statement",
+    "say": "Most teenagers worldwide do enough exercise every day."
+  },
+  {
+    "id": "ccq_lt2",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "Does the text agree, or say the opposite?"
+  },
+  {
+    "id": "hint_lt2",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "The words teenagers and worldwide match. Read on: do they meet the levels, or fail to?"
+  },
+  {
+    "id": "stmt_lt3",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "statement",
+    "say": "Boys exercise more than girls."
+  },
+  {
+    "id": "ccq_lt3",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "Find the line about boys and girls. Is there one?"
+  },
+  {
+    "id": "hint_lt3",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Is that in the article, or something you have heard? Search the text for boys or girls."
+  },
+  {
+    "id": "ccq_lt4",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "ccq",
+    "say": "When the text says nothing about it, the answer is…"
+  },
+  {
+    "id": "hint_lt4",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "hint",
+    "say": "Did you find any line at all? An opposite line would make it false."
+  },
+  {
+    "id": "rule_lt",
+    "screen": "scr_ladder_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "rule",
+    "say": "True: the text says it. False: the text says the opposite. Not Given: the text says nothing."
+  },
+  {
+    "id": "guide_scr_tfng",
+    "screen": "scr_tfng",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Read each statement from the book. Choose True, False or Not Given, then tap the line that decides it."
+  },
+  {
+    "id": "guide_scr_context_words",
+    "screen": "scr_context_words",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Three more words are in bold in your book. Read the sentence around each one and choose what it means."
+  },
+  {
+    "id": "guide_scr_type_sedentary",
+    "screen": "scr_type_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Karim spends six hours a day on the sofa. Type the missing word that describes his lifestyle."
+  },
+  {
+    "id": "model_sedentary",
+    "screen": "scr_type_sedentary",
+    "voice": "Sulafat (en-GB)",
+    "kind": "model",
+    "say": "Karim spends six hours a day on the sofa. His doctor says his lifestyle is too sedentary."
+  },
+  {
+    "id": "guide_scr_infer",
+    "screen": "scr_infer",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "The last sentence asks us to be conscious of what we absorb. Choose why psychologists might call mindful consumption an important skill."
+  },
+  {
+    "id": "guide_scr_jre_build",
+    "screen": "scr_jre_build",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Which habit matters most? Build a strong answer in three parts: your claim, your reason, then evidence from the text."
+  },
+  {
+    "id": "model_jre_sleep",
+    "screen": "scr_jre_build",
+    "voice": "Sulafat (en-GB)",
+    "kind": "model",
+    "say": "I believe sleep is the most important habit. This is because it supports the brain and emotions. The text shows that teenagers who sleep less report more anxiety."
+  },
+  {
+    "id": "guide_scr_speak_jre",
+    "screen": "scr_speak_jre",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Listen to the teacher three times, then record each sentence. Stress the key words: believe, because and shows."
+  },
+  {
+    "id": "speak_jre_1",
+    "screen": "scr_speak_jre",
+    "voice": "Sulafat (en-GB)",
+    "kind": "speak",
+    "say": "I believe sleep is the most important habit."
+  },
+  {
+    "id": "speak_jre_2",
+    "screen": "scr_speak_jre",
+    "voice": "Sulafat (en-GB)",
+    "kind": "speak",
+    "say": "This is because it supports the brain and emotions."
+  },
+  {
+    "id": "speak_jre_3",
+    "screen": "scr_speak_jre",
+    "voice": "Sulafat (en-GB)",
+    "kind": "speak",
+    "say": "The text shows that teenagers who sleep less report more anxiety."
+  },
+  {
+    "id": "guide_scr_jre_talk",
+    "screen": "scr_jre_talk",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Which habit is most important for teenagers today? Choose a habit, a reason and a line from the text. Then give your view aloud to a classmate who disagrees."
+  },
+  {
+    "id": "guide_scr_value",
+    "screen": "scr_value",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "It is one o’clock at night, and you have a test tomorrow. Your friend messages you: one more episode? Choose what you would do."
+  },
+  {
+    "id": "guide_scr_fc1",
+    "screen": "scr_fc1",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "This is the final check: one try for each question, and no hints. Choose the sentence that best sums up part 3."
+  },
+  {
+    "id": "guide_scr_fc2",
+    "screen": "scr_fc2",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Part 3 says: mindfulness involves paying deliberate attention to the present moment, and can take many forms. Choose what can take many forms."
+  },
+  {
+    "id": "guide_scr_fc3",
+    "screen": "scr_fc3",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Here is a line from part 2 with one word missing. Type the missing word."
+  },
+  {
+    "id": "guide_scr_fc4",
+    "screen": "scr_fc4",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Read the statement and think about part 3. Choose True, False or Not Given."
+  },
+  {
+    "id": "guide_scr_fc5",
+    "screen": "scr_fc5",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Read the next statement and think about the whole article. Choose True, False or Not Given."
+  },
+  {
+    "id": "guide_scr_fc6",
+    "screen": "scr_fc6",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Part 3 lists meditation, slow breathing exercises, yoga and sitting quietly. Choose why the writer gives this list."
+  },
+  {
+    "id": "guide_scr_fc7",
+    "screen": "scr_fc7",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "A health expert gave the swimming team some advice about food. Type the missing word."
+  },
+  {
+    "id": "guide_scr_fc8",
+    "screen": "scr_fc8",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Read the sentence about a regular bedtime. Choose what the sentence means."
+  },
+  {
+    "id": "guide_scr_fc9",
+    "screen": "scr_fc9",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Last one. Build a three-part answer about time with others: your claim, your reason, then evidence from the text."
+  },
+  {
+    "id": "gate_intro",
+    "screen": "scr_mastery_gate",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "You finished the final check. Tap Check My Mission to see your next step."
+  },
+  {
+    "id": "gate_pass",
+    "screen": "scr_mastery_gate",
+    "voice": "Sulafat (en-GB)",
+    "kind": "stock",
+    "say": "Well done. You showed every reading skill. Tap Continue."
+  },
+  {
+    "id": "gate_remedial",
+    "screen": "scr_mastery_gate",
+    "voice": "Sulafat (en-GB)",
+    "kind": "stock",
+    "say": "Let's look at the six reading keys together, then try one more check."
+  },
+  {
+    "id": "guide_scr_mastery_remedial",
+    "screen": "scr_mastery_remedial",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Let’s look at the keys again. Read the key for each skill, then tap the ready button for one more check."
+  },
+  {
+    "id": "recheck_guide",
+    "screen": "scr_mastery_recheck",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "One more check for each skill you missed. Choose the right answer."
+  },
+  {
+    "id": "recheck_pass",
+    "screen": "scr_mastery_recheck",
+    "voice": "Sulafat (en-GB)",
+    "kind": "stock",
+    "say": "Well done. You used the reading keys. Tap Continue."
+  },
+  {
+    "id": "recheck_not_yet",
+    "screen": "scr_mastery_recheck",
+    "voice": "Sulafat (en-GB)",
+    "kind": "stock",
+    "say": "Good try. You worked hard today. Your teacher will help you practise the reading keys. Tap Continue."
+  },
+  {
+    "id": "finale_celebrate",
+    "screen": "scr_finale",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Well done. You read for the main ideas, found evidence and gave your view. Open Performance Tasks and Assessments, Lesson 2, next."
+  },
+  {
+    "id": "finale_keep_going",
+    "screen": "scr_finale",
+    "voice": "Sulafat (en-GB)",
+    "kind": "stock",
+    "say": "Good work today. You read a real article and gave your view. Your teacher will help you practise the parts that need more time."
+  },
+  {
+    "id": "guide_boost_tfng_a",
+    "screen": "boost_tfng_a",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Here is one more pair to practise. Think about part 2. Choose True, False or Not Given."
+  },
+  {
+    "id": "guide_boost_tfng_b",
+    "screen": "boost_tfng_b",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "Now the second statement of the pair. Think about part 2 again. Choose True, False or Not Given."
+  },
+  {
+    "id": "guide_challenge_despite",
+    "screen": "challenge_despite",
+    "voice": "Sulafat (en-GB)",
+    "kind": "guide",
+    "say": "A challenge for you. Read the line from part 1 again. Choose the word that shows the result is surprising after the benefits."
+  }
+]

@@ -1,0 +1,44 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 714' role='img' aria-labelledby='t d'>
+<title id='t'>Teenagers need eight to ten hours of sleep a night</title>
+<desc id='d'>A scale of hours from 0 to 12. The band from 8 to 10 hours is marked as what teenagers need. Fewer than 7 hours is marked as linked to more anxiety and depression.</desc>
+<rect width='1280' height='714' fill='#fbf6ec'/>
+<g transform='translate(1080 120)'><circle r='54' fill='#f3c969'/><circle cx='26' cy='-16' r='50' fill='#fbf6ec'/></g>
+<text x='140' y='150' font-family='Segoe UI, Arial, sans-serif' font-size='58' font-weight='700' fill='#1f2a37'>Sleep per night</text>
+<text x='140' y='205' font-family='Segoe UI, Arial, sans-serif' font-size='32' fill='#6b7280'>from the text: Part 2</text>
+<rect x='140.0' y='380' width='595.0' height='100' rx='14' fill='#c7502e' opacity='0.18'/>
+<rect x='820.0' y='380' width='170.0' height='100' rx='14' fill='#0b7f86'/>
+<line x1='140' y1='480' x2='1160' y2='480' stroke='#1f2a37' stroke-width='4'/>
+<line x1='140.0' y1='480' x2='140.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='140.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>0</text>
+<line x1='225.0' y1='480' x2='225.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='225.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>1</text>
+<line x1='310.0' y1='480' x2='310.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='310.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>2</text>
+<line x1='395.0' y1='480' x2='395.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='395.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>3</text>
+<line x1='480.0' y1='480' x2='480.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='480.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>4</text>
+<line x1='565.0' y1='480' x2='565.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='565.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>5</text>
+<line x1='650.0' y1='480' x2='650.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='650.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>6</text>
+<line x1='735.0' y1='480' x2='735.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='735.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>7</text>
+<line x1='820.0' y1='480' x2='820.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='820.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>8</text>
+<line x1='905.0' y1='480' x2='905.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='905.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>9</text>
+<line x1='990.0' y1='480' x2='990.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='990.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>10</text>
+<line x1='1075.0' y1='480' x2='1075.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='1075.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>11</text>
+<line x1='1160.0' y1='480' x2='1160.0' y2='496' stroke='#1f2a37' stroke-width='3'/>
+<text x='1160.0' y='534' font-family='Segoe UI, Arial, sans-serif' font-size='30' text-anchor='middle' fill='#1f2a37'>12</text>
+<text x='1160' y='580' font-family='Segoe UI, Arial, sans-serif' font-size='28' text-anchor='end' fill='#6b7280'>hours</text>
+<text x='905.0' y='442' font-family='Segoe UI, Arial, sans-serif' font-size='40' font-weight='700' text-anchor='middle' fill='#ffffff'>8–10</text>
+<path d='M905.0 372 L905.0 320' stroke='#0b7f86' stroke-width='4'/>
+<text x='905.0' y='306' font-family='Segoe UI, Arial, sans-serif' font-size='36' font-weight='700' text-anchor='middle' fill='#0b7f86'>what teenagers need</text>
+<text x='437.5' y='442' font-family='Segoe UI, Arial, sans-serif' font-size='34' font-weight='700' text-anchor='middle' fill='#c7502e'>fewer than 7</text>
+<text x='437.5' y='645' font-family='Segoe UI, Arial, sans-serif' font-size='32' text-anchor='middle' fill='#c7502e'>more anxiety and depression</text>
+<path d='M437.5 600 L437.5 560' stroke='#c7502e' stroke-width='4'/>
+</svg>
