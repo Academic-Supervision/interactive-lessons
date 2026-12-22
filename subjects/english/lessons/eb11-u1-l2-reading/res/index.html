@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exploring Modern Lifestyles | Ajyal Al-Mawaheb Schools</title>
+  <script src="js/scorm.js"></script>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="css/lesson-frame.css" />
+  <link rel="stylesheet" href="css/lesson-theme.css" />
+  <link rel="stylesheet" href="css/lesson-engine.css" />
+  <link rel="stylesheet" href="css/lesson.css" />
+  <link rel="stylesheet" href="css/guide-spark.css" />
+  <link rel="stylesheet" href="css/lesson-kit.css" />
+  <link rel="stylesheet" href="css/ajyal-reader.css" />
+  <link rel="stylesheet" href="css/lesson-engine-frame.css" />
+</head>
+<body>
+  <iframe id="introF" class="intro-frame" src="intro/intro.html?mode=auto" title="Start" allow="autoplay; fullscreen"></iframe>
+  <button type="button" class="fs-toggle" id="fsToggleBtn" hidden aria-label="Exit full screen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="fsToggleLabel">Exit full screen</span>
+  </button>
+  <div class="lf-viewport" id="lfViewport"><div class="lf-stage" id="lfStage">
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <img src="assets/logo.png" alt="Ajyal Al-Mawaheb Schools" class="brand-logo" />
+        <div class="brand-meta">
+          <h1>Unit 1: Living Well in a Complex World • Exploring Modern Lifestyles</h1>
+          <p>Ajyal Al-Mawaheb Schools &bull; English, Egyptian Baccalaureate, 2nd Year</p>
+        </div>
+      </div>
+      <div class="hud-group">
+        <button type="button" id="replayIntroHudBtn" class="hud-btn">🎬 Intro</button>
+        <button type="button" id="soundToggleBtn" class="hud-btn">🔊 Sound</button>
+        <button type="button" id="telemetryToggleBtn" class="hud-btn teacher-only">📊 Teacher Report <span id="evtCountBadge" class="evt-pill">0</span></button>
+      </div>
+    </header>
+    <div class="progress-strip">
+      <div class="progress-inner">
+        <span class="progress-label" id="progressLabel"></span>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+        <span class="voice-badge" id="voiceBadge">🎙</span>
+      </div>
+    </div>
+    <main class="main-stage">
+      <section class="screen-card" id="screenCard"></section>
+    </main>
+  </div>
+  </div></div>
+
+  <!-- Teacher report drawer (PEDAGOGY A6: results are shown to the teacher, never to the learner during the lesson) -->
+  <aside class="telemetry-drawer" id="telemetryDrawer" aria-label="Teacher Report">
+    <div class="td-head">
+      <h2>📊 Teacher Report</h2>
+      <button type="button" id="tdCloseBtn" class="td-btn">✕</button>
+    </div>
+    <div class="td-body">
+      <div class="td-section"><h3>1</h3><div id="tdObjectivesList"></div></div>
+      <div class="td-section">
+        <div class="td-actions">
+          <button type="button" id="tdDownloadBtn" class="td-btn">⬇ JSON</button>
+          <button type="button" id="tdResetBtn" class="td-btn">↺</button>
+        </div>
+      </div>
+      <div class="td-section"><h3>2</h3><pre class="td-json" id="tdLastEventJson"></pre></div>
+      <div class="td-section"><h3>3</h3><pre class="td-json" id="tdSnapshotJson"></pre></div>
+    </div>
+  </aside>
+
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/audio-timings.js"></script>
+  <script src="js/vendor/compa.scorm.js"></script>
+  <script src="js/guide-spark.js"></script>
+  <script src="js/lesson-kit.js"></script>
+  <script src="js/lesson-frame.js"></script>
+  <script src="js/telemetry.js" data-storage-key="ajyal_telemetry_EB11_U1_READ_P21_v1" data-demo-student="demo_student" data-mastery-stage="stage_7_mastery"></script>
+  <script src="js/speech-engine-router.js"></script>
+  <script src="js/ajyal-reader.js"></script>
+  <script src="js/lesson-data.js"></script>
+  <script src="js/lesson-engine.js"></script>
+  <script src="js/lesson-player.js"></script>
+</body>
+</html>

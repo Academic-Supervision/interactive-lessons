@@ -1,0 +1,155 @@
+/* Exploring Modern Lifestyles — this lesson's own styles: only the screens of its own (registered in js/lesson-player.js):
+   vocab_flip, ccq_ladder and jre_talk. The shell and the core screens are styled by the shared css/lesson-engine.css;
+   colours, type and spacing come from the Lesson Frame tokens (--lf-*). Three colours the frame does not have are named
+   once below (the teal and coral sound squares, the amber target mark) — ARCHITECTURE §4.19, token_check K1. */
+
+#screenCard {
+  --own-teal: #0b7f86;
+  --own-coral: #c7502e;
+  --own-amber: #ffe2a3;
+}
+
+/* ---------- shared bits ---------- */
+.own-question { font-size: var(--lf-fs-body); line-height: var(--lf-lh-body); color: var(--lf-ink); margin: 0 0 var(--lf-s3); font-weight: 600; }
+.own-note { font-size: var(--lf-fs-body); color: var(--lf-ink-2); margin: var(--lf-s3) 0; }
+.own-privacy { font-size: var(--lf-fs-meta); color: var(--lf-ink-3); margin: var(--lf-s3) 0 0; }
+.own-target { background: var(--own-amber); color: var(--lf-ink); border-radius: var(--lf-s1); padding: 0 var(--lf-s1); }
+.own-q-options { margin-bottom: var(--lf-s3); }
+
+/* ---------- vocab_flip (B2.3) ---------- */
+.flip-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-rows: auto 1fr;
+  gap: var(--lf-s4) var(--lf-s6);
+  align-items: start;
+}
+.flip-pips { grid-column: 1 / -1; display: flex; gap: var(--lf-s2); }
+.flip-pips span { width: 36px; height: 8px; border-radius: 4px; background: var(--lf-line); }
+.flip-pips span.done { background: var(--lf-ok); }
+.flip-pips span.now { background: var(--lf-primary); }
+
+.flip-card { position: relative; aspect-ratio: 4 / 3; max-height: 330px; perspective: 1200px; }
+.flip-face {
+  position: absolute; inset: 0;
+  border-radius: var(--lf-radius-lg);
+  box-shadow: var(--lf-shadow-2);
+  backface-visibility: hidden;
+  transition: transform var(--lf-dur-3) var(--lf-ease);
+  overflow: hidden;
+}
+.flip-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.flip-back {
+  transform: rotateY(180deg);
+  background: var(--lf-surface);
+  border: 2px solid var(--lf-primary-soft);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--lf-s3); padding: var(--lf-s5); text-align: center;
+}
+.flip-card.is-flipped .flip-front { transform: rotateY(-180deg); }
+.flip-card.is-flipped .flip-back { transform: rotateY(0deg); }
+.flip-word { font-size: var(--lf-fs-focus); color: var(--lf-ink); line-height: var(--lf-lh-tight); }
+.flip-syl { padding: 0 2px; border-radius: var(--lf-s1); transition: background var(--lf-dur-1) var(--lf-ease); }
+.flip-syl.is-strong { font-weight: 800; color: var(--lf-primary-ink); text-decoration: underline; text-underline-offset: 6px; }
+.flip-syl.is-lit { background: var(--own-amber); }
+.flip-dot { color: var(--lf-ink-3); }
+.flip-meaning { font-size: var(--lf-fs-body); color: var(--lf-ink-2); }
+.flip-tip { font-size: var(--lf-fs-body); color: var(--lf-ink-2); line-height: var(--lf-lh-tight); }
+
+.flip-panel { display: flex; flex-direction: column; align-items: flex-start; gap: var(--lf-s3); }
+.flip-squares { display: flex; gap: var(--lf-s5); margin: var(--lf-s2) 0; }
+.flip-sq {
+  width: 96px; height: 96px;
+  border: 0; border-radius: var(--lf-radius);
+  color: var(--lf-on-primary);
+  font-size: var(--lf-fs-display);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--lf-s1);
+  cursor: pointer; box-shadow: var(--lf-shadow-1);
+  transition: transform var(--lf-dur-1) var(--lf-ease), opacity var(--lf-dur-2) var(--lf-ease);
+}
+.flip-sq:hover, .flip-sq:focus-visible { transform: translateY(-2px); }
+.flip-sq.sq-blue { background: var(--lf-primary); }
+.flip-sq.sq-teal { background: var(--own-teal); }
+.flip-sq.sq-coral { background: var(--own-coral); }
+.flip-sq.playing { outline: 4px solid var(--own-amber); }
+.flip-sq.is-win { transform: scale(1.08); outline: 4px solid var(--lf-ok); }
+.flip-sq.is-out { opacity: 0.35; }
+.flip-stress-dots { display: flex; gap: 4px; align-items: center; }
+.flip-stress-dots span { border-radius: 50%; background: var(--lf-on-primary); }
+.flip-stress-dots .big { width: 14px; height: 14px; }
+.flip-stress-dots .small { width: 7px; height: 7px; }
+
+.flip-listen, .flip-record { display: flex; align-items: center; gap: var(--lf-s4); flex-wrap: wrap; }
+.flip-listen-pips { display: flex; gap: var(--lf-s2); }
+.flip-listen-pips span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--lf-primary); }
+.flip-listen-pips span.on { background: var(--lf-primary); }
+.btn.is-rec { background: var(--lf-retry); color: var(--lf-on-primary); }
+
+/* ---------- ccq_ladder (G.12) ---------- */
+.lad-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--lf-s6); align-items: start; }
+.lad-text {
+  max-height: 360px; overflow-y: auto;
+  background: var(--lf-primary-tint); border: 1px solid var(--lf-line); border-radius: var(--lf-radius);
+  padding: var(--lf-s4) var(--lf-s5);
+  font-size: var(--lf-fs-body); line-height: var(--lf-lh-body); color: var(--lf-ink-2);
+}
+.lad-sent { border-radius: var(--lf-s1); transition: background var(--lf-dur-2) var(--lf-ease); }
+.lad-sent.is-lit { background: var(--own-amber); color: var(--lf-ink); }
+.lad-steps { display: flex; flex-direction: column; gap: var(--lf-s4); }
+.lad-crumbs { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--lf-s2); counter-reset: crumb; }
+.lad-crumbs li {
+  counter-increment: crumb;
+  font-size: var(--lf-fs-body); color: var(--lf-ok);
+  background: var(--lf-ok-soft); border-radius: var(--lf-radius-sm); padding: var(--lf-s2) var(--lf-s3);
+}
+.lad-crumbs li::before { content: counter(crumb) ". "; font-weight: 700; }
+.lad-statement {
+  font-size: var(--lf-fs-body); color: var(--lf-ink); margin: 0 0 var(--lf-s3);
+  border-left: 4px solid var(--lf-primary); padding-left: var(--lf-s3); font-style: italic;
+}
+.lad-rule, .lad-example {
+  border-radius: var(--lf-radius); padding: var(--lf-s4) var(--lf-s5);
+  font-size: var(--lf-fs-body); line-height: var(--lf-lh-body);
+}
+.lad-rule { background: var(--lf-primary-soft); color: var(--lf-primary-ink); }
+.lad-example { background: var(--lf-surface); border: 1px dashed var(--lf-line); color: var(--lf-ink-2); }
+.lad-rule p, .lad-example p { margin: var(--lf-s2) 0; }
+.lad-rule-label { font-size: var(--lf-fs-body); font-weight: 700; }
+
+/* ---------- jre_talk (B5.3) ---------- */
+.jre-question { font-size: var(--lf-fs-body); color: var(--lf-ink); font-weight: 600; margin: 0 0 var(--lf-s4); }
+.jre-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--lf-s6); align-items: start; }
+.jre-frames { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--lf-s3); }
+.jre-frames li {
+  font-size: var(--lf-fs-body); line-height: var(--lf-lh-body); color: var(--lf-ink-3);
+  border: 2px dashed var(--lf-line); border-radius: var(--lf-radius); padding: var(--lf-s3) var(--lf-s4);
+}
+.jre-frames li.is-set { color: var(--lf-ink); border-style: solid; border-color: var(--lf-ok); background: var(--lf-ok-soft); }
+.jre-tag { display: block; font-size: var(--lf-fs-body); font-weight: 700; color: var(--lf-primary-ink); }
+.jre-chips { display: flex; flex-wrap: wrap; gap: var(--lf-s3); }
+.jre-chip { width: auto; }
+.jre-lines { display: flex; flex-direction: column; gap: var(--lf-s2); max-height: 330px; overflow-y: auto; }
+.jre-line {
+  text-align: left; font: inherit; font-size: var(--lf-fs-body); line-height: var(--lf-lh-body);
+  color: var(--lf-ink); background: var(--lf-surface);
+  border: 1px solid var(--lf-line); border-radius: var(--lf-radius-sm);
+  padding: var(--lf-s2) var(--lf-s3); min-height: 44px; cursor: pointer;
+}
+.jre-line:hover, .jre-line:focus-visible { border-color: var(--lf-primary); }
+.jre-line.wrong { border-color: var(--lf-retry); background: var(--lf-retry-soft); }
+.jre-rival { font-size: var(--lf-fs-body); color: var(--lf-ink); margin: 0 0 var(--lf-s4); }
+.jre-checklist { display: flex; flex-direction: column; gap: var(--lf-s3); margin-bottom: var(--lf-s3); }
+.jre-tick { display: flex; gap: var(--lf-s3); align-items: center; font-size: var(--lf-fs-body); color: var(--lf-ink); min-height: 44px; cursor: pointer; }
+.jre-tick input { width: 28px; height: 28px; accent-color: var(--lf-ok); }
+
+/* ---------- shared screens in this lesson: targets of 44 px and a readable mission map (access audit) ---------- */
+/* 48 px: the frame may fit a full slide down to 0.94, and a target must stay at 44 px or more after that */
+.lf-stage #screenCard .audio-btn, .lf-stage #screenCard .ar-opt, .lf-stage #screenCard .btn { min-height: 48px; }
+/* the six reading keys of the reteach screen in two columns, so the slide does not scroll */
+.lf-stage #screenCard .remedial-steps-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--lf-s3); }
+.lf-stage #missionMap .mmap-label { color: var(--lf-ink-2); }
+.lf-stage #screenCard .ar-sent[tabindex]:focus-visible { outline: 3px solid var(--lf-primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-face, .flip-sq, .flip-syl, .lad-sent { transition: none; }
+}

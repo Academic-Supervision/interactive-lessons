@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "lesson_id": "EB11.U1.READ.P21",
+ "title": "Exploring Modern Lifestyles",
+ "lang": "en",
+ "score": "first-try final check, 0-100; 100 + passed = mastered first try; under 100 + passed = mastered after extra practice",
+ "bands": [
+  {
+   "band": "achieved",
+   "colour": "green",
+   "min": 85,
+   "status": "passed",
+   "label": "Achieved"
+  },
+  {
+   "band": "developing",
+   "colour": "amber",
+   "min": 45,
+   "status": "incomplete",
+   "label": "Developing"
+  },
+  {
+   "band": "needs-support",
+   "colour": "red",
+   "min": 0,
+   "status": "failed",
+   "label": "Needs support"
+  },
+  {
+   "band": "skipped",
+   "colour": "grey",
+   "status": "not attempted",
+   "label": "Skipped"
+  },
+  {
+   "band": "done",
+   "colour": "green",
+   "status": "completed",
+   "label": "Done",
+   "for": "affective objectives (no score)"
+  }
+ ],
+ "order": "show objectives that are not green first",
+ "objectives": [
+  {
+   "id": "O1",
+   "full_id": "EB11.U1.READ.O1",
+   "type": "cognitive",
+   "title": "I can say what a part of an article is mainly about and choose the sentence that sums it up."
+  },
+  {
+   "id": "O2",
+   "full_id": "EB11.U1.READ.O2",
+   "type": "cognitive",
+   "title": "I can find details in the text and say what words like this and which refer to."
+  },
+  {
+   "id": "O3",
+   "full_id": "EB11.U1.READ.O3",
+   "type": "cognitive",
+   "title": "I can decide whether a statement is true, false or not given, and show the line that decides it."
+  },
+  {
+   "id": "O4",
+   "full_id": "EB11.U1.READ.O4",
+   "type": "cognitive",
+   "title": "I can explain why the writer mentions an example or a fact, and infer what the text means but does not say."
+  },
+  {
+   "id": "O5",
+   "full_id": "EB11.U1.READ.O5",
+   "type": "cognitive",
+   "title": "I can understand and use well-being, sedentary, mindfulness, nutritionist, underestimated, measurable and processed food."
+  },
+  {
+   "id": "O6",
+   "full_id": "EB11.U1.READ.O6",
+   "type": "skill",
+   "title": "I can give my view on a healthy habit with a claim, a reason and evidence from the text."
+  },
+  {
+   "id": "A1",
+   "full_id": "EB11.U1.READ.A1",
+   "type": "affective",
+   "title": "I take responsibility for my own sleep and screen habits, and help a friend do the same."
+  }
+ ]
+}

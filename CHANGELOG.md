@@ -4,6 +4,11 @@
 
 ---
 
+## [2026-12-22] | Model: Claude Code | Scope: new course EB11 (Egyptian Baccalaureate, 2nd year) and `new_lesson.py` on Windows
+- **Why:** `scripts/new_lesson.py` stopped on Windows when it ran `sync_shared.py`: the child printed `→` into a pipe in the ANSI code page (cp1252) and raised `UnicodeEncodeError`, so a new lesson came out without its shared files.
+- **Fix:** `run()` starts each child with `PYTHONIOENCODING=utf-8`, `PYTHONUTF8=1` and reads its output as UTF-8. `python scripts/new_lesson.py --self-test` passes with no UTF-8 settings in the shell.
+- **New course:** `eb11` (Unit 1 Lesson 2 Reading, *Exploring Modern Lifestyles*, `subjects/english/lessons/eb11-u1-l2-reading/`, built from the brief in `subjects/english/knowledge/curriculum/briefs/`). STATE.json 2.34.2; `subjects/english/README.md` has the course section.
+
 ## [2026-12-21] | Model: Claude Code | Scope: Stage 5, part 1f — the writing lesson checked against Pupil's Book p. 46
 - **Why:** the supervisor sent the page. The six facts, the model paragraphs and the plan split match it; four sentences said more than the page.
 - **Fix:** `scr_mast_3` and punct round 2 give 35 minutes for cars and buses (not lorries); punct round 3 says engineers get into the train tunnels; the `scr_mast_1` near miss drops *Eurostar* and *central Paris*. The page's text is in `PLAN.md` §11; three model-sentence lines changed in `voice_lines.json`.

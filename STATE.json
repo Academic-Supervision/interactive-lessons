@@ -3,8 +3,8 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.34.1",
-  "last_updated": "2026-12-21",
+  "version": "2.34.2",
+  "last_updated": "2026-12-22",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {
@@ -15,7 +15,8 @@
         "ew5-u3-grammar",
         "ew5-u3-reading",
         "ew5-u3-writing",
-        "eg10-u1-l1-reading"
+        "eg10-u1-l1-reading",
+        "eb11-u1-l2-reading"
       ],
       "components": [
         "writing-workshop"
@@ -38,6 +39,17 @@
           ],
           "lessons": [
             "eg10-u1-l1-reading"
+          ]
+        },
+        "eb11": {
+          "title": "Egyptian Baccalaureate, second year (2nd secondary), term 1",
+          "level": "B1+",
+          "lesson_id_pattern": "eb11-u<unit>-l<lesson>-<strand>",
+          "briefs": [
+            "subjects/english/knowledge/curriculum/briefs/eb11-u1-l2-reading.md"
+          ],
+          "lessons": [
+            "eb11-u1-l2-reading"
           ]
         }
       }
@@ -220,7 +232,8 @@
       "subjects/english/lessons/ew5-u3-grammar",
       "subjects/english/lessons/ew5-u3-reading",
       "subjects/english/lessons/ew5-u3-writing",
-      "subjects/english/lessons/eg10-u1-l1-reading"
+      "subjects/english/lessons/eg10-u1-l1-reading",
+      "subjects/english/lessons/eb11-u1-l2-reading"
     ],
     "version": "3.3.0-noro",
     "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)"
