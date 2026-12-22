@@ -249,7 +249,7 @@
             return `<span class="ch-gap${next.id === x.id ? ' is-now' : ''}">${next.id === x.id ? '?' : ''}</span>${x.after || ''}`;
           }).join(' ')}</p>`).join('')}</div>`).join('')}</div>
           <div class="ch-side">
-            ${full ? '' : `<div class="ch-bank" role="group" aria-label="Words for the chant">${bank.map((o) => `<button type="button" class="pn-tile" data-word="${esc(o.id)}" ${st.filled[o.id] ? 'disabled' : ''}>${esc(o.text)}</button>`).join('')}</div>`}
+            ${full ? '' : `<div class="ch-bank" role="group" aria-label="Words for the chant">${bank.map((o) => `<button type="button" class="pn-tile" data-word="${esc(o.id)}" ${st.filled[o.id] && gaps.some((g) => g.id === o.id) ? 'disabled' : ''}>${esc(o.text)}</button>`).join('')}</div>`}
             <div class="ch-fb">${full ? '' : fbBox(st.kind, st.fb)}</div>
             <div class="ch-act"></div>
           </div>

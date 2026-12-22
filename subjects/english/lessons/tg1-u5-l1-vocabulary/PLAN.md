@@ -210,10 +210,27 @@ after the second. On the five cards, the first rung is Beat 1 and the second is 
   and *hill* are realistic pictures generated in Canva. None is a named place, so `A4.7` holds, and the screens say *picture*, not *photo*,
   for them. Each was looked at in full: no people, buildings only as two far farmhouses, no symbols (`G.8`). Sources: `res/assets/CREDITS.md`.
 - **Word card:** built as the shared component `subjects/english/components/word-card/`. `ew5-u3-reading` keeps its own older card until it moves.
-- **Voice:** 189 clips and one word bank, not about 150: every hint has its own clip (`G.12`). `VOICE_SCRIPT.md` holds every line.
+- **Voice:** 217 clips and one word bank, not about 150: every hint has its own clip (`G.12`). `VOICE_SCRIPT.md` holds every line.
 - **Final check, map:** three places on a map with four parts, so the last place cannot be found by elimination.
 - **Earth scene:** the photograph shows land as brown, so the answer reads *The brown part*.
 - **Verses:** two lines are shown shorter on the map screen (only the lines that name a place); the reader and the chant keep every printed line.
+
+## 9. After review round 1 (2026-12-22)
+
+The first review scored six items under 3 (`REVIEW.md`). Every fix it asked for was made, by its number:
+
+- **1, 8:** a clearly raised hill in `scr_mast_1`; *cave* replaces *forest* in `scr_mast_2`.
+- **2, 9:** five of the ten yes/no boundary questions are now answered *Yes* (waterfall, mountain, forest, Earth, desert). They replace the
+  matching rows of §4: *Is the white water fast? · Does it take hours to get to the top? · Are there too many to count? · Does everyone live here?
+  · Is it hard to find water in a desert?*
+- **3:** *island* means *a piece of land in the sea*; the card asks for one action at a time and never compares a voice that was not recorded; the
+  picture for *through* goes in one side and out the other.
+- **4:** the hook asks where the two friends are going before the view appears; the Earth scene's title no longer answers its first question.
+- **5, 6, 7:** the likely misspellings each have a hint, and any other word gets a hint about this word; each likely confusion in the chant has its
+  own code and hint; *a* and *an* together have their own hint, and the next right word glows after two form errors.
+- **10, 11:** the second check for O2 has a new sentence; one word for one thing (*lines*, *Teacher*); two lines made easier.
+- **12, 13, 14, 15:** *land* and *countryside* are practised in the memory game, *land* is a space in the chant, and each chant bank has one extra
+  word; the third value is about the shared place; no edge is cut off; keyboard focus stays on the task after a redraw.
 
 ---
 

@@ -50,8 +50,8 @@
   function shut() { up.forEach(function (c) { c.el.classList.remove('is-no'); face(c, false); }); up = []; }
   function turn(c) {
     if (c.done) { play(c.word); return; }
-    if (up.indexOf(c) >= 0) return;
     if (up.length === 2) { clearTimeout(timer); shut(); }
+    if (up.indexOf(c) >= 0) return;
     if (up.length === 1 && up[0].kind === c.kind) { shut(); line.textContent = c.kind === 'word' ? 'Now turn a picture card.' : 'Now turn a word card.'; }
     face(c, true); up.push(c); play(c.word);
     if (up.length < 2) { line.textContent = c.kind === 'word' ? 'Now find its picture.' : 'Now find its word.'; return; }
