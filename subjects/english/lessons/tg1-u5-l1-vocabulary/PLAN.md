@@ -264,6 +264,8 @@ No fourth round is allowed (`SKILL.md` §6), so no reviewer has confirmed fixes 
   then snapped by `audio_timings.py --refine`. The heading of `audio-timings.js` still names Parakeet: the script writes it.
 - **What was checked by machine:** every sentence clip was matched against its own text and its neighbours' texts. Very short words (*a*, *is*, *or*)
   and *below* cannot be settled that way. The accent, the tone, and the stress of *desert* need a person's ear.
+- **Full check with the clips in, run as `ready`:** `lesson_check.py --browser` 0 errors, 1 warning (WebKit is not installed there); `media_check.py` 0 problems.
+  `meta.status` stays `draft` until the supervisor has listened to the sample.
 
 ---
 
