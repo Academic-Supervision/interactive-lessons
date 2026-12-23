@@ -88,7 +88,7 @@ R9 must also be checked by ear when the clips exist.
 **Builder's note, added after the review (2026-12-22; not the reviewer's words).** Fixes 1, 2, 3, 4, 6, 7, 8, 9 and 11 are made; 5 and 10 are open
 (`PLAN.md` §11). The builder ran the short check above: on the four typing screens a wrong word with Enter counts once and a right one shows its
 feedback; *desert* for *land* shows the corrected hint. `lesson_check.py --browser` after the fixes: 0 errors, 216 warnings (213 clips not
-recorded, 2 guide checks that need clips, WebKit not installed here). R3 has not been scored again: the supervisor decides.
+recorded, 2 guide checks that need clips, WebKit not installed here). R3 has not been scored again. On 2026-12-23 the supervisor approved the lesson for delivery with these fixes.
 
 ---
 

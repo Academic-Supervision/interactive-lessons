@@ -10,7 +10,7 @@
       "title": "Places in Nature",
       "lang": "en",
       "subject": "English Language — Grade 4",
-      "status": "draft",
+      "status": "ready",
       "unit": "Unit 5: Outdoor Fun",
       "branch": "Vocabulary",
       "subtitle": "Student Book pp. 58–59",

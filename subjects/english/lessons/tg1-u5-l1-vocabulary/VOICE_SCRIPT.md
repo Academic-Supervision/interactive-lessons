@@ -1,6 +1,6 @@
 # Voice script — Places in Nature (`tg1-u5-l1-vocabulary`)
 
-224 clips and one word bank. Every line below is the same text as `voice_lines.json` and the screen (F12). Status: **recorded 2026-12-23** by the supervisor with Gemini, in 30 batches (`VOICE_REQUEST_GEMINI.md`); a person has still to listen to a sample.
+224 clips and one word bank. Every line below is the same text as `voice_lines.json` and the screen (F12). Status: **recorded 2026-12-23** by the supervisor with Gemini, in 30 batches (`VOICE_REQUEST_GEMINI.md`); approved by the supervisor 2026-12-23.
 
 ## How to record (on the supervisor's computer, with Claude in Chrome)
 
