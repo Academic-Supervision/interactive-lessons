@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Find the pairs</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="../css/lesson-frame.css" />
+<link rel="stylesheet" href="../css/lesson-theme.css" />
+<style>
+  /* Memory pairs (mechanic 13): six words and six pictures. No timer, no score. */
+  html, body { margin: 0; height: 100%; background: var(--lf-surface); color: var(--lf-ink); font-family: var(--lf-font); overflow: hidden; }
+  .wrap { height: 100%; box-sizing: border-box; padding: 6px; display: grid; grid-template-rows: 1fr auto; gap: 6px; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; min-height: 0; }
+  .card { position: relative; min-width: 0; min-height: 0; border: 3px solid var(--lf-primary); border-radius: var(--lf-radius); background: var(--lf-primary); color: var(--lf-on-primary); cursor: pointer; padding: 0; overflow: hidden; font: inherit; }
+  .card .mark { font-size: var(--lf-fs-focus); font-weight: 700; }
+  .card.is-up { background: var(--lf-surface); color: var(--lf-ink); }
+  .card.is-pair { border-color: var(--lf-ok); background: var(--lf-ok-soft); cursor: default; }
+  .card.is-no { border-color: var(--lf-retry); }
+  .card .word { font-size: var(--lf-fs-body); font-weight: 700; line-height: 1.3; }
+  .card .spk { display: block; font-size: var(--lf-fs-label); }
+  .card svg { width: 100%; height: 100%; display: block; }
+  .card .tick { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: var(--lf-ok); color: var(--lf-on-primary); font-size: var(--lf-fs-label); line-height: 28px; font-weight: 700; }
+  .card:focus-visible { outline: 4px solid var(--lf-brand-navy); outline-offset: 2px; }
+  .say { margin: 0; min-height: 30px; font-size: var(--lf-fs-label); font-weight: 600; line-height: 30px; text-align: center; color: var(--lf-ink-2); }
+</style>
+</head>
+<body>
+<div class="wrap"><div class="board" id="board"></div><p class="say" id="say" aria-live="polite">Turn a word card and a picture card.</p></div>
+<script src="../js/audio-timings.js"></script>
+<script src="../js/place-art.js"></script>
+<script>
+(function () {
+  'use strict';
+  var WORDS = ['lake', 'island', 'land', 'hill', 'field', 'countryside'];
+  var board = document.getElementById('board'), line = document.getElementById('say');
+  var cards = [], up = [], found = 0, audio = null, timer = null;
+  function play(word) {
+    var id = 'w_' + word;
+    if (!window.AUDIO_ENV || !window.AUDIO_ENV[id]) return;         // not recorded yet: the written word is enough
+    try { if (audio) audio.pause(); audio = new Audio('../audio/' + id + '.mp3'); audio.play().catch(function () {}); } catch (e) { /* silent */ }
+  }
+  function mix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function face(c, open) {
+    c.el.classList.toggle('is-up', open);
+    if (!open) { c.el.innerHTML = '<span class="mark" aria-hidden="true">' + (c.kind === 'word' ? 'Aa' : '▣') + '</span>'; c.el.setAttribute('aria-label', (c.kind === 'word' ? 'Word card ' : 'Picture card ') + c.no); return; }
+    c.el.innerHTML = c.kind === 'word' ? '<span class="word">' + c.word + '<span class="spk" aria-hidden="true">🔊</span></span>' : window.PlaceArt.svg(c.word);
+    c.el.setAttribute('aria-label', c.kind === 'word' ? c.word : 'Picture: ' + c.word);
+  }
+  function shut() { up.forEach(function (c) { c.el.classList.remove('is-no'); face(c, false); }); up = []; }
+  function turn(c) {
+    if (c.done) { play(c.word); return; }
+    if (up.length === 2) { clearTimeout(timer); shut(); }
+    if (up.indexOf(c) >= 0) return;
+    if (up.length === 1 && up[0].kind === c.kind) { shut(); line.textContent = c.kind === 'word' ? 'Now turn a picture card.' : 'Now turn a word card.'; }
+    face(c, true); up.push(c); play(c.word);
+    if (up.length < 2) { line.textContent = c.kind === 'word' ? 'Now find its picture.' : 'Now find its word.'; return; }
+    if (up[0].word === up[1].word) {
+      up.forEach(function (x) { x.done = true; x.el.classList.add('is-pair'); x.el.insertAdjacentHTML('beforeend', '<span class="tick" aria-hidden="true">✓</span>'); });
+      line.textContent = 'Yes, this is ' + ({ land: 'land', countryside: 'the countryside', island: 'an island' }[c.word] || 'a ' + c.word) + '.';
+      up = []; found += 1;
+      if (found === WORDS.length) { line.textContent = 'You found every pair. Tap a card to hear it again.'; window.parent.postMessage({ bayanGame: 'complete', gameId: 'places_memory' }, '*'); }
+    } else {
+      up.forEach(function (x) { x.el.classList.add('is-no'); });
+      line.textContent = 'Look at them both. Remember where they are.';
+      timer = setTimeout(shut, 2600);
+    }
+  }
+  // words on the left half, pictures on the right half, each half mixed
+  var words = mix(WORDS.slice()).map(function (w) { return { word: w, kind: 'word' }; });
+  var pics = mix(WORDS.slice()).map(function (w) { return { word: w, kind: 'pic' }; });
+  [0, 1].forEach(function (r) { words.slice(r * 3, r * 3 + 3).concat(pics.slice(r * 3, r * 3 + 3)).forEach(function (c) { cards.push(c); }); });
+  function add(c, i) { c.no = i + 1; c.el = document.createElement('button'); c.el.type = 'button'; c.el.className = 'card'; face(c, false); c.el.onclick = function () { turn(c); }; board.appendChild(c.el); }
+  cards.forEach(add);
+})();
+</script>
+</body>
+</html>

@@ -3,8 +3,8 @@
   "project": "interactive-lessons",
   "repository": "https://github.com/Academic-Supervision/interactive-lessons.git",
   "scope": "interactive-lessons-only (excludes exams and academic reports)",
-  "version": "2.34.1",
-  "last_updated": "2026-12-21",
+  "version": "2.35.0",
+  "last_updated": "2026-12-22",
   "last_updated_by": "Claude Code",
   "pedagogy_ssot": "PEDAGOGY.md",
   "subjects": {
@@ -15,10 +15,12 @@
         "ew5-u3-grammar",
         "ew5-u3-reading",
         "ew5-u3-writing",
-        "eg10-u1-l1-reading"
+        "eg10-u1-l1-reading",
+        "tg1-u5-l1-vocabulary"
       ],
       "components": [
-        "writing-workshop"
+        "writing-workshop",
+        "word-card"
       ],
       "knowledge": "subjects/english/knowledge",
       "theme": "subjects/english/theme/lesson-theme.css",
@@ -39,6 +41,19 @@
           "lessons": [
             "eg10-u1-l1-reading"
           ]
+        },
+        "tg1": {
+          "title": "Top Goal 1 (Saudi Arabia), Grade 4",
+          "level": "A1 to A2 (assumed)",
+          "course_sheet": "subjects/english/knowledge/curriculum/tg1-unit5.md",
+          "lesson_id_pattern": "tg1-u<unit>-l<number>-<strand>",
+          "briefs": [
+            "subjects/english/knowledge/curriculum/briefs/tg1-u5-l1-vocabulary.md"
+          ],
+          "lessons": [
+            "tg1-u5-l1-vocabulary"
+          ],
+          "status": "tg1-u5-l1-vocabulary: built 2026-12-22; voice clips in and approved by the supervisor 2026-12-23 (PLAN.md §12)"
         }
       }
     },
@@ -220,7 +235,8 @@
       "subjects/english/lessons/ew5-u3-grammar",
       "subjects/english/lessons/ew5-u3-reading",
       "subjects/english/lessons/ew5-u3-writing",
-      "subjects/english/lessons/eg10-u1-l1-reading"
+      "subjects/english/lessons/eg10-u1-l1-reading",
+      "subjects/english/lessons/tg1-u5-l1-vocabulary"
     ],
     "version": "3.3.0-noro",
     "home": "screen-header replay button #guideReplayBtn.gs-home (replaces the Guide pill)"
@@ -252,7 +268,9 @@
       ".agents/skills/lab-module-skill/assets/brand/logo.png": "res/assets/logo.png",
       ".agents/skills/lab-module-skill/assets/intro/intro.html": "res/intro/intro.html (the lesson keeps only res/intro/intro-config.js)",
       ".agents/skills/lab-module-skill/assets/intro/ajyal_portal.mp4": "res/intro/ajyal_portal.mp4 (when intro-config.js names it)",
-      ".agents/skills/lab-module-skill/assets/intro/bayan_portal.mp4": "res/intro/bayan_portal.mp4 (when intro-config.js names it; master: assets/intro/bayan_portal_master_1080p.mp4)"
+      ".agents/skills/lab-module-skill/assets/intro/bayan_portal.mp4": "res/intro/bayan_portal.mp4 (when intro-config.js names it; master: assets/intro/bayan_portal_master_1080p.mp4)",
+      "subjects/english/components/word-card/word-card.js": "res/js/word-card.js",
+      "subjects/english/components/word-card/word-card.css": "res/css/word-card.css"
     },
     "stage_2_planned": "move the generic player core (audio, pointers, guide, navigation, footer) into a shared file so each lesson keeps only its data and special screens"
   },
