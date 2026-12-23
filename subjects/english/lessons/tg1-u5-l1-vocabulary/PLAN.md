@@ -255,6 +255,16 @@ Nine items reached the floor; R3 (feedback) did not, for two faults. Both are fi
 
 No fourth round is allowed (`SKILL.md` §6), so no reviewer has confirmed fixes 1 and 2: the supervisor decides.
 
+## 12. The voice (2026-12-23)
+
+- **Source:** the supervisor had Gemini read the script in 30 batches, not one clip at a time in AI Studio. The batches were cut at the two-second
+  silences: 287 lines asked for, 287 pieces found, in every batch the same number as its lines.
+- **Loudness:** 38 short clips by peak to −1.5 dBFS; the others between −17.1 and −16.1 LUFS. `chant_s1`–`s3` are joined from the six verses.
+- **Word times:** the usual tool (Parakeet) could not be downloaded in the cloud session, so the known text was aligned to each clip with PocketSphinx,
+  then snapped by `audio_timings.py --refine`. The heading of `audio-timings.js` still names Parakeet: the script writes it.
+- **What was checked by machine:** every sentence clip was matched against its own text and its neighbours' texts. Very short words (*a*, *is*, *or*)
+  and *below* cannot be settled that way. The accent, the tone, and the stress of *desert* need a person's ear.
+
 ---
 
 Approved with «نفّذ» on 2026-12-22.

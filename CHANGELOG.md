@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-23 — Claude — Voice of *Places in Nature* (`tg1-u5-l1-vocabulary`)
+
+- **224 clips and the reader's 71-word bank are in.** The supervisor recorded them with Gemini in 30 batch files; each batch was cut at its two-second silences.
+- **`VOICE_REQUEST_GEMINI.md` (new, in the lesson):** one request and 30 numbered batches with the clip ids under each, so a whole lesson is recorded in 30 files.
+- **Word times without Parakeet:** its model is on a host the cloud session cannot reach. PocketSphinx aligned the known text, with British variants added
+  (final *er* and dropped *r*); `audio_timings.py --refine` then snapped the times.
+- **Still to do:** a person listens to a sample.
+
 ## [2026-12-22] | Model: Claude Code | Scope: Top Goal 1, Unit 5, lesson 1 built (draft); Word Card 1.0.0
 - **Why:** the supervisor approved the plan with «نفّذ».
 - **Word Card 1.0.0** (`subjects/english/components/word-card/`): the four-beat vocabulary card of `B2.3` as one shared English component on the frame tokens, with its question and record-and-compare parts open to a lesson's other screens. Added to `sync_shared.py` and `TOOLS.md`. **Open:** `ew5-u3-reading` keeps its own older card until it moves.
